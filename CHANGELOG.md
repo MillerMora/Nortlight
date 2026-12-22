@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 - Unreleased
+## 1.1.0 - 2026-12-21
 
 - Color lookup: apply `.cube` LUT files, with no extra packages
 - Selective color, with nine color ranges

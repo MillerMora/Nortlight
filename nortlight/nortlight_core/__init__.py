@@ -1,4 +1,4 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Nortlight: non-destructive looks, adjustments and retouching."""
-__version__ = "1.0.0"
+__version__ = "1.1.0"
