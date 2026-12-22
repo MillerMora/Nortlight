@@ -1749,3 +1749,6 @@ msgstr "添加两个带黑色蒙版的图层。在需要变化的地方用白色
 
 msgid "There is nothing saved yet. Save one first."
 msgstr "尚未保存任何内容。请先保存一个。"
+
+msgid "Leave out the sky"
+msgstr "排除天空"

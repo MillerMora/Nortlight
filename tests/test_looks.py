@@ -11,7 +11,7 @@ import unittest
 
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
-from nortlight_core import focus, geometry, looks, lut, markup, matching  # noqa: E402
+from nortlight_core import focus, geometry, looks, lut, markup, matching, sky  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -263,6 +263,45 @@ class Focus(unittest.TestCase):
         broken = list(cells)
         broken[20 * w + 20], broken[2 * w + 2] = False, True
         self.assertEqual(focus.clean(broken, w, h, 5), cells)
+
+
+class SkyTest(unittest.TestCase):
+    W, H = 120, 90
+
+    def picture(self, top):
+        """A sky that gets lighter downwards, with a cloud, a pole, and a person on the ground."""
+        data = []
+        for y in range(self.H):
+            for x in range(self.W):
+                t = y / self.H
+                pixel = [c + (d - c) * t for c, d in zip(top, (0.5, 0.7, 0.9))]
+                if 10 <= x < 30 and 20 <= y < 28:
+                    pixel = [c + (1 - c) * 0.6 for c in pixel]
+                if y >= 70:
+                    pixel = [0.5, 0.45, 0.2]
+                if 100 <= x < 103 and y > 10:
+                    pixel = [0.9, 0.9, 0.9]
+                if 45 <= x < 75 and y > 25:
+                    pixel = [0.6, 0.1, 0.1]
+                data.append(pixel)
+        return data
+
+    def test_blue_sky(self):
+        data = self.picture((0.05, 0.3, 0.7))
+        found = sky.Sky([list(c) for c in zip(*data)], self.W, self.H)
+        self.assertTrue(found.found)
+        pixels = bytes(round(v * 255) for p in data for v in p)
+        alpha = found.remove(b"\xff" * len(data), pixels, self.W, self.H)
+        alpha = found.remove_loose(alpha, self.W, self.H)
+
+        def at(x, y):
+            return alpha[y * self.W + x]
+        self.assertEqual([at(5, 5), at(20, 24), at(90, 60), at(101, 30)], [0, 0, 0, 0])       # sky, cloud, low sky, pole
+        self.assertEqual([at(60, 40), at(60, 80), at(20, 85)], [255, 255, 255])              # person and ground
+
+    def test_a_gray_wall_is_not_a_sky(self):
+        data = self.picture((0.7, 0.7, 0.7))
+        self.assertFalse(sky.Sky([[0.6] * len(data)] * 3, self.W, self.H).found)
 
 
 class Bands(unittest.TestCase):

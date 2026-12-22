@@ -1749,3 +1749,6 @@ msgstr "Добавляет два слоя с чёрной маской. Рис�
 
 msgid "There is nothing saved yet. Save one first."
 msgstr "Пока ничего не сохранено. Сначала сохраните."
+
+msgid "Leave out the sky"
+msgstr "Исключить небо"

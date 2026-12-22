@@ -1749,3 +1749,6 @@ msgstr "黒いマスク付きのレイヤーを 2 つ追加します。変えた
 
 msgid "There is nothing saved yet. Save one first."
 msgstr "まだ何も保存されていません。先に保存してください。"
+
+msgid "Leave out the sky"
+msgstr "空を除外"

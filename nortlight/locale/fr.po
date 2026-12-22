@@ -1749,3 +1749,6 @@ msgstr "Ajoute deux calques avec un masque noir. Peignez en blanc sur le masque 
 
 msgid "There is nothing saved yet. Save one first."
 msgstr "Rien n'est encore enregistré. Enregistrez-en d'abord un."
+
+msgid "Leave out the sky"
+msgstr "Exclure le ciel"

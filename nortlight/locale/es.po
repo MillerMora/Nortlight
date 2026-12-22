@@ -1749,3 +1749,6 @@ msgstr "Añade dos capas con máscara negra. Pinta de blanco en la máscara dond
 
 msgid "There is nothing saved yet. Save one first."
 msgstr "Todavía no hay nada guardado. Guarda uno primero."
+
+msgid "Leave out the sky"
+msgstr "Dejar fuera el cielo"

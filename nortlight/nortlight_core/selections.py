@@ -8,6 +8,7 @@ from .engine import add_filter, make_free_curve, mask_value, stack, without_sele
 from .focus import Matte, focus_map, is_noisy, resample
 from .i18n import _
 from .looks import smooth_band
+from .sky import Sky
 
 TONES = {"highlights": (0.6, 0.85, 2, 3), "midtones": (0.2, 0.4, 0.6, 0.8), "shadows": (-2, -1, 0.15, 0.4)}
 
@@ -157,7 +158,12 @@ def focus_area(image, config):
         w, h = grid_of(copy, 256.0)
         matte = Matte(color_values(photo, w, h), resample(cells, width, height, w, h), w, h)
         area = Gegl.Rectangle.new(0, 0, columns, rows)
-        alpha = matte.alpha(photo.get_buffer().get(area, 1.0, "R'G'B' u8", Gegl.AbyssPolicy.CLAMP), columns, rows)
+        pixels = photo.get_buffer().get(area, 1.0, "R'G'B' u8", Gegl.AbyssPolicy.CLAMP)
+        alpha = matte.alpha(pixels, columns, rows)
+        if config.get_property("no-sky"):
+            sky = Sky(color_values(photo, width, height), width, height)
+            if sky.found:
+                alpha = sky.remove_loose(sky.remove(alpha, pixels, columns, rows), columns, rows)
         layer = Gimp.Layer.new(copy, "Mask", columns, rows, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
         copy.insert_layer(layer, None, 0)
         buffer, data = layer.get_buffer(), bytearray(3 * len(alpha))
@@ -195,5 +201,6 @@ SELECTION_ARGUMENTS = {
     "color-range": [("choice", "range", "Select", {"highlights": "Highlights", "midtones": "Midtones", "shadows": "Shadows",
                                                    "skin": "Skin tones", **{c: c.capitalize() for c in COLORS}}, "highlights"),
                     ("scale", "fuzziness", "Fuzziness", 0, 100, 40)],
-    "focus-area": [("scale", "sensitivity", "Sensitivity", 0, 100, 80), ("scale", "feather", "Soft edges", 0, 100, 0)],
+    "focus-area": [("scale", "sensitivity", "Sensitivity", 0, 100, 80), ("scale", "feather", "Soft edges", 0, 100, 0),
+                   ("switch", "no-sky", "Leave out the sky", True)],
 }
