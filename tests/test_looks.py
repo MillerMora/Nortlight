@@ -102,6 +102,22 @@ class Adjustments(unittest.TestCase):
         self.assertTrue(looks.is_identity(looks.match_curve((0.5, 0.2), (0.6, 0.1), 0.0)))
 
 
+class Libraries(unittest.TestCase):
+    def test_every_library_has_a_fixed_version(self):
+        """An unpinned import breaks the plug-in where GTK 4 is also installed."""
+        used = set()
+        for folder, _dirs, files in os.walk(PLUGIN):
+            for name in (n for n in files if n.endswith(".py")):
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    tree = ast.parse(f.read())
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.ImportFrom) and node.module == "gi.repository":
+                        used.update(alias.name for alias in node.names)
+                    if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "LIBRARIES":
+                        pinned = ast.literal_eval(node.value)
+        self.assertEqual(used - set(pinned), set())
+
+
 class Translations(unittest.TestCase):
     def files(self):
         for name in sorted(os.listdir(i18n.LOCALE_DIR)):

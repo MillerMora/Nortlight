@@ -1,16 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Windows: the looks lab and the folder dialog."""
-import gi
+from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 
-gi.require_version("Gtk", "3.0")
-gi.require_version("GimpUi", "3.0")
-from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango  # noqa: E402
-
-from .batch import process_folder  # noqa: E402
-from .engine import all_looks, apply_look, user_looks, user_looks_path  # noqa: E402
-from .i18n import _  # noqa: E402
-from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks  # noqa: E402
+from .batch import process_folder
+from .engine import all_looks, apply_look, user_looks, user_looks_path
+from .i18n import _
+from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
 

@@ -7,8 +7,12 @@ import sys
 
 import gi
 
-gi.require_version("Gimp", "3.0")
-gi.require_version("Gegl", "0.4")
+# Pin every library before the first import. Systems often have GTK 3 and GTK 4 side by side,
+# and an unpinned import takes the newest, which GIMP 3 cannot use.
+LIBRARIES = {"GLib": "2.0", "GObject": "2.0", "Gio": "2.0", "Gdk": "3.0", "GdkPixbuf": "2.0", "Gtk": "3.0",
+             "Pango": "1.0", "Gegl": "0.4", "Gimp": "3.0", "GimpUi": "3.0"}
+for library, version in LIBRARIES.items():
+    gi.require_version(library, version)
 from gi.repository import Gimp, GLib, GObject  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
