@@ -7,8 +7,8 @@ import os
 
 from gi.repository import Gimp, Gio
 
-from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve, make_free_curve,
-                     mask_value, restrict_to_selection, save_selection, scale_of, stack, stamp_visible, to_srgb, visible_copy)
+from .engine import (BW_MIX, add_by_channel, add_curves, add_filter, add_mask, adjustment_group, color, make_curve, make_free_curve,
+                     mask_value, restrict_to_selection, save_selection, scale_of, shrink, stack, stamp_visible, to_srgb, visible_copy)
 from .i18n import _
 from .looks import filter_gains, is_identity, light_curve, match_curve
 from .lut import make_profile, parse_cube
@@ -22,7 +22,7 @@ CHROMA_RANGE = (0.05, 0.17)
 # range: (its channel, the other two, whether it is a primary color)
 RANGES = {"reds": ("r", "gb", True), "greens": ("g", "rb", True), "blues": ("b", "rg", True),
           "cyans": ("r", "gb", False), "magentas": ("g", "rb", False), "yellows": ("b", "rg", False)}
-CHANNELS = (("RED", "Red curve"), ("GREEN", "Green curve"), ("BLUE", "Blue curve"))
+CHANNELS = ("RED", "GREEN", "BLUE")
 
 
 def light(image, config):
@@ -123,16 +123,18 @@ def gradient_map(image, config):
     samples = [to_srgb(c, "black") for c in gradient.get_uniform_samples(17, config.get_property("reverse"))]
     group = adjustment_group(image, _("Gradient map"))
     add_filter(group, "gegl:mono-mixer", _("Black and white"), **BW_MIX)
-    for i, (channel, label) in enumerate(CHANNELS):
-        add_filter(group, "gimp:curves", _(label), channel=getattr(Gimp.HistogramChannel, channel),
-                   curve=make_curve(lambda x, i=i: samples[round(x * 16)][i], 17))
+    add_curves(group, _("Curves"), {getattr(Gimp.HistogramChannel, channel): lambda x, i=i: samples[round(x * 16)][i]
+                                    for i, channel in enumerate(CHANNELS)}, 17)
     image.set_selected_layers([group])
+
+
+SAMPLE = 1600.0                              # long side, in pixels: more of them give the same average
 
 
 def color_statistics(layer):
     """Mean and standard deviation (0-1) of each channel."""
     result = []
-    for channel, _label in CHANNELS:
+    for channel in CHANNELS:
         histogram = layer.histogram(getattr(Gimp.HistogramChannel, channel), 0.0, 1.0)
         result.append((histogram.mean / 255.0, histogram.std_dev / 255.0))
     return result
@@ -148,7 +150,9 @@ def reference_statistics(uri, _modified):
         if reference.get_base_type() != Gimp.ImageBaseType.RGB:
             reference.convert_rgb()
         Gimp.Selection.none(reference)
-        return color_statistics(reference.flatten())
+        reference.flatten()
+        shrink(reference, SAMPLE, True)
+        return color_statistics(reference.get_layers()[0])
     finally:
         reference.delete()
 
@@ -159,18 +163,18 @@ def match_color(image, config):
         raise ValueError(_("Choose the reference photo."))
     path = file.get_path()
     target = reference_statistics(file.get_uri(), os.path.getmtime(path) if path and os.path.exists(path) else 0)
-    copy, flat = visible_copy(image)
+    copy, _flat = visible_copy(image)
     try:
-        source = color_statistics(flat)
+        shrink(copy, SAMPLE, True)
+        source = color_statistics(copy.get_layers()[0])
     finally:
         copy.delete()
     strength = config.get_property("strength") / 100.0
     group = adjustment_group(image, _("Match color"))
-    for (channel, label), now, wanted in zip(CHANNELS, source, target):
-        fn = match_curve(now, wanted, strength)
-        if not is_identity(fn):
-            add_filter(group, "gimp:curves", _(label), channel=getattr(Gimp.HistogramChannel, channel),
-                       curve=make_curve(fn, 17))
+    curves = {getattr(Gimp.HistogramChannel, channel): match_curve(now, wanted, strength)
+              for channel, now, wanted in zip(CHANNELS, source, target)}
+    if not all(is_identity(fn) for fn in curves.values()):
+        add_curves(group, _("Curves"), curves, 17)
     image.set_selected_layers([group])
 
 
@@ -238,10 +242,10 @@ def selective_color(image, config):
     mask = color_range_mask(image, name)
     label = "%s: %s" % (_("Selective color"), _(name.capitalize()))
     group = adjustment_group(image, label, with_mask=False)
-    for (channel, text), ink in zip(CHANNELS, inks):
-        if ink + black:
-            add_filter(group, "gimp:curves", _(text), channel=getattr(Gimp.HistogramChannel, channel),
-                       curve=make_free_curve(lambda x, ink=ink: x - ink - black))
+    changes = {getattr(Gimp.HistogramChannel, channel): {"curve": make_free_curve(lambda x, ink=ink: x - ink - black)}
+               for channel, ink in zip(CHANNELS, inks) if ink + black}
+    if changes:
+        add_by_channel(group, "gimp:curves", _("Curves"), changes)
     group.add_mask(mask)
     restrict_to_selection(image, mask)
     image.set_selected_layers([group])

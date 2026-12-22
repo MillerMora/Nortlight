@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.1 - 2026-12-22
+
+A performance release, after measuring every tool on its own, mixed with others, and in documents with many layers.
+
+- Documents with many layers: the windows that work on one layer open about three times faster, and their previews follow the slider at once. With more than 8 layers they show the selected layer over what lies below it
+- Looks, duotone, gradient map, match color and automatic levels use one filter instead of three. GIMP draws large photos up to three times faster with them, each time that something changes
+- Large photos: match color is about seven times faster, and path blur and focus stacking take about a third less
+- Patch, move and fill, refine edge, quick selection and auto-align do less work for the same result
+- Fixed: path blur had no preview since 1.2.1
+
 ## 1.3.0 - 2026-12-22
 
 First part of phase 4: things that GIMP does not have yet.

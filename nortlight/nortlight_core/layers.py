@@ -155,7 +155,8 @@ def blend_if(image, config):
     copy = image.duplicate()
     try:
         copy.undo_disable()
-        Gimp.Selection.none(copy)
+        if not Gimp.Selection.is_empty(copy):
+            Gimp.Selection.none(copy)
         twin = same_layer(image, target, copy)
         if config.get_property("source") == "this":
             tones = Gimp.Layer.new_from_drawable(twin, copy)

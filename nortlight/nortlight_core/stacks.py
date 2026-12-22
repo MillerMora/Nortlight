@@ -82,6 +82,8 @@ def focus_stack(image, config):
     # A mask this smooth needs no more pixels, and in a large photo the finest detail is only noise.
     k = min(1.0, 3000.0 / side)
     area *= k
+    rest = max(1.0, min(4.0, area / 12.0))   # once the detail is measured, its average needs far fewer pixels
+    area /= rest
     copy = empty_copy(image)
     masks = []
     try:
@@ -94,7 +96,7 @@ def focus_stack(image, config):
             detail.set_offsets(*layer.get_offsets()[1:])
             detail.resize_to_image_size()
             stretch(detail, max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k)))
-            sharpness(detail, area)
+            sharpness(detail, area, rest)
             if best is None:
                 best = detail
                 masks.append(None)

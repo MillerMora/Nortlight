@@ -6,7 +6,7 @@ import math
 from gi.repository import Gegl, Gimp
 
 from . import engine
-from .engine import (add_filter, add_mask, adjustment_group, color, empty_copy, make_free_curve, mask_value, picked_color,
+from .engine import (add_by_channel, add_filter, add_mask, adjustment_group, color, empty_copy, make_free_curve, mask_value, picked_color,
                      save_selection, scale_of, stack, stamp_visible, stretch, visible_copy, without_selection)
 from .i18n import _
 from .looks import smooth_band
@@ -33,8 +33,18 @@ def pixels_of(item, side):
 
 # Patch and move
 
+SOURCES = {}                                 # areas already found while a dialog is open: the options do not change them
+
+
 def patch_source(copy, flat):
-    """Look for the area that best continues what surrounds the selection. Returns a shift in pixels."""
+    """The area that best continues what surrounds the selection, as a shift in pixels."""
+    key = copy.get_width(), copy.get_height(), *Gimp.Selection.bounds(copy)[2:]
+    if key not in SOURCES:
+        SOURCES[key] = search_source(copy, flat)
+    return SOURCES[key]
+
+
+def search_source(copy, flat):
     marker = Gimp.Layer.new(copy, "hole", copy.get_width(), copy.get_height(), Gimp.ImageType.RGBA_IMAGE, 100, MODES.NORMAL)
     copy.insert_layer(marker, None, 0)
     with without_selection(copy):
@@ -121,12 +131,7 @@ def shifted(copy, layer, dx, dy):
 def working_copy(image):
     if Gimp.Selection.is_empty(image):
         raise ValueError(_("Select an area first."))
-    copy = image.duplicate()
-    copy.undo_disable()
-    with without_selection(copy):
-        flat = copy.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE)
-        flat.resize_to_image_size()
-    return copy, flat
+    return visible_copy(image, True, False)
 
 
 def heal(copy, target, dx, dy, blend=1.0, origin=None):
@@ -364,22 +369,18 @@ def path_blur(image, config):
         gap = total * strength / (steps - 1)
         if gap > 1.5:                        # hide the steps between copies
             add_filter(flat, "gegl:gaussian-blur", "Smooth", bake=True, std_dev_x=gap / 2.5, std_dev_y=gap / 2.5)
-        result = None
+        # The copies share their pixels, and joining all of them at once needs no pictures in between.
+        moving = flat.copy()
+        copy.insert_layer(moving, None, 0)
+        moving.add_alpha()                   # the sides that a copy leaves empty keep what is below
         for n, (x, y) in enumerate(places, 1):
-            layer = flat.copy()
+            layer = moving.copy()
             copy.insert_layer(layer, None, 0)
-            layer.add_alpha()                # the sides it leaves empty keep what is below
             layer.set_offsets(round((x - middle[0]) * strength), round((y - middle[1]) * strength))
-            if result is None:
-                base = flat.copy()
-                copy.insert_layer(base, None, 0)
-                copy.reorder_item(layer, None, 0)
-                result = copy.merge_down(layer, Gimp.MergeType.CLIP_TO_BOTTOM_LAYER)
-                continue
             layer.set_composite_space(Gimp.LayerColorSpace.RGB_LINEAR)
             layer.set_opacity(100.0 / n)
-            result = copy.merge_down(layer, Gimp.MergeType.CLIP_TO_BOTTOM_LAYER)
-        layer = Gimp.Layer.new_from_drawable(result, image)
+        copy.remove_layer(moving)
+        layer = Gimp.Layer.new_from_drawable(copy.flatten(), image)
     finally:
         copy.delete()
     image.insert_layer(layer, None, 0)
@@ -411,9 +412,9 @@ def auto_levels(image, config):
         goal = sum(means) / 3
         gammas = [min(2.0, max(0.5, math.log(m) / math.log(goal))) if 0.02 < m < 0.98 and 0.02 < goal < 0.98 else 1.0
                   for m in means]
-    for channel, (low, high), gamma, name in zip((ch.RED, ch.GREEN, ch.BLUE), ranges, gammas, ("Red", "Green", "Blue")):
-        add_filter(group, "gimp:levels", _(name), trc=Gimp.TRCType.PERCEPTUAL, channel=channel,
-                   low_input=low / 255.0, high_input=high / 255.0, gamma=gamma)
+    add_by_channel(group, "gimp:levels", _("Levels"), {
+        channel: {"trc": Gimp.TRCType.PERCEPTUAL, "low_input": low / 255.0, "high_input": high / 255.0, "gamma": gamma}
+        for channel, (low, high), gamma in zip((ch.RED, ch.GREEN, ch.BLUE), ranges, gammas)})
     image.set_selected_layers([group])
 
 

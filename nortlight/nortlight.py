@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Nortlight for GIMP 3.2+: registers the menus and runs the tools in the nortlight_core package."""
+import gc
 import os
 import sys
 
@@ -125,6 +126,8 @@ class Nortlight(Gimp.PlugIn):
         return ui.tool_dialog(proc, config, image, key, _(TOOLS[key][1]).rstrip("."), TOOLS[key][2], ARGUMENTS[key])
 
     def run_image(self, proc, mode, image, drawables, config, key):
+        # This process ends with the tool, and some of them handle millions of numbers: look for garbage less often.
+        gc.set_threshold(200000, 50, 100)
         try:
             if mode == INTERACTIVE and (key in ("looks", "compare") or key in ARGUMENTS):
                 from nortlight_core import ui

@@ -324,6 +324,13 @@ class Edges(unittest.TestCase):
         self.assertLess(sum(wrong), 0.2 * before)
         self.assertEqual((alpha[45 * self.W + 60], alpha[0]), (255, 0))
 
+    def test_guide_follows_a_mask_that_depends_on_color(self):
+        colors = [[(i * k % 97) / 97 for i in range(400)] for k in (3, 7, 11)]
+        wanted = [0.2 + 0.5 * r + 0.1 * g + 0.1 * b for r, g, b in zip(*colors)]
+        planes = edges.Guide(colors, 20, 20, 3, 1e-9).follow(wanted)
+        for w, x, y, z, one, r, g, b in zip(wanted, *planes, *colors):
+            self.assertAlmostEqual(w, x * r + y * g + z * b + one, places=4)
+
     def test_nothing_and_everything(self):
         flat, pixels = [[0.5] * 400] * 3, bytes([128]) * 1200
         for value in (0.0, 1.0):

@@ -41,7 +41,7 @@ Run the tests, which do not need GIMP:
 python3 -m unittest discover tests
 ```
 
-Then run `./install.sh`, restart GIMP and try your change on a large photo (24 MP). Avoid nesting groups with filters: GIMP can take minutes to draw them.
+Then run `./install.sh`, restart GIMP and try your change on a large photo (24 MP) and in a document with 50 layers. Use one filter for several channels (`add_curves`): GIMP goes through the whole photo for every filter when anything changes. Avoid nesting groups with filters: GIMP can take minutes to draw them.
 
 ## Translations
 

@@ -71,6 +71,7 @@ Save your work as `.xcf` to keep everything editable.
 - Quick selection and refine edge work by color: where hair and background look alike, for example dark hair over a shadow, some background may stay.
 - After you edit the path of a vector mask, use *Update vector masks*. GIMP does not tell a plug-in that a path has changed.
 - Auto-save stops GIMP for a moment while it writes: 0.7 seconds for a 24 MP image with 4 layers. With heavy images it saves less often.
+- In a document with more than 8 layers, previews leave out what is above the selected layer.
 - Spell check is not included: the Flatpak version of GIMP has no dictionaries that a plug-in could use.
 - A look on a 24 MP photo took 7 to 18 seconds on a 2-core machine. Stacking two heavy looks took almost a minute.
 

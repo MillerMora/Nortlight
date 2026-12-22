@@ -66,6 +66,28 @@ def add_filter(layer, operation, name, opacity=1.0, bake=False, own_opacity=None
     return f
 
 
+def add_by_channel(layer, operation, name, channels):
+    """One Curves or Levels filter with other options for each channel. channels: {channel: {option: value}}.
+
+    A filter per channel gives the same picture, but GIMP goes through the whole photo for every filter, each time that
+    anything changes. The options hold one channel at a time, so they are handed over one by one.
+    """
+    f = Gimp.DrawableFilter.new(layer, operation, name)
+    config = f.get_config()
+    for channel, options in channels.items():
+        config.set_property("channel", channel)
+        for key, value in options.items():
+            config.set_property(key.replace("_", "-"), value)
+        f.update()
+    layer.append_filter(f)
+    return f
+
+
+def add_curves(layer, name, curves, points=9):
+    """One Curves filter with a function for each channel."""
+    return add_by_channel(layer, "gimp:curves", name, {c: {"curve": make_curve(fn, points)} for c, fn in curves.items()})
+
+
 def make_curve(fn, points=9):
     curve = Gimp.Curve.new()
     curve.set_curve_type(Gimp.CurveType.SMOOTH)
@@ -152,19 +174,41 @@ def empty_copy(image):
     return copy
 
 
-def visible_copy(image):
-    """A new image with one flat layer: what is seen of this one. Returns (image, layer)."""
+def visible_copy(image, selection=False, flat=True):
+    """A new image with one layer: what is seen of this one. Returns (image, layer).
+
+    selection: bring the selection too. flat: without transparency.
+    """
     copy = empty_copy(image)
-    copy.insert_layer(Gimp.Layer.new_from_visible(image, copy, "Visible"), None, 0)
-    return copy, copy.flatten()
+    layer = Gimp.Layer.new_from_visible(image, copy, "Visible")
+    copy.insert_layer(layer, None, 0)
+    if flat:
+        layer = copy.flatten()
+    if selection and not Gimp.Selection.is_empty(image):
+        area = Gegl.Rectangle.new(0, 0, image.get_width(), image.get_height())
+        form = "Y' u8" if image.get_precision() == Gimp.Precision.U8_NON_LINEAR else "Y u8"
+        channel = Gimp.Channel.new(copy, "Selection", area.width, area.height, 50, color("black"))
+        buffer = channel.get_buffer()
+        buffer.set(area, form, image.get_selection().get_buffer().get(area, 1.0, form, Gegl.AbyssPolicy.NONE))
+        buffer.flush()
+        channel.update(0, 0, area.width, area.height)
+        copy.insert_channel(channel, None, 0)
+        copy.select_item(Gimp.ChannelOps.REPLACE, channel)
+        copy.remove_channel(channel)
+        copy.set_selected_layers([layer])
+    return copy, layer
 
 
-def shrink(image, side):
-    """Scale an image down until its long side is this one. Smaller ones stay as they are."""
+def shrink(image, side, sample=False):
+    """Scale an image down until its long side is this one. Smaller ones stay as they are.
+
+    sample: keep some of the pixels as they are instead of averaging, for statistics that averages would change."""
     k = min(1.0, side / max(image.get_width(), image.get_height()))
     if k < 1.0:
         Gimp.context_push()
-        if k < 0.5:                          # averages the pixels: as good as cubic for this, and four times faster
+        if sample:
+            Gimp.context_set_interpolation(Gimp.InterpolationType.NONE)
+        elif k < 0.5:                        # averages the pixels: as good as cubic for this, and four times faster
             Gimp.context_set_interpolation(Gimp.InterpolationType.LINEAR)
         image.scale(max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k)))
         Gimp.context_pop()
@@ -305,9 +349,7 @@ def apply_look(image, recipe, name="Look", intensity=100, mask_type=None, seed=N
     curves = tone_curves(p)
     if not all(is_identity(fn) for fn in curves):
         ch = Gimp.HistogramChannel
-        for channel, fn, label in zip((ch.RED, ch.GREEN, ch.BLUE), curves,
-                                      (_("Red curve"), _("Green curve"), _("Blue curve"))):
-            add_filter(group, "gimp:curves", label, channel=channel, curve=make_curve(fn))
+        add_curves(group, _("Curves"), dict(zip((ch.RED, ch.GREEN, ch.BLUE), curves)))
     if p["glow"]:
         add_filter(group, "gegl:bloom", _("Glow"), threshold=45.0, softness=40.0,
                    radius=max(1.0, 45.0 * s), strength=p["glow"] * 0.6)

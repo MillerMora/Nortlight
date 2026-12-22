@@ -8,6 +8,7 @@ sides look alike. Then a guided filter (He et al., 2013) follows the photo: with
 pixel is depends on its color in a simple way, so single hairs appear and noise does not.
 """
 from itertools import compress
+from operator import mul
 
 from .focus import box, local_means, resample
 
@@ -16,36 +17,35 @@ def clamp(v):
     return 0.0 if v < 0.0 else 1.0 if v > 1.0 else v
 
 
-def follow(colors, values, width, height, r, faint=1e-3):
-    """The guided filter: four planes that turn a color into a value, as red, green, blue and constant."""
-    red, green, blue = colors
-    products = [(a, b) for i, a in enumerate(colors) for b in colors[i:]]
-    mean_r, mean_g, mean_b = (box(c, width, height, r) for c in colors)
-    squares = [box([x * y for x, y in zip(a, b)], width, height, r) for a, b in products]
-    mean = box(values, width, height, r)
-    mixed = [box([x * y for x, y in zip(c, values)], width, height, r) for c in colors]
-    planes = [[], [], [], []]
-    add_r, add_g, add_b, add_one = (p.append for p in planes)
-    for mr, mg, mb, rr, rg, rb, gg, gb, bb, m, vr, vg, vb in zip(mean_r, mean_g, mean_b, *squares, mean, *mixed):
-        if m < 1e-4 or m > 0.9999:           # everything around is the same: nothing to follow
-            add_r(0.0)
-            add_g(0.0)
-            add_b(0.0)
-            add_one(m)
-            continue
-        rr, rg, rb = rr - mr * mr + faint, rg - mr * mg, rb - mr * mb
-        gg, gb, bb = gg - mg * mg + faint, gb - mg * mb, bb - mb * mb + faint
-        vr, vg, vb = vr - mr * m, vg - mg * m, vb - mb * m
-        a, b, c = gg * bb - gb * gb, rb * gb - rg * bb, rg * gb - rb * gg
-        whole = 1.0 / (rr * a + rg * b + rb * c)
-        x = (a * vr + b * vg + c * vb) * whole
-        y = (b * vr + (rr * bb - rb * rb) * vg + (rb * rg - rr * gb) * vb) * whole
-        z = (c * vr + (rb * rg - rr * gb) * vg + (rr * gg - rg * rg) * vb) * whole
-        add_r(x)
-        add_g(y)
-        add_b(z)
-        add_one(m - x * mr - y * mg - z * mb)
-    return [box(p, width, height, r) for p in planes]
+class Guide:
+    """The guided filter for one photo. What only depends on its colors is worked out once."""
+
+    def __init__(self, colors, width, height, r, faint=1e-3):
+        self.colors, self.size = colors, (width, height, r)
+        self.means = [box(c, width, height, r) for c in colors]
+        squares = [box(list(map(mul, a, b)), width, height, r) for i, a in enumerate(colors) for b in colors[i:]]
+        self.inverse = []
+        for mr, mg, mb, rr, rg, rb, gg, gb, bb in zip(*self.means, *squares):
+            rr, rg, rb = rr - mr * mr + faint, rg - mr * mg, rb - mr * mb
+            gg, gb, bb = gg - mg * mg + faint, gb - mg * mb, bb - mb * mb + faint
+            a, b, c = gg * bb - gb * gb, rb * gb - rg * bb, rg * gb - rb * gg
+            k = 1.0 / (rr * a + rg * b + rb * c)
+            self.inverse.append((a * k, b * k, c * k, (rr * bb - rb * rb) * k, (rb * rg - rr * gb) * k, (rr * gg - rg * rg) * k))
+
+    def follow(self, values):
+        """Four planes that turn a color into a value: red, green, blue and constant."""
+        size = self.size
+        mean = box(values, *size)
+        mixed = [box(list(map(mul, c, values)), *size) for c in self.colors]
+        rows, none = [], (0.0, 0.0, 0.0)
+        for m, mr, mg, mb, vr, vg, vb, (a, b, c, d, e, f) in zip(mean, *self.means, *mixed, self.inverse):
+            if m < 1e-4 or m > 0.9999:       # everything around is the same: nothing to follow
+                rows.append((*none, m))
+                continue
+            vr, vg, vb = vr - mr * m, vg - mg * m, vb - mb * m
+            x, y, z = a * vr + b * vg + c * vb, b * vr + d * vg + e * vb, c * vr + e * vg + f * vb
+            rows.append((x, y, z, m - x * mr - y * mg - z * mb))
+        return [box(list(p), *size) for p in zip(*rows)]
 
 
 class Edge:
@@ -90,10 +90,11 @@ class Edge:
             trust *= clamp((1 - abs(s - 0.5) * 2) * 2.2)
             guess.append(trust * value + (1 - trust) * clamp((s - 0.5) * 3 + 0.5))
         r = max(2, round(max(width, height) / 140))
-        planes = follow(colors, guess, width, height, r)
+        guide = Guide(colors, width, height, r)
+        planes = guide.follow(guess)
         again = [v if s > 0.999 or s < 0.001 else clamp(a * x + b * y + c * z + d)
                  for v, s, a, b, c, d, x, y, z in zip(guess, side, *planes, *colors)]
-        self.planes = follow(colors, again, width, height, max(1, r - 1))
+        self.planes = guide.follow(again)
 
     def alpha(self, pixels, columns, rows):
         """How much of each pixel belongs to the subject (0-255). pixels: bytes, three per pixel."""
