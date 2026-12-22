@@ -1659,3 +1659,24 @@ msgstr "图像"
 
 msgid "on a path"
 msgstr "沿路径"
+
+msgid "Follow"
+msgstr "跟随"
+
+msgid "Arc upwards"
+msgstr "向上弧形"
+
+msgid "Arc downwards"
+msgstr "向下弧形"
+
+msgid "Circle"
+msgstr "圆形"
+
+msgid "The path I drew"
+msgstr "我绘制的路径"
+
+msgid "Click the characters you want to add."
+msgstr "请点击要添加的字符。"
+
+msgid "That text is not in any text layer."
+msgstr "没有文字图层包含该文字。"

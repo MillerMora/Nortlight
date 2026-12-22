@@ -10,9 +10,10 @@ import uuid
 from gi.repository import Gimp, Gio, GObject
 
 from .batch import EXTENSIONS
+from . import markup
 from .engine import add_filter, adjustment_group, apply_look, color, every_layer, give_id, layer_id, make_curve, selected_in_order, to_srgb
 from .i18n import _
-from .vectors import selected_text
+from .vectors import selected_text, shown_color
 
 NONINTERACTIVE = Gimp.RunMode.NONINTERACTIVE
 SAVE_APPLY_DELETE = {"apply": "Apply", "save": "Save", "delete": "Delete"}
@@ -288,8 +289,16 @@ def text_style(image, config):
     if what == "save":
         layer = layers[0]
         size, unit = layer.get_font_size()
+        font = layer.get_font()
+        text = layer.get_markup()
+        if text:                             # what the floating bar changed is what is seen
+            values = markup.main_values(text)
+            font = (Gimp.Font.get_by_name(values["font"]) if values["font"] else None) or font
+            if values["size"] and values["size"].isdigit():
+                size = int(values["size"]) / markup.PANGO_SCALE * image.get_resolution()[2] / 72.0
+                unit = Gimp.Unit.pixel()
         saved[wanted_name(config)] = {
-            "font": layer.get_font().get_name(), "size": size, "unit": unit.get_id(), "color": css(layer.get_color()),
+            "font": font.get_name(), "size": size, "unit": unit.get_id(), "color": css(shown_color(layer)),
             "letters": layer.get_letter_spacing(), "lines": layer.get_line_spacing(), "indent": layer.get_indent(),
             "justify": int(layer.get_justification())}
         TEXT_STYLES.write(saved)
@@ -305,6 +314,9 @@ def text_style(image, config):
             layer.set_font_size(style["size"], Gimp.Unit.get_by_id(style["unit"]) or Gimp.Unit.pixel())
             layer.set_color(color(style["color"]))
             layer.set_letter_spacing(style["letters"])
+            text = layer.get_markup()
+            if text:                         # or the format of the letters would hide the style
+                layer.set_markup(markup.strip(text, markup.COLOR + markup.SIZE + markup.SPACING + (markup.FONT if font else ())))
         if config.get_property("paragraph"):
             layer.set_line_spacing(style["lines"])
             layer.set_indent(style["indent"])

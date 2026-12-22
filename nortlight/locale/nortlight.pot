@@ -1659,3 +1659,24 @@ msgstr ""
 
 msgid "on a path"
 msgstr ""
+
+msgid "Follow"
+msgstr ""
+
+msgid "Arc upwards"
+msgstr ""
+
+msgid "Arc downwards"
+msgstr ""
+
+msgid "Circle"
+msgstr ""
+
+msgid "The path I drew"
+msgstr ""
+
+msgid "Click the characters you want to add."
+msgstr ""
+
+msgid "That text is not in any text layer."
+msgstr ""

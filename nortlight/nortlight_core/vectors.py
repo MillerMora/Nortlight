@@ -2,13 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Text and shapes made of outlines: warp text, text on a path, shapes, and text helpers."""
 import bisect
+import contextlib
 import math
 import re
 
 from gi.repository import Gimp
 
-from . import engine
-from .engine import every_layer, give_id, layer_id, picked_color, selected_in_order
+from . import engine, markup
+from .engine import color, every_layer, give_id, layer_id, picked_color, selected_in_order
 from .geometry import (SHAPES, WARPS, along_curve, bounds, from_flat, subdivide, to_flat, transform,
                        warp_function)
 from .i18n import _
@@ -33,13 +34,81 @@ def selected_text(image):
     raise ValueError(_("Select a text layer."))
 
 
+def change_words(layer, fn):
+    """Change the words of a text layer and keep its format."""
+    text = layer.get_markup()
+    if text:
+        layer.set_markup(markup.map_text(text, fn))
+    else:
+        layer.set_text(fn(layer.get_text() or ""))
+
+
+def replace_words(layer, text):
+    """Put another text with the format of the first letters."""
+    pending = [markup.escape(text) if layer.get_markup() else text]
+    change_words(layer, lambda t: pending.pop() if pending and t.strip() else "")
+    if pending:
+        layer.set_text(text)
+
+
+@contextlib.contextmanager
+def trial(image, layer):
+    """A hidden copy of a text layer to measure with."""
+    probe = layer.copy()
+    image.insert_layer(probe, None, 0)
+    try:
+        yield probe
+    finally:
+        image.remove_layer(probe)
+
+
+def has_fixed_box(image, layer):
+    """Whether the text wraps inside a box that was dragged, instead of growing with the words."""
+    with trial(image, layer) as probe:
+        sizes = [(layer.get_width(), layer.get_height())]
+        for text in ("i", "iiiiii\ni"):
+            probe.set_text(text)
+            sizes.append((probe.get_width(), probe.get_height()))
+    return len(set(sizes)) == 1
+
+
+def resize_text(layer, k, unit=None):
+    """Make the letters k times larger, also the ones with a size of their own."""
+    size, own = layer.get_font_size()
+    layer.set_font_size(max(0.1, size * k), unit or own)
+    text = layer.get_markup()
+    if text and markup.scale(text, k) != text:
+        layer.set_markup(markup.scale(text, k))
+
+
+def shown_color(layer):
+    """The color that is seen: the one of most letters, if they have one of their own."""
+    text = layer.get_markup()
+    own = markup.main_values(text)["color"] if text else None
+    return color(own) if own else layer.get_color()
+
+
 def text_strokes(image, layer):
     """Outline of a text layer, in image coordinates."""
     path = Gimp.Path.new_from_text_layer(image, layer)
-    strokes = [from_flat(*path.stroke_get_points(s)[1:]) for s in path.get_strokes()]
+    strokes = [from_flat(*path.stroke_get_points(s)[1:]) for s in path.get_strokes()] if path else []
     if not strokes:
         raise ValueError(_("The text layer is empty."))
     return strokes
+
+
+def line_of_text(image, layer):
+    """Outline of a text as a single line, and the height of its baseline."""
+    with trial(image, layer) as probe:
+        change_words(probe, lambda t: re.sub(r"\s*\n\s*", " ", t))
+        if has_fixed_box(image, layer):      # make the box so wide that nothing wraps
+            letters = len(markup.plain(probe.get_markup() or "") or probe.get_text() or "")
+            probe.resize(min(200000, max(layer.get_width(), layer.get_height()) * max(2, letters)), layer.get_height() * 2)
+            probe.set_justification(Gimp.TextJustification.LEFT)
+        strokes = text_strokes(image, probe)
+        # The feet of an H: they stand on the baseline, and it has no tail.
+        change_words(probe, lambda t: re.sub(r"&\w+;|\S", "H", t))
+        return strokes, bounds(text_strokes(image, probe))[3]
 
 
 def vector_layer(image, name, strokes, fill, parent=None, position=0):
@@ -65,14 +134,15 @@ def replace_text(image, source, previous, name, strokes):
         position = image.get_item_position(previous)
         parent = previous.get_parent()
         image.remove_layer(previous)
-    layer = vector_layer(image, name, strokes, source.get_color(), parent, position)
+    layer = vector_layer(image, name, strokes, shown_color(source), parent, position)
     layer.attach_parasite(Gimp.Parasite.new(SOURCE, Gimp.PARASITE_PERSISTENT, (layer_id(source) or give_id(source)).encode()))
     source.set_visible(False)
     image.set_selected_layers([layer])
 
 
 def title(source):
-    words = (source.get_text() or source.get_name()).replace("\n", " ")
+    text = source.get_markup()
+    words = ((markup.plain(text) if text else source.get_text()) or source.get_name()).replace("\n", " ")
     return words[:30]
 
 
@@ -101,6 +171,23 @@ def drawn_path(image):
     raise ValueError(_("Draw a path with the Paths tool first."))
 
 
+def ready_curve(kind, width, height, length):
+    """Points of a curve for text, centered in the image and with room for this length."""
+    cx, cy, steps = width / 2, height / 2, 240
+    if kind == "circle":                     # starts on the left, so that the top is the middle
+        r = max(length * 1.15 / (2 * math.pi), min(width, height) * 0.3)
+        return [(cx - r * math.cos(2 * math.pi * i / steps), cy - r * math.sin(2 * math.pi * i / steps)) for i in range(steps + 1)]
+    reach = max(length * 1.02, width * 0.6)
+    if kind == "wave":
+        reach *= 0.93                        # the bends make it longer
+        return [(cx + reach * (i / steps - 0.5), cy - reach * 0.07 * math.sin(2 * math.pi * i / steps)) for i in range(steps + 1)]
+    sign = -1 if kind == "arc-down" else 1
+    half = math.radians(60)
+    r = reach / (2 * half)
+    return [(cx + r * math.sin(a), cy + sign * (r * 0.6 - r * math.cos(a)))
+            for a in (half * (2 * i / steps - 1) for i in range(steps + 1))]
+
+
 def path_points(image):
     """Points along the first stroke of the path. A closed one ends where it starts."""
     path = drawn_path(image)
@@ -115,16 +202,22 @@ def path_points(image):
 
 def text_on_path(image, config):
     source, previous = selected_text(image)
-    points = path_points(image)
+    strokes, baseline = line_of_text(image, source)
+    x0, _y0, x1, _y1 = bounds(strokes)
+    kind = config.get_property("follow")
+    if kind == "path":
+        points = path_points(image)
+    else:
+        points = ready_curve(kind, image.get_width(), image.get_height(), x1 - x0)
     closed = math.dist(points[0], points[-1]) < 0.01
     distances = [0.0]
     for a, b in zip(points, points[1:]):
         distances.append(distances[-1] + math.dist(a, b))
     length = distances[-1]
-    strokes = text_strokes(image, source)
-    x0, _y0, x1, _y1 = bounds(strokes)
-    baseline = source.get_offsets()[2] + ascent(image, source) + config.get_property("distance") * engine.preview_scale
+    baseline += config.get_property("distance") * engine.preview_scale
     start = max(0.0, length - (x1 - x0)) * config.get_property("position") / 100.0
+    if closed and kind == "circle":
+        start = length * (config.get_property("position") / 100.0 - 0.25) - (x1 - x0) / 2
     curve = polyline_point(points, distances, closed)
     if config.get_property("inside"):        # run backwards, so the letters stand on the other side
         forward = curve
@@ -135,17 +228,6 @@ def text_on_path(image, config):
     fn = along_curve(curve, start)
     warped = transform([subdivide(s, 4) for s in strokes], lambda x, y: fn(x - x0, y - baseline))
     replace_text(image, source, previous, "%s (%s)" % (title(source), _("on a path")), warped)
-
-
-def ascent(image, source):
-    """Height of the baseline inside the text layer: the feet of an H, which has no tail."""
-    probe = source.copy()
-    image.insert_layer(probe, None, 0)
-    try:
-        probe.set_text("H")
-        return bounds(text_strokes(image, probe))[3] - probe.get_offsets()[2]
-    finally:
-        image.remove_layer(probe)
 
 
 def polyline_point(points, distances, closed):
@@ -248,49 +330,32 @@ OPERATIONS = {"union": "Unite", "subtract": "Subtract front", "intersect": "Inte
 
 def insert_glyphs(image, config):
     layer, _previous = selected_text(image)
-    extra = config.get_property("text") or ""
-    markup = layer.get_markup()
-    if markup:
-        end = markup.rfind("</markup>")
-        extra = extra.replace("&", "&amp;").replace("<", "&lt;")
-        layer.set_markup(markup[:end] + extra + markup[end:] if end >= 0 else markup + extra)
+    extra, text = config.get_property("text") or "", layer.get_markup()
+    if not extra:
+        raise ValueError(_("Click the characters you want to add."))
+    if text:
+        layer.set_markup(markup.append(text, extra))
     else:
         layer.set_text((layer.get_text() or "") + extra)
-
-
-def swap_words(text, find, new, match_case):
-    """Replace in plain text or in Pango markup, leaving the tags alone. Returns (text, count)."""
-    flags = 0 if match_case else re.IGNORECASE
-    total = 0
-    pieces = re.split(r"(<[^>]*>)", text) if text.lstrip().startswith("<") else [text]
-    for i, piece in enumerate(pieces):
-        if not piece.startswith("<"):
-            pieces[i], count = re.subn(re.escape(find), lambda _m: new, piece, flags=flags)
-            total += count
-    return "".join(pieces), total
 
 
 def find_and_replace(image, config):
     find, new = config.get_property("find") or "", config.get_property("replace") or ""
     if not find:
         raise ValueError(_("Type the text to find."))
-
-    def escape(text):
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    total = 0
+    flags, total = 0 if config.get_property("match-case") else re.IGNORECASE, 0
     for layer in every_layer(image.get_layers()):
         if not layer.is_text_layer():
             continue
-        markup = layer.get_markup()
-        if markup:
-            text, count = swap_words(markup, escape(find), escape(new), config.get_property("match-case"))
-            if count:
-                layer.set_markup(text)
-        else:
-            text, count = swap_words(layer.get_text() or "", find, new, config.get_property("match-case"))
-            if count:
-                layer.set_text(text)
+        text = layer.get_markup()
+        wanted, other = (markup.escape(find), markup.escape(new)) if text else (find, new)
+        words = "".join(markup.TAG.split(text)[::2]) if text else layer.get_text() or ""
+        count = len(re.findall(re.escape(wanted), words, flags))
+        if count:
+            change_words(layer, lambda t: re.sub(re.escape(wanted), lambda _m: other, t, flags=flags))
         total += count
+    if not total:
+        raise ValueError(_("That text is not in any text layer."))
     Gimp.message(_("Replaced: %d") % total)
 
 
@@ -298,28 +363,65 @@ def placeholder_text(image, config):
     layer, _previous = selected_text(image)
     words = ((config.get_property("text") or "").strip() or LOREM).split()
     count = int(config.get_property("words"))
-    layer.set_text(" ".join((words * (count // len(words) + 1))[:count]))
+    fixed = has_fixed_box(image, layer)
+    replace_words(layer, " ".join((words * (count // len(words) + 1))[:count]))
+    x, y = layer.get_offsets()[1:]
+    margin = image.get_width() // 20
+    if fixed or x + layer.get_width() <= image.get_width():
+        return
+    # Without a box it would be one endless line: give it one, up to the edge of the image.
+    x = min(max(x, margin), image.get_width() // 2)
+    width = image.get_width() - x - margin
+    layer.resize(width, needed_height(image, layer, width))
+    layer.set_offsets(x, y)
+
+
+def needed_height(image, layer, width):
+    """Height that a text takes when it wraps at a width."""
+    with trial(image, layer) as probe:
+        tall = max(layer.get_height(), 1) * (2 + layer.get_width() * 2 // width) + image.get_height()
+        probe.resize(width, tall)
+        size, unit = probe.get_font_size()
+        return min(tall, math.ceil(bounds(text_strokes(image, probe))[3] - probe.get_offsets()[2] + size * 0.3))
 
 
 def fit_text(image, config):
-    """Largest font size with which the text fits in the selection, or in the image."""
+    """Largest letters with which the text fits in the selection, or in the image."""
     layer, _previous = selected_text(image)
     if Gimp.Selection.is_empty(image):
         x0, y0, x1, y1 = 0, 0, image.get_width(), image.get_height()
     else:
         x0, y0, x1, y1 = Gimp.Selection.bounds(image)[2:]
     k = 1 - config.get_property("margin") / 50.0
-    width, height = max(1, (x1 - x0) * k), max(1, (y1 - y0) * k)
-    pixel = Gimp.Unit.pixel()
-    low, high = 1.0, 2.0 * height
-    for _step in range(14):
-        size = (low + high) / 2
-        layer.set_font_size(size, pixel)
-        if layer.get_width() <= width and layer.get_height() <= height:
-            low = size
-        else:
-            high = size
-    layer.set_font_size(low, pixel)
+    width, height = max(1, round((x1 - x0) * k)), max(1, round((y1 - y0) * k))
+    fixed = has_fixed_box(image, layer)
+    with trial(image, layer) as probe, trial(image, layer) as word:
+        if fixed:                            # a tall box shows how much the wrapped lines really take
+            probe.resize(width, height * 3)
+            longest = max((markup.plain(layer.get_markup() or "") or layer.get_text() or "").split(), key=len, default="")
+            replace_words(word, longest)
+            word.resize(width * 4, height * 3)
+
+        def fits(scale, done):
+            for part in (probe, word) if fixed else (probe,):
+                resize_text(part, scale / done)
+            if not fixed:
+                return probe.get_width() <= width and probe.get_height() <= height
+            left, _top, right, _bottom = bounds(text_strokes(image, word))
+            return right - left <= width and bounds(text_strokes(image, probe))[3] - probe.get_offsets()[2] <= height
+        low, high, done = 0.0, 1.0, 1.0
+        while high < 4096:                   # find a size that is too large, then close in on the limit
+            good, done = fits(high, done), high
+            if not good:
+                break
+            low, high = high, high * 2
+        for _step in range(9):
+            middle = (low + high) / 2
+            good, done = fits(middle, done), middle
+            low, high = (middle, high) if good else (low, middle)
+    resize_text(layer, max(low, 0.01))
+    if fixed:
+        layer.resize(width, height)
     layer.set_offsets(round((x0 + x1 - layer.get_width()) / 2), round((y0 + y1 - layer.get_height()) / 2))
 
 
@@ -341,7 +443,9 @@ VECTOR_TOOLS = {
 VECTOR_ARGUMENTS = {
     "warp-text": [("choice", "style", "Style", {k: k.capitalize() for k in WARPS}, "arc"),
                   ("scale", "bend", "Bend", -100, 100, 40), ("scale", "height", "Taller or flatter", -80, 200, 0)],
-    "text-on-path": [("scale", "position", "Position on the path (%)", 0, 100, 50),
+    "text-on-path": [("choice", "follow", "Follow", {"arc-up": "Arc upwards", "arc-down": "Arc downwards", "circle": "Circle",
+                                                     "wave": "Wave", "path": "The path I drew"}, "arc-up"),
+                     ("scale", "position", "Position on the path (%)", 0, 100, 50),
                      ("scale", "distance", "Distance to the path (px)", -200, 200, 0), ("switch", "inside", "Other side", False)],
     "fit-text": [("scale", "margin", "Margin (%)", 0, 40, 5)],
     "find-text": [("text", "find", "Find"), ("text", "replace", "Replace with"), ("switch", "match-case", "Match case", False)],

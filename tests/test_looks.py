@@ -11,7 +11,7 @@ import unittest
 
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
-from nortlight_core import geometry, looks, lut, matching  # noqa: E402
+from nortlight_core import focus, geometry, looks, lut, markup, matching  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -211,6 +211,44 @@ class Matching(unittest.TestCase):
         dx, dy = matching.best_source(pixels, width, height, hole)
         self.assertEqual(dx % 6, 0)
         self.assertTrue(abs(dx) >= 4 or abs(dy) >= 4)
+
+
+class Markup(unittest.TestCase):
+    TEXT = '<markup><span foreground="#ff0000" size="1024">Hola <b>a &amp; b</b></span></markup>'
+
+    def test_words_and_format(self):
+        self.assertEqual(markup.plain(self.TEXT), "Hola a & b")
+        self.assertEqual(markup.main_values(self.TEXT), {"color": "#ff0000", "size": "1024", "font": None})
+        self.assertIn('size="2048"', markup.scale(self.TEXT, 2))
+        self.assertEqual(markup.map_text("<b>span</b>", str.upper), "<b>SPAN</b>")
+
+    def test_strip_leaves_valid_markup(self):
+        self.assertEqual(markup.strip(self.TEXT, markup.COLOR + markup.SIZE), "<markup>Hola <b>a &amp; b</b></markup>")
+        self.assertIn("size", markup.strip(self.TEXT, markup.COLOR))
+
+    def test_append_keeps_the_format(self):
+        self.assertTrue(markup.append(self.TEXT, "<").endswith("b&lt;</b></span></markup>"))
+
+
+class Focus(unittest.TestCase):
+    def test_noise_is_not_focus(self):
+        import random
+        random.seed(1)
+        w, h = 90, 60
+        inside = [20 <= i % w < 60 and 15 <= i // w < 45 for i in range(w * h)]
+        # Fine detail: noise everywhere, texture inside. Coarse detail: also strong in the blurred background.
+        fine = [0.2 + random.uniform(-0.1, 0.1) + (0.3 if x else 0) for x in inside]
+        coarse = [0.1 + random.uniform(-0.05, 0.05) + (0.3 if x else 0.25 if i % w > 70 else 0) for i, x in enumerate(inside)]
+        found = focus.focus_map(fine, coarse, w, h)
+        both = sum(a and b for a, b in zip(found, inside))
+        self.assertGreater(both / sum(a or b for a, b in zip(found, inside)), 0.8)
+
+    def test_holes_and_specks(self):
+        w, h = 40, 40
+        cells = [10 <= i % w < 30 and 10 <= i // w < 30 for i in range(w * h)]
+        broken = list(cells)
+        broken[20 * w + 20], broken[2 * w + 2] = False, True
+        self.assertEqual(focus.clean(broken, w, h, 5), cells)
 
 
 class Bands(unittest.TestCase):

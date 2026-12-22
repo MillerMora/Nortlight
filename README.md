@@ -61,6 +61,8 @@ Save your work as `.xcf` to keep everything editable.
 - Dehaze, color lookup, Blend If, selective color and black and white by color read the photo when you apply them. If you change the layers below, apply them again.
 - Selective color is close to Photoshop's but not identical: GIMP blends partly affected colors in linear light.
 - Warped text and text on a path are vector layers. The original text stays hidden below: edit it, and use the tool again to update the result.
+- Warped text takes one color: the one of most of its letters.
+- Focus area looks for detail. Smooth parts of the subject that reach the edge of the photo can be left out; add them with any selection tool.
 - Actions record Nortlight's own tools and the filters of a layer. GIMP does not let a plug-in record its menus or brushes.
 - Joined shapes are traced again, so their curves are very close to the originals but not identical.
 - Patch and *Move and fill* copy one other area of the photo. They work best on textures such as skin, sky, grass or wood.

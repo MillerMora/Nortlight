@@ -11,7 +11,7 @@ from .batch import process_folder
 from .engine import all_looks, apply_look, color, every_layer, user_looks, user_looks_path
 from .i18n import _
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
-from .vectors import selected_text
+from .vectors import has_fixed_box, resize_text, selected_text
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
 
@@ -33,10 +33,13 @@ def small_copy(image, side, flat=True, keep_selection=False):
                 if isinstance(layer, Gimp.Rasterizable) and layer.is_rasterized() and not original.is_rasterized():
                     layer.restore()
                 if layer.is_text_layer() and not layer.is_rasterized():
-                    size, unit = original.get_font_size()
-                    layer.set_font_size(size * k, unit)
+                    fixed = has_fixed_box(copy, layer)
+                    resize_text(layer, k)
                     layer.set_letter_spacing(original.get_letter_spacing() * k)
                     layer.set_line_spacing(original.get_line_spacing() * k)
+                    layer.set_indent(original.get_indent() * k)
+                    if fixed:
+                        layer.resize(max(1, round(original.get_width() * k)), max(1, round(original.get_height() * k)))
                     layer.set_offsets(*(round(v * k) for v in original.get_offsets()[1:]))
     return copy
 
@@ -444,6 +447,14 @@ class SelectionPreview(ToolPreview):
             shade.edit_clear()
 
 
+class FocusPreview(SelectionPreview):
+    """Focus cannot be judged in a tiny copy, where everything looks sharp: it works on a larger one."""
+    def __init__(self, image, run, config):
+        super().__init__(image, run, config)
+        self.draft.delete()
+        self.draft, self.image = self.image, small_copy(image, 1000)
+
+
 class DetailPreview(ToolPreview):
     """For sharpening: the center of the photo, or of the selection, at 100 %."""
     def copy(self, image, side):
@@ -654,7 +665,7 @@ class GlyphPicker:
         self.combo.connect("changed", self.fill)
         self.widget.pack_start(self.combo, False, False, 0)
         self.model = Gtk.ListStore(str, str)
-        view = Gtk.IconView(model=self.model, item_width=30, margin=2, item_padding=3, activate_on_single_click=True, tooltip_column=1)
+        view = Gtk.IconView(model=self.model, item_width=30, margin=2, item_padding=3, tooltip_column=1)
         cell = Gtk.CellRendererText(xalign=0.5, size_points=17)
         try:
             font = selected_text(image)[0].get_font().get_pango_font_description()
@@ -663,7 +674,8 @@ class GlyphPicker:
             pass
         view.pack_start(cell, True)
         view.add_attribute(cell, "text", 0)
-        view.connect("item-activated", self.on_click)
+        view.connect("item-activated", lambda _view, path: self.add(path))       # Enter key
+        view.connect("button-release-event", self.on_click)
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         scroll.set_size_request(520, 300)
         scroll.add(view)
@@ -679,7 +691,20 @@ class GlyphPicker:
                 if name and unicodedata.category(chr(code))[0] not in "CZ":
                     self.model.append([chr(code), "U+%04X %s" % (code, name.capitalize().replace("&", "&amp;"))])
 
-    def on_click(self, _view, path):
+    def on_click(self, view, event):
+        shown = view.get_visible_range()
+        if event.button != 1 or not shown:
+            return False
+
+        def distance(row):                   # the nearest one: GTK only counts clicks right on the ink
+            area = view.get_cell_rect(Gtk.TreePath.new_from_indices([row]), None)[1]
+            return max(abs(event.x - area.x - area.width / 2), abs(event.y - area.y - area.height / 2))
+        row = min(range(shown[0].get_indices()[0], shown[1].get_indices()[0] + 1), key=distance)
+        if distance(row) <= 26:
+            self.add(Gtk.TreePath.new_from_indices([row]))
+        return False
+
+    def add(self, path):
         self.config.set_property("text", (self.config.get_property("text") or "") + self.model[path][0])
 
     def close(self):
@@ -690,11 +715,26 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "apply-image": LayeredPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
             "fit-text": AreaPreview, "shape": AreaPreview, "frame": AreaPreview, "patch": AreaPreview, "content-move": AreaPreview,
-            "color-range": SelectionPreview, "focus-area": SelectionPreview, "calculations": SelectionPreview,
+            "color-range": SelectionPreview, "focus-area": FocusPreview, "calculations": SelectionPreview,
             "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # These write files, or change something that a picture of the photo does not show.
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "sponge", "thin-selection"}
+
+
+def ready_to_type(widget):
+    """Put the cursor in the first text field, and let Enter accept the dialog."""
+    fields, pending = [], [widget]
+    while pending:
+        item = pending.pop(0)
+        if isinstance(item, Gtk.Entry) and not isinstance(item, Gtk.SpinButton):
+            fields.append(item)
+        elif isinstance(item, Gtk.Container):
+            pending = item.get_children() + pending
+    for field in fields:
+        field.set_activates_default(True)
+    if fields:
+        fields[0].grab_focus()
 
 
 def name_row(label, names, config, name):
@@ -802,6 +842,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
             row.set_border_width(12)
             area.pack_start(row, False, False, 0)
             row.show_all()
+    ready_to_type(area)
     if key in NO_PREVIEW:
         accepted = dialog.run()
         dialog.destroy()

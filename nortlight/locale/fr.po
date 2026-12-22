@@ -1659,3 +1659,24 @@ msgstr "image"
 
 msgid "on a path"
 msgstr "sur un chemin"
+
+msgid "Follow"
+msgstr "Suivre"
+
+msgid "Arc upwards"
+msgstr "Arc vers le haut"
+
+msgid "Arc downwards"
+msgstr "Arc vers le bas"
+
+msgid "Circle"
+msgstr "Cercle"
+
+msgid "The path I drew"
+msgstr "Le chemin que j'ai tracé"
+
+msgid "Click the characters you want to add."
+msgstr "Cliquez sur les caractères à ajouter."
+
+msgid "That text is not in any text layer."
+msgstr "Ce texte n'est dans aucun calque de texte."

@@ -1659,3 +1659,24 @@ msgstr "Bild"
 
 msgid "on a path"
 msgstr "auf Pfad"
+
+msgid "Follow"
+msgstr "Folgen"
+
+msgid "Arc upwards"
+msgstr "Bogen nach oben"
+
+msgid "Arc downwards"
+msgstr "Bogen nach unten"
+
+msgid "Circle"
+msgstr "Kreis"
+
+msgid "The path I drew"
+msgstr "Mein gezeichneter Pfad"
+
+msgid "Click the characters you want to add."
+msgstr "Klicken Sie auf die gewünschten Zeichen."
+
+msgid "That text is not in any text layer."
+msgstr "Dieser Text kommt in keiner Textebene vor."

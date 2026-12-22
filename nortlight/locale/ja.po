@@ -1659,3 +1659,24 @@ msgstr "画像"
 
 msgid "on a path"
 msgstr "パス上"
+
+msgid "Follow"
+msgstr "沿わせる形"
+
+msgid "Arc upwards"
+msgstr "上向きの円弧"
+
+msgid "Arc downwards"
+msgstr "下向きの円弧"
+
+msgid "Circle"
+msgstr "円"
+
+msgid "The path I drew"
+msgstr "自分で描いたパス"
+
+msgid "Click the characters you want to add."
+msgstr "追加したい文字をクリックしてください。"
+
+msgid "That text is not in any text layer."
+msgstr "そのテキストはどのテキストレイヤーにもありません。"

@@ -1659,3 +1659,24 @@ msgstr "изображение"
 
 msgid "on a path"
 msgstr "по контуру"
+
+msgid "Follow"
+msgstr "Следовать"
+
+msgid "Arc upwards"
+msgstr "Дуга вверх"
+
+msgid "Arc downwards"
+msgstr "Дуга вниз"
+
+msgid "Circle"
+msgstr "Круг"
+
+msgid "The path I drew"
+msgstr "Нарисованный мной контур"
+
+msgid "Click the characters you want to add."
+msgstr "Щёлкните символы, которые нужно добавить."
+
+msgid "That text is not in any text layer."
+msgstr "Этого текста нет ни в одном текстовом слое."
