@@ -2076,3 +2076,243 @@ msgstr "Nortlight ha bisogno di un'immagine RGB. Usa Immagine > Modalità > RGB.
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr "Questa maschera è di un solo colore, quindi non ha ancora bordi da cambiare. Prima dipingici sopra: il nero nasconde e il bianco mostra."
+
+msgid "A new frame with the layers as they are now"
+msgstr "Un nuovo fotogramma con i livelli come sono ora"
+
+msgid "Add frame"
+msgstr "Aggiungi fotogramma"
+
+msgid "Add in-between frames"
+msgstr "Aggiungi intermedi"
+
+msgid "After painting or changing the contents of a layer"
+msgstr "Dopo aver dipinto o cambiato il contenuto di un livello"
+
+msgid "Animation"
+msgstr "Animazione"
+
+msgid "Another canvas in the same image, next to the others"
+msgstr "Un'altra tela nella stessa immagine, accanto alle altre"
+
+msgid "Arrange artboards..."
+msgstr "Disponi tavole da disegno..."
+
+msgid "Artboard %d"
+msgstr "Tavola da disegno %d"
+
+msgid "Artboard size..."
+msgstr "Dimensioni della tavola da disegno..."
+
+msgid "Artboard"
+msgstr "Tavola da disegno"
+
+msgid "Artboards exported: %d"
+msgstr "Tavole da disegno esportate: %d"
+
+msgid "Artboards in each row (0: all)"
+msgstr "Tavole per riga (0: tutte)"
+
+msgid "Artboards"
+msgstr "Tavole da disegno"
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr "Cambia le dimensioni della tavola selezionata. Il contenuto resta uguale"
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr "Scegli un fotogramma per vederlo nell'immagine. Mostra, nascondi, sposta o sfuma i livelli in GIMP, poi aggiornalo o aggiungine un altro."
+
+msgid "Duplicate"
+msgstr "Duplica"
+
+msgid "Duration (ms)"
+msgstr "Durata (ms)"
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr "Ogni livello diventa un fotogramma. Quelli selezionati si vedono in tutti"
+
+msgid "Editable text from PSD..."
+msgstr "Testo modificabile da PSD..."
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr "Testi modificabili: %d. Le immagini originali restano sotto, nascoste."
+
+msgid "Export artboards..."
+msgstr "Esporta tavole da disegno..."
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr "Caratteri che non hai, e quale si usa al loro posto:"
+
+msgid "Frames: %d · %s s"
+msgstr "Fotogrammi: %d · %s s"
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr "Dal fotogramma scelto al successivo: posizione e opacità cambiano poco a poco"
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr "GIF, WebP o una serie di file PNG"
+
+msgid "Long side (px)"
+msgstr "Lato lungo (px)"
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr "Crea un'animazione con i livelli e salvala come GIF, WebP o serie di PNG"
+
+msgid "Move back"
+msgstr "Sposta indietro"
+
+msgid "Move forward"
+msgstr "Sposta avanti"
+
+msgid "Move the other artboards to make room"
+msgstr "Sposta le altre tavole per fare spazio"
+
+msgid "New artboard..."
+msgstr "Nuova tavola da disegno..."
+
+msgid "No layer of this image matches the texts of the file."
+msgstr "Nessun livello di questa immagine corrisponde ai testi del file."
+
+msgid "One frame per layer"
+msgstr "Un fotogramma per livello"
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr "Apri prima un file .psd, o scegli quello da cui viene questa immagine."
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG files, one per frame"
+msgstr "File PNG, uno per fotogramma"
+
+msgid "Paper color"
+msgstr "Colore della carta"
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr "File di Photoshop (solo se questa immagine non è più il .psd)"
+
+msgid "Play or pause"
+msgstr "Riproduci o metti in pausa"
+
+msgid "Put loose layers into the artboard they are on"
+msgstr "Metti i livelli sciolti nella tavola su cui si trovano"
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr "Mette le tavole in righe, anche dopo averle duplicate"
+
+msgid "Reload pictures"
+msgstr "Ricarica immagini"
+
+msgid "Repeat forever"
+msgstr "Ripeti sempre"
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr "Testi ruotati o deformati, lasciati nascosti perché GIMP li scrive dritti: %d"
+
+msgid "Save animation"
+msgstr "Salva animazione"
+
+msgid "Save animation..."
+msgstr "Salva animazione..."
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr "Salva ogni tavola come file, o tutte in un PDF"
+
+msgid "Saving..."
+msgstr "Salvataggio..."
+
+msgid "Select an artboard, or a layer inside it."
+msgstr "Seleziona una tavola, o un livello al suo interno."
+
+msgid "Select one or more layers."
+msgstr "Seleziona uno o più livelli."
+
+msgid "Selected layers in every frame"
+msgstr "Livelli selezionati in tutti"
+
+msgid "Size"
+msgstr "Dimensioni"
+
+msgid "Soft start and end"
+msgstr "Inizio e fine morbidi"
+
+msgid "Space between them (px)"
+msgstr "Spazio tra loro (px)"
+
+msgid "Texts in the file: %d"
+msgstr "Testi nel file: %d"
+
+msgid "Texts without a layer in this image: %d"
+msgstr "Testi senza livello in questa immagine: %d"
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr "Il fotogramma scelto prende i livelli come sono ora"
+
+msgid "The image has been closed."
+msgstr "L'immagine è stata chiusa."
+
+msgid "There are no frames yet."
+msgstr "Non ci sono ancora fotogrammi."
+
+msgid "They look the same in all the frames as they do now"
+msgstr "In tutti i fotogrammi avranno l'aspetto di ora"
+
+msgid "This Photoshop file could not be read."
+msgstr "Non è stato possibile leggere questo file di Photoshop."
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr "Questo file non ha testi modificabili. Altri programmi spesso li salvano come pixel."
+
+msgid "This image has no artboards yet."
+msgstr "Questa immagine non ha ancora tavole da disegno."
+
+msgid "This replaces the frames that you have now."
+msgstr "Questo sostituisce i fotogrammi attuali."
+
+msgid "Timeline"
+msgstr "Timeline"
+
+msgid "Timeline..."
+msgstr "Timeline..."
+
+msgid "Turn what is already here into the first artboard"
+msgstr "Trasforma ciò che c'è già nella prima tavola"
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr "Trasforma i testi di un file di Photoshop in livelli di testo"
+
+msgid "Two frames are needed."
+msgstr "Servono due fotogrammi."
+
+msgid "Update frame"
+msgstr "Aggiorna fotogramma"
+
+msgid "Other size"
+msgstr "Altre dimensioni"
+
+msgid "Square post, 1080 × 1080"
+msgstr "Post quadrato, 1080 × 1080"
+
+msgid "Portrait post, 1080 × 1350"
+msgstr "Post verticale, 1080 × 1350"
+
+msgid "Story or reel, 1080 × 1920"
+msgstr "Storia o reel, 1080 × 1920"
+
+msgid "Full HD, 1920 × 1080"
+msgstr "Full HD, 1920 × 1080"
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr "Miniatura di video, 1280 × 720"
+
+msgid "Profile header, 1500 × 500"
+msgstr "Intestazione del profilo, 1500 × 500"
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr "A4 a 300 ppi, 2480 × 3508"
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr "Lettera a 300 ppi, 2550 × 3300"
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr "Questi testi sono già modificabili. Per rifarne uno, elimina prima il suo livello di testo."

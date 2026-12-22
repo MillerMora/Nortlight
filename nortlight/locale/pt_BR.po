@@ -2076,3 +2076,243 @@ msgstr "O Nortlight precisa de uma imagem RGB. Use Imagem > Modo > RGB."
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr "Esta máscara é de uma só cor, então ainda não tem bordas para mudar. Pinte nela antes: o preto oculta e o branco mostra."
+
+msgid "A new frame with the layers as they are now"
+msgstr "Um novo quadro com as camadas como estão agora"
+
+msgid "Add frame"
+msgstr "Adicionar quadro"
+
+msgid "Add in-between frames"
+msgstr "Adicionar intermediários"
+
+msgid "After painting or changing the contents of a layer"
+msgstr "Depois de pintar ou alterar o conteúdo de uma camada"
+
+msgid "Animation"
+msgstr "Animação"
+
+msgid "Another canvas in the same image, next to the others"
+msgstr "Outra tela na mesma imagem, ao lado das outras"
+
+msgid "Arrange artboards..."
+msgstr "Organizar pranchetas..."
+
+msgid "Artboard %d"
+msgstr "Prancheta %d"
+
+msgid "Artboard size..."
+msgstr "Tamanho da prancheta..."
+
+msgid "Artboard"
+msgstr "Prancheta"
+
+msgid "Artboards exported: %d"
+msgstr "Pranchetas exportadas: %d"
+
+msgid "Artboards in each row (0: all)"
+msgstr "Pranchetas por linha (0: todas)"
+
+msgid "Artboards"
+msgstr "Pranchetas"
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr "Altera o tamanho da prancheta selecionada. O conteúdo não muda"
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr "Escolha um quadro para vê-lo na imagem. Mostre, oculte, mova ou esmaeça camadas no GIMP e depois atualize-o ou adicione outro."
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Duration (ms)"
+msgstr "Duração (ms)"
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr "Cada camada vira um quadro. As selecionadas aparecem em todos"
+
+msgid "Editable text from PSD..."
+msgstr "Texto editável de PSD..."
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr "Textos editáveis: %d. A imagem original fica embaixo, oculta."
+
+msgid "Export artboards..."
+msgstr "Exportar pranchetas..."
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr "Fontes que você não tem, e qual é usada no lugar:"
+
+msgid "Frames: %d · %s s"
+msgstr "Quadros: %d · %s s"
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr "Do quadro escolhido ao seguinte: posição e opacidade mudam aos poucos"
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr "GIF, WebP ou uma série de arquivos PNG"
+
+msgid "Long side (px)"
+msgstr "Lado maior (px)"
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr "Faça uma animação com as camadas e salve como GIF, WebP ou uma série de PNG"
+
+msgid "Move back"
+msgstr "Mover para trás"
+
+msgid "Move forward"
+msgstr "Mover para frente"
+
+msgid "Move the other artboards to make room"
+msgstr "Mover as outras pranchetas para abrir espaço"
+
+msgid "New artboard..."
+msgstr "Nova prancheta..."
+
+msgid "No layer of this image matches the texts of the file."
+msgstr "Nenhuma camada desta imagem corresponde aos textos do arquivo."
+
+msgid "One frame per layer"
+msgstr "Um quadro por camada"
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr "Abra antes um arquivo .psd, ou escolha aquele de onde vem esta imagem."
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG files, one per frame"
+msgstr "Arquivos PNG, um por quadro"
+
+msgid "Paper color"
+msgstr "Cor do papel"
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr "Arquivo do Photoshop (só se esta imagem já não for o .psd)"
+
+msgid "Play or pause"
+msgstr "Reproduzir ou pausar"
+
+msgid "Put loose layers into the artboard they are on"
+msgstr "Colocar camadas soltas na prancheta em que estão"
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr "Coloca as pranchetas em linhas, também depois de duplicá-las"
+
+msgid "Reload pictures"
+msgstr "Recarregar imagens"
+
+msgid "Repeat forever"
+msgstr "Repetir sempre"
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr "Textos girados ou distorcidos, deixados ocultos porque o GIMP os escreve retos: %d"
+
+msgid "Save animation"
+msgstr "Salvar animação"
+
+msgid "Save animation..."
+msgstr "Salvar animação..."
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr "Salva cada prancheta como um arquivo, ou todas em um PDF"
+
+msgid "Saving..."
+msgstr "Salvando..."
+
+msgid "Select an artboard, or a layer inside it."
+msgstr "Selecione uma prancheta, ou uma camada dentro dela."
+
+msgid "Select one or more layers."
+msgstr "Selecione uma ou mais camadas."
+
+msgid "Selected layers in every frame"
+msgstr "Camadas selecionadas em todos"
+
+msgid "Size"
+msgstr "Tamanho"
+
+msgid "Soft start and end"
+msgstr "Início e fim suaves"
+
+msgid "Space between them (px)"
+msgstr "Espaço entre elas (px)"
+
+msgid "Texts in the file: %d"
+msgstr "Textos no arquivo: %d"
+
+msgid "Texts without a layer in this image: %d"
+msgstr "Textos sem camada nesta imagem: %d"
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr "O quadro escolhido assume as camadas como estão agora"
+
+msgid "The image has been closed."
+msgstr "A imagem foi fechada."
+
+msgid "There are no frames yet."
+msgstr "Ainda não há quadros."
+
+msgid "They look the same in all the frames as they do now"
+msgstr "Ficam em todos os quadros como estão agora"
+
+msgid "This Photoshop file could not be read."
+msgstr "Não foi possível ler este arquivo do Photoshop."
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr "Este arquivo não tem textos editáveis. Outros programas costumam salvá-los como pixels."
+
+msgid "This image has no artboards yet."
+msgstr "Esta imagem ainda não tem pranchetas."
+
+msgid "This replaces the frames that you have now."
+msgstr "Isto substitui os quadros que você tem agora."
+
+msgid "Timeline"
+msgstr "Linha do tempo"
+
+msgid "Timeline..."
+msgstr "Linha do tempo..."
+
+msgid "Turn what is already here into the first artboard"
+msgstr "Transformar o que já existe na primeira prancheta"
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr "Transforma os textos de um arquivo do Photoshop em camadas de texto"
+
+msgid "Two frames are needed."
+msgstr "São necessários dois quadros."
+
+msgid "Update frame"
+msgstr "Atualizar quadro"
+
+msgid "Other size"
+msgstr "Outro tamanho"
+
+msgid "Square post, 1080 × 1080"
+msgstr "Publicação quadrada, 1080 × 1080"
+
+msgid "Portrait post, 1080 × 1350"
+msgstr "Publicação vertical, 1080 × 1350"
+
+msgid "Story or reel, 1080 × 1920"
+msgstr "Story ou reel, 1080 × 1920"
+
+msgid "Full HD, 1920 × 1080"
+msgstr "Full HD, 1920 × 1080"
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr "Miniatura de vídeo, 1280 × 720"
+
+msgid "Profile header, 1500 × 500"
+msgstr "Capa de perfil, 1500 × 500"
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr "A4 a 300 ppi, 2480 × 3508"
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr "Carta a 300 ppi, 2550 × 3300"
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr "Estes textos já são editáveis. Para refazer um, exclua antes a camada de texto dele."

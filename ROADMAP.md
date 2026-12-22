@@ -62,9 +62,10 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 - [x] Vector masks
 - [x] Auto-save
 - [x] OpenType features
-- [ ] Editable text and adjustment layers from PSD files *(study)*
-- [ ] Artboards
-- [ ] Animation timeline
+- [x] Editable text from PSD files
+- [ ] Adjustment layers from PSD files *(study)*
+- [x] Artboards
+- [x] Animation timeline
 - [x] Filters on layer masks (mask properties: soften, grow, contrast, density, invert)
 - [x] CMYK separations, and files for print
 - [x] Puppet warp

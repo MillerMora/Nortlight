@@ -2076,3 +2076,243 @@ msgstr "Nortlight a besoin d'une image RVB. Utilisez Image > Mode > RVB."
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr "Ce masque est d'une seule couleur : il n'a pas encore de bords à modifier. Peignez d'abord dessus : le noir masque et le blanc montre."
+
+msgid "A new frame with the layers as they are now"
+msgstr "Une nouvelle image avec les calques tels qu'ils sont"
+
+msgid "Add frame"
+msgstr "Ajouter une image"
+
+msgid "Add in-between frames"
+msgstr "Ajouter des images intermédiaires"
+
+msgid "After painting or changing the contents of a layer"
+msgstr "Après avoir peint ou modifié le contenu d'un calque"
+
+msgid "Animation"
+msgstr "Animation"
+
+msgid "Another canvas in the same image, next to the others"
+msgstr "Un autre canevas dans la même image, à côté des autres"
+
+msgid "Arrange artboards..."
+msgstr "Disposer les plans de travail..."
+
+msgid "Artboard %d"
+msgstr "Plan de travail %d"
+
+msgid "Artboard size..."
+msgstr "Taille du plan de travail..."
+
+msgid "Artboard"
+msgstr "Plan de travail"
+
+msgid "Artboards exported: %d"
+msgstr "Plans de travail exportés : %d"
+
+msgid "Artboards in each row (0: all)"
+msgstr "Plans de travail par rangée (0 : tous)"
+
+msgid "Artboards"
+msgstr "Plans de travail"
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr "Change la taille du plan de travail sélectionné. Son contenu ne change pas"
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr "Choisissez une image pour la voir. Affichez, masquez, déplacez ou estompez des calques dans GIMP, puis mettez-la à jour ou ajoutez-en une."
+
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+msgid "Duration (ms)"
+msgstr "Durée (ms)"
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr "Chaque calque devient une image. Ceux qui sont sélectionnés s'affichent partout"
+
+msgid "Editable text from PSD..."
+msgstr "Texte modifiable depuis un PSD..."
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr "Textes modifiables : %d. Leur image d'origine reste dessous, masquée."
+
+msgid "Export artboards..."
+msgstr "Exporter les plans de travail..."
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr "Polices absentes, et celles qui les remplacent :"
+
+msgid "Frames: %d · %s s"
+msgstr "Images : %d · %s s"
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr "De l'image choisie à la suivante : la position et l'opacité changent peu à peu"
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr "GIF, WebP ou une série de fichiers PNG"
+
+msgid "Long side (px)"
+msgstr "Grand côté (px)"
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr "Créez une animation avec les calques et enregistrez-la en GIF, WebP ou série de PNG"
+
+msgid "Move back"
+msgstr "Reculer"
+
+msgid "Move forward"
+msgstr "Avancer"
+
+msgid "Move the other artboards to make room"
+msgstr "Déplacer les autres plans de travail pour faire de la place"
+
+msgid "New artboard..."
+msgstr "Nouveau plan de travail..."
+
+msgid "No layer of this image matches the texts of the file."
+msgstr "Aucun calque de cette image ne correspond aux textes du fichier."
+
+msgid "One frame per layer"
+msgstr "Une image par calque"
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr "Ouvrez d'abord un fichier .psd, ou choisissez celui dont vient cette image."
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG files, one per frame"
+msgstr "Fichiers PNG, un par image"
+
+msgid "Paper color"
+msgstr "Couleur du papier"
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr "Fichier Photoshop (seulement si cette image n'est plus le .psd)"
+
+msgid "Play or pause"
+msgstr "Lire ou mettre en pause"
+
+msgid "Put loose layers into the artboard they are on"
+msgstr "Placer les calques libres dans le plan de travail où ils se trouvent"
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr "Met les plans de travail en rangées, aussi après les avoir dupliqués"
+
+msgid "Reload pictures"
+msgstr "Recharger les images"
+
+msgid "Repeat forever"
+msgstr "Répéter indéfiniment"
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr "Textes pivotés ou déformés, laissés masqués car GIMP les écrit droits : %d"
+
+msgid "Save animation"
+msgstr "Enregistrer l'animation"
+
+msgid "Save animation..."
+msgstr "Enregistrer l'animation..."
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr "Enregistre chaque plan de travail dans un fichier, ou tous dans un PDF"
+
+msgid "Saving..."
+msgstr "Enregistrement..."
+
+msgid "Select an artboard, or a layer inside it."
+msgstr "Sélectionnez un plan de travail, ou un calque qu'il contient."
+
+msgid "Select one or more layers."
+msgstr "Sélectionnez un ou plusieurs calques."
+
+msgid "Selected layers in every frame"
+msgstr "Calques sélectionnés partout"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Soft start and end"
+msgstr "Début et fin doux"
+
+msgid "Space between them (px)"
+msgstr "Espace entre eux (px)"
+
+msgid "Texts in the file: %d"
+msgstr "Textes dans le fichier : %d"
+
+msgid "Texts without a layer in this image: %d"
+msgstr "Textes sans calque dans cette image : %d"
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr "L'image choisie prend les calques tels qu'ils sont"
+
+msgid "The image has been closed."
+msgstr "L'image a été fermée."
+
+msgid "There are no frames yet."
+msgstr "Il n'y a pas encore d'images."
+
+msgid "They look the same in all the frames as they do now"
+msgstr "Ils auront partout le même aspect que maintenant"
+
+msgid "This Photoshop file could not be read."
+msgstr "Ce fichier Photoshop n'a pas pu être lu."
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr "Ce fichier n'a pas de textes modifiables. Les autres programmes les enregistrent souvent en pixels."
+
+msgid "This image has no artboards yet."
+msgstr "Cette image n'a pas encore de plans de travail."
+
+msgid "This replaces the frames that you have now."
+msgstr "Cela remplace les images que vous avez maintenant."
+
+msgid "Timeline"
+msgstr "Montage"
+
+msgid "Timeline..."
+msgstr "Montage..."
+
+msgid "Turn what is already here into the first artboard"
+msgstr "Faire du contenu actuel le premier plan de travail"
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr "Transforme les textes d'un fichier Photoshop en calques de texte"
+
+msgid "Two frames are needed."
+msgstr "Il faut deux images."
+
+msgid "Update frame"
+msgstr "Mettre l'image à jour"
+
+msgid "Other size"
+msgstr "Autre taille"
+
+msgid "Square post, 1080 × 1080"
+msgstr "Publication carrée, 1080 × 1080"
+
+msgid "Portrait post, 1080 × 1350"
+msgstr "Publication verticale, 1080 × 1350"
+
+msgid "Story or reel, 1080 × 1920"
+msgstr "Story ou reel, 1080 × 1920"
+
+msgid "Full HD, 1920 × 1080"
+msgstr "Full HD, 1920 × 1080"
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr "Miniature de vidéo, 1280 × 720"
+
+msgid "Profile header, 1500 × 500"
+msgstr "Bannière de profil, 1500 × 500"
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr "A4 à 300 ppp, 2480 × 3508"
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr "Lettre US à 300 ppp, 2550 × 3300"
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr "Ces textes sont déjà modifiables. Pour en refaire un, supprimez d'abord son calque de texte."

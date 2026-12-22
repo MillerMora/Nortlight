@@ -2076,3 +2076,243 @@ msgstr "Nortlight нужно изображение RGB. Используйте 
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr "Эта маска одного цвета, и у неё пока нет краёв, которые можно изменить. Сначала порисуйте на ней: чёрный скрывает, белый показывает."
+
+msgid "A new frame with the layers as they are now"
+msgstr "Новый кадр со слоями в их текущем виде"
+
+msgid "Add frame"
+msgstr "Добавить кадр"
+
+msgid "Add in-between frames"
+msgstr "Добавить промежуточные"
+
+msgid "After painting or changing the contents of a layer"
+msgstr "После рисования или изменения содержимого слоя"
+
+msgid "Animation"
+msgstr "Анимация"
+
+msgid "Another canvas in the same image, next to the others"
+msgstr "Ещё один холст в том же изображении, рядом с остальными"
+
+msgid "Arrange artboards..."
+msgstr "Упорядочить монтажные области..."
+
+msgid "Artboard %d"
+msgstr "Монтажная область %d"
+
+msgid "Artboard size..."
+msgstr "Размер монтажной области..."
+
+msgid "Artboard"
+msgstr "Монтажная область"
+
+msgid "Artboards exported: %d"
+msgstr "Экспортировано монтажных областей: %d"
+
+msgid "Artboards in each row (0: all)"
+msgstr "Областей в ряду (0: все)"
+
+msgid "Artboards"
+msgstr "Монтажные области"
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr "Меняет размер выбранной монтажной области. Содержимое не меняется"
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr "Выберите кадр, чтобы увидеть его в изображении. Показывайте, скрывайте, двигайте слои или меняйте их непрозрачность в GIMP, затем обновите кадр или добавьте новый."
+
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Duration (ms)"
+msgstr "Длительность (мс)"
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr "Каждый слой становится кадром. Выбранные видны во всех кадрах"
+
+msgid "Editable text from PSD..."
+msgstr "Редактируемый текст из PSD..."
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr "Редактируемых текстов: %d. Их исходные изображения остались ниже, скрытыми."
+
+msgid "Export artboards..."
+msgstr "Экспортировать монтажные области..."
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr "Отсутствующие шрифты и чем они заменены:"
+
+msgid "Frames: %d · %s s"
+msgstr "Кадров: %d · %s с"
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr "От выбранного кадра к следующему: положение и непрозрачность меняются постепенно"
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr "GIF, WebP или серия файлов PNG"
+
+msgid "Long side (px)"
+msgstr "Длинная сторона (px)"
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr "Анимация из слоёв с сохранением в GIF, WebP или серию PNG"
+
+msgid "Move back"
+msgstr "Переместить назад"
+
+msgid "Move forward"
+msgstr "Переместить вперёд"
+
+msgid "Move the other artboards to make room"
+msgstr "Подвинуть остальные области, чтобы освободить место"
+
+msgid "New artboard..."
+msgstr "Новая монтажная область..."
+
+msgid "No layer of this image matches the texts of the file."
+msgstr "Ни один слой этого изображения не соответствует текстам файла."
+
+msgid "One frame per layer"
+msgstr "Кадр на каждый слой"
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr "Сначала откройте файл .psd или выберите тот, из которого взято это изображение."
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG files, one per frame"
+msgstr "Файлы PNG, по одному на кадр"
+
+msgid "Paper color"
+msgstr "Цвет бумаги"
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr "Файл Photoshop (только если это изображение уже не .psd)"
+
+msgid "Play or pause"
+msgstr "Воспроизвести или приостановить"
+
+msgid "Put loose layers into the artboard they are on"
+msgstr "Поместить свободные слои в область, на которой они лежат"
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr "Расставляет области рядами, в том числе после дублирования"
+
+msgid "Reload pictures"
+msgstr "Обновить изображения"
+
+msgid "Repeat forever"
+msgstr "Повторять бесконечно"
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr "Повёрнутые или искривлённые тексты, скрыты, так как GIMP пишет их прямо: %d"
+
+msgid "Save animation"
+msgstr "Сохранить анимацию"
+
+msgid "Save animation..."
+msgstr "Сохранить анимацию..."
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr "Сохраняет каждую область в файл или все в один PDF"
+
+msgid "Saving..."
+msgstr "Сохранение..."
+
+msgid "Select an artboard, or a layer inside it."
+msgstr "Выберите монтажную область или слой внутри неё."
+
+msgid "Select one or more layers."
+msgstr "Выберите один или несколько слоёв."
+
+msgid "Selected layers in every frame"
+msgstr "Выбранные слои во всех кадрах"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Soft start and end"
+msgstr "Плавное начало и конец"
+
+msgid "Space between them (px)"
+msgstr "Расстояние между ними (px)"
+
+msgid "Texts in the file: %d"
+msgstr "Текстов в файле: %d"
+
+msgid "Texts without a layer in this image: %d"
+msgstr "Текстов без слоя в этом изображении: %d"
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr "Выбранный кадр принимает текущий вид слоёв"
+
+msgid "The image has been closed."
+msgstr "Изображение было закрыто."
+
+msgid "There are no frames yet."
+msgstr "Кадров пока нет."
+
+msgid "They look the same in all the frames as they do now"
+msgstr "Во всех кадрах они будут такими же, как сейчас"
+
+msgid "This Photoshop file could not be read."
+msgstr "Не удалось прочитать этот файл Photoshop."
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr "В этом файле нет редактируемых текстов. Другие программы часто сохраняют их в виде пикселей."
+
+msgid "This image has no artboards yet."
+msgstr "В этом изображении пока нет монтажных областей."
+
+msgid "This replaces the frames that you have now."
+msgstr "Это заменит имеющиеся кадры."
+
+msgid "Timeline"
+msgstr "Шкала времени"
+
+msgid "Timeline..."
+msgstr "Шкала времени..."
+
+msgid "Turn what is already here into the first artboard"
+msgstr "Сделать имеющееся содержимое первой областью"
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr "Превращает тексты файла Photoshop в текстовые слои"
+
+msgid "Two frames are needed."
+msgstr "Нужно два кадра."
+
+msgid "Update frame"
+msgstr "Обновить кадр"
+
+msgid "Other size"
+msgstr "Другой размер"
+
+msgid "Square post, 1080 × 1080"
+msgstr "Квадратная публикация, 1080 × 1080"
+
+msgid "Portrait post, 1080 × 1350"
+msgstr "Вертикальная публикация, 1080 × 1350"
+
+msgid "Story or reel, 1080 × 1920"
+msgstr "История или Reels, 1080 × 1920"
+
+msgid "Full HD, 1920 × 1080"
+msgstr "Full HD, 1920 × 1080"
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr "Обложка видео, 1280 × 720"
+
+msgid "Profile header, 1500 × 500"
+msgstr "Шапка профиля, 1500 × 500"
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr "A4, 300 ppi, 2480 × 3508"
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr "Letter, 300 ppi, 2550 × 3300"
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr "Эти тексты уже редактируемые. Чтобы создать текст заново, сначала удалите его текстовый слой."

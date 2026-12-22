@@ -9,11 +9,13 @@ import unicodedata
 from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 
 from . import autosave, engine
+from .artboards import link_sizes
 from .batch import process_folder
 from .engine import all_looks, apply_look, color, every_layer, layer_id, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
 from .i18n import _
 from .masks import as_painted, read_mask
+from .psdtext import describe
 from .puppet import follow_pins
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
 from .selections import Study, photo_bytes
@@ -71,8 +73,8 @@ def fitting(image, side):
     return max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k))
 
 
-def small_copy(image, side, flat=True, keep_selection=False):
-    """A small copy, to preview without touching the original."""
+def small_copy(image, side, flat=True, keep_selection=False, whole=False):
+    """A small copy, to preview without touching the original. whole: with every layer, also if there are many."""
     if flat:
         copy, _layer = visible_copy(image, keep_selection)
         shrink(copy, side)
@@ -82,11 +84,17 @@ def small_copy(image, side, flat=True, keep_selection=False):
     if not keep_selection and not Gimp.Selection.is_empty(copy):
         Gimp.Selection.none(copy)
     twins = list(zip(every_layer(image.get_layers()), every_layer(copy.get_layers())))
-    if len(twins) > CROWD and copy.get_selected_layers():
+    if len(twins) > CROWD and not whole and copy.get_selected_layers():
         below = keep_what_matters(copy, side)
         left = {layer.get_id() for layer in every_layer(copy.get_layers())}
         twins = [(original, layer) for original, layer in twins if layer.get_id() in left]
+    # With its live filters on, GIMP computes every layer again at full size before scaling it.
+    filters = [f for _original, layer in twins for f in layer.get_filters() if f.get_visible()]
+    for f in filters:
+        f.set_visible(False)
     k = shrink(copy, side)
+    for f in filters:
+        f.set_visible(True)
     if k < 1.0:
         # GIMP turns texts and shapes into pixels when it scales them: bring them back, smaller.
         for original, layer in twins:
@@ -1144,7 +1152,7 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # These write files, or change something that a picture of the photo does not show.
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
-              "export-sizes", "sponge", "thin-selection", "print-file"}
+              "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
 
 def ready_to_type(widget):
@@ -1220,6 +1228,8 @@ def hint_label(key, image, config, names):
         hint = HINTS.get(key, "")
         if key == "find-text":
             label.set_text(search_note(image, config)[1])
+        elif key == "psd-text":
+            label.set_text(describe(image, config))
         elif names is not None and not names and (not config.find_property("do") or config.get_property("do") in ("apply", "open", "delete")):
             label.set_text(_(NOTHING_SAVED))
         else:
@@ -1326,8 +1336,10 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
             area.pack_start(label, False, False, 0)
             area.reorder_child(label, 0)
             label.show()
+        links = link_sizes(config) if key == "artboard" else 0
         accepted = dialog.run()
-        config.disconnect(handler)
+        for one in filter(None, (handler, links)):
+            config.disconnect(one)
         dialog.destroy()
         return accepted
     ToolPreview.ROWS = len(arguments)

@@ -2076,3 +2076,243 @@ msgstr "Nortlight には RGB 画像が必要です。「画像 > モード > RGB
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr "このマスクは 1 色なので、変更できる境界がまだありません。先にマスクへ描いてください。黒で隠れ、白で表示されます。"
+
+msgid "A new frame with the layers as they are now"
+msgstr "レイヤーの今の状態で新しいフレームを作ります"
+
+msgid "Add frame"
+msgstr "フレームを追加"
+
+msgid "Add in-between frames"
+msgstr "中間フレームを追加"
+
+msgid "After painting or changing the contents of a layer"
+msgstr "レイヤーに描いたり内容を変えたりした後に使います"
+
+msgid "Animation"
+msgstr "アニメーション"
+
+msgid "Another canvas in the same image, next to the others"
+msgstr "同じ画像の中に、ほかと並べて別のキャンバスを作ります"
+
+msgid "Arrange artboards..."
+msgstr "アートボードを整列..."
+
+msgid "Artboard %d"
+msgstr "アートボード %d"
+
+msgid "Artboard size..."
+msgstr "アートボードのサイズ..."
+
+msgid "Artboard"
+msgstr "アートボード"
+
+msgid "Artboards exported: %d"
+msgstr "書き出したアートボード: %d"
+
+msgid "Artboards in each row (0: all)"
+msgstr "1 行のアートボード数（0：すべて）"
+
+msgid "Artboards"
+msgstr "アートボード"
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr "選択したアートボードのサイズを変えます。中身は変わりません"
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr "フレームを選ぶと画像に表示されます。GIMP でレイヤーの表示、位置、不透明度を変えてから、フレームを更新するか追加してください。"
+
+msgid "Duplicate"
+msgstr "複製"
+
+msgid "Duration (ms)"
+msgstr "長さ (ms)"
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr "各レイヤーが 1 フレームになります。選択中のレイヤーは全フレームに表示されます"
+
+msgid "Editable text from PSD..."
+msgstr "PSD の編集可能なテキスト..."
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr "編集可能なテキスト: %d。元の画像は下に隠して残しています。"
+
+msgid "Export artboards..."
+msgstr "アートボードを書き出し..."
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr "持っていないフォントと、その代わり:"
+
+msgid "Frames: %d · %s s"
+msgstr "フレーム: %d · %s 秒"
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr "選んだフレームから次へ、位置と不透明度が少しずつ変わります"
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr "GIF、WebP、または連番の PNG ファイル"
+
+msgid "Long side (px)"
+msgstr "長辺 (px)"
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr "レイヤーでアニメーションを作り、GIF、WebP、連番 PNG で保存します"
+
+msgid "Move back"
+msgstr "前へ移動"
+
+msgid "Move forward"
+msgstr "後ろへ移動"
+
+msgid "Move the other artboards to make room"
+msgstr "ほかのアートボードを動かして場所を空ける"
+
+msgid "New artboard..."
+msgstr "新規アートボード..."
+
+msgid "No layer of this image matches the texts of the file."
+msgstr "この画像には、ファイルのテキストに合うレイヤーがありません。"
+
+msgid "One frame per layer"
+msgstr "1 レイヤー 1 フレーム"
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr "先に .psd ファイルを開くか、この画像の元のファイルを選んでください。"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG files, one per frame"
+msgstr "PNG ファイル、1 フレームに 1 つ"
+
+msgid "Paper color"
+msgstr "紙の色"
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr "Photoshop ファイル（この画像がもう .psd でない場合のみ）"
+
+msgid "Play or pause"
+msgstr "再生または一時停止"
+
+msgid "Put loose layers into the artboard they are on"
+msgstr "ばらばらのレイヤーを、重なっているアートボードに入れる"
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr "アートボードを列に並べます。複製した後にも使えます"
+
+msgid "Reload pictures"
+msgstr "画像を読み込み直す"
+
+msgid "Repeat forever"
+msgstr "ずっと繰り返す"
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr "回転または変形したテキスト（GIMP ではまっすぐになるため非表示のまま）: %d"
+
+msgid "Save animation"
+msgstr "アニメーションを保存"
+
+msgid "Save animation..."
+msgstr "アニメーションを保存..."
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr "各アートボードをファイルに、または全部を 1 つの PDF に保存します"
+
+msgid "Saving..."
+msgstr "保存中..."
+
+msgid "Select an artboard, or a layer inside it."
+msgstr "アートボードか、その中のレイヤーを選んでください。"
+
+msgid "Select one or more layers."
+msgstr "レイヤーを 1 つ以上選んでください。"
+
+msgid "Selected layers in every frame"
+msgstr "選択レイヤーを全フレームに"
+
+msgid "Size"
+msgstr "サイズ"
+
+msgid "Soft start and end"
+msgstr "始めと終わりをなめらかに"
+
+msgid "Space between them (px)"
+msgstr "間隔 (px)"
+
+msgid "Texts in the file: %d"
+msgstr "ファイル内のテキスト: %d"
+
+msgid "Texts without a layer in this image: %d"
+msgstr "この画像にレイヤーのないテキスト: %d"
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr "選んだフレームが今のレイヤーの状態になります"
+
+msgid "The image has been closed."
+msgstr "画像は閉じられました。"
+
+msgid "There are no frames yet."
+msgstr "まだフレームがありません。"
+
+msgid "They look the same in all the frames as they do now"
+msgstr "すべてのフレームで今と同じ見た目になります"
+
+msgid "This Photoshop file could not be read."
+msgstr "この Photoshop ファイルを読み込めませんでした。"
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr "このファイルには編集可能なテキストがありません。Photoshop 以外のソフトは画素として保存することがよくあります。"
+
+msgid "This image has no artboards yet."
+msgstr "この画像にはまだアートボードがありません。"
+
+msgid "This replaces the frames that you have now."
+msgstr "今あるフレームは置き換えられます。"
+
+msgid "Timeline"
+msgstr "タイムライン"
+
+msgid "Timeline..."
+msgstr "タイムライン..."
+
+msgid "Turn what is already here into the first artboard"
+msgstr "今ある内容を最初のアートボードにする"
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr "Photoshop ファイルのテキストをテキストレイヤーにします"
+
+msgid "Two frames are needed."
+msgstr "フレームが 2 つ必要です。"
+
+msgid "Update frame"
+msgstr "フレームを更新"
+
+msgid "Other size"
+msgstr "ほかのサイズ"
+
+msgid "Square post, 1080 × 1080"
+msgstr "正方形の投稿、1080 × 1080"
+
+msgid "Portrait post, 1080 × 1350"
+msgstr "縦長の投稿、1080 × 1350"
+
+msgid "Story or reel, 1080 × 1920"
+msgstr "ストーリーまたはリール、1080 × 1920"
+
+msgid "Full HD, 1920 × 1080"
+msgstr "フル HD、1920 × 1080"
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr "動画のサムネイル、1280 × 720"
+
+msgid "Profile header, 1500 × 500"
+msgstr "プロフィールのヘッダー、1500 × 500"
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr "A4、300 ppi、2480 × 3508"
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr "レター、300 ppi、2550 × 3300"
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr "これらのテキストはすでに編集できます。作り直すには、先にそのテキストレイヤーを削除してください。"

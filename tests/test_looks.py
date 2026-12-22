@@ -5,6 +5,7 @@ import ast
 import json
 import os
 import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,7 @@ import unittest
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
 from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
-from nortlight_core import puppet  # noqa: E402
+from nortlight_core import frames, psd, puppet  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -77,6 +78,8 @@ def source_texts():
                 if table in ("HINTS", "NEW_NAMES"):
                     texts.update(v.value for d in ast.walk(node.value) if isinstance(d, ast.Dict)
                                  for v in d.values if isinstance(v, ast.Constant))
+                if table == "SIZES":
+                    texts.update(e.elts[0].value for e in node.value.values)
                 if table == "NOTHING_SAVED":
                     texts.add(node.value.value)
                 if table == "GLYPHS":
@@ -476,6 +479,91 @@ class Features(unittest.TestCase):
             self.assertEqual(markup.plain(done), markup.plain(text))
             self.assertEqual(done, markup.set_features(done, ["smcp=1", "liga=0"]))
             self.assertEqual(markup.get_features(markup.set_features(done, [])), {})
+
+
+class Frames(unittest.TestCase):
+    A = {"a": [True, 100.0, 0, 0], "b": [False, 80.0, 5, 5], "g": [True, 100.0, None, None]}
+    B = {"a": [True, 0.0, 100, 50], "b": [True, 80.0, 5, 5], "g": [True, 50.0, None, None]}
+
+    def film(self):
+        return [{"ms": 100, "state": self.A}, {"ms": 200, "state": self.B}]
+
+    def test_the_way_from_one_frame_to_another(self):
+        self.assertEqual(frames.between(self.A, self.B, 0.5),
+                         {"a": [True, 50.0, 50, 25], "b": [True, 40.0, 5, 5], "g": [True, 75.0, None, None]})
+        self.assertEqual(frames.between(self.A, self.B, 1)["a"], self.B["a"])
+        hidden = {"b": [False, 80.0, 5, 5]}
+        self.assertEqual(frames.between(hidden, hidden, 0.5), hidden)
+
+    def test_layers_that_are_in_one_of_them_appear_little_by_little(self):
+        self.assertEqual(frames.between({}, {"n": [True, 100.0, 7, 8]}, 0.25), {"n": [True, 25.0, 7, 8]})
+
+    def test_tween_goes_between_and_closes_the_circle(self):
+        film = frames.tween(self.film(), 0, 3, False)
+        self.assertEqual([f["ms"] for f in film], [100, 100, 100, 100, 200])
+        self.assertEqual([f["state"]["a"][2] for f in film], [0, 25, 50, 75, 100])
+        self.assertEqual([f["state"]["a"][2] for f in frames.tween(self.film(), 1, 1, True)], [0, 100, 50])
+
+    def test_equal_frames_are_joined(self):
+        self.assertEqual([f["ms"] for f in frames.joined(self.film() + self.film()[1:])], [100, 400])
+
+    def test_move(self):
+        self.assertEqual(frames.moved(list("abcd"), [1, 2], 1), (list("adbc"), [2, 3]))
+        self.assertEqual(frames.moved(list("abcd"), [1, 2], -1), (list("bcad"), [0, 1]))
+        self.assertEqual(frames.moved(list("ab"), [0], -1), (list("ab"), [0]))
+
+    def test_one_frame_per_layer(self):
+        film = frames.one_per_layer(self.B, ["a", "b"], 80, {"b"})
+        self.assertEqual([[k for k, v in f["state"].items() if v[0]] for f in film], [["a", "b", "g"]])
+        self.assertEqual(len(frames.one_per_layer(self.B, ["a", "b"], 80)), 2)
+
+    def test_damaged_data(self):
+        for data in (None, [], {}, {"frames": [1, {"ms": "x"}, {"ms": 5, "state": {"a": [1]}}]}):
+            self.assertTrue(all(f["ms"] >= frames.SHORTEST and not f["state"] for f in frames.usable(data)))
+        film = self.film()
+        self.assertEqual(frames.usable({"frames": film}), film)
+
+
+class Photoshop(unittest.TestCase):
+    ENGINE = (b"<< /EngineDict << /Editor << /Text (\xfe\xff\x00H\x00\\(\x00\\)\x00\r) >> /StyleRun << /RunArray [ << /StyleSheet << /StyleSheetData "
+              b"<< /Font 1 /FontSize 10.0 /FillColor << /Type 1 /Values [ 1.0 1.0 .5 0.0 ] >> /Tracking 50 >> >> >> ] /RunLengthArray [ 4 ] >> "
+              b"/ParagraphRun << /RunArray [ << /ParagraphSheet << /Properties << /Justification 2 >> >> >> ] >> >> "
+              b"/ResourceDict << /FontSet [ << /Name (\xfe\xff\x00A) >> << /Name (\xfe\xff\x00B) >> ] >> >>")
+
+    def block(self):
+        matrix = struct.pack(">H6d", 1, 2.0, 0.0, 0.0, 2.0, 0.0, 0.0)
+        return matrix + b"....EngineDatatdta" + struct.pack(">I", len(self.ENGINE)) + self.ENGINE + b"warpStyle warpNone"
+
+    def test_text(self):
+        text = psd.read_type(self.block())
+        self.assertEqual((text["text"], text["align"], text["warped"], text["angle"], text["box"]), ("H()\n", "center", False, 0.0, None))
+        length, style = text["runs"][0]
+        self.assertEqual((length, style["font"], style["size"], style["color"], style["tracking"]), (4, "B", 20.0, "#ff8000", 1.0))
+
+    def file(self, version=1):
+        long = ">Q" if version == 2 else ">I"
+        extra = struct.pack(">II", 0, 0) + b"\x02Hi\0" + b"8BIMTySh" + struct.pack(">I", len(self.block())) + self.block()
+        record = struct.pack(">4iH", 1, 2, 3, 4, 0) + b"8BIMnorm" + bytes(4) + struct.pack(">I", len(extra)) + extra
+        layers = struct.pack(">h", 1) + record
+        section = struct.pack(long, len(layers)) + layers
+        return b"8BPS" + struct.pack(">H", version) + bytes(20) + struct.pack(">II", 0, 0) + struct.pack(long, len(section)) + section
+
+    def read(self, data):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "a.psd")
+            with open(path, "wb") as f:
+                f.write(data)
+            return psd.read_texts(path)
+
+    def test_files(self):
+        for version in (1, 2):
+            texts = self.read(self.file(version))
+            self.assertEqual([(t["name"], t["bounds"], t["text"]) for t in texts], [("Hi", (2, 1, 4, 3), "H()\n")])
+
+    def test_broken_files_say_so(self):
+        for data in (b"", b"GIF89a", self.file()[:60], self.file()[:200]):
+            with self.assertRaises(psd.BadFile):
+                self.read(data)
 
 
 class Translations(unittest.TestCase):

@@ -2076,3 +2076,243 @@ msgstr "Nortlight braucht ein RGB-Bild. Verwenden Sie Bild > Modus > RGB."
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr "Diese Maske ist einfarbig und hat noch keine Kanten zum Ändern. Malen Sie zuerst darauf: Schwarz verbirgt, Weiß zeigt."
+
+msgid "A new frame with the layers as they are now"
+msgstr "Ein neues Einzelbild mit den Ebenen, wie sie jetzt sind"
+
+msgid "Add frame"
+msgstr "Einzelbild hinzufügen"
+
+msgid "Add in-between frames"
+msgstr "Zwischenbilder hinzufügen"
+
+msgid "After painting or changing the contents of a layer"
+msgstr "Nach dem Malen oder Ändern des Inhalts einer Ebene"
+
+msgid "Animation"
+msgstr "Animation"
+
+msgid "Another canvas in the same image, next to the others"
+msgstr "Eine weitere Leinwand im selben Bild, neben den anderen"
+
+msgid "Arrange artboards..."
+msgstr "Zeichenflächen anordnen..."
+
+msgid "Artboard %d"
+msgstr "Zeichenfläche %d"
+
+msgid "Artboard size..."
+msgstr "Größe der Zeichenfläche..."
+
+msgid "Artboard"
+msgstr "Zeichenfläche"
+
+msgid "Artboards exported: %d"
+msgstr "Exportierte Zeichenflächen: %d"
+
+msgid "Artboards in each row (0: all)"
+msgstr "Zeichenflächen pro Reihe (0: alle)"
+
+msgid "Artboards"
+msgstr "Zeichenflächen"
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr "Ändert die Größe der ausgewählten Zeichenfläche. Der Inhalt bleibt gleich"
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr "Wählen Sie ein Einzelbild, um es im Bild zu sehen. Ebenen in GIMP ein- und ausblenden, verschieben oder abschwächen, dann aktualisieren oder ein neues hinzufügen."
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Duration (ms)"
+msgstr "Dauer (ms)"
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr "Jede Ebene wird ein Einzelbild. Ausgewählte Ebenen sind in allen zu sehen"
+
+msgid "Editable text from PSD..."
+msgstr "Bearbeitbarer Text aus PSD..."
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr "Bearbeitbare Texte: %d. Ihre ursprünglichen Bilder bleiben ausgeblendet darunter."
+
+msgid "Export artboards..."
+msgstr "Zeichenflächen exportieren..."
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr "Fehlende Schriften und ihr Ersatz:"
+
+msgid "Frames: %d · %s s"
+msgstr "Einzelbilder: %d · %s s"
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr "Vom gewählten Einzelbild zum nächsten: Position und Deckkraft ändern sich nach und nach"
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr "GIF, WebP oder eine Reihe von PNG-Dateien"
+
+msgid "Long side (px)"
+msgstr "Lange Seite (px)"
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr "Aus den Ebenen eine Animation machen und als GIF, WebP oder PNG-Reihe speichern"
+
+msgid "Move back"
+msgstr "Nach vorn verschieben"
+
+msgid "Move forward"
+msgstr "Nach hinten verschieben"
+
+msgid "Move the other artboards to make room"
+msgstr "Andere Zeichenflächen verschieben, um Platz zu machen"
+
+msgid "New artboard..."
+msgstr "Neue Zeichenfläche..."
+
+msgid "No layer of this image matches the texts of the file."
+msgstr "Keine Ebene dieses Bildes passt zu den Texten der Datei."
+
+msgid "One frame per layer"
+msgstr "Ein Einzelbild pro Ebene"
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr "Öffnen Sie zuerst eine .psd-Datei oder wählen Sie die, aus der dieses Bild stammt."
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG files, one per frame"
+msgstr "PNG-Dateien, eine pro Einzelbild"
+
+msgid "Paper color"
+msgstr "Papierfarbe"
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr "Photoshop-Datei (nur wenn dieses Bild nicht mehr die .psd ist)"
+
+msgid "Play or pause"
+msgstr "Abspielen oder anhalten"
+
+msgid "Put loose layers into the artboard they are on"
+msgstr "Lose Ebenen in die Zeichenfläche legen, auf der sie liegen"
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr "Ordnet die Zeichenflächen in Reihen, auch nach dem Duplizieren"
+
+msgid "Reload pictures"
+msgstr "Bilder neu laden"
+
+msgid "Repeat forever"
+msgstr "Endlos wiederholen"
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr "Gedrehte oder verkrümmte Texte, ausgeblendet, weil GIMP sie gerade schreibt: %d"
+
+msgid "Save animation"
+msgstr "Animation speichern"
+
+msgid "Save animation..."
+msgstr "Animation speichern..."
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr "Speichert jede Zeichenfläche als Datei oder alle als PDF"
+
+msgid "Saving..."
+msgstr "Speichern..."
+
+msgid "Select an artboard, or a layer inside it."
+msgstr "Wählen Sie eine Zeichenfläche oder eine Ebene darin."
+
+msgid "Select one or more layers."
+msgstr "Wählen Sie eine oder mehrere Ebenen."
+
+msgid "Selected layers in every frame"
+msgstr "Ausgewählte Ebenen in allen"
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "Soft start and end"
+msgstr "Sanfter Anfang und Schluss"
+
+msgid "Space between them (px)"
+msgstr "Abstand dazwischen (px)"
+
+msgid "Texts in the file: %d"
+msgstr "Texte in der Datei: %d"
+
+msgid "Texts without a layer in this image: %d"
+msgstr "Texte ohne Ebene in diesem Bild: %d"
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr "Das gewählte Einzelbild übernimmt die Ebenen, wie sie jetzt sind"
+
+msgid "The image has been closed."
+msgstr "Das Bild wurde geschlossen."
+
+msgid "There are no frames yet."
+msgstr "Es gibt noch keine Einzelbilder."
+
+msgid "They look the same in all the frames as they do now"
+msgstr "Sie sehen in allen Einzelbildern so aus wie jetzt"
+
+msgid "This Photoshop file could not be read."
+msgstr "Diese Photoshop-Datei konnte nicht gelesen werden."
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr "Diese Datei hat keine bearbeitbaren Texte. Andere Programme speichern sie oft als Pixel."
+
+msgid "This image has no artboards yet."
+msgstr "Dieses Bild hat noch keine Zeichenflächen."
+
+msgid "This replaces the frames that you have now."
+msgstr "Das ersetzt die jetzigen Einzelbilder."
+
+msgid "Timeline"
+msgstr "Zeitleiste"
+
+msgid "Timeline..."
+msgstr "Zeitleiste..."
+
+msgid "Turn what is already here into the first artboard"
+msgstr "Vorhandenes zur ersten Zeichenfläche machen"
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr "Macht aus den Texten einer Photoshop-Datei Textebenen"
+
+msgid "Two frames are needed."
+msgstr "Es werden zwei Einzelbilder gebraucht."
+
+msgid "Update frame"
+msgstr "Einzelbild aktualisieren"
+
+msgid "Other size"
+msgstr "Andere Größe"
+
+msgid "Square post, 1080 × 1080"
+msgstr "Quadratischer Beitrag, 1080 × 1080"
+
+msgid "Portrait post, 1080 × 1350"
+msgstr "Hochformat-Beitrag, 1080 × 1350"
+
+msgid "Story or reel, 1080 × 1920"
+msgstr "Story oder Reel, 1080 × 1920"
+
+msgid "Full HD, 1920 × 1080"
+msgstr "Full HD, 1920 × 1080"
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr "Video-Vorschaubild, 1280 × 720"
+
+msgid "Profile header, 1500 × 500"
+msgstr "Profilbanner, 1500 × 500"
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr "A4 mit 300 ppi, 2480 × 3508"
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr "US-Letter mit 300 ppi, 2550 × 3300"
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr "Diese Texte sind schon bearbeitbar. Um einen neu zu erstellen, löschen Sie zuerst seine Textebene."
