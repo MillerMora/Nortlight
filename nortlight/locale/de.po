@@ -1,0 +1,527 @@
+# German translation for Nortlight.
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Looks lab"
+msgstr "Look-Labor"
+
+msgid "_Cancel"
+msgstr "_Abbrechen"
+
+msgid "_Apply"
+msgstr "_Anwenden"
+
+msgid "_Save"
+msgstr "_Speichern"
+
+msgid "_Close"
+msgstr "S_chließen"
+
+msgid "_Process"
+msgstr "_Verarbeiten"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Social"
+msgstr "Soziale Medien"
+
+msgid "Cinema"
+msgstr "Kino"
+
+msgid "Film"
+msgstr "Analogfilm"
+
+msgid "B&W"
+msgstr "S/W"
+
+msgid "Creative"
+msgstr "Kreativ"
+
+msgid "Mine"
+msgstr "Eigene"
+
+msgid "Light"
+msgstr "Licht"
+
+msgid "Color"
+msgstr "Farbe"
+
+msgid "Texture"
+msgstr "Textur"
+
+msgid "Show before"
+msgstr "Vorher zeigen"
+
+msgid "Intensity"
+msgstr "Intensität"
+
+msgid "Surprise me"
+msgstr "Überrasch mich"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Save as my look..."
+msgstr "Als eigenen Look speichern..."
+
+msgid "Delete my look"
+msgstr "Eigenen Look löschen"
+
+msgid "Save look"
+msgstr "Look speichern"
+
+msgid "Look name"
+msgstr "Name des Looks"
+
+msgid "Custom look"
+msgstr "Eigener Look"
+
+msgid "Random look"
+msgstr "Zufälliger Look"
+
+msgid "A built-in look already has that name. Use another one."
+msgstr "Ein mitgelieferter Look heißt bereits so. Bitte einen anderen Namen wählen."
+
+#, python-format
+msgid "Could not save: %s"
+msgstr "Speichern nicht möglich: %s"
+
+#, python-format
+msgid "Could not read your saved looks (%s): %s"
+msgstr "Gespeicherte Looks konnten nicht gelesen werden (%s): %s"
+
+msgid "Exposure"
+msgstr "Belichtung"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Highlights"
+msgstr "Lichter"
+
+msgid "Shadows"
+msgstr "Schatten"
+
+msgid "Faded blacks"
+msgstr "Verblasstes Schwarz"
+
+msgid "Clarity"
+msgstr "Klarheit"
+
+msgid "Temperature"
+msgstr "Temperatur"
+
+msgid "Tint (green/magenta)"
+msgstr "Tönung (Grün/Magenta)"
+
+msgid "Vibrance"
+msgstr "Dynamik"
+
+msgid "Saturation"
+msgstr "Sättigung"
+
+msgid "Black and white"
+msgstr "Schwarzweiß"
+
+msgid "Shadow color (°)"
+msgstr "Schattenfarbe (°)"
+
+msgid "Shadow color amount"
+msgstr "Stärke der Schattenfarbe"
+
+msgid "Highlight color (°)"
+msgstr "Lichterfarbe (°)"
+
+msgid "Highlight color amount"
+msgstr "Stärke der Lichterfarbe"
+
+msgid "Glow"
+msgstr "Leuchten"
+
+msgid "Grain"
+msgstr "Körnung"
+
+msgid "Grain size"
+msgstr "Korngröße"
+
+msgid "Vignette"
+msgstr "Vignette"
+
+msgid "Red curve"
+msgstr "Rotkurve"
+
+msgid "Green curve"
+msgstr "Grünkurve"
+
+msgid "Blue curve"
+msgstr "Blaukurve"
+
+msgid "base (do not delete)"
+msgstr "Basis (nicht löschen)"
+
+msgid "Clean and Bright"
+msgstr "Klar und hell"
+
+msgid "Golden Sand"
+msgstr "Goldener Sand"
+
+msgid "Retro Summer"
+msgstr "Retro-Sommer"
+
+msgid "Soft Pink"
+msgstr "Zartrosa"
+
+msgid "Cold Air"
+msgstr "Kalte Luft"
+
+msgid "Coffee"
+msgstr "Kaffee"
+
+msgid "Vivid Color"
+msgstr "Kräftige Farben"
+
+msgid "Teal and Orange"
+msgstr "Petrol und Orange"
+
+msgid "Blockbuster"
+msgstr "Blockbuster"
+
+msgid "Neon Night"
+msgstr "Neonnacht"
+
+msgid "Green Thriller"
+msgstr "Grüner Thriller"
+
+msgid "Desert"
+msgstr "Wüste"
+
+msgid "Bleach Bypass"
+msgstr "Bleichauslassung"
+
+msgid "Nordic Winter"
+msgstr "Nordischer Winter"
+
+msgid "Soft Romance"
+msgstr "Sanfte Romanze"
+
+msgid "Day for Night"
+msgstr "Amerikanische Nacht"
+
+msgid "Warm Negative"
+msgstr "Warmes Negativ"
+
+msgid "Green Negative"
+msgstr "Grünes Negativ"
+
+msgid "Slide Film"
+msgstr "Diafilm"
+
+msgid "Instant Photo"
+msgstr "Sofortbild"
+
+msgid "Cross Process"
+msgstr "Crossentwicklung"
+
+msgid "Expired Roll"
+msgstr "Abgelaufener Film"
+
+msgid "Classic B&W"
+msgstr "S/W klassisch"
+
+msgid "Dramatic B&W"
+msgstr "S/W dramatisch"
+
+msgid "Matte B&W"
+msgstr "S/W matt"
+
+msgid "Old Sepia"
+msgstr "Altes Sepia"
+
+msgid "Selenium"
+msgstr "Selen"
+
+msgid "Unreal Sunset"
+msgstr "Unwirklicher Sonnenuntergang"
+
+msgid "Cyan and Magenta"
+msgstr "Cyan und Magenta"
+
+msgid "Dream"
+msgstr "Traum"
+
+msgid "Enchanted Forest"
+msgstr "Zauberwald"
+
+msgid "_Looks lab..."
+msgstr "_Look-Labor..."
+
+msgid "Apply look to a _folder..."
+msgstr "Look auf _Ordner anwenden..."
+
+msgid "Adjustment layer"
+msgstr "Einstellungsebene"
+
+msgid "Retouch"
+msgstr "Retusche"
+
+msgid "Effects"
+msgstr "Effekte"
+
+msgid "Curves"
+msgstr "Kurven"
+
+msgid "Levels"
+msgstr "Werte"
+
+msgid "Shadows and highlights"
+msgstr "Schatten und Lichter"
+
+msgid "Hue and saturation"
+msgstr "Farbton und Sättigung"
+
+msgid "Color balance"
+msgstr "Farbabgleich"
+
+msgid "Channel mixer"
+msgstr "Kanalmixer"
+
+msgid "Duotone..."
+msgstr "Duplex..."
+
+msgid "Duotone"
+msgstr "Duplex"
+
+msgid "Frequency separation..."
+msgstr "Frequenztrennung..."
+
+msgid "Frequency separation"
+msgstr "Frequenztrennung"
+
+msgid "Tone and color (low frequency)"
+msgstr "Ton und Farbe (niedrige Frequenz)"
+
+msgid "Texture (high frequency)"
+msgstr "Textur (hohe Frequenz)"
+
+msgid "Dodge and burn"
+msgstr "Abwedeln und Nachbelichten"
+
+msgid "Dodge"
+msgstr "Abwedeln"
+
+msgid "Burn"
+msgstr "Nachbelichten"
+
+msgid "Dodge (paint white on the mask)"
+msgstr "Abwedeln (weiß auf die Maske malen)"
+
+msgid "Burn (paint white on the mask)"
+msgstr "Nachbelichten (weiß auf die Maske malen)"
+
+msgid "High pass sharpening"
+msgstr "Hochpass-Schärfung"
+
+msgid "High pass"
+msgstr "Hochpass"
+
+msgid "Stamp visible"
+msgstr "Sichtbares stempeln"
+
+msgid "Visible copy"
+msgstr "Kopie des Sichtbaren"
+
+msgid "Halation"
+msgstr "Halation"
+
+msgid "Luminosity"
+msgstr "Leuchtkraft"
+
+msgid "Highlights only"
+msgstr "Nur Lichter"
+
+msgid "Spread"
+msgstr "Streuung"
+
+msgid "Orton effect"
+msgstr "Orton-Effekt"
+
+msgid "Blur"
+msgstr "Weichzeichnung"
+
+msgid "Background blur"
+msgstr "Hintergrundunschärfe"
+
+msgid "Focus blur"
+msgstr "Fokusunschärfe"
+
+msgid "Light leak"
+msgstr "Lichteinfall"
+
+msgid "Cinema bars..."
+msgstr "Kinobalken..."
+
+msgid "Cinema bars"
+msgstr "Kinobalken"
+
+msgid "Double exposure..."
+msgstr "Doppelbelichtung..."
+
+msgid "Double exposure"
+msgstr "Doppelbelichtung"
+
+msgid "2.39:1 (anamorphic)"
+msgstr "2.39:1 (anamorph)"
+
+msgid "1.85:1 (cinema)"
+msgstr "1.85:1 (Kino)"
+
+msgid "2:1 (series)"
+msgstr "2:1 (Serien)"
+
+msgid "16:9 (video)"
+msgstr "16:9 (Video)"
+
+msgid "Editable curves for everything below"
+msgstr "Bearbeitbare Kurven für alles darunter"
+
+msgid "Editable levels for everything below"
+msgstr "Bearbeitbare Werte für alles darunter"
+
+msgid "Editable exposure for everything below"
+msgstr "Bearbeitbare Belichtung für alles darunter"
+
+msgid "Recover detail in shadows and highlights"
+msgstr "Holt Details in Schatten und Lichtern zurück"
+
+msgid "Editable vibrance and saturation"
+msgstr "Dynamik und Sättigung, bearbeitbar"
+
+msgid "Editable hue and saturation"
+msgstr "Farbton und Sättigung, bearbeitbar"
+
+msgid "Editable color balance"
+msgstr "Bearbeitbarer Farbabgleich"
+
+msgid "Editable white balance"
+msgstr "Bearbeitbarer Weißabgleich"
+
+msgid "Editable channel mixer"
+msgstr "Bearbeitbarer Kanalmixer"
+
+msgid "Black and white with a channel mix"
+msgstr "Schwarzweiß mit Kanalmischung"
+
+msgid "Map shadows and highlights to two colors"
+msgstr "Zwei Farben: Schatten und Lichter"
+
+msgid "Split texture and color to retouch skin"
+msgstr "Trennt Textur und Farbe für die Hautretusche"
+
+msgid "Two curves with black masks to paint light"
+msgstr "Zwei Kurven mit schwarzer Maske zum Malen von Licht"
+
+msgid "Editable sharpening"
+msgstr "Bearbeitbare Schärfung"
+
+msgid "Copy everything visible to a new layer"
+msgstr "Kopiert alles Sichtbare in eine neue Ebene"
+
+msgid "Reddish film halo around highlights"
+msgstr "Rötlicher Filmschein um die Lichter"
+
+msgid "Dreamy glow"
+msgstr "Verträumtes Leuchten"
+
+msgid "Sharp center and blurred edges"
+msgstr "Scharfe Mitte und unscharfe Ränder"
+
+msgid "Random warm light on one edge"
+msgstr "Zufälliges warmes Licht an einem Rand"
+
+msgid "Black bars with a cinema ratio"
+msgstr "Schwarze Balken im Kinoformat"
+
+msgid "Blend another photo on top"
+msgstr "Blendet ein weiteres Foto darüber"
+
+msgid "Social, cinema and film looks with a live preview"
+msgstr "Looks für soziale Medien, Kino und Analogfilm mit Live-Vorschau"
+
+msgid "Apply a look to every photo of a folder"
+msgstr "Wendet einen Look auf alle Fotos eines Ordners an"
+
+msgid "_Shadow color"
+msgstr "_Schattenfarbe"
+
+msgid "Highlight _color"
+msgstr "_Lichterfarbe"
+
+msgid "Blur _radius (px)"
+msgstr "_Radius der Unschärfe (px)"
+
+msgid "Raise it until the pores disappear"
+msgstr "Erhöhen, bis die Poren verschwinden"
+
+msgid "_Format"
+msgstr "_Format"
+
+msgid "Second _photo"
+msgstr "Zweites _Foto"
+
+msgid "Choose the second photo."
+msgstr "Bitte das zweite Foto wählen."
+
+msgid "Could not open that image."
+msgstr "Dieses Bild konnte nicht geöffnet werden."
+
+msgid "Apply look to a folder"
+msgstr "Look auf einen Ordner anwenden"
+
+msgid "Folder with photos"
+msgstr "Ordner mit Fotos"
+
+msgid "Folder"
+msgstr "Ordner"
+
+msgid "Look"
+msgstr "Look"
+
+msgid "Intensity (%)"
+msgstr "Intensität (%)"
+
+msgid "Long side in px (0 = original size)"
+msgstr "Lange Seite in px (0 = Originalgröße)"
+
+msgid "Exports JPG to a subfolder; originals are not touched"
+msgstr "Exportiert JPG in einen Unterordner; Originale bleiben unverändert"
+
+msgid "Choose a folder"
+msgstr "Ordner wählen"
+
+#, python-format
+msgid "Photos exported: %d"
+msgstr "Exportierte Fotos: %d"
+
+msgid "There are no photos in that folder"
+msgstr "In diesem Ordner sind keine Fotos"
+
+msgid "Could not process:"
+msgstr "Nicht verarbeitet:"
+
+msgid "not a valid image, or damaged"
+msgstr "kein gültiges Bild oder beschädigt"
+
+msgid "could not export"
+msgstr "Export nicht möglich"
+
+#, python-format
+msgid "There is no look called \"%s\""
+msgstr "Es gibt keinen Look namens „%s“"
+
+msgid "Pastel"
+msgstr "Pastell"

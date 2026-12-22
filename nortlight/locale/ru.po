@@ -1,0 +1,527 @@
+# Russian translation for Nortlight.
+msgid ""
+msgstr ""
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Looks lab"
+msgstr "Лаборатория стилей"
+
+msgid "_Cancel"
+msgstr "_Отмена"
+
+msgid "_Apply"
+msgstr "_Применить"
+
+msgid "_Save"
+msgstr "_Сохранить"
+
+msgid "_Close"
+msgstr "_Закрыть"
+
+msgid "_Process"
+msgstr "_Обработать"
+
+msgid "All"
+msgstr "Все"
+
+msgid "Social"
+msgstr "Соцсети"
+
+msgid "Cinema"
+msgstr "Кино"
+
+msgid "Film"
+msgstr "Плёнка"
+
+msgid "B&W"
+msgstr "Ч/Б"
+
+msgid "Creative"
+msgstr "Творческие"
+
+msgid "Mine"
+msgstr "Мои"
+
+msgid "Light"
+msgstr "Свет"
+
+msgid "Color"
+msgstr "Цвет"
+
+msgid "Texture"
+msgstr "Текстура"
+
+msgid "Show before"
+msgstr "Показать до"
+
+msgid "Intensity"
+msgstr "Интенсивность"
+
+msgid "Surprise me"
+msgstr "Удиви меня"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Save as my look..."
+msgstr "Сохранить как мой стиль..."
+
+msgid "Delete my look"
+msgstr "Удалить мой стиль"
+
+msgid "Save look"
+msgstr "Сохранить стиль"
+
+msgid "Look name"
+msgstr "Название стиля"
+
+msgid "Custom look"
+msgstr "Свой стиль"
+
+msgid "Random look"
+msgstr "Случайный стиль"
+
+msgid "A built-in look already has that name. Use another one."
+msgstr "Встроенный стиль уже носит это имя. Выберите другое."
+
+#, python-format
+msgid "Could not save: %s"
+msgstr "Не удалось сохранить: %s"
+
+#, python-format
+msgid "Could not read your saved looks (%s): %s"
+msgstr "Не удалось прочитать сохранённые стили (%s): %s"
+
+msgid "Exposure"
+msgstr "Экспозиция"
+
+msgid "Contrast"
+msgstr "Контраст"
+
+msgid "Highlights"
+msgstr "Света"
+
+msgid "Shadows"
+msgstr "Тени"
+
+msgid "Faded blacks"
+msgstr "Выцветший чёрный"
+
+msgid "Clarity"
+msgstr "Чёткость"
+
+msgid "Temperature"
+msgstr "Температура"
+
+msgid "Tint (green/magenta)"
+msgstr "Оттенок (зелёный/пурпурный)"
+
+msgid "Vibrance"
+msgstr "Красочность"
+
+msgid "Saturation"
+msgstr "Насыщенность"
+
+msgid "Black and white"
+msgstr "Чёрно-белое"
+
+msgid "Shadow color (°)"
+msgstr "Цвет теней (°)"
+
+msgid "Shadow color amount"
+msgstr "Сила цвета теней"
+
+msgid "Highlight color (°)"
+msgstr "Цвет светов (°)"
+
+msgid "Highlight color amount"
+msgstr "Сила цвета светов"
+
+msgid "Glow"
+msgstr "Свечение"
+
+msgid "Grain"
+msgstr "Зерно"
+
+msgid "Grain size"
+msgstr "Размер зерна"
+
+msgid "Vignette"
+msgstr "Виньетка"
+
+msgid "Red curve"
+msgstr "Красная кривая"
+
+msgid "Green curve"
+msgstr "Зелёная кривая"
+
+msgid "Blue curve"
+msgstr "Синяя кривая"
+
+msgid "base (do not delete)"
+msgstr "основа (не удалять)"
+
+msgid "Clean and Bright"
+msgstr "Чистый и светлый"
+
+msgid "Golden Sand"
+msgstr "Золотой песок"
+
+msgid "Retro Summer"
+msgstr "Ретро-лето"
+
+msgid "Soft Pink"
+msgstr "Нежно-розовый"
+
+msgid "Cold Air"
+msgstr "Холодный воздух"
+
+msgid "Coffee"
+msgstr "Кофе"
+
+msgid "Vivid Color"
+msgstr "Яркие цвета"
+
+msgid "Teal and Orange"
+msgstr "Бирюзовый и оранжевый"
+
+msgid "Blockbuster"
+msgstr "Блокбастер"
+
+msgid "Neon Night"
+msgstr "Неоновая ночь"
+
+msgid "Green Thriller"
+msgstr "Зелёный триллер"
+
+msgid "Desert"
+msgstr "Пустыня"
+
+msgid "Bleach Bypass"
+msgstr "Без отбеливания"
+
+msgid "Nordic Winter"
+msgstr "Северная зима"
+
+msgid "Soft Romance"
+msgstr "Нежная романтика"
+
+msgid "Day for Night"
+msgstr "Американская ночь"
+
+msgid "Warm Negative"
+msgstr "Тёплый негатив"
+
+msgid "Green Negative"
+msgstr "Зелёный негатив"
+
+msgid "Slide Film"
+msgstr "Слайд"
+
+msgid "Instant Photo"
+msgstr "Моментальное фото"
+
+msgid "Cross Process"
+msgstr "Кросс-процесс"
+
+msgid "Expired Roll"
+msgstr "Просроченная плёнка"
+
+msgid "Classic B&W"
+msgstr "Классическое Ч/Б"
+
+msgid "Dramatic B&W"
+msgstr "Драматичное Ч/Б"
+
+msgid "Matte B&W"
+msgstr "Матовое Ч/Б"
+
+msgid "Old Sepia"
+msgstr "Старая сепия"
+
+msgid "Selenium"
+msgstr "Селен"
+
+msgid "Unreal Sunset"
+msgstr "Нереальный закат"
+
+msgid "Cyan and Magenta"
+msgstr "Голубой и пурпурный"
+
+msgid "Dream"
+msgstr "Сон"
+
+msgid "Enchanted Forest"
+msgstr "Волшебный лес"
+
+msgid "_Looks lab..."
+msgstr "_Лаборатория стилей..."
+
+msgid "Apply look to a _folder..."
+msgstr "Применить стиль к _папке..."
+
+msgid "Adjustment layer"
+msgstr "Корректирующий слой"
+
+msgid "Retouch"
+msgstr "Ретушь"
+
+msgid "Effects"
+msgstr "Эффекты"
+
+msgid "Curves"
+msgstr "Кривые"
+
+msgid "Levels"
+msgstr "Уровни"
+
+msgid "Shadows and highlights"
+msgstr "Тени и света"
+
+msgid "Hue and saturation"
+msgstr "Тон и насыщенность"
+
+msgid "Color balance"
+msgstr "Цветовой баланс"
+
+msgid "Channel mixer"
+msgstr "Микшер каналов"
+
+msgid "Duotone..."
+msgstr "Дуплекс..."
+
+msgid "Duotone"
+msgstr "Дуплекс"
+
+msgid "Frequency separation..."
+msgstr "Частотное разложение..."
+
+msgid "Frequency separation"
+msgstr "Частотное разложение"
+
+msgid "Tone and color (low frequency)"
+msgstr "Тон и цвет (низкие частоты)"
+
+msgid "Texture (high frequency)"
+msgstr "Текстура (высокие частоты)"
+
+msgid "Dodge and burn"
+msgstr "Осветление и затемнение"
+
+msgid "Dodge"
+msgstr "Осветление"
+
+msgid "Burn"
+msgstr "Затемнение"
+
+msgid "Dodge (paint white on the mask)"
+msgstr "Осветление (рисуйте белым по маске)"
+
+msgid "Burn (paint white on the mask)"
+msgstr "Затемнение (рисуйте белым по маске)"
+
+msgid "High pass sharpening"
+msgstr "Резкость высокочастотным фильтром"
+
+msgid "High pass"
+msgstr "Высокочастотный фильтр"
+
+msgid "Stamp visible"
+msgstr "Оттиск видимого"
+
+msgid "Visible copy"
+msgstr "Копия видимого"
+
+msgid "Halation"
+msgstr "Ореол"
+
+msgid "Luminosity"
+msgstr "Светлота"
+
+msgid "Highlights only"
+msgstr "Только света"
+
+msgid "Spread"
+msgstr "Рассеивание"
+
+msgid "Orton effect"
+msgstr "Эффект Ортона"
+
+msgid "Blur"
+msgstr "Размытие"
+
+msgid "Background blur"
+msgstr "Размытие фона"
+
+msgid "Focus blur"
+msgstr "Размытие по фокусу"
+
+msgid "Light leak"
+msgstr "Засветка"
+
+msgid "Cinema bars..."
+msgstr "Киношные полосы..."
+
+msgid "Cinema bars"
+msgstr "Киношные полосы"
+
+msgid "Double exposure..."
+msgstr "Двойная экспозиция..."
+
+msgid "Double exposure"
+msgstr "Двойная экспозиция"
+
+msgid "2.39:1 (anamorphic)"
+msgstr "2.39:1 (анаморфный)"
+
+msgid "1.85:1 (cinema)"
+msgstr "1.85:1 (кино)"
+
+msgid "2:1 (series)"
+msgstr "2:1 (сериалы)"
+
+msgid "16:9 (video)"
+msgstr "16:9 (видео)"
+
+msgid "Editable curves for everything below"
+msgstr "Редактируемые кривые для всего, что ниже"
+
+msgid "Editable levels for everything below"
+msgstr "Редактируемые уровни для всего, что ниже"
+
+msgid "Editable exposure for everything below"
+msgstr "Редактируемая экспозиция для всего, что ниже"
+
+msgid "Recover detail in shadows and highlights"
+msgstr "Восстанавливает детали в тенях и светах"
+
+msgid "Editable vibrance and saturation"
+msgstr "Редактируемые красочность и насыщенность"
+
+msgid "Editable hue and saturation"
+msgstr "Редактируемые тон и насыщенность"
+
+msgid "Editable color balance"
+msgstr "Редактируемый цветовой баланс"
+
+msgid "Editable white balance"
+msgstr "Редактируемый баланс белого"
+
+msgid "Editable channel mixer"
+msgstr "Редактируемый микшер каналов"
+
+msgid "Black and white with a channel mix"
+msgstr "Чёрно-белое со смешением каналов"
+
+msgid "Map shadows and highlights to two colors"
+msgstr "Два цвета: для теней и для светов"
+
+msgid "Split texture and color to retouch skin"
+msgstr "Разделяет текстуру и цвет для ретуши кожи"
+
+msgid "Two curves with black masks to paint light"
+msgstr "Две кривые с чёрными масками для рисования светом"
+
+msgid "Editable sharpening"
+msgstr "Редактируемая резкость"
+
+msgid "Copy everything visible to a new layer"
+msgstr "Копирует всё видимое в новый слой"
+
+msgid "Reddish film halo around highlights"
+msgstr "Красноватый плёночный ореол вокруг светов"
+
+msgid "Dreamy glow"
+msgstr "Мечтательное свечение"
+
+msgid "Sharp center and blurred edges"
+msgstr "Резкий центр и размытые края"
+
+msgid "Random warm light on one edge"
+msgstr "Случайный тёплый свет с одного края"
+
+msgid "Black bars with a cinema ratio"
+msgstr "Чёрные полосы в формате кино"
+
+msgid "Blend another photo on top"
+msgstr "Накладывает другое фото сверху"
+
+msgid "Social, cinema and film looks with a live preview"
+msgstr "Стили для соцсетей, кино и плёнки с живым просмотром"
+
+msgid "Apply a look to every photo of a folder"
+msgstr "Применяет стиль ко всем фото в папке"
+
+msgid "_Shadow color"
+msgstr "Цвет _теней"
+
+msgid "Highlight _color"
+msgstr "Цвет _светов"
+
+msgid "Blur _radius (px)"
+msgstr "_Радиус размытия (px)"
+
+msgid "Raise it until the pores disappear"
+msgstr "Увеличивайте, пока не исчезнут поры"
+
+msgid "_Format"
+msgstr "_Формат"
+
+msgid "Second _photo"
+msgstr "Второе _фото"
+
+msgid "Choose the second photo."
+msgstr "Выберите второе фото."
+
+msgid "Could not open that image."
+msgstr "Не удалось открыть это изображение."
+
+msgid "Apply look to a folder"
+msgstr "Применить стиль к папке"
+
+msgid "Folder with photos"
+msgstr "Папка с фото"
+
+msgid "Folder"
+msgstr "Папка"
+
+msgid "Look"
+msgstr "Стиль"
+
+msgid "Intensity (%)"
+msgstr "Интенсивность (%)"
+
+msgid "Long side in px (0 = original size)"
+msgstr "Длинная сторона в px (0 = исходный размер)"
+
+msgid "Exports JPG to a subfolder; originals are not touched"
+msgstr "Экспортирует JPG во вложенную папку; оригиналы не меняются"
+
+msgid "Choose a folder"
+msgstr "Выберите папку"
+
+#, python-format
+msgid "Photos exported: %d"
+msgstr "Экспортировано фото: %d"
+
+msgid "There are no photos in that folder"
+msgstr "В этой папке нет фото"
+
+msgid "Could not process:"
+msgstr "Не удалось обработать:"
+
+msgid "not a valid image, or damaged"
+msgstr "недопустимое или повреждённое изображение"
+
+msgid "could not export"
+msgstr "не удалось экспортировать"
+
+#, python-format
+msgid "There is no look called \"%s\""
+msgstr "Нет стиля с именем «%s»"
+
+msgid "Pastel"
+msgstr "Пастель"

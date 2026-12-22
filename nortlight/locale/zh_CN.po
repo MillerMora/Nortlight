@@ -1,0 +1,527 @@
+# Chinese (Simplified) translation for Nortlight.
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Looks lab"
+msgstr "风格实验室"
+
+msgid "_Cancel"
+msgstr "取消(_C)"
+
+msgid "_Apply"
+msgstr "应用(_A)"
+
+msgid "_Save"
+msgstr "保存(_S)"
+
+msgid "_Close"
+msgstr "关闭(_C)"
+
+msgid "_Process"
+msgstr "处理(_P)"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Social"
+msgstr "社交"
+
+msgid "Cinema"
+msgstr "电影"
+
+msgid "Film"
+msgstr "胶片"
+
+msgid "B&W"
+msgstr "黑白"
+
+msgid "Creative"
+msgstr "创意"
+
+msgid "Mine"
+msgstr "我的"
+
+msgid "Light"
+msgstr "光线"
+
+msgid "Color"
+msgstr "颜色"
+
+msgid "Texture"
+msgstr "质感"
+
+msgid "Show before"
+msgstr "显示原图"
+
+msgid "Intensity"
+msgstr "强度"
+
+msgid "Surprise me"
+msgstr "给我惊喜"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Save as my look..."
+msgstr "保存为我的风格..."
+
+msgid "Delete my look"
+msgstr "删除我的风格"
+
+msgid "Save look"
+msgstr "保存风格"
+
+msgid "Look name"
+msgstr "风格名称"
+
+msgid "Custom look"
+msgstr "自定义风格"
+
+msgid "Random look"
+msgstr "随机风格"
+
+msgid "A built-in look already has that name. Use another one."
+msgstr "内置风格已使用此名称，请换一个。"
+
+#, python-format
+msgid "Could not save: %s"
+msgstr "无法保存：%s"
+
+#, python-format
+msgid "Could not read your saved looks (%s): %s"
+msgstr "无法读取已保存的风格 (%s)：%s"
+
+msgid "Exposure"
+msgstr "曝光"
+
+msgid "Contrast"
+msgstr "对比度"
+
+msgid "Highlights"
+msgstr "高光"
+
+msgid "Shadows"
+msgstr "阴影"
+
+msgid "Faded blacks"
+msgstr "褪色黑"
+
+msgid "Clarity"
+msgstr "清晰度"
+
+msgid "Temperature"
+msgstr "色温"
+
+msgid "Tint (green/magenta)"
+msgstr "色调（绿/品红）"
+
+msgid "Vibrance"
+msgstr "自然饱和度"
+
+msgid "Saturation"
+msgstr "饱和度"
+
+msgid "Black and white"
+msgstr "黑白"
+
+msgid "Shadow color (°)"
+msgstr "阴影颜色 (°)"
+
+msgid "Shadow color amount"
+msgstr "阴影着色量"
+
+msgid "Highlight color (°)"
+msgstr "高光颜色 (°)"
+
+msgid "Highlight color amount"
+msgstr "高光着色量"
+
+msgid "Glow"
+msgstr "辉光"
+
+msgid "Grain"
+msgstr "颗粒"
+
+msgid "Grain size"
+msgstr "颗粒大小"
+
+msgid "Vignette"
+msgstr "暗角"
+
+msgid "Red curve"
+msgstr "红色曲线"
+
+msgid "Green curve"
+msgstr "绿色曲线"
+
+msgid "Blue curve"
+msgstr "蓝色曲线"
+
+msgid "base (do not delete)"
+msgstr "基底（请勿删除）"
+
+msgid "Clean and Bright"
+msgstr "干净明亮"
+
+msgid "Golden Sand"
+msgstr "金色沙滩"
+
+msgid "Retro Summer"
+msgstr "复古夏日"
+
+msgid "Soft Pink"
+msgstr "柔粉"
+
+msgid "Cold Air"
+msgstr "冷空气"
+
+msgid "Coffee"
+msgstr "咖啡"
+
+msgid "Vivid Color"
+msgstr "鲜艳色彩"
+
+msgid "Teal and Orange"
+msgstr "青橙"
+
+msgid "Blockbuster"
+msgstr "大片"
+
+msgid "Neon Night"
+msgstr "霓虹之夜"
+
+msgid "Green Thriller"
+msgstr "绿调惊悚"
+
+msgid "Desert"
+msgstr "沙漠"
+
+msgid "Bleach Bypass"
+msgstr "跳漂白"
+
+msgid "Nordic Winter"
+msgstr "北欧之冬"
+
+msgid "Soft Romance"
+msgstr "柔和浪漫"
+
+msgid "Day for Night"
+msgstr "日拍夜景"
+
+msgid "Warm Negative"
+msgstr "暖调负片"
+
+msgid "Green Negative"
+msgstr "绿调负片"
+
+msgid "Slide Film"
+msgstr "反转片"
+
+msgid "Instant Photo"
+msgstr "拍立得"
+
+msgid "Cross Process"
+msgstr "交叉冲洗"
+
+msgid "Expired Roll"
+msgstr "过期胶卷"
+
+msgid "Classic B&W"
+msgstr "经典黑白"
+
+msgid "Dramatic B&W"
+msgstr "戏剧黑白"
+
+msgid "Matte B&W"
+msgstr "哑光黑白"
+
+msgid "Old Sepia"
+msgstr "旧棕褐色"
+
+msgid "Selenium"
+msgstr "硒调"
+
+msgid "Unreal Sunset"
+msgstr "梦幻日落"
+
+msgid "Cyan and Magenta"
+msgstr "青与品红"
+
+msgid "Dream"
+msgstr "梦境"
+
+msgid "Enchanted Forest"
+msgstr "魔法森林"
+
+msgid "_Looks lab..."
+msgstr "风格实验室(_L)..."
+
+msgid "Apply look to a _folder..."
+msgstr "将风格应用到文件夹(_F)..."
+
+msgid "Adjustment layer"
+msgstr "调整图层"
+
+msgid "Retouch"
+msgstr "修饰"
+
+msgid "Effects"
+msgstr "效果"
+
+msgid "Curves"
+msgstr "曲线"
+
+msgid "Levels"
+msgstr "色阶"
+
+msgid "Shadows and highlights"
+msgstr "阴影与高光"
+
+msgid "Hue and saturation"
+msgstr "色相与饱和度"
+
+msgid "Color balance"
+msgstr "色彩平衡"
+
+msgid "Channel mixer"
+msgstr "通道混合器"
+
+msgid "Duotone..."
+msgstr "双色调..."
+
+msgid "Duotone"
+msgstr "双色调"
+
+msgid "Frequency separation..."
+msgstr "频率分离..."
+
+msgid "Frequency separation"
+msgstr "频率分离"
+
+msgid "Tone and color (low frequency)"
+msgstr "色调与颜色（低频）"
+
+msgid "Texture (high frequency)"
+msgstr "纹理（高频）"
+
+msgid "Dodge and burn"
+msgstr "减淡与加深"
+
+msgid "Dodge"
+msgstr "减淡"
+
+msgid "Burn"
+msgstr "加深"
+
+msgid "Dodge (paint white on the mask)"
+msgstr "减淡（在蒙版上涂白）"
+
+msgid "Burn (paint white on the mask)"
+msgstr "加深（在蒙版上涂白）"
+
+msgid "High pass sharpening"
+msgstr "高反差锐化"
+
+msgid "High pass"
+msgstr "高反差保留"
+
+msgid "Stamp visible"
+msgstr "盖印可见图层"
+
+msgid "Visible copy"
+msgstr "可见内容副本"
+
+msgid "Halation"
+msgstr "光晕"
+
+msgid "Luminosity"
+msgstr "亮度"
+
+msgid "Highlights only"
+msgstr "仅高光"
+
+msgid "Spread"
+msgstr "扩散"
+
+msgid "Orton effect"
+msgstr "奥顿效果"
+
+msgid "Blur"
+msgstr "模糊"
+
+msgid "Background blur"
+msgstr "背景模糊"
+
+msgid "Focus blur"
+msgstr "焦点模糊"
+
+msgid "Light leak"
+msgstr "漏光"
+
+msgid "Cinema bars..."
+msgstr "电影黑边..."
+
+msgid "Cinema bars"
+msgstr "电影黑边"
+
+msgid "Double exposure..."
+msgstr "双重曝光..."
+
+msgid "Double exposure"
+msgstr "双重曝光"
+
+msgid "2.39:1 (anamorphic)"
+msgstr "2.39:1（变形宽银幕）"
+
+msgid "1.85:1 (cinema)"
+msgstr "1.85:1（电影）"
+
+msgid "2:1 (series)"
+msgstr "2:1（剧集）"
+
+msgid "16:9 (video)"
+msgstr "16:9（视频）"
+
+msgid "Editable curves for everything below"
+msgstr "对下方所有内容生效的可编辑曲线"
+
+msgid "Editable levels for everything below"
+msgstr "对下方所有内容生效的可编辑色阶"
+
+msgid "Editable exposure for everything below"
+msgstr "对下方所有内容生效的可编辑曝光"
+
+msgid "Recover detail in shadows and highlights"
+msgstr "恢复阴影和高光细节"
+
+msgid "Editable vibrance and saturation"
+msgstr "可编辑的自然饱和度和饱和度"
+
+msgid "Editable hue and saturation"
+msgstr "可编辑的色相和饱和度"
+
+msgid "Editable color balance"
+msgstr "可编辑的色彩平衡"
+
+msgid "Editable white balance"
+msgstr "可编辑的白平衡"
+
+msgid "Editable channel mixer"
+msgstr "可编辑的通道混合器"
+
+msgid "Black and white with a channel mix"
+msgstr "带通道混合的黑白"
+
+msgid "Map shadows and highlights to two colors"
+msgstr "将阴影和高光映射为两种颜色"
+
+msgid "Split texture and color to retouch skin"
+msgstr "分离纹理与颜色以修饰皮肤"
+
+msgid "Two curves with black masks to paint light"
+msgstr "两条带黑色蒙版的曲线，用于绘制光影"
+
+msgid "Editable sharpening"
+msgstr "可编辑的锐化"
+
+msgid "Copy everything visible to a new layer"
+msgstr "将所有可见内容复制到新图层"
+
+msgid "Reddish film halo around highlights"
+msgstr "高光周围的胶片红色光晕"
+
+msgid "Dreamy glow"
+msgstr "梦幻辉光"
+
+msgid "Sharp center and blurred edges"
+msgstr "中心清晰、边缘模糊"
+
+msgid "Random warm light on one edge"
+msgstr "在一侧边缘随机添加暖光"
+
+msgid "Black bars with a cinema ratio"
+msgstr "电影比例的黑边"
+
+msgid "Blend another photo on top"
+msgstr "在上方混合另一张照片"
+
+msgid "Social, cinema and film looks with a live preview"
+msgstr "带实时预览的社交、电影和胶片风格"
+
+msgid "Apply a look to every photo of a folder"
+msgstr "将风格应用到文件夹中的所有照片"
+
+msgid "_Shadow color"
+msgstr "阴影颜色(_S)"
+
+msgid "Highlight _color"
+msgstr "高光颜色(_C)"
+
+msgid "Blur _radius (px)"
+msgstr "模糊半径（像素）(_R)"
+
+msgid "Raise it until the pores disappear"
+msgstr "增大直到毛孔消失"
+
+msgid "_Format"
+msgstr "格式(_F)"
+
+msgid "Second _photo"
+msgstr "第二张照片(_P)"
+
+msgid "Choose the second photo."
+msgstr "请选择第二张照片。"
+
+msgid "Could not open that image."
+msgstr "无法打开该图像。"
+
+msgid "Apply look to a folder"
+msgstr "将风格应用到文件夹"
+
+msgid "Folder with photos"
+msgstr "照片文件夹"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Look"
+msgstr "风格"
+
+msgid "Intensity (%)"
+msgstr "强度 (%)"
+
+msgid "Long side in px (0 = original size)"
+msgstr "长边像素（0 = 原始尺寸）"
+
+msgid "Exports JPG to a subfolder; originals are not touched"
+msgstr "导出 JPG 到子文件夹；不会改动原图"
+
+msgid "Choose a folder"
+msgstr "请选择文件夹"
+
+#, python-format
+msgid "Photos exported: %d"
+msgstr "已导出照片：%d"
+
+msgid "There are no photos in that folder"
+msgstr "该文件夹中没有照片"
+
+msgid "Could not process:"
+msgstr "无法处理："
+
+msgid "not a valid image, or damaged"
+msgstr "图像无效或已损坏"
+
+msgid "could not export"
+msgstr "无法导出"
+
+#, python-format
+msgid "There is no look called \"%s\""
+msgstr "没有名为“%s”的风格"
+
+msgid "Pastel"
+msgstr "粉彩"

@@ -1,0 +1,192 @@
+# SPDX-FileCopyrightText: 2026 Surnight
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Building blocks: adjustment groups, filters and the code that turns a recipe into layers.
+
+An "adjustment layer" here is a layer group in Pass Through mode with filters on it.
+The filters affect everything below, the photo is never modified, and the group has
+its own opacity and mask.
+"""
+import math
+import os
+import random
+
+from gi.repository import Gegl, Gimp
+
+from .i18n import _
+from .looks import LOOKS, is_identity, load_user_looks, normalize, tone_curves
+
+# gegl:vibrance boosts near-gray tones very strongly; more than this dirties neutrals.
+VIBRANCE_MAX = 9.0
+BW_MIX = {"red": 0.38, "green": 0.50, "blue": 0.12}
+
+
+def scale_of(image):
+    """1.0 for a photo 2000 px on its long side, so a look is the same at any size."""
+    return max(image.get_width(), image.get_height()) / 2000.0
+
+
+def color(css):
+    return Gegl.Color.new(css)
+
+
+def add_filter(layer, operation, name, opacity=1.0, bake=False, **props):
+    """Add a non-destructive filter on top of the layer's stack (bake=True applies it to the pixels)."""
+    f = Gimp.DrawableFilter.new(layer, operation, name)
+    config = f.get_config()
+    for key, value in props.items():
+        config.set_property(key.replace("_", "-"), value)
+    f.set_opacity(opacity)
+    f.update()
+    if bake:
+        layer.merge_filter(f)
+    else:
+        layer.append_filter(f)
+    return f
+
+
+def make_curve(fn, points=9):
+    curve = Gimp.Curve.new()
+    curve.set_curve_type(Gimp.CurveType.SMOOTH)
+    curve.clear_points()
+    for i in range(points):
+        x = i / (points - 1)
+        curve.add_point(x, min(1.0, max(0.0, fn(x))))
+    return curve
+
+
+def new_layer(image, name, parent=None):
+    layer = Gimp.Layer.new(image, name, image.get_width(), image.get_height(),
+                           Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, parent, 0)
+    return layer
+
+
+def add_mask(image, layer, mask_type=None):
+    """With an active selection the mask comes from it; otherwise it is white (affects everything)."""
+    if mask_type is None:
+        empty = Gimp.Selection.is_empty(image)
+        mask_type = Gimp.AddMaskType.WHITE if empty else Gimp.AddMaskType.SELECTION
+    layer.add_mask(layer.create_mask(mask_type))
+
+
+def adjustment_group(image, name, mask_type=None, with_mask=True):
+    group = Gimp.GroupLayer.new(image, name)
+    image.insert_layer(group, None, 0)
+    # An empty group is 1x1 px and cannot hold a mask: this transparent layer gives it a size.
+    new_layer(image, _("base (do not delete)"), group)
+    group.set_mode(Gimp.LayerMode.PASS_THROUGH)
+    if with_mask:
+        add_mask(image, group, mask_type)
+    return group
+
+
+def stamp_visible(image, name):
+    layer = Gimp.Layer.new_from_visible(image, image, name)
+    image.insert_layer(layer, None, 0)
+    if not layer.has_alpha():
+        layer.add_alpha()
+    return layer
+
+
+def grain_layer(image, amount, size):
+    """Film grain: noise over 50 % gray in Overlay mode (50 % gray changes nothing).
+
+    It is generated small and scaled up, so each grain covers several pixels, as on film.
+    """
+    w, h = image.get_width(), image.get_height()
+    k = max(1.0, (0.7 + size / 100.0 * 2.6) * scale_of(image))
+    layer = Gimp.Layer.new(image, _("Grain"), max(1, math.ceil(w / k)), max(1, math.ceil(h / k)),
+                           Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.OVERLAY)
+    layer.set_visible(False)
+    image.insert_layer(layer, None, 0)
+    # Filling and filtering respect the selection: set it aside and restore it afterwards.
+    saved = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    Gimp.Selection.none(image)
+    Gimp.context_push()
+    Gimp.context_set_foreground(color("#808080"))
+    layer.fill(Gimp.FillType.FOREGROUND)
+    add_filter(layer, "gegl:noise-hsv", "Noise", bake=True, holdness=1, hue_distance=0.0,
+               saturation_distance=0.0, value_distance=min(1.0, amount / 100.0 * 0.42),
+               seed=random.randrange(1 << 30))
+    if k > 1.0:
+        Gimp.context_set_interpolation(Gimp.InterpolationType.CUBIC)
+        layer.scale(w, h, False)
+    Gimp.context_pop()
+    if saved:
+        image.select_item(Gimp.ChannelOps.REPLACE, saved)
+        image.remove_channel(saved)
+    return layer
+
+
+def apply_look(image, recipe, name="Look", intensity=100, mask_type=None):
+    """Apply a recipe and return the layers it added."""
+    p = normalize(recipe)
+    s = scale_of(image)
+    # Grain goes first: once the filters exist, GIMP would recompute them tile by tile
+    # while the grain is made, and a 24 MP photo would take minutes.
+    grain = grain_layer(image, p["grain"], p["grain_size"]) if p["grain"] else None
+    group = adjustment_group(image, name, with_mask=False)
+
+    # Order matters: light, color, texture, vignette.
+    if p["exposure"]:
+        add_filter(group, "gegl:exposure", _("Exposure"), exposure=p["exposure"] / 60.0)
+    if p["temperature"]:
+        add_filter(group, "gegl:color-temperature", _("Temperature"),
+                   intended_temperature=6500.0 * 2 ** (p["temperature"] / 170.0))
+    if p["clarity"]:
+        add_filter(group, "gegl:unsharp-mask", _("Clarity"), std_dev=max(2.0, 40.0 * s), scale=p["clarity"] / 160.0)
+    if p["bw"]:
+        add_filter(group, "gegl:mono-mixer", _("Black and white"), opacity=p["bw"] / 100.0, **BW_MIX)
+    if p["vibrance"] or p["saturation"]:
+        add_filter(group, "gegl:vibrance", _("Vibrance"), vibrance=VIBRANCE_MAX * p["vibrance"] / 100.0,
+                   saturation=1.0 + p["saturation"] / 100.0)
+    curves = tone_curves(p)
+    if not all(is_identity(fn) for fn in curves):
+        ch = Gimp.HistogramChannel
+        for channel, fn, label in zip((ch.RED, ch.GREEN, ch.BLUE), curves,
+                                      (_("Red curve"), _("Green curve"), _("Blue curve"))):
+            add_filter(group, "gimp:curves", label, channel=channel, curve=make_curve(fn))
+    if p["glow"]:
+        add_filter(group, "gegl:bloom", _("Glow"), threshold=45.0, softness=40.0,
+                   radius=max(1.0, 45.0 * s), strength=p["glow"] * 0.6)
+    if p["vignette"]:
+        add_filter(group, "gegl:vignette", _("Vignette"), opacity=min(1.0, p["vignette"] / 100.0 * 1.1),
+                   color=color("black"), radius=1.45, softness=0.95, gamma=1.6)
+
+    add_mask(image, group, mask_type)
+    group.set_opacity(intensity)
+    layers = [group]
+    if grain:
+        # A sibling, not a child: inside the group it would cancel the color, and with
+        # nested groups GIMP takes minutes to draw a large photo.
+        image.reorder_item(grain, None, 0)
+        grain.set_name("%s - %s" % (name, _("Grain")))
+        add_mask(image, grain, mask_type)
+        grain.set_opacity(intensity)
+        grain.set_visible(True)
+        layers.append(grain)
+    image.set_selected_layers([group])
+    return layers
+
+
+def user_looks_path():
+    return os.path.join(Gimp.directory(), "nortlight-looks.json")
+
+
+def user_looks():
+    """The user's saved looks, or the ones of the Spanish prototype if there are none yet."""
+    for path in (user_looks_path(), os.path.join(Gimp.directory(), "estudio-foto-looks.json")):
+        try:
+            if os.path.exists(path):
+                return load_user_looks(path)
+        except (OSError, ValueError) as e:
+            Gimp.message(_("Could not read your saved looks (%s): %s") % (path, e))
+            return {}
+    return {}
+
+
+def all_looks():
+    """name: (category, recipe), built-in looks first."""
+    looks = {name: (r["category"], normalize(r)) for name, r in LOOKS.items()}
+    looks.update({name: ("Mine", r) for name, r in user_looks().items()})
+    return looks

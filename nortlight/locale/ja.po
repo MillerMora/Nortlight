@@ -1,0 +1,527 @@
+# Japanese translation for Nortlight.
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Looks lab"
+msgstr "ルックラボ"
+
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+msgid "_Apply"
+msgstr "適用(_A)"
+
+msgid "_Save"
+msgstr "保存(_S)"
+
+msgid "_Close"
+msgstr "閉じる(_C)"
+
+msgid "_Process"
+msgstr "処理(_P)"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Social"
+msgstr "SNS"
+
+msgid "Cinema"
+msgstr "シネマ"
+
+msgid "Film"
+msgstr "フィルム"
+
+msgid "B&W"
+msgstr "白黒"
+
+msgid "Creative"
+msgstr "クリエイティブ"
+
+msgid "Mine"
+msgstr "マイルック"
+
+msgid "Light"
+msgstr "光"
+
+msgid "Color"
+msgstr "色"
+
+msgid "Texture"
+msgstr "質感"
+
+msgid "Show before"
+msgstr "補正前を表示"
+
+msgid "Intensity"
+msgstr "強さ"
+
+msgid "Surprise me"
+msgstr "おまかせ"
+
+msgid "Reset"
+msgstr "リセット"
+
+msgid "Save as my look..."
+msgstr "マイルックとして保存..."
+
+msgid "Delete my look"
+msgstr "マイルックを削除"
+
+msgid "Save look"
+msgstr "ルックを保存"
+
+msgid "Look name"
+msgstr "ルック名"
+
+msgid "Custom look"
+msgstr "カスタムルック"
+
+msgid "Random look"
+msgstr "ランダムルック"
+
+msgid "A built-in look already has that name. Use another one."
+msgstr "同じ名前の内蔵ルックがあります。別の名前にしてください。"
+
+#, python-format
+msgid "Could not save: %s"
+msgstr "保存できません: %s"
+
+#, python-format
+msgid "Could not read your saved looks (%s): %s"
+msgstr "保存済みルックを読み込めません (%s): %s"
+
+msgid "Exposure"
+msgstr "露出"
+
+msgid "Contrast"
+msgstr "コントラスト"
+
+msgid "Highlights"
+msgstr "ハイライト"
+
+msgid "Shadows"
+msgstr "シャドウ"
+
+msgid "Faded blacks"
+msgstr "黒の浮き"
+
+msgid "Clarity"
+msgstr "明瞭度"
+
+msgid "Temperature"
+msgstr "色温度"
+
+msgid "Tint (green/magenta)"
+msgstr "色かぶり（緑/マゼンタ）"
+
+msgid "Vibrance"
+msgstr "自然な彩度"
+
+msgid "Saturation"
+msgstr "彩度"
+
+msgid "Black and white"
+msgstr "白黒"
+
+msgid "Shadow color (°)"
+msgstr "シャドウの色 (°)"
+
+msgid "Shadow color amount"
+msgstr "シャドウの色の量"
+
+msgid "Highlight color (°)"
+msgstr "ハイライトの色 (°)"
+
+msgid "Highlight color amount"
+msgstr "ハイライトの色の量"
+
+msgid "Glow"
+msgstr "グロー"
+
+msgid "Grain"
+msgstr "粒子"
+
+msgid "Grain size"
+msgstr "粒子のサイズ"
+
+msgid "Vignette"
+msgstr "周辺減光"
+
+msgid "Red curve"
+msgstr "赤カーブ"
+
+msgid "Green curve"
+msgstr "緑カーブ"
+
+msgid "Blue curve"
+msgstr "青カーブ"
+
+msgid "base (do not delete)"
+msgstr "ベース（削除しないでください）"
+
+msgid "Clean and Bright"
+msgstr "クリーン＆ブライト"
+
+msgid "Golden Sand"
+msgstr "ゴールデンサンド"
+
+msgid "Retro Summer"
+msgstr "レトロサマー"
+
+msgid "Soft Pink"
+msgstr "ソフトピンク"
+
+msgid "Cold Air"
+msgstr "冷たい空気"
+
+msgid "Coffee"
+msgstr "コーヒー"
+
+msgid "Vivid Color"
+msgstr "ビビッドカラー"
+
+msgid "Teal and Orange"
+msgstr "ティール＆オレンジ"
+
+msgid "Blockbuster"
+msgstr "ブロックバスター"
+
+msgid "Neon Night"
+msgstr "ネオンナイト"
+
+msgid "Green Thriller"
+msgstr "グリーンスリラー"
+
+msgid "Desert"
+msgstr "砂漠"
+
+msgid "Bleach Bypass"
+msgstr "銀残し"
+
+msgid "Nordic Winter"
+msgstr "北欧の冬"
+
+msgid "Soft Romance"
+msgstr "ソフトロマンス"
+
+msgid "Day for Night"
+msgstr "アメリカの夜"
+
+msgid "Warm Negative"
+msgstr "暖色ネガ"
+
+msgid "Green Negative"
+msgstr "緑色ネガ"
+
+msgid "Slide Film"
+msgstr "リバーサルフィルム"
+
+msgid "Instant Photo"
+msgstr "インスタント写真"
+
+msgid "Cross Process"
+msgstr "クロスプロセス"
+
+msgid "Expired Roll"
+msgstr "期限切れフィルム"
+
+msgid "Classic B&W"
+msgstr "クラシック白黒"
+
+msgid "Dramatic B&W"
+msgstr "ドラマチック白黒"
+
+msgid "Matte B&W"
+msgstr "マット白黒"
+
+msgid "Old Sepia"
+msgstr "古いセピア"
+
+msgid "Selenium"
+msgstr "セレン調"
+
+msgid "Unreal Sunset"
+msgstr "幻想的な夕焼け"
+
+msgid "Cyan and Magenta"
+msgstr "シアン＆マゼンタ"
+
+msgid "Dream"
+msgstr "夢"
+
+msgid "Enchanted Forest"
+msgstr "魔法の森"
+
+msgid "_Looks lab..."
+msgstr "ルックラボ(_L)..."
+
+msgid "Apply look to a _folder..."
+msgstr "フォルダーにルックを適用(_F)..."
+
+msgid "Adjustment layer"
+msgstr "調整レイヤー"
+
+msgid "Retouch"
+msgstr "レタッチ"
+
+msgid "Effects"
+msgstr "効果"
+
+msgid "Curves"
+msgstr "トーンカーブ"
+
+msgid "Levels"
+msgstr "レベル"
+
+msgid "Shadows and highlights"
+msgstr "シャドウとハイライト"
+
+msgid "Hue and saturation"
+msgstr "色相と彩度"
+
+msgid "Color balance"
+msgstr "カラーバランス"
+
+msgid "Channel mixer"
+msgstr "チャンネルミキサー"
+
+msgid "Duotone..."
+msgstr "ダブルトーン..."
+
+msgid "Duotone"
+msgstr "ダブルトーン"
+
+msgid "Frequency separation..."
+msgstr "周波数分離..."
+
+msgid "Frequency separation"
+msgstr "周波数分離"
+
+msgid "Tone and color (low frequency)"
+msgstr "トーンと色（低周波）"
+
+msgid "Texture (high frequency)"
+msgstr "テクスチャ（高周波）"
+
+msgid "Dodge and burn"
+msgstr "覆い焼きと焼き込み"
+
+msgid "Dodge"
+msgstr "覆い焼き"
+
+msgid "Burn"
+msgstr "焼き込み"
+
+msgid "Dodge (paint white on the mask)"
+msgstr "覆い焼き（マスクを白で塗る）"
+
+msgid "Burn (paint white on the mask)"
+msgstr "焼き込み（マスクを白で塗る）"
+
+msgid "High pass sharpening"
+msgstr "ハイパスシャープ"
+
+msgid "High pass"
+msgstr "ハイパス"
+
+msgid "Stamp visible"
+msgstr "表示部分をスタンプ"
+
+msgid "Visible copy"
+msgstr "表示部分のコピー"
+
+msgid "Halation"
+msgstr "ハレーション"
+
+msgid "Luminosity"
+msgstr "輝度"
+
+msgid "Highlights only"
+msgstr "ハイライトのみ"
+
+msgid "Spread"
+msgstr "拡散"
+
+msgid "Orton effect"
+msgstr "オートン効果"
+
+msgid "Blur"
+msgstr "ぼかし"
+
+msgid "Background blur"
+msgstr "背景ぼかし"
+
+msgid "Focus blur"
+msgstr "フォーカスぼかし"
+
+msgid "Light leak"
+msgstr "光漏れ"
+
+msgid "Cinema bars..."
+msgstr "シネマバー..."
+
+msgid "Cinema bars"
+msgstr "シネマバー"
+
+msgid "Double exposure..."
+msgstr "多重露光..."
+
+msgid "Double exposure"
+msgstr "多重露光"
+
+msgid "2.39:1 (anamorphic)"
+msgstr "2.39:1（アナモルフィック）"
+
+msgid "1.85:1 (cinema)"
+msgstr "1.85:1（映画）"
+
+msgid "2:1 (series)"
+msgstr "2:1（シリーズ）"
+
+msgid "16:9 (video)"
+msgstr "16:9（動画）"
+
+msgid "Editable curves for everything below"
+msgstr "下のすべてに効く編集可能なトーンカーブ"
+
+msgid "Editable levels for everything below"
+msgstr "下のすべてに効く編集可能なレベル"
+
+msgid "Editable exposure for everything below"
+msgstr "下のすべてに効く編集可能な露出"
+
+msgid "Recover detail in shadows and highlights"
+msgstr "シャドウとハイライトの階調を復元"
+
+msgid "Editable vibrance and saturation"
+msgstr "編集可能な自然な彩度と彩度"
+
+msgid "Editable hue and saturation"
+msgstr "編集可能な色相と彩度"
+
+msgid "Editable color balance"
+msgstr "編集可能なカラーバランス"
+
+msgid "Editable white balance"
+msgstr "編集可能なホワイトバランス"
+
+msgid "Editable channel mixer"
+msgstr "編集可能なチャンネルミキサー"
+
+msgid "Black and white with a channel mix"
+msgstr "チャンネルを混合した白黒"
+
+msgid "Map shadows and highlights to two colors"
+msgstr "シャドウとハイライトを2色に割り当て"
+
+msgid "Split texture and color to retouch skin"
+msgstr "肌のレタッチ用に質感と色を分離"
+
+msgid "Two curves with black masks to paint light"
+msgstr "黒マスク付きの2つのカーブで光を描く"
+
+msgid "Editable sharpening"
+msgstr "編集可能なシャープ"
+
+msgid "Copy everything visible to a new layer"
+msgstr "表示中のすべてを新しいレイヤーにコピー"
+
+msgid "Reddish film halo around highlights"
+msgstr "ハイライト周囲のフィルム風の赤いにじみ"
+
+msgid "Dreamy glow"
+msgstr "夢のような輝き"
+
+msgid "Sharp center and blurred edges"
+msgstr "中央は鮮明、周辺はぼかし"
+
+msgid "Random warm light on one edge"
+msgstr "端にランダムな暖かい光"
+
+msgid "Black bars with a cinema ratio"
+msgstr "映画比率の黒帯"
+
+msgid "Blend another photo on top"
+msgstr "別の写真を上に重ねる"
+
+msgid "Social, cinema and film looks with a live preview"
+msgstr "ライブプレビュー付きのSNS・シネマ・フィルム風ルック"
+
+msgid "Apply a look to every photo of a folder"
+msgstr "フォルダー内のすべての写真にルックを適用"
+
+msgid "_Shadow color"
+msgstr "シャドウの色(_S)"
+
+msgid "Highlight _color"
+msgstr "ハイライトの色(_C)"
+
+msgid "Blur _radius (px)"
+msgstr "ぼかし半径 (px)(_R)"
+
+msgid "Raise it until the pores disappear"
+msgstr "毛穴が消えるまで上げてください"
+
+msgid "_Format"
+msgstr "形式(_F)"
+
+msgid "Second _photo"
+msgstr "2枚目の写真(_P)"
+
+msgid "Choose the second photo."
+msgstr "2枚目の写真を選んでください。"
+
+msgid "Could not open that image."
+msgstr "この画像を開けません。"
+
+msgid "Apply look to a folder"
+msgstr "フォルダーにルックを適用"
+
+msgid "Folder with photos"
+msgstr "写真のフォルダー"
+
+msgid "Folder"
+msgstr "フォルダー"
+
+msgid "Look"
+msgstr "ルック"
+
+msgid "Intensity (%)"
+msgstr "強さ (%)"
+
+msgid "Long side in px (0 = original size)"
+msgstr "長辺 px（0 = 元のサイズ）"
+
+msgid "Exports JPG to a subfolder; originals are not touched"
+msgstr "JPGをサブフォルダーに書き出します。元の写真は変更されません"
+
+msgid "Choose a folder"
+msgstr "フォルダーを選んでください"
+
+#, python-format
+msgid "Photos exported: %d"
+msgstr "書き出した写真: %d"
+
+msgid "There are no photos in that folder"
+msgstr "このフォルダーに写真がありません"
+
+msgid "Could not process:"
+msgstr "処理できませんでした:"
+
+msgid "not a valid image, or damaged"
+msgstr "無効または破損した画像です"
+
+msgid "could not export"
+msgstr "書き出せません"
+
+#, python-format
+msgid "There is no look called \"%s\""
+msgstr "「%s」というルックはありません"
+
+msgid "Pastel"
+msgstr "パステル"

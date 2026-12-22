@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Surnight
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Nortlight for GIMP 3.2+: registers the menus and runs the tools in the nortlight_core package."""
+import os
+import sys
+
+import gi
+
+gi.require_version("Gimp", "3.0")
+gi.require_version("Gegl", "0.4")
+from gi.repository import Gimp, GLib, GObject  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nortlight_core.batch import process_folder  # noqa: E402
+from nortlight_core.engine import all_looks, apply_look, color  # noqa: E402
+from nortlight_core.i18n import _  # noqa: E402
+from nortlight_core.tools import DUOTONE, FORMATS, TOOLS, WITH_DIALOG  # noqa: E402
+
+PREFIX = "nortlight-"
+FLAGS = GObject.ParamFlags.READWRITE
+INTERACTIVE = Gimp.RunMode.INTERACTIVE
+STATUS = Gimp.PDBStatusType
+
+
+def menu(submenu=None):
+    path = "<Image>/_Nortlight"
+    return path + "/" + _(submenu) if submenu else path
+
+
+class Nortlight(Gimp.PlugIn):
+    def do_set_i18n(self, name):
+        return False                    # translations live in nortlight_core/i18n.py
+
+    def do_query_procedures(self):
+        return [PREFIX + "looks", PREFIX + "folder"] + [PREFIX + key for key in TOOLS]
+
+    def do_create_procedure(self, name):
+        key = name[len(PREFIX):]
+        if key == "folder":
+            proc = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PLUGIN, self.run_folder, None)
+            proc.set_menu_label(_("Apply look to a _folder..."))
+            proc.add_menu_path(menu())
+            proc.set_documentation(_("Apply a look to every photo of a folder"), "", name)
+            proc.add_enum_argument("run-mode", "Run mode", "", Gimp.RunMode, INTERACTIVE, FLAGS)
+            proc.add_string_argument("folder", _("Folder"), "", "", FLAGS)
+            self.add_look_arguments(proc)
+            proc.add_int_argument("long-side", _("Long side in px (0 = original size)"), "", 0, 20000, 0, FLAGS)
+        else:
+            proc = Gimp.ImageProcedure.new(self, name, Gimp.PDBProcType.PLUGIN, self.run_image, key)
+            proc.set_image_types("RGB*")
+            mask = Gimp.ProcedureSensitivityMask
+            proc.set_sensitivity_mask(mask.DRAWABLE | mask.DRAWABLES | mask.NO_DRAWABLES)
+            if key == "looks":
+                proc.set_menu_label(_("_Looks lab..."))
+                proc.add_menu_path(menu())
+                proc.set_documentation(_("Social, cinema and film looks with a live preview"), "", name)
+                self.add_look_arguments(proc)
+            else:
+                submenu, label, _function, description = TOOLS[key]
+                proc.set_menu_label(_(label))
+                proc.add_menu_path(menu(submenu))
+                proc.set_documentation(_(description), "", name)
+                self.add_tool_arguments(proc, key)
+        proc.set_attribution("Surnight", "Surnight", "2026")
+        return proc
+
+    @staticmethod
+    def add_look_arguments(proc):
+        proc.add_string_argument("look", _("Look"), "", "Teal and Orange", FLAGS)
+        proc.add_double_argument("intensity", _("Intensity"), "", 0, 100, 100, FLAGS)
+
+    @staticmethod
+    def add_tool_arguments(proc, key):
+        if key == "duotone":
+            proc.add_color_argument("shadows", _("_Shadow color"), "", False, color(DUOTONE[0]), FLAGS)
+            proc.add_color_argument("highlights", _("Highlight _color"), "", False, color(DUOTONE[1]), FLAGS)
+        elif key == "frequencies":
+            proc.add_double_argument("radius", _("Blur _radius (px)"), _("Raise it until the pores disappear"),
+                                     1, 200, 10, FLAGS)
+        elif key == "cinema-bars":
+            choice = Gimp.Choice.new()
+            for i, (nick, (label, _ratio)) in enumerate(FORMATS.items()):
+                choice.add(nick, i, _(label), "")
+            proc.add_choice_argument("format", _("_Format"), "", choice, "239", FLAGS)
+        elif key == "double-exposure":
+            proc.add_file_argument("photo", _("Second _photo"), "", Gimp.FileChooserAction.OPEN, False, None, FLAGS)
+
+    @staticmethod
+    def ask_tool_options(proc, config, key):
+        from gi.repository import GimpUi
+        if key == "duotone":
+            for name, css in zip(("shadows", "highlights"), DUOTONE):
+                value = config.get_property(name)
+                if value is None or value.get_rgba()[3] == 0:
+                    config.set_property(name, color(css))
+        dialog = GimpUi.ProcedureDialog.new(proc, config, _(TOOLS[key][1]).rstrip("."))
+        dialog.fill(None)
+        accepted = dialog.run()
+        dialog.destroy()
+        return accepted
+
+    def run_image(self, proc, mode, image, drawables, config, key):
+        try:
+            if mode == INTERACTIVE and (key == "looks" or key in WITH_DIALOG):
+                from nortlight_core import ui
+                ui.GimpUi.init("nortlight")
+            if key == "looks":
+                if mode == INTERACTIVE:
+                    answer = ui.ask_look(image)
+                    if answer is None:
+                        return proc.new_return_values(STATUS.CANCEL, None)
+                    recipe, name, intensity = answer
+                else:
+                    name, intensity = config.get_property("look"), config.get_property("intensity")
+                    looks = all_looks()
+                    if name not in looks:
+                        raise ValueError(_("There is no look called \"%s\"") % name)
+                    recipe = looks[name][1]
+            elif mode == INTERACTIVE and key in WITH_DIALOG:
+                if not self.ask_tool_options(proc, config, key):
+                    return proc.new_return_values(STATUS.CANCEL, None)
+            image.undo_group_start()
+            try:
+                if key == "looks":
+                    apply_look(image, recipe, name, intensity)
+                else:
+                    TOOLS[key][2](image, config)
+            finally:
+                image.undo_group_end()
+            Gimp.displays_flush()
+            return proc.new_return_values(STATUS.SUCCESS, None)
+        except Exception as e:
+            return proc.new_return_values(STATUS.EXECUTION_ERROR, GLib.Error("Nortlight: %s" % e))
+
+    def run_folder(self, proc, config, data):
+        try:
+            if config.get_property("run-mode") == INTERACTIVE:
+                from nortlight_core import ui
+                ui.GimpUi.init("nortlight")
+                ui.folder_dialog()
+            else:
+                failures = process_folder(config.get_property("folder"), config.get_property("look"),
+                                          config.get_property("intensity"), config.get_property("long-side"))[1]
+                if failures:
+                    raise RuntimeError("; ".join(failures))
+            return proc.new_return_values(STATUS.SUCCESS, None)
+        except Exception as e:
+            return proc.new_return_values(STATUS.EXECUTION_ERROR, GLib.Error("Nortlight: %s" % e))
+
+
+if __name__ == "__main__":
+    Gimp.main(Nortlight.__gtype__, sys.argv)

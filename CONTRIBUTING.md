@@ -1,0 +1,44 @@
+# Contributing
+
+Issues and pull requests are welcome. Please write them in English.
+
+## Reporting a problem
+
+Include your GIMP version, your system (and whether GIMP is a Flatpak), the tool you used and the error message.
+
+## Code
+
+| File | What it does |
+| --- | --- |
+| `nortlight/nortlight.py` | Registers the menus and runs the tools |
+| `nortlight/nortlight_core/looks.py` | Look recipes and the tone curve maths (no GIMP needed) |
+| `nortlight/nortlight_core/engine.py` | Adjustment groups, filters, grain |
+| `nortlight/nortlight_core/tools.py` | One function per tool |
+| `nortlight/nortlight_core/batch.py` | Folder processing |
+| `nortlight/nortlight_core/ui.py` | Windows |
+| `nortlight/nortlight_core/i18n.py` | Translations |
+
+- **Add a look:** add a line to `LOOKS` in `looks.py`.
+- **Add a tool:** write a function in `tools.py` and list it in `TOOLS`.
+- **New text:** wrap it in `_()` and add it to `locale/nortlight.pot` and `locale/es.po`. The tests fail if you forget.
+
+Run the tests, which do not need GIMP:
+
+```bash
+python3 -m unittest discover tests
+```
+
+Then run `./install.sh`, restart GIMP and try your change on a large photo (24 MP). Avoid nesting groups with filters: GIMP can take minutes to draw them.
+
+## Translations
+
+1. Copy `nortlight/locale/nortlight.pot` to `nortlight/locale/<language>.po`, using GIMP's language code (`ko`, `pt_BR`, `zh_TW`...).
+2. Fill in the `msgstr` lines by hand or with [Poedit](https://poedit.net). Leave blank what you are unsure of: English is shown instead.
+3. Keep `%s` and `%d`, and one `_` before the shortcut letter where the English text has one.
+4. Run the tests and open a pull request.
+
+There is nothing to compile. To fix an existing translation, edit its `.po` file.
+
+## License of contributions
+
+By contributing you agree that your work is distributed under the [GPL v3 or later](LICENSE).

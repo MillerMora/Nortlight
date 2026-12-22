@@ -1,0 +1,212 @@
+# SPDX-FileCopyrightText: 2026 Surnight
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""One-click tools. To add one, write a function (image, config) and list it in TOOLS."""
+import random
+
+from gi.repository import Gimp
+
+from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve,
+                     new_layer, scale_of, stamp_visible)
+from .i18n import _
+
+NONINTERACTIVE = Gimp.RunMode.NONINTERACTIVE
+DUOTONE = ("#1b1464", "#ffb35c")
+FORMATS = {"239": ("2.39:1 (anamorphic)", 2.39), "185": ("1.85:1 (cinema)", 1.85),
+           "169": ("16:9 (video)", 16 / 9), "200": ("2:1 (series)", 2.0)}
+
+
+def adjustment(name, operation, **props):
+    """A tool that adds one editable filter as an adjustment layer."""
+    def run(image, config):
+        group = adjustment_group(image, _(name))
+        add_filter(group, operation, _(name), **{k: v() if callable(v) else v for k, v in props.items()})
+        image.set_selected_layers([group])
+    return run
+
+
+def identity_curve():
+    return make_curve(lambda x: x, 3)
+
+
+def to_srgb(value, default):
+    """GEGL color (linear) to sRGB values 0-1, the space curves work in."""
+    rgba = value.get_rgba() if value else None
+    if rgba is None or rgba[3] == 0:     # GIMP hands over transparent if nobody has picked one yet
+        rgba = color(default).get_rgba()
+    return [12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in list(rgba)[:3]]
+
+
+def duotone(image, config):
+    dark = to_srgb(config.get_property("shadows"), DUOTONE[0])
+    light = to_srgb(config.get_property("highlights"), DUOTONE[1])
+    group = adjustment_group(image, _("Duotone"))
+    add_filter(group, "gegl:mono-mixer", _("Black and white"), **BW_MIX)
+    ch = Gimp.HistogramChannel
+    for channel, a, b, label in zip((ch.RED, ch.GREEN, ch.BLUE), dark, light,
+                                    (_("Red curve"), _("Green curve"), _("Blue curve"))):
+        add_filter(group, "gimp:curves", label, channel=channel,
+                   curve=make_curve(lambda x, a=a, b=b: a + (b - a) * x, 2))
+    image.set_selected_layers([group])
+
+
+def frequency_separation(image, config):
+    radius = config.get_property("radius")
+    Gimp.Selection.none(image)           # with a selection only that area would be blurred
+    low = stamp_visible(image, _("Tone and color (low frequency)"))
+    stamp_visible(image, _("Texture (high frequency)"))
+    add_filter(low, "gegl:gaussian-blur", "Blur", bake=True, std_dev_x=radius, std_dev_y=radius)
+    # texture = photo - blur: Grain Extract computes it, Grain Merge adds it back.
+    difference = low.copy()
+    image.insert_layer(difference, None, 0)
+    difference.set_mode(Gimp.LayerMode.GRAIN_EXTRACT)
+    high = image.merge_down(difference, Gimp.MergeType.EXPAND_AS_NECESSARY)
+    high.set_name(_("Texture (high frequency)"))
+    high.set_mode(Gimp.LayerMode.GRAIN_MERGE)
+    group = Gimp.GroupLayer.new(image, _("Frequency separation"))
+    image.insert_layer(group, None, 0)
+    image.reorder_item(low, group, 0)
+    image.reorder_item(high, group, 0)
+    image.set_selected_layers([low])
+
+
+def dodge_and_burn(image, config):
+    black = Gimp.AddMaskType.BLACK
+    burn = adjustment_group(image, _("Burn (paint white on the mask)"), black)
+    add_filter(burn, "gimp:curves", _("Burn"), curve=make_curve(lambda x: x - 0.45 * x * (1 - x), 5))
+    dodge = adjustment_group(image, _("Dodge (paint white on the mask)"), black)
+    add_filter(dodge, "gimp:curves", _("Dodge"), curve=make_curve(lambda x: x + 0.55 * x * (1 - x), 5))
+    image.set_selected_layers([dodge])
+
+
+def high_pass_sharpen(image, config):
+    layer = stamp_visible(image, _("High pass sharpening"))
+    add_filter(layer, "gegl:high-pass", _("High pass"), std_dev=max(1.0, 2.2 * scale_of(image)), contrast=1.0)
+    layer.set_mode(Gimp.LayerMode.OVERLAY)
+    layer.set_opacity(60)
+
+
+def stamp(image, config):
+    stamp_visible(image, _("Visible copy"))
+
+
+def halation(image, config):
+    radius = max(1.0, 22 * scale_of(image))
+    layer = stamp_visible(image, _("Halation"))
+    add_filter(layer, "gegl:mono-mixer", _("Luminosity"), red=0.33, green=0.5, blue=0.17)
+    add_filter(layer, "gimp:curves", _("Highlights only"),
+               curve=make_curve(lambda x: max(0, (x - 0.72) / 0.28) ** 1.5, 15))
+    add_filter(layer, "gegl:gaussian-blur", _("Spread"), std_dev_x=radius, std_dev_y=radius)
+    ch = Gimp.HistogramChannel
+    add_filter(layer, "gimp:curves", _("Green curve"), channel=ch.GREEN, curve=make_curve(lambda x: 0.28 * x, 2))
+    add_filter(layer, "gimp:curves", _("Blue curve"), channel=ch.BLUE, curve=make_curve(lambda x: 0.08 * x, 2))
+    layer.set_mode(Gimp.LayerMode.SCREEN)
+    layer.set_opacity(70)
+
+
+def orton(image, config):
+    radius = max(1.0, 24 * scale_of(image))
+    layer = stamp_visible(image, _("Orton effect"))
+    add_filter(layer, "gegl:gaussian-blur", _("Blur"), std_dev_x=radius, std_dev_y=radius)
+    layer.set_mode(Gimp.LayerMode.SOFTLIGHT)
+    layer.set_opacity(55)
+
+
+def background_blur(image, config):
+    layer = stamp_visible(image, _("Background blur"))
+    add_filter(layer, "gegl:focus-blur", _("Focus blur"), blur_radius=max(1.0, 14 * scale_of(image)),
+               radius=0.8, focus=0.35)
+
+
+def light_leak(image, config):
+    w, h = image.get_width(), image.get_height()
+    layer = new_layer(image, _("Light leak"))
+    side = random.choice([0, w])
+    Gimp.context_push()
+    try:
+        Gimp.context_set_defaults()
+        Gimp.context_set_gradient_fg_transparent()
+        for css, size in (("#ff3b10", .62), ("#ff8a1e", .42), ("#ffd27a", .22)):
+            Gimp.context_set_foreground(color(css))
+            x = side + random.uniform(-.06, .06) * w
+            y = random.uniform(.15, .85) * h
+            layer.edit_gradient_fill(Gimp.GradientType.RADIAL, 0, False, 1, 0, True,
+                                     x, y, x + size * max(w, h), y)
+    finally:
+        Gimp.context_pop()
+    layer.set_mode(Gimp.LayerMode.SCREEN)
+    layer.set_opacity(75)
+
+
+def cinema_bars(image, config):
+    ratio = FORMATS[config.get_property("format")][1]
+    w, h = image.get_width(), image.get_height()
+    layer = new_layer(image, _("Cinema bars"))
+    saved = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    replace, add = Gimp.ChannelOps.REPLACE, Gimp.ChannelOps.ADD
+    Gimp.Selection.none(image)
+    Gimp.context_push()
+    Gimp.context_set_foreground(color("black"))
+    Gimp.context_set_antialias(False)
+    Gimp.context_set_feather(False)
+    if w / h < ratio:
+        bar = round((h - w / ratio) / 2)
+        if bar >= 1:
+            image.select_rectangle(replace, 0, 0, w, bar)
+            image.select_rectangle(add, 0, h - bar, w, bar)
+    else:
+        bar = round((w - h * ratio) / 2)
+        if bar >= 1:
+            image.select_rectangle(replace, 0, 0, bar, h)
+            image.select_rectangle(add, w - bar, 0, bar, h)
+    if not Gimp.Selection.is_empty(image):
+        layer.edit_fill(Gimp.FillType.FOREGROUND)
+    Gimp.context_pop()
+    if saved:
+        image.select_item(replace, saved)
+        image.remove_channel(saved)
+    else:
+        Gimp.Selection.none(image)
+
+
+def double_exposure(image, config):
+    file = config.get_property("photo")
+    if file is None:
+        raise ValueError(_("Choose the second photo."))
+    layer = Gimp.file_load_layer(NONINTERACTIVE, image, file)
+    if layer is None:
+        raise ValueError(_("Could not open that image."))
+    image.insert_layer(layer, None, 0)
+    layer.set_name(_("Double exposure"))
+    w, h = image.get_width(), image.get_height()
+    k = max(w / layer.get_width(), h / layer.get_height())
+    layer.scale(max(1, round(layer.get_width() * k)), max(1, round(layer.get_height() * k)), False)
+    layer.set_offsets((w - layer.get_width()) // 2, (h - layer.get_height()) // 2)
+    layer.set_mode(Gimp.LayerMode.SCREEN)
+    add_mask(image, layer, Gimp.AddMaskType.WHITE)
+
+
+# procedure suffix: (submenu, menu label, function, description)
+TOOLS = {
+    "curves":          ("Adjustment layer", "Curves", adjustment("Curves", "gimp:curves", curve=identity_curve), "Editable curves for everything below"),
+    "levels":          ("Adjustment layer", "Levels", adjustment("Levels", "gimp:levels"), "Editable levels for everything below"),
+    "exposure":        ("Adjustment layer", "Exposure", adjustment("Exposure", "gegl:exposure"), "Editable exposure for everything below"),
+    "shadows":         ("Adjustment layer", "Shadows and highlights", adjustment("Shadows and highlights", "gegl:shadows-highlights", shadows=25.0, highlights=-25.0), "Recover detail in shadows and highlights"),
+    "vibrance":        ("Adjustment layer", "Vibrance", adjustment("Vibrance", "gegl:vibrance"), "Editable vibrance and saturation"),
+    "hue":             ("Adjustment layer", "Hue and saturation", adjustment("Hue and saturation", "gimp:hue-saturation"), "Editable hue and saturation"),
+    "balance":         ("Adjustment layer", "Color balance", adjustment("Color balance", "gimp:color-balance"), "Editable color balance"),
+    "temperature":     ("Adjustment layer", "Temperature", adjustment("Temperature", "gegl:color-temperature"), "Editable white balance"),
+    "mixer":           ("Adjustment layer", "Channel mixer", adjustment("Channel mixer", "gegl:channel-mixer"), "Editable channel mixer"),
+    "bw":              ("Adjustment layer", "Black and white", adjustment("Black and white", "gegl:mono-mixer", **BW_MIX), "Black and white with a channel mix"),
+    "duotone":         ("Adjustment layer", "Duotone...", duotone, "Map shadows and highlights to two colors"),
+    "frequencies":     ("Retouch", "Frequency separation...", frequency_separation, "Split texture and color to retouch skin"),
+    "dodge-burn":      ("Retouch", "Dodge and burn", dodge_and_burn, "Two curves with black masks to paint light"),
+    "sharpen":         ("Retouch", "High pass sharpening", high_pass_sharpen, "Editable sharpening"),
+    "stamp":           ("Retouch", "Stamp visible", stamp, "Copy everything visible to a new layer"),
+    "halation":        ("Effects", "Halation", halation, "Reddish film halo around highlights"),
+    "orton":           ("Effects", "Orton effect", orton, "Dreamy glow"),
+    "background-blur": ("Effects", "Background blur", background_blur, "Sharp center and blurred edges"),
+    "light-leak":      ("Effects", "Light leak", light_leak, "Random warm light on one edge"),
+    "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
+    "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
+}
+WITH_DIALOG = {"duotone", "frequencies", "cinema-bars", "double-exposure"}
