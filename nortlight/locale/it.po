@@ -660,3 +660,141 @@ msgstr "Tono e colore"
 
 msgid "Raise the radius until pores and spots move from Tone and color to Texture."
 msgstr "Aumenta il raggio finché pori e macchie passano da Tono e colore a Texture."
+
+msgid "Layers"
+msgstr "Livelli"
+
+msgid "Color fill..."
+msgstr "Riempimento colore..."
+
+msgid "Gradient fill..."
+msgstr "Riempimento sfumatura..."
+
+msgid "Pattern fill..."
+msgstr "Riempimento motivo..."
+
+msgid "Color fill"
+msgstr "Riempimento colore"
+
+msgid "Gradient fill"
+msgstr "Riempimento sfumatura"
+
+msgid "Pattern fill"
+msgstr "Riempimento motivo"
+
+msgid "Clipping mask (create or release)"
+msgstr "Maschera di ritaglio (crea o rilascia)"
+
+msgid "Blend If..."
+msgstr "Fondi se..."
+
+msgid "Selective color..."
+msgstr "Correzione selettiva..."
+
+msgid "Selective color"
+msgstr "Correzione selettiva"
+
+msgid "Color lookup (LUT)..."
+msgstr "Tabella colori (LUT)..."
+
+msgid "Opacity"
+msgstr "Opacità"
+
+msgid "Shape"
+msgstr "Forma"
+
+msgid "Linear"
+msgstr "Lineare"
+
+msgid "Radial"
+msgstr "Radiale"
+
+msgid "Angle"
+msgstr "Angolo"
+
+msgid "Pattern"
+msgstr "Motivo"
+
+msgid "Scale (%)"
+msgstr "Scala (%)"
+
+msgid "Look at"
+msgstr "Considera"
+
+msgid "Layers below"
+msgstr "Livelli sottostanti"
+
+msgid "This layer"
+msgstr "Questo livello"
+
+msgid "Hide darker than"
+msgstr "Nascondi più scuro di"
+
+msgid "Shadow softness"
+msgstr "Morbidezza ombre"
+
+msgid "Hide lighter than"
+msgstr "Nascondi più chiaro di"
+
+msgid "Highlight softness"
+msgstr "Morbidezza luci"
+
+msgid "Combine with the current mask"
+msgstr "Combina con la maschera attuale"
+
+msgid "Colors"
+msgstr "Colori"
+
+msgid "Neutrals"
+msgstr "Neutri"
+
+msgid "Cyan"
+msgstr "Ciano"
+
+msgid "Yellow"
+msgstr "Giallo"
+
+msgid "Black"
+msgstr "Nero"
+
+msgid "Table (.cube)"
+msgstr "Tabella (.cube)"
+
+msgid "Choose a .cube file."
+msgstr "Scegli un file .cube."
+
+msgid "This is not a usable .cube file."
+msgstr "Questo file .cube non è utilizzabile."
+
+msgid "Select one layer."
+msgstr "Seleziona un solo livello."
+
+msgid "Select the layer you want to clip."
+msgstr "Seleziona il livello da ritagliare."
+
+msgid "There is no layer below to clip to."
+msgstr "Non c'è un livello sotto a cui ritagliare."
+
+msgid "Select the clipped layer, not its base."
+msgstr "Seleziona il livello ritagliato, non la base."
+
+msgid "A layer of one color that you can change later"
+msgstr "Un livello di un colore modificabile in seguito"
+
+msgid "A layer with a gradient"
+msgstr "Un livello con una sfumatura"
+
+msgid "A layer with a pattern"
+msgstr "Un livello con un motivo"
+
+msgid "Show the selected layers only where the layer below has content"
+msgstr "Mostra i livelli scelti solo dove quello sotto ha contenuto"
+
+msgid "Hide a layer in the darkest or lightest areas"
+msgstr "Nasconde un livello nelle zone più scure o più chiare"
+
+msgid "Add or remove ink in one color range"
+msgstr "Aggiunge o toglie inchiostro in una gamma di colori"
+
+msgid "Apply the look of a .cube file"
+msgstr "Applica il look di un file .cube"

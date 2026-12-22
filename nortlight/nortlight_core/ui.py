@@ -3,6 +3,7 @@
 """Windows: the looks lab and the folder dialog."""
 from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 
+from . import engine
 from .batch import process_folder
 from .engine import all_looks, apply_look, user_looks, user_looks_path
 from .i18n import _
@@ -11,12 +12,13 @@ from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_l
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
 
 
-def small_copy(image, side):
-    """A small flattened copy, to preview without touching the original."""
+def small_copy(image, side, flat=True):
+    """A small copy, to preview without touching the original."""
     copy = image.duplicate()
     copy.undo_disable()
     Gimp.Selection.none(copy)
-    copy.flatten()
+    if flat:
+        copy.flatten()
     k = min(1.0, side / max(copy.get_width(), copy.get_height()))
     if k < 1.0:
         copy.scale(max(1, round(copy.get_width() * k)), max(1, round(copy.get_height() * k)))
@@ -89,6 +91,42 @@ def screen_size():
     return min(a.width for a in areas), min(a.height for a in areas)
 
 
+COMPACT = b"""
+.nortlight-compact spinbutton, .nortlight-compact spinbutton entry, .nortlight-compact spinbutton button {
+    min-height: 20px; padding-top: 0; padding-bottom: 0; }
+.nortlight-compact spinbutton button { min-width: 18px; padding-left: 2px; padding-right: 2px; }
+.nortlight-compact scale { padding-top: 4px; padding-bottom: 4px; }
+"""
+
+
+def make_compact(widget):
+    """Lower number fields, so that every control fits without scrolling."""
+    provider = Gtk.CssProvider()
+    provider.load_from_data(COMPACT)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    widget.get_style_context().add_class("nortlight-compact")
+
+
+def number_row(label, low, high, value, on_change):
+    """A slider and a field to type the exact number. Returns (widget, adjustment)."""
+    adjustment = Gtk.Adjustment(value=value, lower=low, upper=high, step_increment=1, page_increment=10)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    top = Gtk.Box(spacing=6)
+    text = Gtk.Label(label=label, xalign=0, wrap=True)
+    field = Gtk.SpinButton(adjustment=adjustment, digits=0, numeric=True, width_chars=4)
+    text.set_mnemonic_widget(field)
+    top.pack_start(text, True, True, 0)
+    top.pack_start(field, False, False, 0)
+    slider = Gtk.Scale(adjustment=adjustment, draw_value=False)
+    if low < 0:
+        slider.add_mark(0, Gtk.PositionType.BOTTOM, None)
+    box.pack_start(top, False, False, 0)
+    box.pack_start(slider, False, False, 0)
+    adjustment.connect("value-changed", on_change)
+    return box, adjustment
+
+
 class LooksLab(GimpUi.Dialog):
     THUMB = 120
 
@@ -151,32 +189,26 @@ class LooksLab(GimpUi.Dialog):
         self.show_before.connect("toggled", lambda *a: self.draw())
         row.pack_start(self.show_before, False, False, 0)
         row.pack_start(Gtk.Label(label=_("Intensity")), False, False, 0)
-        self.intensity = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
-        self.intensity.set_value(100)
-        self.intensity.set_value_pos(Gtk.PositionType.RIGHT)
+        self.intensity = Gtk.Adjustment(value=100, lower=0, upper=100, step_increment=1, page_increment=10)
         self.intensity.connect("value-changed", lambda *a: self.live.request())
-        row.pack_start(self.intensity, True, True, 0)
+        row.pack_start(Gtk.Scale(adjustment=self.intensity, draw_value=False), True, True, 0)
+        row.pack_start(Gtk.SpinButton(adjustment=self.intensity, digits=0, numeric=True, width_chars=4), False, False, 0)
         box.pack_start(row, False, False, 0)
         return box
 
     def build_controls(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         tabs = Gtk.Notebook()
+        make_compact(tabs)
         self.sliders = {}
         for tab in ("Light", "Color", "Texture"):
             page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, border_width=8)
             for key, (label, low, high, where) in PARAMS.items():
                 if where != tab:
                     continue
-                page.pack_start(Gtk.Label(label=_(label), xalign=0), False, False, 0)
-                slider = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, low, high, 1)
-                slider.set_value_pos(Gtk.PositionType.RIGHT)
-                if low < 0:
-                    slider.add_mark(0, Gtk.PositionType.BOTTOM, None)
-                slider.set_value(DEFAULTS[key])
-                slider.connect("value-changed", self.on_slide, key)
-                page.pack_start(slider, False, False, 0)
-                self.sliders[key] = slider
+                row, self.sliders[key] = number_row(_(label), low, high, DEFAULTS[key],
+                                                    lambda adjustment, key=key: self.on_slide(adjustment, key))
+                page.pack_start(row, False, False, 0)
             scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
             scroll.add(page)
             tabs.append_page(scroll, Gtk.Label(label=_(tab)))
@@ -324,31 +356,43 @@ def ask_look(image):
 
 class ToolPreview:
     """The tool applied to a small copy of the photo."""
+    FLAT = True
 
     def __init__(self, image, run, config):
         width, height = screen_size()
         self.run, self.config = run, config
-        self.image = small_copy(image, max(260, min(520, width - 200, height - 460)))
-        self.draft = small_copy(self.image, Live.DRAFT)
-        self.before = render(self.image, None)
+        self.full = max(image.get_width(), image.get_height())
+        self.image = self.copy(image, max(260, min(520, width - 200, height - 460)))
+        self.draft = self.copy(self.image, Live.DRAFT)
+        self.before = thumbnail(self.image)
         self.widget = Gtk.Image.new_from_pixbuf(self.before)
         self.live = Live(lambda: self.update(self.draft), lambda: self.update(self.image))
+
+    def copy(self, image, side):
+        return small_copy(image, side, flat=self.FLAT)
 
     def update(self, image):
         trial = image.duplicate()
         trial.undo_disable()
+        engine.preview_scale = max(image.get_width(), image.get_height()) / self.full
         try:
             self.run(trial, self.config)
             self.widget.set_from_pixbuf(enlarge(thumbnail(trial), self.before))
         except Exception:                    # e.g. no photo chosen yet
             self.widget.set_from_pixbuf(self.before)
         finally:
+            engine.preview_scale = 1.0
             trial.delete()
 
     def close(self):
         self.live.stop()
         self.image.delete()
         self.draft.delete()
+
+
+class LayeredPreview(ToolPreview):
+    """For tools that work on the selected layer: the copy keeps its layers."""
+    FLAT = False
 
 
 class FrequencyPreview:
@@ -446,7 +490,7 @@ class FrequencyPreview:
         self.area.delete()
 
 
-PREVIEWS = {"frequencies": FrequencyPreview}
+PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview}
 
 
 def tool_dialog(proc, config, image, key, title, run, arguments):

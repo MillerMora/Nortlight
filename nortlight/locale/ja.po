@@ -660,3 +660,141 @@ msgstr "トーンと色"
 
 msgid "Raise the radius until pores and spots move from Tone and color to Texture."
 msgstr "毛穴やしみが「トーンと色」から「質感」に移るまで半径を上げてください。"
+
+msgid "Layers"
+msgstr "レイヤー"
+
+msgid "Color fill..."
+msgstr "べた塗り..."
+
+msgid "Gradient fill..."
+msgstr "グラデーション塗り..."
+
+msgid "Pattern fill..."
+msgstr "パターン塗り..."
+
+msgid "Color fill"
+msgstr "べた塗り"
+
+msgid "Gradient fill"
+msgstr "グラデーション塗り"
+
+msgid "Pattern fill"
+msgstr "パターン塗り"
+
+msgid "Clipping mask (create or release)"
+msgstr "クリッピングマスク（作成または解除）"
+
+msgid "Blend If..."
+msgstr "ブレンド条件..."
+
+msgid "Selective color..."
+msgstr "特定色域の選択..."
+
+msgid "Selective color"
+msgstr "特定色域の選択"
+
+msgid "Color lookup (LUT)..."
+msgstr "カラールックアップ (LUT)..."
+
+msgid "Opacity"
+msgstr "不透明度"
+
+msgid "Shape"
+msgstr "形状"
+
+msgid "Linear"
+msgstr "線形"
+
+msgid "Radial"
+msgstr "円形"
+
+msgid "Angle"
+msgstr "角度"
+
+msgid "Pattern"
+msgstr "パターン"
+
+msgid "Scale (%)"
+msgstr "拡大率 (%)"
+
+msgid "Look at"
+msgstr "基準"
+
+msgid "Layers below"
+msgstr "下のレイヤー"
+
+msgid "This layer"
+msgstr "このレイヤー"
+
+msgid "Hide darker than"
+msgstr "これより暗い部分を隠す"
+
+msgid "Shadow softness"
+msgstr "シャドウの滑らかさ"
+
+msgid "Hide lighter than"
+msgstr "これより明るい部分を隠す"
+
+msgid "Highlight softness"
+msgstr "ハイライトの滑らかさ"
+
+msgid "Combine with the current mask"
+msgstr "現在のマスクと組み合わせる"
+
+msgid "Colors"
+msgstr "カラー"
+
+msgid "Neutrals"
+msgstr "中間色"
+
+msgid "Cyan"
+msgstr "シアン"
+
+msgid "Yellow"
+msgstr "イエロー"
+
+msgid "Black"
+msgstr "ブラック"
+
+msgid "Table (.cube)"
+msgstr "テーブル (.cube)"
+
+msgid "Choose a .cube file."
+msgstr ".cube ファイルを選んでください。"
+
+msgid "This is not a usable .cube file."
+msgstr "この .cube ファイルは使用できません。"
+
+msgid "Select one layer."
+msgstr "レイヤーを1つだけ選んでください。"
+
+msgid "Select the layer you want to clip."
+msgstr "クリップするレイヤーを選んでください。"
+
+msgid "There is no layer below to clip to."
+msgstr "クリップ先になる下のレイヤーがありません。"
+
+msgid "Select the clipped layer, not its base."
+msgstr "基底ではなく、クリップされたレイヤーを選んでください。"
+
+msgid "A layer of one color that you can change later"
+msgstr "後から色を変えられる単色レイヤー"
+
+msgid "A layer with a gradient"
+msgstr "グラデーションのレイヤー"
+
+msgid "A layer with a pattern"
+msgstr "パターンのレイヤー"
+
+msgid "Show the selected layers only where the layer below has content"
+msgstr "下のレイヤーに内容がある部分だけ選択レイヤーを表示"
+
+msgid "Hide a layer in the darkest or lightest areas"
+msgstr "最も暗い部分や明るい部分でレイヤーを隠す"
+
+msgid "Add or remove ink in one color range"
+msgstr "1つの色域でインクを増減"
+
+msgid "Apply the look of a .cube file"
+msgstr ".cube ファイルのルックを適用"

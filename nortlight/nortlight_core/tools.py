@@ -9,6 +9,7 @@ from .adjustments import ADJUSTMENTS, ARGUMENTS
 from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve,
                      new_layer, scale_of, stamp_visible, to_srgb)
 from .i18n import _
+from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
 
 NONINTERACTIVE = Gimp.RunMode.NONINTERACTIVE
 DUOTONE = ("#1b1464", "#ffb35c")
@@ -203,6 +204,8 @@ TOOLS = {
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
 TOOLS.update(ADJUSTMENTS)
+TOOLS.update(LAYER_TOOLS)
+ARGUMENTS.update(LAYER_ARGUMENTS)
 
 ARGUMENTS.update({
     "duotone": [("color", "shadows", "Shadow color", DUOTONE[0]), ("color", "highlights", "Highlight color", DUOTONE[1])],

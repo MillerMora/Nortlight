@@ -660,3 +660,141 @@ msgstr "Ton und Farbe"
 
 msgid "Raise the radius until pores and spots move from Tone and color to Texture."
 msgstr "Radius erhöhen, bis Poren und Flecken von Ton und Farbe zu Textur wechseln."
+
+msgid "Layers"
+msgstr "Ebenen"
+
+msgid "Color fill..."
+msgstr "Farbfüllung..."
+
+msgid "Gradient fill..."
+msgstr "Verlaufsfüllung..."
+
+msgid "Pattern fill..."
+msgstr "Musterfüllung..."
+
+msgid "Color fill"
+msgstr "Farbfüllung"
+
+msgid "Gradient fill"
+msgstr "Verlaufsfüllung"
+
+msgid "Pattern fill"
+msgstr "Musterfüllung"
+
+msgid "Clipping mask (create or release)"
+msgstr "Schnittmaske (erstellen oder lösen)"
+
+msgid "Blend If..."
+msgstr "Mischen, wenn..."
+
+msgid "Selective color..."
+msgstr "Selektive Farbkorrektur..."
+
+msgid "Selective color"
+msgstr "Selektive Farbkorrektur"
+
+msgid "Color lookup (LUT)..."
+msgstr "Farbtabelle (LUT)..."
+
+msgid "Opacity"
+msgstr "Deckkraft"
+
+msgid "Shape"
+msgstr "Form"
+
+msgid "Linear"
+msgstr "Linear"
+
+msgid "Radial"
+msgstr "Radial"
+
+msgid "Angle"
+msgstr "Winkel"
+
+msgid "Pattern"
+msgstr "Muster"
+
+msgid "Scale (%)"
+msgstr "Skalierung (%)"
+
+msgid "Look at"
+msgstr "Maßgeblich"
+
+msgid "Layers below"
+msgstr "Ebenen darunter"
+
+msgid "This layer"
+msgstr "Diese Ebene"
+
+msgid "Hide darker than"
+msgstr "Dunkleres ausblenden als"
+
+msgid "Shadow softness"
+msgstr "Weichheit der Schatten"
+
+msgid "Hide lighter than"
+msgstr "Helleres ausblenden als"
+
+msgid "Highlight softness"
+msgstr "Weichheit der Lichter"
+
+msgid "Combine with the current mask"
+msgstr "Mit vorhandener Maske kombinieren"
+
+msgid "Colors"
+msgstr "Farben"
+
+msgid "Neutrals"
+msgstr "Neutrale Töne"
+
+msgid "Cyan"
+msgstr "Cyan"
+
+msgid "Yellow"
+msgstr "Gelb"
+
+msgid "Black"
+msgstr "Schwarz"
+
+msgid "Table (.cube)"
+msgstr "Tabelle (.cube)"
+
+msgid "Choose a .cube file."
+msgstr "Bitte eine .cube-Datei wählen."
+
+msgid "This is not a usable .cube file."
+msgstr "Diese .cube-Datei ist nicht verwendbar."
+
+msgid "Select one layer."
+msgstr "Bitte genau eine Ebene auswählen."
+
+msgid "Select the layer you want to clip."
+msgstr "Bitte die Ebene auswählen, die beschnitten werden soll."
+
+msgid "There is no layer below to clip to."
+msgstr "Darunter gibt es keine Ebene für die Schnittmaske."
+
+msgid "Select the clipped layer, not its base."
+msgstr "Bitte die beschnittene Ebene auswählen, nicht ihre Basis."
+
+msgid "A layer of one color that you can change later"
+msgstr "Eine Ebene mit einer später änderbaren Farbe"
+
+msgid "A layer with a gradient"
+msgstr "Eine Ebene mit einem Verlauf"
+
+msgid "A layer with a pattern"
+msgstr "Eine Ebene mit einem Muster"
+
+msgid "Show the selected layers only where the layer below has content"
+msgstr "Zeigt die gewählten Ebenen nur dort, wo die darunter Inhalt hat"
+
+msgid "Hide a layer in the darkest or lightest areas"
+msgstr "Blendet eine Ebene in dunkelsten oder hellsten Bereichen aus"
+
+msgid "Add or remove ink in one color range"
+msgstr "Fügt in einem Farbbereich Druckfarbe hinzu oder entfernt sie"
+
+msgid "Apply the look of a .cube file"
+msgstr "Wendet den Look einer .cube-Datei an"

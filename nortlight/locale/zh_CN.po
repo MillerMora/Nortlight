@@ -660,3 +660,141 @@ msgstr "色调与颜色"
 
 msgid "Raise the radius until pores and spots move from Tone and color to Texture."
 msgstr "增大半径，直到毛孔和斑点从“色调与颜色”转移到“质感”。"
+
+msgid "Layers"
+msgstr "图层"
+
+msgid "Color fill..."
+msgstr "纯色填充..."
+
+msgid "Gradient fill..."
+msgstr "渐变填充..."
+
+msgid "Pattern fill..."
+msgstr "图案填充..."
+
+msgid "Color fill"
+msgstr "纯色填充"
+
+msgid "Gradient fill"
+msgstr "渐变填充"
+
+msgid "Pattern fill"
+msgstr "图案填充"
+
+msgid "Clipping mask (create or release)"
+msgstr "剪贴蒙版（创建或释放）"
+
+msgid "Blend If..."
+msgstr "混合颜色带..."
+
+msgid "Selective color..."
+msgstr "可选颜色..."
+
+msgid "Selective color"
+msgstr "可选颜色"
+
+msgid "Color lookup (LUT)..."
+msgstr "颜色查找 (LUT)..."
+
+msgid "Opacity"
+msgstr "不透明度"
+
+msgid "Shape"
+msgstr "形状"
+
+msgid "Linear"
+msgstr "线性"
+
+msgid "Radial"
+msgstr "径向"
+
+msgid "Angle"
+msgstr "角度"
+
+msgid "Pattern"
+msgstr "图案"
+
+msgid "Scale (%)"
+msgstr "缩放 (%)"
+
+msgid "Look at"
+msgstr "依据"
+
+msgid "Layers below"
+msgstr "下方图层"
+
+msgid "This layer"
+msgstr "本图层"
+
+msgid "Hide darker than"
+msgstr "隐藏暗于"
+
+msgid "Shadow softness"
+msgstr "阴影柔和度"
+
+msgid "Hide lighter than"
+msgstr "隐藏亮于"
+
+msgid "Highlight softness"
+msgstr "高光柔和度"
+
+msgid "Combine with the current mask"
+msgstr "与当前蒙版合并"
+
+msgid "Colors"
+msgstr "颜色"
+
+msgid "Neutrals"
+msgstr "中性色"
+
+msgid "Cyan"
+msgstr "青色"
+
+msgid "Yellow"
+msgstr "黄色"
+
+msgid "Black"
+msgstr "黑色"
+
+msgid "Table (.cube)"
+msgstr "查找表 (.cube)"
+
+msgid "Choose a .cube file."
+msgstr "请选择 .cube 文件。"
+
+msgid "This is not a usable .cube file."
+msgstr "无法使用此 .cube 文件。"
+
+msgid "Select one layer."
+msgstr "请只选择一个图层。"
+
+msgid "Select the layer you want to clip."
+msgstr "请选择要剪贴的图层。"
+
+msgid "There is no layer below to clip to."
+msgstr "下方没有可供剪贴的图层。"
+
+msgid "Select the clipped layer, not its base."
+msgstr "请选择被剪贴的图层，而不是基底。"
+
+msgid "A layer of one color that you can change later"
+msgstr "之后可以更改颜色的纯色图层"
+
+msgid "A layer with a gradient"
+msgstr "带渐变的图层"
+
+msgid "A layer with a pattern"
+msgstr "带图案的图层"
+
+msgid "Show the selected layers only where the layer below has content"
+msgstr "仅在下方图层有内容处显示所选图层"
+
+msgid "Hide a layer in the darkest or lightest areas"
+msgstr "在最暗或最亮的区域隐藏图层"
+
+msgid "Add or remove ink in one color range"
+msgstr "在一个颜色范围内增减油墨"
+
+msgid "Apply the look of a .cube file"
+msgstr "应用 .cube 文件的风格"

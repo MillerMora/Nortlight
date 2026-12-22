@@ -6,6 +6,7 @@ An "adjustment layer" here is a layer group in Pass Through mode with filters on
 The filters affect everything below, the photo is never modified, and the group has
 its own opacity and mask.
 """
+import contextlib
 import math
 import os
 import random
@@ -20,6 +21,10 @@ VIBRANCE_MAX = 9.0
 BW_MIX = {"red": 0.38, "green": 0.50, "blue": 0.12}
 
 
+# How much smaller than the real photo the image being processed is (previews change it).
+preview_scale = 1.0
+
+
 def scale_of(image):
     """1.0 for a photo 2000 px on its long side, so a look is the same at any size."""
     return max(image.get_width(), image.get_height()) / 2000.0
@@ -29,11 +34,14 @@ def color(css):
     return Gegl.Color.new(css)
 
 
+def picked_color(value, default):
+    """The color of a dialog, or the default: GIMP hands over transparent if nobody has picked one yet."""
+    return color(default) if value is None or value.get_rgba()[3] == 0 else value
+
+
 def to_srgb(value, default):
     """GEGL color (linear) to sRGB values 0-1, the space curves work in."""
-    rgba = value.get_rgba() if value else None
-    if rgba is None or rgba[3] == 0:     # GIMP hands over transparent if nobody has picked one yet
-        rgba = color(default).get_rgba()
+    rgba = picked_color(value, default).get_rgba()
     return [12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in list(rgba)[:3]]
 
 
@@ -63,6 +71,58 @@ def make_curve(fn, points=9):
         x = i / (points - 1)
         curve.add_point(x, min(1.0, max(0.0, fn(x))))
     return curve
+
+
+def make_free_curve(fn):
+    """A curve with 256 exact values, for shapes that a smooth curve would round off."""
+    curve = Gimp.Curve.new()
+    curve.set_curve_type(Gimp.CurveType.FREE)
+    for i in range(curve.get_n_samples()):
+        x = i / (curve.get_n_samples() - 1)
+        curve.set_sample(x, min(1.0, max(0.0, fn(x))))
+    return curve
+
+
+@contextlib.contextmanager
+def without_selection(image):
+    """Set the selection aside: filling and filtering would only touch the selected area."""
+    saved = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    Gimp.Selection.none(image)
+    try:
+        yield
+    finally:
+        if saved:
+            image.select_item(Gimp.ChannelOps.REPLACE, saved)
+            image.remove_channel(saved)
+
+
+def restrict_to_selection(image, mask):
+    """Paint a mask black outside the active selection."""
+    if Gimp.Selection.is_empty(image):
+        return
+    saved = Gimp.Selection.save(image)
+    Gimp.Selection.invert(image)
+    if not Gimp.Selection.is_empty(image):
+        Gimp.context_push()
+        Gimp.context_set_foreground(color("black"))
+        mask.edit_fill(Gimp.FillType.FOREGROUND)
+        Gimp.context_pop()
+    image.select_item(Gimp.ChannelOps.REPLACE, saved)
+    image.remove_channel(saved)
+
+
+def stack(image, lower, upper, mode, space=Gimp.LayerColorSpace.RGB_PERCEPTUAL):
+    """Merge two top-level layers with a blend mode. Returns the result."""
+    image.reorder_item(lower, None, 0)
+    image.reorder_item(upper, None, 0)
+    upper.set_mode(mode)
+    upper.set_blend_space(space)
+    return image.merge_down(upper, Gimp.MergeType.EXPAND_AS_NECESSARY)
+
+
+def mask_value(x):
+    """Masks hold linear light: the gray to paint so that a mask lets x (0-1) of the layer through."""
+    return 12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055
 
 
 def new_layer(image, name, parent=None):

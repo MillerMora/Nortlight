@@ -7,10 +7,11 @@ import os
 
 from gi.repository import Gimp, Gio
 
-from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve,
-                     scale_of, stamp_visible, to_srgb)
+from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve, make_free_curve,
+                     mask_value, restrict_to_selection, scale_of, stack, stamp_visible, to_srgb)
 from .i18n import _
 from .looks import filter_gains, is_identity, light_curve, match_curve
+from .lut import make_profile, parse_cube
 
 COLORS = ("reds", "yellows", "greens", "cyans", "blues", "magentas")
 TINTS = {"warm": ("Warm", "#ec8a00"), "cool": ("Cool", "#0078ff"), "sepia": ("Sepia", "#ac7a33"),
@@ -18,6 +19,9 @@ TINTS = {"warm": ("Warm", "#ec8a00"), "cool": ("Cool", "#0078ff"), "sepia": ("Se
          "magenta": ("Magenta", "#e318e3"), "custom": ("Custom color", None)}
 # Chroma below the first value counts as gray, above the second as full color.
 CHROMA_RANGE = (0.05, 0.17)
+# range: (its channel, the other two, whether it is a primary color)
+RANGES = {"reds": ("r", "gb", True), "greens": ("g", "rb", True), "blues": ("b", "rg", True),
+          "cyans": ("r", "gb", False), "magentas": ("g", "rb", False), "yellows": ("b", "rg", False)}
 CHANNELS = (("RED", "Red curve"), ("GREEN", "Green curve"), ("BLUE", "Blue curve"))
 
 
@@ -108,15 +112,7 @@ def bw_by_color(image, config):
                 add_filter(weights, "gimp:hue-saturation", _(name.capitalize()),
                            range=getattr(Gimp.HueRange, name[:-1].upper()), lightness=value / 100.0, overlap=0.5)
         weights.add_mask(mask)
-        if not Gimp.Selection.is_empty(image):   # leave everything outside the selection alone
-            selection = Gimp.Selection.save(image)
-            Gimp.Selection.invert(image)
-            Gimp.context_push()
-            Gimp.context_set_foreground(color("black"))
-            mask.edit_fill(Gimp.FillType.FOREGROUND)
-            Gimp.context_pop()
-            image.select_item(Gimp.ChannelOps.REPLACE, selection)
-            image.remove_channel(selection)
+        restrict_to_selection(image, mask)
     group = adjustment_group(image, _("Black and white by color"))
     add_filter(group, "gimp:desaturate", _("Black and white"), mode=Gimp.DesaturateMode.LUMA)
     image.set_selected_layers([group])
@@ -179,6 +175,118 @@ def match_color(image, config):
     image.set_selected_layers([group])
 
 
+def color_range_mask(image, name):
+    """How much each pixel belongs to a color range, with Photoshop's kind of weights.
+
+    Reds, for example, weigh red - max(green, blue): pure red is 1 and any gray is 0.
+    """
+    mode = Gimp.LayerMode
+    copy = image.duplicate()
+    try:
+        copy.undo_disable()
+        Gimp.Selection.none(copy)
+        flat = copy.flatten()
+
+        def channel(letter):
+            layer = flat.copy()
+            copy.insert_layer(layer, None, 0)
+            add_filter(layer, "gegl:component-extract", "Channel", bake=True, component="rgb-" + letter, linear=False)
+            return layer
+
+        def extreme(letters, how):
+            result = channel(letters[0])
+            for letter in letters[1:]:
+                result = stack(copy, result, channel(letter), how)
+            return result
+
+        if name in RANGES:
+            own, others, primary = RANGES[name]
+            if primary:
+                weight = stack(copy, channel(own), extreme(others, mode.LIGHTEN_ONLY), mode.SUBTRACT)
+            else:
+                weight = stack(copy, extreme(others, mode.DARKEN_ONLY), channel(own), mode.SUBTRACT)
+        elif name == "whites":
+            weight = extreme("rgb", mode.DARKEN_ONLY)
+            add_filter(weight, "gimp:levels", "Upper half", bake=True, trc=Gimp.TRCType.PERCEPTUAL, low_input=0.5)
+        elif name == "blacks":
+            weight = extreme("rgb", mode.LIGHTEN_ONLY)
+            add_filter(weight, "gimp:levels", "Lower half", bake=True, trc=Gimp.TRCType.PERCEPTUAL,
+                       high_input=0.5, low_output=1.0, high_output=0.0, clamp_output=True, clamp_input=True)
+        else:                                # neutrals: far from both black and white, and with little color
+            distances = []
+            for how in (mode.LIGHTEN_ONLY, mode.DARKEN_ONLY):
+                layer = extreme("rgb", how)
+                add_filter(layer, "gimp:curves", "Distance to gray", bake=True, curve=make_free_curve(lambda x: abs(x - 0.5)))
+                distances.append(layer)
+            weight = stack(copy, *distances, mode.ADDITION)
+            add_filter(weight, "gegl:invert-gamma", "Invert", bake=True)
+        add_filter(weight, "gimp:curves", "To mask", bake=True, curve=make_free_curve(mask_value))
+        layer = Gimp.Layer.new_from_drawable(weight, image)
+        image.insert_layer(layer, None, 0)
+        mask = layer.create_mask(Gimp.AddMaskType.COPY)
+        image.remove_layer(layer)
+        return mask
+    finally:
+        copy.delete()
+
+
+def selective_color(image, config):
+    # Partly affected colors differ slightly from Photoshop: GIMP blends these groups in linear light.
+    name = config.get_property("range")
+    inks = [config.get_property(k) / 100.0 for k in ("cyan", "magenta", "yellow")]
+    black = config.get_property("black") / 100.0
+    mask = color_range_mask(image, name)
+    label = "%s: %s" % (_("Selective color"), _(name.capitalize()))
+    group = adjustment_group(image, label, with_mask=False)
+    for (channel, text), ink in zip(CHANNELS, inks):
+        if ink + black:
+            add_filter(group, "gimp:curves", _(text), channel=getattr(Gimp.HistogramChannel, channel),
+                       curve=make_free_curve(lambda x, ink=ink: x - ink - black))
+    group.add_mask(mask)
+    restrict_to_selection(image, mask)
+    image.set_selected_layers([group])
+
+
+@functools.lru_cache(4)
+def lut_profile(path, _modified):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            cube = parse_cube(f.read())
+    except (OSError, ValueError, IndexError):
+        raise ValueError(_("This is not a usable .cube file.")) from None
+    grid = 33 if cube.one_dimensional else min(65, max(33, cube.size))
+    return Gimp.ColorProfile.new_from_icc_profile(make_profile(cube, grid))
+
+
+def color_lookup(image, config):
+    """GIMP's color management applies the table: see lut.py."""
+    file = config.get_property("table")
+    path = file.get_path() if file else None
+    if not path or not os.path.exists(path):
+        raise ValueError(_("Choose a .cube file."))
+    profile = lut_profile(path, os.path.getmtime(path))
+    srgb, intent = Gimp.ColorProfile.new_rgb_srgb(), Gimp.ColorRenderingIntent.RELATIVE_COLORIMETRIC
+    copy = image.duplicate()
+    try:
+        copy.undo_disable()
+        Gimp.Selection.none(copy)
+        copy.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE)
+        if copy.get_color_profile():
+            copy.convert_color_profile(srgb, intent, False)
+        copy.set_color_profile(profile)      # "these numbers mean the colors of the table"
+        if not copy.convert_color_profile(srgb, intent, False):
+            raise ValueError(_("This is not a usable .cube file."))
+        visible = [layer for layer in copy.get_layers() if layer.get_visible()][0]
+        layer = Gimp.Layer.new_from_drawable(visible, image)
+    finally:
+        copy.delete()
+    image.insert_layer(layer, None, 0)
+    layer.set_name("LUT: " + os.path.splitext(os.path.basename(path))[0])
+    layer.set_opacity(config.get_property("strength"))
+    add_mask(image, layer)
+    image.set_selected_layers([layer])
+
+
 # procedure suffix: (submenu, menu label, function, description)
 ADJUSTMENTS = {
     "light":        ("Adjustment layer", "Light...", light, "Exposure, contrast, highlights, shadows, whites and blacks"),
@@ -188,6 +296,8 @@ ADJUSTMENTS = {
     "bw-color":     ("Adjustment layer", "Black and white by color...", bw_by_color, "Choose how light each color turns out"),
     "gradient-map": ("Adjustment layer", "Gradient map...", gradient_map, "Map brightness to a gradient"),
     "match-color":  ("Adjustment layer", "Match color...", match_color, "Copy the color mood of another photo"),
+    "selective":    ("Adjustment layer", "Selective color...", selective_color, "Add or remove ink in one color range"),
+    "lookup":       ("Adjustment layer", "Color lookup (LUT)...", color_lookup, "Apply the look of a .cube file"),
 }
 
 # procedure suffix: arguments, as (kind, name, label, ...)
@@ -202,4 +312,8 @@ ARGUMENTS = {
     "bw-color": [("scale", name, name.capitalize(), -100, 100, 0) for name in COLORS],
     "gradient-map": [("gradient", "gradient", "Gradient"), ("switch", "reverse", "Reverse", False)],
     "match-color": [("file", "reference", "Reference photo"), ("scale", "strength", "Strength", 0, 100, 70)],
+    "selective": [("choice", "range", "Colors", {k: k.capitalize() for k in (*COLORS, "whites", "neutrals", "blacks")}, "reds"),
+                  ("scale", "cyan", "Cyan", -100, 100, 0), ("scale", "magenta", "Magenta", -100, 100, 0),
+                  ("scale", "yellow", "Yellow", -100, 100, 0), ("scale", "black", "Black", -100, 100, 0)],
+    "lookup": [("file", "table", "Table (.cube)"), ("scale", "strength", "Strength", 0, 100, 100)],
 }

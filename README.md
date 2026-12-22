@@ -11,7 +11,8 @@ Everything lives in the **Nortlight** menu.
 | Menu | What you get |
 | --- | --- |
 | **Looks lab** | 32 looks (social, cinema, film, black and white, creative) previewed on your own photo, 19 sliders, a random look generator, and your own saved looks |
-| **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map and match color, with a live preview |
+| **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map, match color, selective color and `.cube` LUTs, with a live preview |
+| **Layers** | Color, gradient and pattern fill layers, clipping masks, Blend If |
 | **Retouch** | Frequency separation, dodge and burn, high pass sharpening, stamp visible |
 | **Effects** | Halation, Orton effect, background blur, light leak, cinema bars, double exposure |
 | **Apply look to a folder** | Exports JPG copies to a subfolder; your originals are never touched |
@@ -50,6 +51,8 @@ Save your work as `.xcf` to keep everything editable.
 ## Known limits
 
 - RGB images only.
+- Dehaze, color lookup, Blend If, selective color and black and white by color read the photo when you apply them. If you change the layers below, apply them again.
+- Selective color is close to Photoshop's but not identical: GIMP blends partly affected colors in linear light.
 - A look on a 24 MP photo took 7 to 18 seconds on a 2-core machine. Stacking two heavy looks took almost a minute.
 
 ## Languages

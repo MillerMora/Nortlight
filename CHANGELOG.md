@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 - Unreleased
+
+- Color lookup: apply `.cube` LUT files, with no extra packages
+- Selective color, with nine color ranges
+- Color, gradient and pattern fill layers
+- Clipping masks: create or release in one click
+- Blend If: hide a layer in the darkest or lightest areas
+- Looks lab: type the exact value of every slider, in a more compact layout
+
 ## 1.0.0 - 2026-12-21
 
 First public version.

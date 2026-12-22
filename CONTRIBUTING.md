@@ -15,6 +15,8 @@ Include your GIMP version, your system (and whether GIMP is a Flatpak), the tool
 | `nortlight/nortlight_core/engine.py` | Adjustment groups, filters, grain |
 | `nortlight/nortlight_core/tools.py` | One function per tool |
 | `nortlight/nortlight_core/adjustments.py` | Adjustments that open a dialog |
+| `nortlight/nortlight_core/layers.py` | Fill layers, clipping masks and Blend If |
+| `nortlight/nortlight_core/lut.py` | `.cube` files and the ICC profiles that apply them (no GIMP needed) |
 | `nortlight/nortlight_core/batch.py` | Folder processing |
 | `nortlight/nortlight_core/ui.py` | Windows |
 | `nortlight/nortlight_core/i18n.py` | Translations |

@@ -660,3 +660,141 @@ msgstr ""
 
 msgid "Raise the radius until pores and spots move from Tone and color to Texture."
 msgstr ""
+
+msgid "Layers"
+msgstr ""
+
+msgid "Color fill..."
+msgstr ""
+
+msgid "Gradient fill..."
+msgstr ""
+
+msgid "Pattern fill..."
+msgstr ""
+
+msgid "Color fill"
+msgstr ""
+
+msgid "Gradient fill"
+msgstr ""
+
+msgid "Pattern fill"
+msgstr ""
+
+msgid "Clipping mask (create or release)"
+msgstr ""
+
+msgid "Blend If..."
+msgstr ""
+
+msgid "Selective color..."
+msgstr ""
+
+msgid "Selective color"
+msgstr ""
+
+msgid "Color lookup (LUT)..."
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Linear"
+msgstr ""
+
+msgid "Radial"
+msgstr ""
+
+msgid "Angle"
+msgstr ""
+
+msgid "Pattern"
+msgstr ""
+
+msgid "Scale (%)"
+msgstr ""
+
+msgid "Look at"
+msgstr ""
+
+msgid "Layers below"
+msgstr ""
+
+msgid "This layer"
+msgstr ""
+
+msgid "Hide darker than"
+msgstr ""
+
+msgid "Shadow softness"
+msgstr ""
+
+msgid "Hide lighter than"
+msgstr ""
+
+msgid "Highlight softness"
+msgstr ""
+
+msgid "Combine with the current mask"
+msgstr ""
+
+msgid "Colors"
+msgstr ""
+
+msgid "Neutrals"
+msgstr ""
+
+msgid "Cyan"
+msgstr ""
+
+msgid "Yellow"
+msgstr ""
+
+msgid "Black"
+msgstr ""
+
+msgid "Table (.cube)"
+msgstr ""
+
+msgid "Choose a .cube file."
+msgstr ""
+
+msgid "This is not a usable .cube file."
+msgstr ""
+
+msgid "Select one layer."
+msgstr ""
+
+msgid "Select the layer you want to clip."
+msgstr ""
+
+msgid "There is no layer below to clip to."
+msgstr ""
+
+msgid "Select the clipped layer, not its base."
+msgstr ""
+
+msgid "A layer of one color that you can change later"
+msgstr ""
+
+msgid "A layer with a gradient"
+msgstr ""
+
+msgid "A layer with a pattern"
+msgstr ""
+
+msgid "Show the selected layers only where the layer below has content"
+msgstr ""
+
+msgid "Hide a layer in the darkest or lightest areas"
+msgstr ""
+
+msgid "Add or remove ink in one color range"
+msgstr ""
+
+msgid "Apply the look of a .cube file"
+msgstr ""

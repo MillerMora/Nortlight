@@ -660,3 +660,141 @@ msgstr "Тон и цвет"
 
 msgid "Raise the radius until pores and spots move from Tone and color to Texture."
 msgstr "Увеличивайте радиус, пока поры и пятна не перейдут из «Тон и цвет» в «Текстура»."
+
+msgid "Layers"
+msgstr "Слои"
+
+msgid "Color fill..."
+msgstr "Заливка цветом..."
+
+msgid "Gradient fill..."
+msgstr "Заливка градиентом..."
+
+msgid "Pattern fill..."
+msgstr "Заливка текстурой..."
+
+msgid "Color fill"
+msgstr "Заливка цветом"
+
+msgid "Gradient fill"
+msgstr "Заливка градиентом"
+
+msgid "Pattern fill"
+msgstr "Заливка текстурой"
+
+msgid "Clipping mask (create or release)"
+msgstr "Обтравочная маска (создать или снять)"
+
+msgid "Blend If..."
+msgstr "Наложение, если..."
+
+msgid "Selective color..."
+msgstr "Выборочная коррекция..."
+
+msgid "Selective color"
+msgstr "Выборочная коррекция"
+
+msgid "Color lookup (LUT)..."
+msgstr "Таблица цветов (LUT)..."
+
+msgid "Opacity"
+msgstr "Непрозрачность"
+
+msgid "Shape"
+msgstr "Форма"
+
+msgid "Linear"
+msgstr "Линейная"
+
+msgid "Radial"
+msgstr "Радиальная"
+
+msgid "Angle"
+msgstr "Угол"
+
+msgid "Pattern"
+msgstr "Текстура"
+
+msgid "Scale (%)"
+msgstr "Масштаб (%)"
+
+msgid "Look at"
+msgstr "Учитывать"
+
+msgid "Layers below"
+msgstr "Слои ниже"
+
+msgid "This layer"
+msgstr "Этот слой"
+
+msgid "Hide darker than"
+msgstr "Скрыть темнее, чем"
+
+msgid "Shadow softness"
+msgstr "Мягкость в тенях"
+
+msgid "Hide lighter than"
+msgstr "Скрыть светлее, чем"
+
+msgid "Highlight softness"
+msgstr "Мягкость в светах"
+
+msgid "Combine with the current mask"
+msgstr "Объединить с текущей маской"
+
+msgid "Colors"
+msgstr "Цвета"
+
+msgid "Neutrals"
+msgstr "Нейтральные"
+
+msgid "Cyan"
+msgstr "Голубой"
+
+msgid "Yellow"
+msgstr "Жёлтый"
+
+msgid "Black"
+msgstr "Чёрный"
+
+msgid "Table (.cube)"
+msgstr "Таблица (.cube)"
+
+msgid "Choose a .cube file."
+msgstr "Выберите файл .cube."
+
+msgid "This is not a usable .cube file."
+msgstr "Этот файл .cube нельзя использовать."
+
+msgid "Select one layer."
+msgstr "Выберите один слой."
+
+msgid "Select the layer you want to clip."
+msgstr "Выберите слой, который нужно обрезать."
+
+msgid "There is no layer below to clip to."
+msgstr "Ниже нет слоя для обтравки."
+
+msgid "Select the clipped layer, not its base."
+msgstr "Выберите обрезанный слой, а не его основу."
+
+msgid "A layer of one color that you can change later"
+msgstr "Слой одного цвета, который можно изменить позже"
+
+msgid "A layer with a gradient"
+msgstr "Слой с градиентом"
+
+msgid "A layer with a pattern"
+msgstr "Слой с текстурой"
+
+msgid "Show the selected layers only where the layer below has content"
+msgstr "Показывает выбранные слои только там, где есть содержимое нижнего"
+
+msgid "Hide a layer in the darkest or lightest areas"
+msgstr "Скрывает слой в самых тёмных или светлых местах"
+
+msgid "Add or remove ink in one color range"
+msgstr "Добавляет или убирает краску в одном диапазоне цветов"
+
+msgid "Apply the look of a .cube file"
+msgstr "Применяет стиль из файла .cube"

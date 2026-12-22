@@ -11,7 +11,7 @@ import unittest
 
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
-from nortlight_core import looks  # noqa: E402
+from nortlight_core import looks, lut  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -65,7 +65,8 @@ def source_texts():
                         and isinstance(node.args[0], ast.Constant)):
                     texts.add(node.args[0].value)
                 # The TOOLS and FORMATS tables are translated when they are used.
-                if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("TOOLS", "FORMATS", "TINTS", "ADJUSTMENTS"):
+                if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("TOOLS", "FORMATS", "TINTS", "ADJUSTMENTS",
+                                                                                       "LAYER_TOOLS"):
                     for entry in node.value.values:
                         texts.update(e.value for e in entry.elts
                                      if isinstance(e, ast.Constant) and isinstance(e.value, str)
@@ -73,9 +74,11 @@ def source_texts():
                 # Labels of the dialogs: ("scale", "amount", "Amount", ...)
                 if isinstance(node, ast.Tuple) and len(node.elts) > 2 and all(
                         isinstance(e, ast.Constant) and isinstance(e.value, str) for e in node.elts[:3]):
-                    if node.elts[0].value in ("scale", "choice", "color", "file", "gradient", "switch"):
+                    if node.elts[0].value in ("scale", "choice", "color", "file", "gradient", "pattern", "switch"):
                         texts.add(node.elts[2].value)
-    return texts | {"Reds", "Yellows", "Greens", "Cyans", "Blues", "Magentas"}
+                        for options in (e for e in node.elts[3:] if isinstance(e, ast.Dict)):
+                            texts.update(e.value for e in options.values if isinstance(e, ast.Constant))
+    return texts | {"Reds", "Yellows", "Greens", "Cyans", "Blues", "Magentas", "Whites", "Neutrals", "Blacks"}
 
 
 class Adjustments(unittest.TestCase):
@@ -100,6 +103,47 @@ class Adjustments(unittest.TestCase):
         self.assertAlmostEqual(fn(0.5), 0.6)
         self.assertAlmostEqual(fn(0.7), 0.7)
         self.assertTrue(looks.is_identity(looks.match_curve((0.5, 0.2), (0.6, 0.1), 0.0)))
+
+
+class BlendIf(unittest.TestCase):
+    def test_everything_shows_by_default(self):
+        fn = looks.blend_if_curve(0, 0.15, 1, 0.15)
+        self.assertTrue(all(fn(i / 16) == 1.0 for i in range(17)))
+
+    def test_hides_with_soft_edges(self):
+        fn = looks.blend_if_curve(0.2, 0.2, 0.9, 0.2)
+        self.assertEqual((fn(0.1), fn(0.5), fn(0.95)), (0.0, 1.0, 0.0))
+        self.assertAlmostEqual(fn(0.3), 0.5)
+        self.assertAlmostEqual(fn(0.8), 0.5)
+
+    def test_zero_softness_is_a_hard_edge(self):
+        fn = looks.blend_if_curve(0.5, 0, 1, 0)
+        self.assertEqual((fn(0.49), fn(0.5), fn(1)), (0.0, 1.0, 1.0))
+
+
+class Lut(unittest.TestCase):
+    CUBE = "TITLE \"swap # red and blue\"\n# comment\nLUT_3D_SIZE 2\n" + "\n".join(
+        "%d %d %d" % (b, g, r) for b in (0, 1) for g in (0, 1) for r in (0, 1))
+
+    def test_reads_and_interpolates(self):
+        cube = lut.parse_cube(self.CUBE)
+        for got, wanted in zip(cube((0.2, 0.5, 0.9)), (0.9, 0.5, 0.2)):
+            self.assertAlmostEqual(got, wanted)
+
+    def test_one_dimension_and_domain(self):
+        cube = lut.parse_cube("LUT_1D_SIZE 2\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 2 2 2\n0 0 0\n1 1 1\n")
+        self.assertAlmostEqual(cube((1.0, 0.5, 0.0))[0], 0.5)
+
+    def test_rejects_broken_files(self):
+        for text in ("", "hello", "LUT_3D_SIZE 2\n0 0 0\n", "LUT_3D_SIZE 500\n", self.CUBE + "\n1 1 1"):
+            with self.assertRaises(ValueError):
+                lut.parse_cube(text)
+
+    def test_profile_is_well_formed(self):
+        data = lut.make_profile(lut.parse_cube(self.CUBE), 9)
+        self.assertEqual(int.from_bytes(data[:4], "big"), len(data))
+        self.assertEqual((data[36:40], data[16:20], data[20:24]), (b"acsp", b"RGB ", b"Lab "))
+        self.assertAlmostEqual(lut.srgb_to_lab((1, 1, 1))[0], 100, places=2)
 
 
 class Libraries(unittest.TestCase):

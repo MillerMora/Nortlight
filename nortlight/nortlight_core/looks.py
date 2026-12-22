@@ -185,6 +185,16 @@ def light_curve(values):
     return fn
 
 
+def blend_if_curve(shadows, shadow_softness, highlights, highlight_softness):
+    """Visibility (0-1) by brightness: hidden below shadows and above highlights, with soft edges."""
+    def fn(x):
+        up = 1.0 if shadows <= 0 or x >= shadows + shadow_softness else 0.0 if x < shadows else (x - shadows) / shadow_softness
+        down = (1.0 if highlights >= 1 or x <= highlights - highlight_softness else 0.0 if x > highlights
+                else (highlights - x) / highlight_softness)
+        return min(up, down)
+    return fn
+
+
 def filter_gains(rgb, density):
     """Channel gains of a colored glass, scaled so that grays keep their brightness."""
     gains = [1.0 - density * (1.0 - c) for c in rgb]

@@ -660,3 +660,141 @@ msgstr "Tono y color"
 
 msgid "Raise the radius until pores and spots move from Tone and color to Texture."
 msgstr "Sube el radio hasta que los poros y las manchas pasen de Tono y color a Textura."
+
+msgid "Layers"
+msgstr "Capas"
+
+msgid "Color fill..."
+msgstr "Relleno de color..."
+
+msgid "Gradient fill..."
+msgstr "Relleno de degradado..."
+
+msgid "Pattern fill..."
+msgstr "Relleno de patrón..."
+
+msgid "Color fill"
+msgstr "Relleno de color"
+
+msgid "Gradient fill"
+msgstr "Relleno de degradado"
+
+msgid "Pattern fill"
+msgstr "Relleno de patrón"
+
+msgid "Clipping mask (create or release)"
+msgstr "Máscara de recorte (crear o soltar)"
+
+msgid "Blend If..."
+msgstr "Fusionar si es..."
+
+msgid "Selective color..."
+msgstr "Corrección selectiva..."
+
+msgid "Selective color"
+msgstr "Corrección selectiva"
+
+msgid "Color lookup (LUT)..."
+msgstr "Consulta de colores (LUT)..."
+
+msgid "Opacity"
+msgstr "Opacidad"
+
+msgid "Shape"
+msgstr "Forma"
+
+msgid "Linear"
+msgstr "Lineal"
+
+msgid "Radial"
+msgstr "Radial"
+
+msgid "Angle"
+msgstr "Ángulo"
+
+msgid "Pattern"
+msgstr "Patrón"
+
+msgid "Scale (%)"
+msgstr "Escala (%)"
+
+msgid "Look at"
+msgstr "Fijarse en"
+
+msgid "Layers below"
+msgstr "Capas de abajo"
+
+msgid "This layer"
+msgstr "Esta capa"
+
+msgid "Hide darker than"
+msgstr "Ocultar lo más oscuro que"
+
+msgid "Shadow softness"
+msgstr "Suavidad en sombras"
+
+msgid "Hide lighter than"
+msgstr "Ocultar lo más claro que"
+
+msgid "Highlight softness"
+msgstr "Suavidad en luces"
+
+msgid "Combine with the current mask"
+msgstr "Combinar con la máscara actual"
+
+msgid "Colors"
+msgstr "Colores"
+
+msgid "Neutrals"
+msgstr "Neutros"
+
+msgid "Cyan"
+msgstr "Cian"
+
+msgid "Yellow"
+msgstr "Amarillo"
+
+msgid "Black"
+msgstr "Negro"
+
+msgid "Table (.cube)"
+msgstr "Tabla (.cube)"
+
+msgid "Choose a .cube file."
+msgstr "Elige un archivo .cube."
+
+msgid "This is not a usable .cube file."
+msgstr "Este archivo .cube no se puede usar."
+
+msgid "Select one layer."
+msgstr "Selecciona una sola capa."
+
+msgid "Select the layer you want to clip."
+msgstr "Selecciona la capa que quieres recortar."
+
+msgid "There is no layer below to clip to."
+msgstr "No hay ninguna capa debajo a la que recortar."
+
+msgid "Select the clipped layer, not its base."
+msgstr "Selecciona la capa recortada, no su base."
+
+msgid "A layer of one color that you can change later"
+msgstr "Una capa de un color que puedes cambiar después"
+
+msgid "A layer with a gradient"
+msgstr "Una capa con un degradado"
+
+msgid "A layer with a pattern"
+msgstr "Una capa con un patrón"
+
+msgid "Show the selected layers only where the layer below has content"
+msgstr "Muestra las capas elegidas solo donde la de abajo tiene contenido"
+
+msgid "Hide a layer in the darkest or lightest areas"
+msgstr "Oculta una capa en las zonas más oscuras o más claras"
+
+msgid "Add or remove ink in one color range"
+msgstr "Añade o quita tinta en una gama de colores"
+
+msgid "Apply the look of a .cube file"
+msgstr "Aplica el look de un archivo .cube"

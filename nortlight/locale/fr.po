@@ -660,3 +660,141 @@ msgstr "Ton et couleur"
 
 msgid "Raise the radius until pores and spots move from Tone and color to Texture."
 msgstr "Augmentez le rayon jusqu'à ce que pores et taches passent de Ton et couleur à Texture."
+
+msgid "Layers"
+msgstr "Calques"
+
+msgid "Color fill..."
+msgstr "Remplissage de couleur..."
+
+msgid "Gradient fill..."
+msgstr "Remplissage de dégradé..."
+
+msgid "Pattern fill..."
+msgstr "Remplissage de motif..."
+
+msgid "Color fill"
+msgstr "Remplissage de couleur"
+
+msgid "Gradient fill"
+msgstr "Remplissage de dégradé"
+
+msgid "Pattern fill"
+msgstr "Remplissage de motif"
+
+msgid "Clipping mask (create or release)"
+msgstr "Masque d'écrêtage (créer ou libérer)"
+
+msgid "Blend If..."
+msgstr "Fusionner si..."
+
+msgid "Selective color..."
+msgstr "Correction sélective..."
+
+msgid "Selective color"
+msgstr "Correction sélective"
+
+msgid "Color lookup (LUT)..."
+msgstr "Table de couleurs (LUT)..."
+
+msgid "Opacity"
+msgstr "Opacité"
+
+msgid "Shape"
+msgstr "Forme"
+
+msgid "Linear"
+msgstr "Linéaire"
+
+msgid "Radial"
+msgstr "Radial"
+
+msgid "Angle"
+msgstr "Angle"
+
+msgid "Pattern"
+msgstr "Motif"
+
+msgid "Scale (%)"
+msgstr "Échelle (%)"
+
+msgid "Look at"
+msgstr "Se baser sur"
+
+msgid "Layers below"
+msgstr "Calques inférieurs"
+
+msgid "This layer"
+msgstr "Ce calque"
+
+msgid "Hide darker than"
+msgstr "Masquer plus sombre que"
+
+msgid "Shadow softness"
+msgstr "Douceur des ombres"
+
+msgid "Hide lighter than"
+msgstr "Masquer plus clair que"
+
+msgid "Highlight softness"
+msgstr "Douceur des hautes lumières"
+
+msgid "Combine with the current mask"
+msgstr "Combiner avec le masque actuel"
+
+msgid "Colors"
+msgstr "Couleurs"
+
+msgid "Neutrals"
+msgstr "Neutres"
+
+msgid "Cyan"
+msgstr "Cyan"
+
+msgid "Yellow"
+msgstr "Jaune"
+
+msgid "Black"
+msgstr "Noir"
+
+msgid "Table (.cube)"
+msgstr "Table (.cube)"
+
+msgid "Choose a .cube file."
+msgstr "Choisissez un fichier .cube."
+
+msgid "This is not a usable .cube file."
+msgstr "Ce fichier .cube n'est pas utilisable."
+
+msgid "Select one layer."
+msgstr "Sélectionnez un seul calque."
+
+msgid "Select the layer you want to clip."
+msgstr "Sélectionnez le calque à écrêter."
+
+msgid "There is no layer below to clip to."
+msgstr "Aucun calque en dessous pour l'écrêtage."
+
+msgid "Select the clipped layer, not its base."
+msgstr "Sélectionnez le calque écrêté, pas sa base."
+
+msgid "A layer of one color that you can change later"
+msgstr "Un calque d'une couleur modifiable ensuite"
+
+msgid "A layer with a gradient"
+msgstr "Un calque avec un dégradé"
+
+msgid "A layer with a pattern"
+msgstr "Un calque avec un motif"
+
+msgid "Show the selected layers only where the layer below has content"
+msgstr "Affiche les calques choisis là où celui du dessous a du contenu"
+
+msgid "Hide a layer in the darkest or lightest areas"
+msgstr "Masque un calque dans les zones les plus sombres ou claires"
+
+msgid "Add or remove ink in one color range"
+msgstr "Ajoute ou retire de l'encre dans une gamme de couleurs"
+
+msgid "Apply the look of a .cube file"
+msgstr "Applique le look d'un fichier .cube"

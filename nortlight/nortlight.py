@@ -86,6 +86,8 @@ class Nortlight(Gimp.PlugIn):
                 proc.add_color_argument(name, text, "", False, color(rest[0]), FLAGS)
             elif kind == "gradient":
                 proc.add_gradient_argument(name, text, "", True, None, True, FLAGS)
+            elif kind == "pattern":
+                proc.add_pattern_argument(name, text, "", True, None, True, FLAGS)
             elif kind == "file":
                 proc.add_file_argument(name, text, "", Gimp.FileChooserAction.OPEN, False, None, FLAGS)
             elif kind == "choice":
