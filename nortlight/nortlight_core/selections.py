@@ -6,7 +6,7 @@ import json
 from gi.repository import Gegl, Gimp
 
 from .adjustments import COLORS, color_range_layer
-from .engine import add_filter, make_free_curve, mask_value, stack, without_selection
+from .engine import add_filter, color, make_free_curve, shrink, stack, stretch, visible_copy
 from .focus import Matte, focus_map, is_noisy, resample, sharpness as sharp_parts
 from .i18n import _
 from .looks import smooth_band
@@ -24,47 +24,58 @@ def output_gray(image, build, result="selection", name=""):
         if len(selected) != 1:
             raise ValueError(_("Select one layer."))
         target = selected[0]
-    copy = image.duplicate()
+    copy, flat = visible_copy(image)
     try:
-        copy.undo_disable()
-        Gimp.Selection.none(copy)
-        gray = build(copy, copy.flatten())
-        if (gray.get_width(), gray.get_height()) != (image.get_width(), image.get_height()):
-            gray.scale(image.get_width(), image.get_height(), False)
-        if result != "layer":
-            add_filter(gray, "gimp:curves", "To mask", bake=True, curve=make_free_curve(mask_value))
-        layer = Gimp.Layer.new_from_drawable(gray, image)
+        gray = build(copy, flat)
+        stretch(gray, image.get_width(), image.get_height())
+        if result == "layer":
+            layer = Gimp.Layer.new_from_drawable(gray, image)
+        else:
+            # Masks hold linear light, so the same numbers are read as gray and written as light.
+            depth = "u8" if image.get_precision() < Gimp.Precision.U16_LINEAR else "u16"
+            area = Gegl.Rectangle.new(0, 0, gray.get_width(), gray.get_height())
+            values = gray.get_buffer().get(area, 1.0, "Y' " + depth, Gegl.AbyssPolicy.NONE)
     finally:
         copy.delete()
+    if result != "layer":
+        # Except in ordinary 8-bit images, whose channels hold the same numbers as the gray.
+        form = "Y' u8" if image.get_precision() == Gimp.Precision.U8_NON_LINEAR else "Y " + depth
+        put_mask(image, values, form, area, target, result, name)
+        return
     image.insert_layer(layer, None, 0)
     layer.set_mode(Gimp.LayerMode.NORMAL)
     layer.set_opacity(100)
-    if result == "layer":
-        layer.set_name(name)
-        image.set_selected_layers([layer])
-        return
-    if target:
-        x, y = target.get_offsets()[1:]
-        with without_selection(image):
-            layer.resize(target.get_width(), target.get_height(), -x, -y)
-        mask = layer.create_mask(Gimp.AddMaskType.COPY)
-        image.remove_layer(layer)
-        if target.get_mask():
-            target.remove_mask(Gimp.MaskApplyMode.DISCARD)
-        target.add_mask(mask)
-        image.set_selected_layers([target])
-        return
-    mask = layer.create_mask(Gimp.AddMaskType.COPY)
-    layer.add_mask(mask)
-    previous = None if result == "selection" or Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
-    image.select_item(Gimp.ChannelOps.REPLACE, mask)
+    layer.set_name(name)
+    image.set_selected_layers([layer])
+
+
+def put_mask(image, values, form, area, target, result, name):
+    """Use some gray values as the selection, as a channel or as the mask of a layer."""
+    channel = Gimp.Channel.new(image, name or "Mask", area.width, area.height, 50, color("black"))
+    buffer = channel.get_buffer()
+    buffer.set(area, form, values)
+    buffer.flush()
+    channel.update(0, 0, area.width, area.height)
+    layers = image.get_selected_layers()
+    image.insert_channel(channel, None, 0)
     if result == "channel":
-        Gimp.Selection.save(image).set_name(name)
+        image.set_selected_layers(layers)
+        return
+    if not target:
+        image.select_item(Gimp.ChannelOps.REPLACE, channel)
+    else:
+        previous = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+        image.select_item(Gimp.ChannelOps.REPLACE, channel)
+        mask = target.create_mask(Gimp.AddMaskType.SELECTION)
         Gimp.Selection.none(image)
         if previous:
             image.select_item(Gimp.ChannelOps.REPLACE, previous)
             image.remove_channel(previous)
-    image.remove_layer(layer)
+        if target.get_mask():
+            target.remove_mask(Gimp.MaskApplyMode.DISCARD)
+        target.add_mask(mask)
+    image.remove_channel(channel)
+    image.set_selected_layers(layers)
 
 
 def color_range(image, config):
@@ -140,11 +151,8 @@ class Study:
     ready = None                             # the one of the open dialog, so that applying gives what was shown
 
     def __init__(self, image):
-        copy = image.duplicate()
+        copy, photo = visible_copy(image)
         try:
-            copy.undo_disable()
-            Gimp.Selection.none(copy)
-            photo = copy.flatten()
             shrink(copy, 1000.0)
             self.grid = grid_of(copy, 420.0)
             self.colors = color_values(photo, *self.grid)
@@ -159,6 +167,7 @@ class Study:
             copy.delete()
         self.noisy = is_noisy(self.fine)
         self.sky = self.regions = None
+        self.rough, self.matte = (None, None), (None, None)      # the last ones, each with its options
 
     def patches(self):
         if self.regions is None:
@@ -168,6 +177,17 @@ class Study:
 
     def choose(self, config):
         """The rough selection. Returns (cells, width, height, whether they are already on the border)."""
+        options = self.options(config)
+        if self.rough[0] != options:
+            self.rough = options, self.find(config)
+        return self.rough[1]
+
+    @staticmethod
+    def options(config):
+        mode = config.get_property("mode")
+        return mode, config.get_property("strokes"), mode == "sharp" and config.get_property("sensitivity")
+
+    def find(self, config):
         strokes = read_strokes(config)
         score = None
         if config.get_property("mode") == "sharp":
@@ -181,14 +201,18 @@ class Study:
     def alpha(self, config, pixels, columns, rows):
         """The selection for a photo of any size: one byte per pixel. pixels: three bytes per pixel."""
         cells, width, height, exact = self.choose(config)
-        side = self.small if exact else (max(4, width * 256 // max(width, height)), max(4, height * 256 // max(width, height)))
-        matte = Matte([resample(c, *self.small, *side) for c in self.small_colors], resample(cells, width, height, *side), *side, exact)
-        alpha = matte.alpha(pixels, columns, rows)
+        if self.matte[0] != self.rough[0]:
+            self.matte = self.rough[0], self.outline(cells, width, height, exact)
+        alpha = self.matte[1].alpha(pixels, columns, rows)
         if config.get_property("mode") == "sharp" and config.get_property("no-sky"):
             self.sky = self.sky or Sky(self.colors, *self.grid)
             if self.sky.found:
                 alpha = self.sky.remove_loose(self.sky.remove(alpha, pixels, columns, rows), columns, rows)
         return alpha
+
+    def outline(self, cells, width, height, exact):
+        side = self.small if exact else (max(4, width * 256 // max(width, height)), max(4, height * 256 // max(width, height)))
+        return Matte([resample(c, *self.small, *side) for c in self.small_colors], resample(cells, width, height, *side), *side, exact)
 
 
 def read_strokes(config):
@@ -227,12 +251,6 @@ def focus_area(image, config):
             add_filter(layer, "gegl:gaussian-blur", "Soften", bake=True, std_dev_x=soft, std_dev_y=soft)
         return layer
     output_gray(image, build)
-
-
-def shrink(image, side):
-    k = min(1.0, side / max(image.get_width(), image.get_height()))
-    if k < 1.0:
-        image.scale(max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k)))
 
 
 def sharpness(layer, area):

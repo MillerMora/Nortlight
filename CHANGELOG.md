@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.1 - 2026-12-22
+
+A performance release. The tools do the same as before, with less work for GIMP.
+
+- Text on a path, warp text and fit text no longer fill the memory: they measured the text in huge hidden layers, and
+  every letter left a copy of the whole outline in the undo history. That also slowed down everything done afterwards
+- Focus area does not repeat the analysis when you accept, or when an option does not change the preview
+- Selections, masks and photo stacks copy only what they need, not the whole document with all its layers
+- Large photos: focus stacking, smart sharpen, color range and focus area take about half the time
+- Previews that are slow, such as those of very long texts, wait until you stop moving the slider
+- Lines of text longer than GIMP can paint are measured correctly
+- Calculations: the selected layer stays selected when the result is a channel
+
 ## 1.2.0 - 2026-12-22
 
 Phases 2 and 3 of the roadmap together: 38 new tools.

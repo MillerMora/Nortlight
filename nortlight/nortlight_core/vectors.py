@@ -10,11 +10,12 @@ from gi.repository import Gimp
 
 from . import engine, markup
 from .engine import MARK_FLAGS, color, every_layer, give_id, layer_id, picked_color, selected_in_order
-from .geometry import (SHAPES, WARPS, along_curve, bounds, from_flat, subdivide, to_flat, transform,
+from .geometry import (SHAPES, WARPS, along_curve, bend, bounds, from_flat, to_flat, transform,
                        warp_function)
 from .i18n import _
 
 SOURCE = "nortlight-source"                  # parasite: which text layer an outline was made from
+LONGEST = 30000
 LOREM = ("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et "
          "dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip "
          "ex ea commodo consequat.")
@@ -53,13 +54,18 @@ def replace_words(layer, text):
 
 @contextlib.contextmanager
 def trial(image, layer):
-    """A hidden copy of a text layer to measure with."""
-    probe = layer.copy()
-    image.insert_layer(probe, None, 0)
+    """A copy of a text layer to measure with. It lives in another image: in the one of the user, every
+    try would stay in the undo history and be painted on the screen."""
+    bench = Gimp.Image.new(1, 1, Gimp.ImageBaseType.RGB)
     try:
+        bench.undo_disable()
+        _ok, across, down = image.get_resolution()
+        bench.set_resolution(across, down)
+        probe = Gimp.Layer.new_from_drawable(layer, bench)
+        bench.insert_layer(probe, None, 0)
         yield probe
     finally:
-        image.remove_layer(probe)
+        bench.delete()
 
 
 def has_fixed_box(image, layer):
@@ -97,34 +103,59 @@ def text_strokes(image, layer):
     return strokes
 
 
+def letter_size(image, layer):
+    """Size of the largest letters of a text layer, in pixels."""
+    size, unit = layer.get_font_size()
+    text = layer.get_markup()
+    points = max([size] + [int(v) / 1024 for v in re.findall(r'(?:font_)?size="(\d+)"', text or "")])
+    return points if unit.get_id() == Gimp.Unit.pixel().get_id() else points / unit.get_factor() * image.get_resolution()[2]
+
+
 def line_of_text(image, layer):
     """Outline of a text as a single line, and the height of its baseline."""
+    shrunk = 1.0
+
+    def grown(strokes):
+        return strokes if shrunk == 1.0 else transform(strokes, lambda x, y: (x / shrunk, y / shrunk))
     with trial(image, layer) as probe:
         change_words(probe, lambda t: re.sub(r"\s*\n\s*", " ", t))
+        # GIMP cannot paint more than 32767 pixels: longer lines are measured with smaller letters.
+        letters = len(markup.plain(probe.get_markup() or "") or probe.get_text() or "")
+        shrunk = min(1.0, LONGEST / (letters * letter_size(image, probe) + 1))
+        if shrunk < 1.0:
+            resize_text(probe, shrunk)
         if has_fixed_box(image, layer):      # make the box so wide that nothing wraps
-            letters = len(markup.plain(probe.get_markup() or "") or probe.get_text() or "")
-            probe.resize(min(200000, max(layer.get_width(), layer.get_height()) * max(2, letters)), layer.get_height() * 2)
+            # One pixel high is enough, the outline is not cut. At full height this took gigabytes.
+            probe.resize(LONGEST, 1)
             probe.set_justification(Gimp.TextJustification.LEFT)
-        strokes = text_strokes(image, probe)
+        strokes = grown(text_strokes(probe.get_image(), probe))
         # The feet of an H: they stand on the baseline, and it has no tail.
         change_words(probe, lambda t: re.sub(r"&\w+;|\S", "H", t))
-        return strokes, bounds(text_strokes(image, probe))[3]
+        return strokes, bounds(grown(text_strokes(probe.get_image(), probe)))[3]
 
 
 def vector_layer(image, name, strokes, fill, parent=None, position=0):
+    # The order matters. In the image already, GIMP would keep a copy of the whole path in the undo history
+    # for every stroke, and paint the whole layer again for every property.
     path = Gimp.Path.new(image, name)
-    image.insert_path(path, None, 0)
-    path.attach_parasite(Gimp.Parasite.new(SOURCE, MARK_FLAGS, b"0"))
     for stroke in strokes:
         path.stroke_new_from_points(Gimp.PathStrokeType.BEZIER, to_flat(stroke), stroke[1])
+    image.insert_path(path, None, 0)
+    path.attach_parasite(Gimp.Parasite.new(SOURCE, MARK_FLAGS, b"0"))
     layer = Gimp.VectorLayer.new(image, path)
-    image.insert_layer(layer, parent, position)
     layer.set_name(name)
     layer.set_enable_fill(True)
     layer.set_fill_color(fill)
     layer.set_stroke_width(0.0)              # GIMP 3.2 ignores set_enable_stroke(False)
-    layer.refresh()
+    image.insert_layer(layer, parent, position)
     return layer
+
+
+def touches(box, width, height):
+    """Whether some of a box is inside the image. Bends may go a little past the points of an outline."""
+    x0, y0, x1, y1 = box
+    spare = max(x1 - x0, y1 - y0) / 2 + 2
+    return x0 - spare < width and x1 + spare > 0 and y0 - spare < height and y1 + spare > 0
 
 
 def replace_text(image, source, previous, name, strokes):
@@ -134,6 +165,8 @@ def replace_text(image, source, previous, name, strokes):
         position = image.get_item_position(previous)
         parent = previous.get_parent()
         image.remove_layer(previous)
+    if engine.preview_scale != 1.0:          # a preview shows nothing beyond the edges, and painting it takes long
+        strokes = [s for s in strokes if touches(bounds([s]), image.get_width(), image.get_height())] or strokes[:1]
     layer = vector_layer(image, name, strokes, shown_color(source), parent, position)
     layer.attach_parasite(Gimp.Parasite.new(SOURCE, MARK_FLAGS, (layer_id(source) or give_id(source)).encode()))
     source.set_visible(False)
@@ -158,7 +191,7 @@ def warp_text(image, config):
     def move(x, y):
         nx, ny = fn(x - cx, (y - cy) * stretch)
         return cx + nx, cy + ny
-    warped = transform([subdivide(s, 6) for s in strokes], move)
+    warped = bend(strokes, move)
     replace_text(image, source, previous, "%s (%s)" % (title(source), _(style.capitalize())), warped)
 
 
@@ -226,7 +259,7 @@ def text_on_path(image, config):
             x, y, angle = forward(length - d)
             return x, y, angle + math.pi
     fn = along_curve(curve, start)
-    warped = transform([subdivide(s, 4) for s in strokes], lambda x, y: fn(x - x0, y - baseline))
+    warped = bend(strokes, lambda x, y: fn(x - x0, y - baseline))
     replace_text(image, source, previous, "%s (%s)" % (title(source), _("on a path")), warped)
 
 
@@ -396,7 +429,7 @@ def needed_height(image, layer, width):
         tall = max(layer.get_height(), 1) * (2 + layer.get_width() * 2 // width) + image.get_height()
         probe.resize(width, tall)
         size, unit = probe.get_font_size()
-        return min(tall, math.ceil(bounds(text_strokes(image, probe))[3] - probe.get_offsets()[2] + size * 0.3))
+        return min(tall, math.ceil(bounds(text_strokes(probe.get_image(), probe))[3] - probe.get_offsets()[2] + size * 0.3))
 
 
 def fit_text(image, config):
@@ -410,19 +443,19 @@ def fit_text(image, config):
     width, height = max(1, round((x1 - x0) * k)), max(1, round((y1 - y0) * k))
     fixed = has_fixed_box(image, layer)
     with trial(image, layer) as probe, trial(image, layer) as word:
-        if fixed:                            # a tall box shows how much the wrapped lines really take
-            probe.resize(width, height * 3)
+        if fixed:                            # the outline is not cut, so a low box is enough
+            probe.resize(width, 1)
             longest = max((markup.plain(layer.get_markup() or "") or layer.get_text() or "").split(), key=len, default="")
             replace_words(word, longest)
-            word.resize(width * 4, height * 3)
+            word.resize(width * 4, 1)
 
         def fits(scale, done):
             for part in (probe, word) if fixed else (probe,):
                 resize_text(part, scale / done)
             if not fixed:
                 return probe.get_width() <= width and probe.get_height() <= height
-            left, _top, right, _bottom = bounds(text_strokes(image, word))
-            return right - left <= width and bounds(text_strokes(image, probe))[3] - probe.get_offsets()[2] <= height
+            left, _top, right, _bottom = bounds(text_strokes(word.get_image(), word))
+            return right - left <= width and bounds(text_strokes(probe.get_image(), probe))[3] - probe.get_offsets()[2] <= height
         low, high, done = 0.0, 1.0, 1.0
         while high < 4096:                   # find a size that is too large, then close in on the limit
             good, done = fits(high, done), high

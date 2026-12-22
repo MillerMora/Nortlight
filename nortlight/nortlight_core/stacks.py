@@ -3,7 +3,7 @@
 """Combine several aligned photos of the same scene."""
 from gi.repository import Gimp
 
-from .engine import add_filter, make_free_curve, mask_value, selected_in_order, stack
+from .engine import add_filter, empty_copy, make_free_curve, mask_value, selected_in_order, stack, stretch
 from .i18n import _
 from .looks import smooth_band
 from .selections import sharpness
@@ -21,10 +21,8 @@ def chosen_layers(image, least=2):
 def image_stack(image, config):
     layers = chosen_layers(image)
     mode, modes = config.get_property("mode"), Gimp.LayerMode
-    copy = image.duplicate()
+    copy = empty_copy(image)
     try:
-        copy.undo_disable()
-        Gimp.Selection.none(copy)
         copy.convert_precision(Gimp.Precision.FLOAT_LINEAR if copy.get_precision() != Gimp.Precision.FLOAT_LINEAR
                                else copy.get_precision())
         frames = []
@@ -81,11 +79,12 @@ def focus_stack(image, config):
     layers = chosen_layers(image)
     side = max(image.get_width(), image.get_height())
     area = max(4.0, side * config.get_property("area") / 2000.0)
-    copy = image.duplicate()
+    # A mask this smooth needs no more pixels, and in a large photo the finest detail is only noise.
+    k = min(1.0, 3000.0 / side)
+    area *= k
+    copy = empty_copy(image)
     masks = []
     try:
-        copy.undo_disable()
-        Gimp.Selection.none(copy)
         best = None
         for layer in layers:
             detail = Gimp.Layer.new_from_drawable(layer, copy)
@@ -94,6 +93,7 @@ def focus_stack(image, config):
             detail.set_opacity(100)
             detail.set_offsets(*layer.get_offsets()[1:])
             detail.resize_to_image_size()
+            stretch(detail, max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k)))
             sharpness(detail, area)
             if best is None:
                 best = detail
@@ -120,6 +120,7 @@ def focus_stack(image, config):
             if win:
                 matte = Gimp.Layer.new_from_drawable(win, image)
                 image.insert_layer(matte, None, 0)
+                stretch(matte, image.get_width(), image.get_height())
                 photo.add_mask(matte.create_mask(Gimp.AddMaskType.COPY))
                 image.remove_layer(matte)
     finally:

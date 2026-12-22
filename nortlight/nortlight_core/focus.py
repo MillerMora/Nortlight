@@ -7,15 +7,16 @@ Two things tell them apart: noise is even across the photo, so its level can be 
 and a blurred edge has much less fine detail than coarse detail, while a sharp one has plenty of both.
 """
 from itertools import accumulate
+from operator import sub
 
 
-def blur_rows(data, width, height, r):
-    """Average along each row, with the edges repeated."""
+def sum_rows(data, width, height, r):
+    """Sum of the 2 r + 1 cells around each one along its row, with the edges repeated."""
     result, size = [], 2 * r + 1
-    for y in range(height):
-        row = data[y * width:(y + 1) * width]
+    for start in range(0, width * height, width):
+        row = data[start:start + width]
         sums = list(accumulate([row[0]] * r + row + [row[-1]] * r, initial=0.0))
-        result += [(b - a) / size for a, b in zip(sums, sums[size:])]
+        result += map(sub, sums[size:], sums)
     return result
 
 
@@ -29,8 +30,9 @@ def turn(data, width, height):
 
 def box(data, width, height, r):
     r = max(1, min(int(r), width - 1, height - 1))
-    across = turn(blur_rows(data, width, height, r), width, height)
-    return turn(blur_rows(across, height, width, r), height, width)
+    across = turn(sum_rows(data, width, height, r), width, height)
+    share = 1.0 / (2 * r + 1) ** 2
+    return [v * share for v in turn(sum_rows(across, height, width, r), height, width)]
 
 
 def smooth(data, width, height, r):
@@ -175,14 +177,15 @@ class Matte:
         self.outside = [v < 0.001 for v in box(rough, width, height, outer)]
         radii = [max(2, round(max(width, height) * k)) for k in (0.012, 0.04, 0.15)]
         behind = [float(v) for v in self.outside]
-        self.back, sure_back = local_means(colors, behind, width, height, radii)
-        squares, _sure = local_means([[c * c for c in channel] for channel in colors], behind, width, height, radii)
+        both = colors + [[c * c for c in channel] for channel in colors]       # the squares tell how much a side varies
+        means, sure_back = local_means(both, behind, width, height, radii)
+        self.back, squares = means[:3], means[3:]
         spread_back = [sum(max(0.0, sq[i] - b[i] * b[i]) for sq, b in zip(squares, self.back)) for i in range(width * height)]
         # What does not look like the background is the subject, also in thin things such as a pole.
         subject = [1.0 if inside or not out and sum((c[i] - b[i]) ** 2 for c, b in zip(colors, self.back)) > 0.012 + 5 * spread_back[i] else 0.0
                    for i, (inside, out) in enumerate(zip(self.inside, self.outside))]
-        self.front, sure_front = local_means(colors, subject, width, height, radii[:2])
-        squares, _sure = local_means([[c * c for c in channel] for channel in colors], subject, width, height, radii[:2])
+        means, sure_front = local_means(both, subject, width, height, radii[:2])
+        self.front, squares = means[:3], means[3:]
         spread_front = [sum(max(0.0, sq[i] - f[i] * f[i]) for sq, f in zip(squares, self.front)) for i in range(width * height)]
         # Color decides only as far as both sides are farther from each other than within themselves.
         self.known = []

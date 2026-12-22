@@ -123,6 +123,49 @@ def stack(image, lower, upper, mode, space=Gimp.LayerColorSpace.RGB_PERCEPTUAL):
     return image.merge_down(upper, Gimp.MergeType.EXPAND_AS_NECESSARY)
 
 
+def empty_copy(image):
+    """A new image like this one, without layers: a place to work with copies of a few of them.
+
+    Duplicating the image would also copy every layer, mask and live filter, only to throw them away.
+    """
+    copy = Gimp.Image.new_with_precision(image.get_width(), image.get_height(), Gimp.ImageBaseType.RGB, image.get_precision())
+    copy.undo_disable()
+    profile = image.get_color_profile()
+    if profile and image.get_base_type() == Gimp.ImageBaseType.RGB:
+        copy.set_color_profile(profile)
+    _ok, across, down = image.get_resolution()
+    copy.set_resolution(across, down)
+    return copy
+
+
+def visible_copy(image):
+    """A new image with one flat layer: what is seen of this one. Returns (image, layer)."""
+    copy = empty_copy(image)
+    copy.insert_layer(Gimp.Layer.new_from_visible(image, copy, "Visible"), None, 0)
+    return copy, copy.flatten()
+
+
+def shrink(image, side):
+    """Scale an image down until its long side is this one. Smaller ones stay as they are."""
+    k = min(1.0, side / max(image.get_width(), image.get_height()))
+    if k < 1.0:
+        Gimp.context_push()
+        if k < 0.5:                          # averages the pixels: as good as cubic for this, and four times faster
+            Gimp.context_set_interpolation(Gimp.InterpolationType.LINEAR)
+        image.scale(max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k)))
+        Gimp.context_pop()
+    return k
+
+
+def stretch(layer, width, height):
+    """Scale a map or a mask that is smooth anyway: linear is several times faster than cubic."""
+    if (layer.get_width(), layer.get_height()) != (width, height):
+        Gimp.context_push()
+        Gimp.context_set_interpolation(Gimp.InterpolationType.LINEAR)
+        layer.scale(width, height, False)
+        Gimp.context_pop()
+
+
 def mask_value(x):
     """Masks hold linear light: the gray to paint so that a mask lets x (0-1) of the layer through."""
     return 12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055
