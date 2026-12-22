@@ -1680,3 +1680,72 @@ msgstr "追加したい文字をクリックしてください。"
 
 msgid "That text is not in any text layer."
 msgstr "そのテキストはどのテキストレイヤーにもありません。"
+
+msgid "Style %d"
+msgstr "スタイル %d"
+
+msgid "Version %d"
+msgstr "バージョン %d"
+
+msgid "Snapshot %d"
+msgstr "スナップショット %d"
+
+msgid "Action %d"
+msgstr "アクション %d"
+
+msgid "Found: %d"
+msgstr "見つかった数: %d"
+
+msgid "Not found with these exact capitals. Turn off \"Match case\" to find %d."
+msgstr "この大文字・小文字では見つかりません。「大文字と小文字を区別」をオフにすると %d 件見つかります。"
+
+msgid "Remembers the format of the selected text under this name. The image does not change."
+msgstr "選択したテキストの書式をこの名前で記憶します。画像は変わりません。"
+
+msgid "Gives the saved format to the text layers that are selected."
+msgstr "選択中のテキストレイヤーに保存した書式を適用します。"
+
+msgid "Forgets this style. The texts that already have it stay the same."
+msgstr "このスタイルを消します。適用済みのテキストは変わりません。"
+
+msgid "Remembers which layers are visible, how opaque they are and where they are."
+msgstr "表示中のレイヤーと、その不透明度と位置を記憶します。"
+
+msgid "Goes back to this version of the design."
+msgstr "デザインをこのバージョンに戻します。"
+
+msgid "Forgets this version. The layers stay the same."
+msgstr "このバージョンを消します。レイヤーは変わりません。"
+
+msgid "Keeps a full copy of the image, as it is now."
+msgstr "現在の画像の完全なコピーを保存します。"
+
+msgid "Opens the copy as a new image. This one does not change."
+msgstr "コピーを新しい画像として開きます。この画像は変わりません。"
+
+msgid "Deletes the copy."
+msgstr "コピーを削除します。"
+
+msgid "Repeats the saved steps on this image."
+msgstr "保存した手順をこの画像で繰り返します。"
+
+msgid "From now on, each Nortlight tool you use is noted down."
+msgstr "これ以降に使う Nortlight のツールをすべて記録します。"
+
+msgid "Ends the recording and saves the steps under this name."
+msgstr "記録を終え、手順をこの名前で保存します。"
+
+msgid "Saves the filters of the selected layer, to use them on other images."
+msgstr "選択中のレイヤーのフィルターを、他の画像で使えるように保存します。"
+
+msgid "Forgets this action."
+msgstr "このアクションを消します。"
+
+msgid "Write {column} in a text, or name a layer {column} to put photos there. Each row of the table makes one image."
+msgstr "テキストに {列名} と書くか、写真を入れるレイヤーの名前を {列名} にします。表の 1 行ごとに 1 枚の画像ができます。"
+
+msgid "Adds two layers with a black mask. Paint white on the mask where you want the change."
+msgstr "黒いマスク付きのレイヤーを 2 つ追加します。変えたい部分のマスクに白で描いてください。"
+
+msgid "There is nothing saved yet. Save one first."
+msgstr "まだ何も保存されていません。先に保存してください。"

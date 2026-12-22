@@ -1680,3 +1680,72 @@ msgstr "Klicken Sie auf die gewünschten Zeichen."
 
 msgid "That text is not in any text layer."
 msgstr "Dieser Text kommt in keiner Textebene vor."
+
+msgid "Style %d"
+msgstr "Stil %d"
+
+msgid "Version %d"
+msgstr "Version %d"
+
+msgid "Snapshot %d"
+msgstr "Schnappschuss %d"
+
+msgid "Action %d"
+msgstr "Aktion %d"
+
+msgid "Found: %d"
+msgstr "Gefunden: %d"
+
+msgid "Not found with these exact capitals. Turn off \"Match case\" to find %d."
+msgstr "Mit genau dieser Groß-/Kleinschreibung nicht gefunden. Ohne \"Groß-/Kleinschreibung beachten\" gibt es %d."
+
+msgid "Remembers the format of the selected text under this name. The image does not change."
+msgstr "Merkt sich das Format des gewählten Textes unter diesem Namen. Das Bild ändert sich nicht."
+
+msgid "Gives the saved format to the text layers that are selected."
+msgstr "Überträgt das gespeicherte Format auf die gewählten Textebenen."
+
+msgid "Forgets this style. The texts that already have it stay the same."
+msgstr "Vergisst diesen Stil. Texte, die ihn schon haben, bleiben gleich."
+
+msgid "Remembers which layers are visible, how opaque they are and where they are."
+msgstr "Merkt sich, welche Ebenen sichtbar sind, ihre Deckkraft und Position."
+
+msgid "Goes back to this version of the design."
+msgstr "Kehrt zu dieser Version des Entwurfs zurück."
+
+msgid "Forgets this version. The layers stay the same."
+msgstr "Vergisst diese Version. Die Ebenen bleiben gleich."
+
+msgid "Keeps a full copy of the image, as it is now."
+msgstr "Bewahrt eine vollständige Kopie des Bildes auf, wie es jetzt ist."
+
+msgid "Opens the copy as a new image. This one does not change."
+msgstr "Öffnet die Kopie als neues Bild. Dieses ändert sich nicht."
+
+msgid "Deletes the copy."
+msgstr "Löscht die Kopie."
+
+msgid "Repeats the saved steps on this image."
+msgstr "Wiederholt die gespeicherten Schritte an diesem Bild."
+
+msgid "From now on, each Nortlight tool you use is noted down."
+msgstr "Ab jetzt wird jedes verwendete Nortlight-Werkzeug notiert."
+
+msgid "Ends the recording and saves the steps under this name."
+msgstr "Beendet die Aufzeichnung und speichert die Schritte unter diesem Namen."
+
+msgid "Saves the filters of the selected layer, to use them on other images."
+msgstr "Speichert die Filter der gewählten Ebene für andere Bilder."
+
+msgid "Forgets this action."
+msgstr "Vergisst diese Aktion."
+
+msgid "Write {column} in a text, or name a layer {column} to put photos there. Each row of the table makes one image."
+msgstr "Schreiben Sie {Spalte} in einen Text oder nennen Sie eine Ebene {Spalte}, um dort Fotos einzusetzen. Jede Tabellenzeile ergibt ein Bild."
+
+msgid "Adds two layers with a black mask. Paint white on the mask where you want the change."
+msgstr "Fügt zwei Ebenen mit schwarzer Maske hinzu. Malen Sie weiß auf die Maske, wo die Änderung wirken soll."
+
+msgid "There is nothing saved yet. Save one first."
+msgstr "Es ist noch nichts gespeichert. Speichern Sie zuerst etwas."

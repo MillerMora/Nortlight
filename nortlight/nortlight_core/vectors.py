@@ -9,7 +9,7 @@ import re
 from gi.repository import Gimp
 
 from . import engine, markup
-from .engine import color, every_layer, give_id, layer_id, picked_color, selected_in_order
+from .engine import MARK_FLAGS, color, every_layer, give_id, layer_id, picked_color, selected_in_order
 from .geometry import (SHAPES, WARPS, along_curve, bounds, from_flat, subdivide, to_flat, transform,
                        warp_function)
 from .i18n import _
@@ -114,7 +114,7 @@ def line_of_text(image, layer):
 def vector_layer(image, name, strokes, fill, parent=None, position=0):
     path = Gimp.Path.new(image, name)
     image.insert_path(path, None, 0)
-    path.attach_parasite(Gimp.Parasite.new(SOURCE, Gimp.PARASITE_PERSISTENT, b"0"))
+    path.attach_parasite(Gimp.Parasite.new(SOURCE, MARK_FLAGS, b"0"))
     for stroke in strokes:
         path.stroke_new_from_points(Gimp.PathStrokeType.BEZIER, to_flat(stroke), stroke[1])
     layer = Gimp.VectorLayer.new(image, path)
@@ -135,7 +135,7 @@ def replace_text(image, source, previous, name, strokes):
         parent = previous.get_parent()
         image.remove_layer(previous)
     layer = vector_layer(image, name, strokes, shown_color(source), parent, position)
-    layer.attach_parasite(Gimp.Parasite.new(SOURCE, Gimp.PARASITE_PERSISTENT, (layer_id(source) or give_id(source)).encode()))
+    layer.attach_parasite(Gimp.Parasite.new(SOURCE, MARK_FLAGS, (layer_id(source) or give_id(source)).encode()))
     source.set_visible(False)
     image.set_selected_layers([layer])
 
@@ -339,24 +339,38 @@ def insert_glyphs(image, config):
         layer.set_text((layer.get_text() or "") + extra)
 
 
+def count_words(layer, find, match_case):
+    text = layer.get_markup()
+    words = "".join(markup.TAG.split(text)[::2]) if text else layer.get_text() or ""
+    return len(re.findall(re.escape(markup.escape(find) if text else find), words, 0 if match_case else re.IGNORECASE))
+
+
+def search_note(image, config):
+    """How many times the text appears, in words. Returns (count, sentence)."""
+    find, match_case = config.get_property("find") or "", config.get_property("match-case")
+    if not find:
+        return 0, _("Type the text to find.")
+    layers = [layer for layer in every_layer(image.get_layers()) if layer.is_text_layer()]
+    count = sum(count_words(layer, find, match_case) for layer in layers)
+    if count:
+        return count, _("Found: %d") % count
+    other = sum(count_words(layer, find, False) for layer in layers)
+    if other:
+        return 0, _("Not found with these exact capitals. Turn off \"Match case\" to find %d.") % other
+    return 0, _("That text is not in any text layer.")
+
+
 def find_and_replace(image, config):
     find, new = config.get_property("find") or "", config.get_property("replace") or ""
-    if not find:
-        raise ValueError(_("Type the text to find."))
-    flags, total = 0 if config.get_property("match-case") else re.IGNORECASE, 0
+    count, note = search_note(image, config)
+    if not count:
+        raise ValueError(note)
+    flags = 0 if config.get_property("match-case") else re.IGNORECASE
     for layer in every_layer(image.get_layers()):
-        if not layer.is_text_layer():
-            continue
-        text = layer.get_markup()
-        wanted, other = (markup.escape(find), markup.escape(new)) if text else (find, new)
-        words = "".join(markup.TAG.split(text)[::2]) if text else layer.get_text() or ""
-        count = len(re.findall(re.escape(wanted), words, flags))
-        if count:
-            change_words(layer, lambda t: re.sub(re.escape(wanted), lambda _m: other, t, flags=flags))
-        total += count
-    if not total:
-        raise ValueError(_("That text is not in any text layer."))
-    Gimp.message(_("Replaced: %d") % total)
+        if layer.is_text_layer() and count_words(layer, find, config.get_property("match-case")):
+            escape = markup.escape if layer.get_markup() else str
+            change_words(layer, lambda t: re.sub(re.escape(escape(find)), lambda _m: escape(new), t, flags=flags))
+    Gimp.message(_("Replaced: %d") % count)
 
 
 def placeholder_text(image, config):

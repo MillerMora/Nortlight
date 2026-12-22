@@ -1680,3 +1680,72 @@ msgstr "Щёлкните символы, которые нужно добави�
 
 msgid "That text is not in any text layer."
 msgstr "Этого текста нет ни в одном текстовом слое."
+
+msgid "Style %d"
+msgstr "Стиль %d"
+
+msgid "Version %d"
+msgstr "Версия %d"
+
+msgid "Snapshot %d"
+msgstr "Снимок %d"
+
+msgid "Action %d"
+msgstr "Действие %d"
+
+msgid "Found: %d"
+msgstr "Найдено: %d"
+
+msgid "Not found with these exact capitals. Turn off \"Match case\" to find %d."
+msgstr "С таким регистром не найдено. Отключите «Учитывать регистр», чтобы найти %d."
+
+msgid "Remembers the format of the selected text under this name. The image does not change."
+msgstr "Запоминает формат выбранного текста под этим именем. Изображение не меняется."
+
+msgid "Gives the saved format to the text layers that are selected."
+msgstr "Применяет сохранённый формат к выбранным текстовым слоям."
+
+msgid "Forgets this style. The texts that already have it stay the same."
+msgstr "Удаляет этот стиль. Тексты, где он уже есть, не меняются."
+
+msgid "Remembers which layers are visible, how opaque they are and where they are."
+msgstr "Запоминает, какие слои видны, их непрозрачность и положение."
+
+msgid "Goes back to this version of the design."
+msgstr "Возвращает эту версию макета."
+
+msgid "Forgets this version. The layers stay the same."
+msgstr "Удаляет эту версию. Слои не меняются."
+
+msgid "Keeps a full copy of the image, as it is now."
+msgstr "Сохраняет полную копию изображения в текущем виде."
+
+msgid "Opens the copy as a new image. This one does not change."
+msgstr "Открывает копию как новое изображение. Это не меняется."
+
+msgid "Deletes the copy."
+msgstr "Удаляет копию."
+
+msgid "Repeats the saved steps on this image."
+msgstr "Повторяет сохранённые шаги на этом изображении."
+
+msgid "From now on, each Nortlight tool you use is noted down."
+msgstr "С этого момента записывается каждый используемый инструмент Nortlight."
+
+msgid "Ends the recording and saves the steps under this name."
+msgstr "Завершает запись и сохраняет шаги под этим именем."
+
+msgid "Saves the filters of the selected layer, to use them on other images."
+msgstr "Сохраняет фильтры выбранного слоя для других изображений."
+
+msgid "Forgets this action."
+msgstr "Удаляет это действие."
+
+msgid "Write {column} in a text, or name a layer {column} to put photos there. Each row of the table makes one image."
+msgstr "Напишите {столбец} в тексте или назовите слой {столбец}, чтобы вставить фото. Каждая строка таблицы создаёт одно изображение."
+
+msgid "Adds two layers with a black mask. Paint white on the mask where you want the change."
+msgstr "Добавляет два слоя с чёрной маской. Рисуйте белым по маске там, где нужно изменение."
+
+msgid "There is nothing saved yet. Save one first."
+msgstr "Пока ничего не сохранено. Сначала сохраните."

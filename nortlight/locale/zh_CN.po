@@ -1680,3 +1680,72 @@ msgstr "请点击要添加的字符。"
 
 msgid "That text is not in any text layer."
 msgstr "没有文字图层包含该文字。"
+
+msgid "Style %d"
+msgstr "样式 %d"
+
+msgid "Version %d"
+msgstr "版本 %d"
+
+msgid "Snapshot %d"
+msgstr "快照 %d"
+
+msgid "Action %d"
+msgstr "动作 %d"
+
+msgid "Found: %d"
+msgstr "找到：%d"
+
+msgid "Not found with these exact capitals. Turn off \"Match case\" to find %d."
+msgstr "没有大小写完全相同的文字。取消“区分大小写”可找到 %d 处。"
+
+msgid "Remembers the format of the selected text under this name. The image does not change."
+msgstr "以此名称记住所选文字的格式。图像不会改变。"
+
+msgid "Gives the saved format to the text layers that are selected."
+msgstr "将保存的格式应用到所选文字图层。"
+
+msgid "Forgets this style. The texts that already have it stay the same."
+msgstr "删除此样式。已使用它的文字保持不变。"
+
+msgid "Remembers which layers are visible, how opaque they are and where they are."
+msgstr "记住哪些图层可见，以及它们的不透明度和位置。"
+
+msgid "Goes back to this version of the design."
+msgstr "返回设计的这个版本。"
+
+msgid "Forgets this version. The layers stay the same."
+msgstr "删除此版本。图层保持不变。"
+
+msgid "Keeps a full copy of the image, as it is now."
+msgstr "保存图像当前状态的完整副本。"
+
+msgid "Opens the copy as a new image. This one does not change."
+msgstr "将副本作为新图像打开。当前图像不变。"
+
+msgid "Deletes the copy."
+msgstr "删除副本。"
+
+msgid "Repeats the saved steps on this image."
+msgstr "对此图像重复已保存的步骤。"
+
+msgid "From now on, each Nortlight tool you use is noted down."
+msgstr "从现在起记录您使用的每个 Nortlight 工具。"
+
+msgid "Ends the recording and saves the steps under this name."
+msgstr "结束录制并以此名称保存步骤。"
+
+msgid "Saves the filters of the selected layer, to use them on other images."
+msgstr "保存所选图层的滤镜，以便用于其他图像。"
+
+msgid "Forgets this action."
+msgstr "删除此动作。"
+
+msgid "Write {column} in a text, or name a layer {column} to put photos there. Each row of the table makes one image."
+msgstr "在文字中写入 {列名}，或将图层命名为 {列名} 以放置照片。表格每行生成一张图像。"
+
+msgid "Adds two layers with a black mask. Paint white on the mask where you want the change."
+msgstr "添加两个带黑色蒙版的图层。在需要变化的地方用白色涂抹蒙版。"
+
+msgid "There is nothing saved yet. Save one first."
+msgstr "尚未保存任何内容。请先保存一个。"

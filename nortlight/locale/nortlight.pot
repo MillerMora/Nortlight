@@ -1680,3 +1680,72 @@ msgstr ""
 
 msgid "That text is not in any text layer."
 msgstr ""
+
+msgid "Style %d"
+msgstr ""
+
+msgid "Version %d"
+msgstr ""
+
+msgid "Snapshot %d"
+msgstr ""
+
+msgid "Action %d"
+msgstr ""
+
+msgid "Found: %d"
+msgstr ""
+
+msgid "Not found with these exact capitals. Turn off \"Match case\" to find %d."
+msgstr ""
+
+msgid "Remembers the format of the selected text under this name. The image does not change."
+msgstr ""
+
+msgid "Gives the saved format to the text layers that are selected."
+msgstr ""
+
+msgid "Forgets this style. The texts that already have it stay the same."
+msgstr ""
+
+msgid "Remembers which layers are visible, how opaque they are and where they are."
+msgstr ""
+
+msgid "Goes back to this version of the design."
+msgstr ""
+
+msgid "Forgets this version. The layers stay the same."
+msgstr ""
+
+msgid "Keeps a full copy of the image, as it is now."
+msgstr ""
+
+msgid "Opens the copy as a new image. This one does not change."
+msgstr ""
+
+msgid "Deletes the copy."
+msgstr ""
+
+msgid "Repeats the saved steps on this image."
+msgstr ""
+
+msgid "From now on, each Nortlight tool you use is noted down."
+msgstr ""
+
+msgid "Ends the recording and saves the steps under this name."
+msgstr ""
+
+msgid "Saves the filters of the selected layer, to use them on other images."
+msgstr ""
+
+msgid "Forgets this action."
+msgstr ""
+
+msgid "Write {column} in a text, or name a layer {column} to put photos there. Each row of the table makes one image."
+msgstr ""
+
+msgid "Adds two layers with a black mask. Paint white on the mask where you want the change."
+msgstr ""
+
+msgid "There is nothing saved yet. Save one first."
+msgstr ""

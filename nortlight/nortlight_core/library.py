@@ -11,7 +11,8 @@ from gi.repository import Gimp, Gio, GObject
 
 from .batch import EXTENSIONS
 from . import markup
-from .engine import add_filter, adjustment_group, apply_look, color, every_layer, give_id, layer_id, make_curve, selected_in_order, to_srgb
+from .engine import (MARK_FLAGS, add_filter, adjustment_group, apply_look, color, every_layer, give_id, layer_id, make_curve,
+                     selected_in_order, to_srgb)
 from .i18n import _
 from .vectors import selected_text, shown_color
 
@@ -369,7 +370,7 @@ def layer_comps(image, config):
         comps[name] = state
     else:
         del comps[wanted_name(config, comps)]
-    image.attach_parasite(Gimp.Parasite.new(COMPS, Gimp.PARASITE_PERSISTENT | Gimp.PARASITE_UNDOABLE, json.dumps(comps).encode()))
+    image.attach_parasite(Gimp.Parasite.new(COMPS, MARK_FLAGS, json.dumps(comps).encode()))
 
 
 # Snapshots
@@ -383,7 +384,9 @@ def snapshot_folder(image, create=False):
         key = re.sub(r"[^0-9a-f]", "", bytes(mark.get_data()).decode())
     elif create:
         key = uuid.uuid4().hex
+        image.undo_freeze()                  # undoing must never lose the way to the snapshots
         image.attach_parasite(Gimp.Parasite.new(SNAPSHOT, Gimp.PARASITE_PERSISTENT, key.encode()))
+        image.undo_thaw()
     else:
         return None
     return os.path.join(Gimp.directory(), "nortlight-snapshots", key)

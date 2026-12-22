@@ -158,6 +158,8 @@ def selected_in_order(image):
 
 
 LAYER_ID = "nortlight-id"
+# Without the second one, GIMP shows a warning for each mark when the user undoes a tool.
+MARK_FLAGS = Gimp.PARASITE_PERSISTENT | Gimp.PARASITE_UNDOABLE
 
 
 def layer_id(layer):
@@ -168,7 +170,7 @@ def layer_id(layer):
 
 def give_id(layer):
     name = uuid.uuid4().hex[:12]
-    layer.attach_parasite(Gimp.Parasite.new(LAYER_ID, Gimp.PARASITE_PERSISTENT, name.encode()))
+    layer.attach_parasite(Gimp.Parasite.new(LAYER_ID, MARK_FLAGS, name.encode()))
     return name
 
 

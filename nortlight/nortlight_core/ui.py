@@ -11,7 +11,7 @@ from .batch import process_folder
 from .engine import all_looks, apply_look, color, every_layer, user_looks, user_looks_path
 from .i18n import _
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
-from .vectors import has_fixed_box, resize_text, selected_text
+from .vectors import has_fixed_box, resize_text, search_note, selected_text
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
 
@@ -737,23 +737,70 @@ def ready_to_type(widget):
         fields[0].grab_focus()
 
 
-def name_row(label, names, config, name):
-    """A field to type a name or choose one that exists."""
+SAVING = ("save", "stop", "capture")          # these need a new name, the rest one that exists
+NEW_NAMES = {"text-style": "Style %d", "comps": "Version %d", "snapshots": "Snapshot %d", "actions": "Action %d"}
+HINTS = {
+    "text-style": {"save": "Remembers the format of the selected text under this name. The image does not change.",
+                   "apply": "Gives the saved format to the text layers that are selected.",
+                   "delete": "Forgets this style. The texts that already have it stay the same."},
+    "comps": {"save": "Remembers which layers are visible, how opaque they are and where they are.",
+              "apply": "Goes back to this version of the design.", "delete": "Forgets this version. The layers stay the same."},
+    "snapshots": {"save": "Keeps a full copy of the image, as it is now.", "open": "Opens the copy as a new image. This one does not change.",
+                  "delete": "Deletes the copy."},
+    "actions": {"apply": "Repeats the saved steps on this image.",
+                "record": "From now on, each Nortlight tool you use is noted down.",
+                "stop": "Ends the recording and saves the steps under this name.",
+                "capture": "Saves the filters of the selected layer, to use them on other images.", "delete": "Forgets this action."},
+    "variables": "Write {column} in a text, or name a layer {column} to put photos there. Each row of the table makes one image.",
+    "sponge": "Adds two layers with a black mask. Paint white on the mask where you want the change.",
+}
+NOTHING_SAVED = "There is nothing saved yet. Save one first."
+
+
+def name_row(label, names, config, name, new_name):
+    """A field to type a name or choose one that exists. It proposes one that fits what is going to be done."""
     row = Gtk.Box(spacing=12)
     combo = Gtk.ComboBoxText.new_with_entry()
     for option in names:
         combo.append_text(option)
     entry = combo.get_child()
-    entry.set_activates_default(True)
     entry.connect("changed", lambda e: config.set_property(name, e.get_text()))
-    current = config.get_property(name) or ""
-    entry.set_text(current if current in names else names[-1] if names else "")
+    free = next(new_name % i for i in range(1, len(names) + 2) if new_name % i not in names) if new_name else ""
+
+    def propose(*_args):
+        saving = bool(config.find_property("do")) and config.get_property("do") in SAVING
+        text = entry.get_text()
+        if saving and (not text or text in names):
+            entry.set_text(free)
+        elif not saving and text not in names:
+            entry.set_text(names[-1] if names else "")
+    entry.set_text(config.get_property(name) or "")
+    propose()
+    if config.find_property("do"):
+        row.handler = config.connect("notify::do", propose)
+        row.connect("destroy", lambda r: config.disconnect(r.handler))
     config.set_property(name, entry.get_text())
     text = Gtk.Label(label=label, xalign=0)
     text.set_mnemonic_widget(entry)
     row.pack_start(text, False, False, 0)
     row.pack_start(combo, True, True, 0)
     return row
+
+
+def hint_label(key, image, config, names):
+    """A sentence that says what the tool will do with the current options. Returns (label, function to update it)."""
+    label = Gtk.Label(xalign=0, wrap=True, max_width_chars=48, margin=12)
+
+    def update(*_args):
+        hint = HINTS.get(key, "")
+        if key == "find-text":
+            label.set_text(search_note(image, config)[1])
+        elif names is not None and not names and (not config.find_property("do") or config.get_property("do") in ("apply", "open", "delete")):
+            label.set_text(_(NOTHING_SAVED))
+        else:
+            label.set_text(_(hint[config.get_property("do")]) if isinstance(hint, dict) else _(hint) if hint else "")
+    update()
+    return label, update
 
 
 class Split:
@@ -836,15 +883,24 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     if standard:
         dialog.fill(standard)
     area = dialog.get_content_area()
+    names = None
     for kind, name, label, *rest in arguments:
         if kind == "pick":
-            row = name_row(_(label), rest[0](image), config, name)
+            names = rest[0](image)
+            row = name_row(_(label), names, config, name, _(NEW_NAMES[key]) if key in NEW_NAMES else "")
             row.set_border_width(12)
             area.pack_start(row, False, False, 0)
             row.show_all()
     ready_to_type(area)
     if key in NO_PREVIEW:
+        label, update = hint_label(key, image, config, names)
+        handler = config.connect("notify", update)
+        if label.get_text():
+            area.pack_start(label, False, False, 0)
+            area.reorder_child(label, 0)
+            label.show()
         accepted = dialog.run()
+        config.disconnect(handler)
         dialog.destroy()
         return accepted
     preview = PREVIEWS.get(key, ToolPreview)(image, run, config)

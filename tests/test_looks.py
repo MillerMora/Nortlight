@@ -73,6 +73,11 @@ def source_texts():
                                      and not e.value.startswith("#"))
                 if table in ("STYLES", "SHAPE_NAMES", "OPERATIONS", "CHANNELS", "BLENDS", "SAVE_APPLY_DELETE") and isinstance(node.value, ast.Dict):
                     texts.update(e.value for e in node.value.values)
+                if table in ("HINTS", "NEW_NAMES"):
+                    texts.update(v.value for d in ast.walk(node.value) if isinstance(d, ast.Dict)
+                                 for v in d.values if isinstance(v, ast.Constant))
+                if table == "NOTHING_SAVED":
+                    texts.add(node.value.value)
                 if table == "GLYPHS":
                     texts.update(entry.elts[0].value for entry in node.value.elts)
                 if table == "WARPS":

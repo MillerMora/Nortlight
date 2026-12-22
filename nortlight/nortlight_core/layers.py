@@ -6,7 +6,7 @@ import math
 from gi.repository import Gimp
 
 from . import engine
-from .engine import (add_filter, add_mask, make_free_curve, mask_value, new_layer, picked_color, stack,
+from .engine import (MARK_FLAGS, add_filter, add_mask, make_free_curve, mask_value, new_layer, picked_color, stack,
                      without_selection)
 from .i18n import _
 from .looks import blend_if_curve
@@ -101,7 +101,7 @@ def clipping_mask(image, config):
         # A group of its own: GIMP clips to everything below, and inside it that is only the base.
         group = Gimp.GroupLayer.new(image, base.get_name())
         image.insert_layer(group, parent, image.get_item_position(base))
-        group.attach_parasite(Gimp.Parasite.new(CLIP_GROUP, Gimp.PARASITE_PERSISTENT, b"1"))
+        group.attach_parasite(Gimp.Parasite.new(CLIP_GROUP, MARK_FLAGS, b"1"))
         group.set_mode(base.get_mode())
         group.set_opacity(base.get_opacity())
         base.set_mode(Gimp.LayerMode.NORMAL)
