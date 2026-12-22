@@ -11,7 +11,7 @@ import unittest
 
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
-from nortlight_core import focus, geometry, looks, lut, markup, matching, sky  # noqa: E402
+from nortlight_core import focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -86,7 +86,7 @@ def source_texts():
                 if isinstance(node, ast.Tuple) and len(node.elts) > 2 and all(
                         isinstance(e, ast.Constant) and isinstance(e.value, str) for e in node.elts[:3]):
                     if node.elts[0].value in ("scale", "choice", "color", "file", "gradient", "pattern", "switch", "folder",
-                                              "text", "pick"):
+                                              "text", "pick", "memo"):
                         texts.add(node.elts[2].value)
                         for options in (e for e in node.elts[3:] if isinstance(e, ast.Dict)):
                             texts.update(e.value for e in options.values if isinstance(e, ast.Constant))
@@ -263,6 +263,37 @@ class Focus(unittest.TestCase):
         broken = list(cells)
         broken[20 * w + 20], broken[2 * w + 2] = False, True
         self.assertEqual(focus.clean(broken, w, h, 5), cells)
+
+
+class RegionsTest(unittest.TestCase):
+    W, H = 90, 60
+
+    def scene(self):
+        """A red circle in the middle of green ground, and another in a corner."""
+        colors, circle = [[], [], []], []
+        for i in range(self.W * self.H):
+            x, y = i % self.W, i // self.W
+            inside = (x - 45) ** 2 + (y - 30) ** 2 < 225
+            corner = x > 74 and y > 44
+            pixel = (0.8, 0.1, 0.1) if inside else (0.1, 0.2, 0.8) if corner else (0.2, 0.5 + 0.1 * ((x + y) % 2), 0.2)
+            for channel, value in zip(colors, pixel):
+                channel.append(value)
+            circle.append(inside)
+        return regions.Regions(colors, self.W, self.H), circle
+
+    def overlap(self, found, wanted):
+        return sum(a and b for a, b in zip(found, wanted)) / sum(a or b for a, b in zip(found, wanted))
+
+    def test_finds_the_subject(self):
+        photo, circle = self.scene()
+        self.assertGreater(self.overlap(photo.cells(photo.select()), circle), 0.95)
+
+    def test_strokes_win(self):
+        photo, circle = self.scene()
+        strokes = [{"keep": True, "size": 0.02, "points": [[0.9, 0.85], [0.95, 0.95]]}, {"keep": False, "size": 0.02, "points": [[0.5, 0.5]]}]
+        found = photo.cells(photo.select(*photo.marked(strokes)))
+        self.assertTrue(found[55 * self.W + 85])
+        self.assertLess(self.overlap(found, circle), 0.1)
 
 
 class SkyTest(unittest.TestCase):

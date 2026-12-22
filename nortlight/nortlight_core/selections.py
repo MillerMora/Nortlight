@@ -1,13 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Selections by tone, color and sharpness."""
+import json
+
 from gi.repository import Gegl, Gimp
 
 from .adjustments import COLORS, color_range_layer
 from .engine import add_filter, make_free_curve, mask_value, stack, without_selection
-from .focus import Matte, focus_map, is_noisy, resample
+from .focus import Matte, focus_map, is_noisy, resample, sharpness as sharp_parts
 from .i18n import _
 from .looks import smooth_band
+from .regions import Regions
 from .sky import Sky
 
 TONES = {"highlights": (0.6, 0.85, 2, 3), "midtones": (0.2, 0.4, 0.6, 0.8), "shadows": (-2, -1, 0.15, 0.4)}
@@ -132,45 +135,93 @@ def grid_of(copy, side):
     return max(4, round(copy.get_width() * k)), max(4, round(copy.get_height() * k))
 
 
+class Study:
+    """Everything that is found out about a photo once, however many times the options change afterwards."""
+    ready = None                             # the one of the open dialog, so that applying gives what was shown
+
+    def __init__(self, image):
+        copy = image.duplicate()
+        try:
+            copy.undo_disable()
+            Gimp.Selection.none(copy)
+            photo = copy.flatten()
+            shrink(copy, 1000.0)
+            self.grid = grid_of(copy, 420.0)
+            self.colors = color_values(photo, *self.grid)
+            self.small = grid_of(copy, 300.0)
+            self.small_colors = color_values(photo, *self.small)
+            if copy.get_precision() != Gimp.Precision.FLOAT_NON_LINEAR:      # the detail is faint: 8 bits would lose it
+                copy.convert_precision(Gimp.Precision.FLOAT_NON_LINEAR)
+            tones = copy.flatten()
+            add_filter(tones, "gimp:desaturate", "Tones", bake=True, mode=Gimp.DesaturateMode.LUMA)
+            self.fine, self.coarse = (detail_at(copy, tones, *sizes, *self.grid) for sizes in ((0.8, 1.6), (2.0, 5.0)))
+        finally:
+            copy.delete()
+        self.noisy = is_noisy(self.fine)
+        self.sky = self.regions = None
+
+    def patches(self):
+        if self.regions is None:
+            sharp, blurred = sharp_parts(self.fine, self.coarse, *self.grid)
+            self.regions = Regions(self.small_colors, *self.small, resample(sharp, *self.grid, *self.small), blurred)
+        return self.regions
+
+    def choose(self, config):
+        """The rough selection. Returns (cells, width, height, whether they are already on the border)."""
+        strokes = read_strokes(config)
+        score = None
+        if config.get_property("mode") == "sharp":
+            cells = focus_map(self.fine, self.coarse, *self.grid, config.get_property("sensitivity") / 100.0)
+            if not strokes:
+                return cells, *self.grid, False
+            score = self.patches().of_cells([float(c) for c in resample(cells, *self.grid, *self.small)])
+        regions = self.patches()
+        return regions.cells(regions.select(*regions.marked(strokes), score)), *self.small, True
+
+    def alpha(self, config, pixels, columns, rows):
+        """The selection for a photo of any size: one byte per pixel. pixels: three bytes per pixel."""
+        cells, width, height, exact = self.choose(config)
+        side = self.small if exact else (max(4, width * 256 // max(width, height)), max(4, height * 256 // max(width, height)))
+        matte = Matte([resample(c, *self.small, *side) for c in self.small_colors], resample(cells, width, height, *side), *side, exact)
+        alpha = matte.alpha(pixels, columns, rows)
+        if config.get_property("mode") == "sharp" and config.get_property("no-sky"):
+            self.sky = self.sky or Sky(self.colors, *self.grid)
+            if self.sky.found:
+                alpha = self.sky.remove_loose(self.sky.remove(alpha, pixels, columns, rows), columns, rows)
+        return alpha
+
+
+def read_strokes(config):
+    try:
+        return [s for s in json.loads(config.get_property("strokes") or "[]") if s["points"]]
+    except (ValueError, KeyError, TypeError):
+        return []
+
+
+def photo_bytes(layer):
+    area = Gegl.Rectangle.new(0, 0, layer.get_width(), layer.get_height())
+    return layer.get_buffer().get(area, 1.0, "R'G'B' u8", Gegl.AbyssPolicy.CLAMP)
+
+
 def focus_area(image, config):
-    """Select what is in focus: see focus.py."""
+    """Select the subject, or everything in focus. See regions.py, focus.py and sky.py."""
+    study = Study.ready or Study(image)
+
     def build(copy, flat):
         shrink(copy, 2000.0)
-        photo, columns, rows = flat.copy(), copy.get_width(), copy.get_height()
-        # Where: from the detail of a smaller version, always the same size, so that the result does not depend on it.
-        small = copy.duplicate()
-        try:
-            small.undo_disable()
-            shrink(small, 1000.0)
-            if small.get_precision() != Gimp.Precision.FLOAT_NON_LINEAR:     # the detail is faint: 8 bits would lose it
-                small.convert_precision(Gimp.Precision.FLOAT_NON_LINEAR)
-            tones = small.flatten()
-            add_filter(tones, "gimp:desaturate", "Tones", bake=True, mode=Gimp.DesaturateMode.LUMA)
-            width, height = grid_of(small, 420.0)
-            fine, coarse = (detail_at(small, tones, *sizes, width, height) for sizes in ((0.8, 1.6), (2.0, 5.0)))
-        finally:
-            small.delete()
-        cells = focus_map(fine, coarse, width, height, config.get_property("sensitivity") / 100.0)
-        # The exact outline: from the colors, pixel by pixel.
-        copy.insert_layer(photo, None, 0)
-        if is_noisy(fine):
-            add_filter(photo, "gegl:median-blur", "Less noise", bake=True, radius=1)
-        w, h = grid_of(copy, 256.0)
-        matte = Matte(color_values(photo, w, h), resample(cells, width, height, w, h), w, h)
-        area = Gegl.Rectangle.new(0, 0, columns, rows)
-        pixels = photo.get_buffer().get(area, 1.0, "R'G'B' u8", Gegl.AbyssPolicy.CLAMP)
-        alpha = matte.alpha(pixels, columns, rows)
-        if config.get_property("no-sky"):
-            sky = Sky(color_values(photo, width, height), width, height)
-            if sky.found:
-                alpha = sky.remove_loose(sky.remove(alpha, pixels, columns, rows), columns, rows)
+        columns, rows = copy.get_width(), copy.get_height()
+        if study.noisy:
+            add_filter(flat, "gegl:median-blur", "Less noise", bake=True, radius=1)
+        alpha = study.alpha(config, photo_bytes(flat), columns, rows)
         layer = Gimp.Layer.new(copy, "Mask", columns, rows, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
         copy.insert_layer(layer, None, 0)
         buffer, data = layer.get_buffer(), bytearray(3 * len(alpha))
         data[0::3] = data[1::3] = data[2::3] = alpha
-        buffer.set(area, "R'G'B' u8", bytes(data))
+        buffer.set(Gegl.Rectangle.new(0, 0, columns, rows), "R'G'B' u8", bytes(data))
         buffer.flush()
         layer.update(0, 0, columns, rows)
+        if config.get_property("mode") == "subject":     # single pixels that color got wrong along the border
+            add_filter(layer, "gegl:median-blur", "Clean", bake=True, radius=1)
         soft = config.get_property("feather") / 100.0 * max(columns, rows) / 50.0
         if soft > 0.3:
             add_filter(layer, "gegl:gaussian-blur", "Soften", bake=True, std_dev_x=soft, std_dev_y=soft)
@@ -195,12 +246,14 @@ def sharpness(layer, area):
 
 SELECTION_TOOLS = {
     "color-range": ("Selection", "Color range...", color_range, "Select highlights, midtones, shadows, skin or one color"),
-    "focus-area":  ("Selection", "Focus area...", focus_area, "Select what is in focus"),
+    "focus-area":  ("Selection", "Focus area...", focus_area, "Select the subject or what is in focus, and correct it with a brush"),
 }
 SELECTION_ARGUMENTS = {
     "color-range": [("choice", "range", "Select", {"highlights": "Highlights", "midtones": "Midtones", "shadows": "Shadows",
                                                    "skin": "Skin tones", **{c: c.capitalize() for c in COLORS}}, "highlights"),
                     ("scale", "fuzziness", "Fuzziness", 0, 100, 40)],
-    "focus-area": [("scale", "sensitivity", "Sensitivity", 0, 100, 80), ("scale", "feather", "Soft edges", 0, 100, 0),
-                   ("switch", "no-sky", "Leave out the sky", True)],
+    "focus-area": [("choice", "mode", "Select", {"subject": "The main subject", "sharp": "Everything in focus"}, "subject"),
+                   ("scale", "feather", "Soft edges", 0, 100, 0),
+                   ("scale", "sensitivity", "Sensitivity (everything in focus)", 0, 100, 80),
+                   ("switch", "no-sky", "Leave out the sky (everything in focus)", True), ("memo", "strokes", "Brush strokes")],
 }

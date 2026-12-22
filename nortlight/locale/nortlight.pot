@@ -1450,13 +1450,7 @@ msgstr ""
 msgid "Select two or more vector layers."
 msgstr ""
 
-msgid "Select what is in focus"
-msgstr ""
-
 msgid "Selection"
-msgstr ""
-
-msgid "Sensitivity"
 msgstr ""
 
 msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
@@ -1750,5 +1744,38 @@ msgstr ""
 msgid "There is nothing saved yet. Save one first."
 msgstr ""
 
-msgid "Leave out the sky"
+msgid "The main subject"
+msgstr ""
+
+msgid "Everything in focus"
+msgstr ""
+
+msgid "Sensitivity (everything in focus)"
+msgstr ""
+
+msgid "Leave out the sky (everything in focus)"
+msgstr ""
+
+msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+msgstr ""
+
+msgid "This stays"
+msgstr ""
+
+msgid "This goes (or right click)"
+msgstr ""
+
+msgid "Brush"
+msgstr ""
+
+msgid "Undo stroke"
+msgstr ""
+
+msgid "Clear strokes"
+msgstr ""
+
+msgid "Brush strokes"
+msgstr ""
+
+msgid "Select the subject or what is in focus, and correct it with a brush"
 msgstr ""

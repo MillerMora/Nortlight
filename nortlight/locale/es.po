@@ -1450,14 +1450,8 @@ msgstr "Selecciona dos o más capas, una por foto."
 msgid "Select two or more vector layers."
 msgstr "Selecciona dos o más capas vectoriales."
 
-msgid "Select what is in focus"
-msgstr "Selecciona lo que está enfocado"
-
 msgid "Selection"
 msgstr "Selección"
-
-msgid "Sensitivity"
-msgstr "Sensibilidad"
 
 msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
 msgstr "Sombra, trazo, resplandor, bisel, neón, pegatina y más"
@@ -1750,5 +1744,38 @@ msgstr "Añade dos capas con máscara negra. Pinta de blanco en la máscara dond
 msgid "There is nothing saved yet. Save one first."
 msgstr "Todavía no hay nada guardado. Guarda uno primero."
 
-msgid "Leave out the sky"
-msgstr "Dejar fuera el cielo"
+msgid "The main subject"
+msgstr "El protagonista"
+
+msgid "Everything in focus"
+msgstr "Todo lo enfocado"
+
+msgid "Sensitivity (everything in focus)"
+msgstr "Sensibilidad (todo lo enfocado)"
+
+msgid "Leave out the sky (everything in focus)"
+msgstr "Dejar fuera el cielo (todo lo enfocado)"
+
+msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+msgstr "Si falta o sobra algo, pinta encima. Basta un trazo corto: el borde lo busca solo."
+
+msgid "This stays"
+msgstr "Esto se queda"
+
+msgid "This goes (or right click)"
+msgstr "Esto se va (o clic derecho)"
+
+msgid "Brush"
+msgstr "Pincel"
+
+msgid "Undo stroke"
+msgstr "Deshacer trazo"
+
+msgid "Clear strokes"
+msgstr "Borrar trazos"
+
+msgid "Brush strokes"
+msgstr "Trazos del pincel"
+
+msgid "Select the subject or what is in focus, and correct it with a brush"
+msgstr "Selecciona al protagonista o lo enfocado, y corrígelo con un pincel"

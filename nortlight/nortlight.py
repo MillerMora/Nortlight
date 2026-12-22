@@ -93,7 +93,7 @@ class Nortlight(Gimp.PlugIn):
                 proc.add_file_argument(name, text, "", Gimp.FileChooserAction.OPEN, False, None, FLAGS)
             elif kind == "folder":
                 proc.add_file_argument(name, text, "", Gimp.FileChooserAction.SELECT_FOLDER, False, None, FLAGS)
-            elif kind in ("text", "pick"):
+            elif kind in {"text", "pick", "memo"}:
                 proc.add_string_argument(name, text, "", "", FLAGS)
             elif kind == "choice":
                 choice = Gimp.Choice.new()

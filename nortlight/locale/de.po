@@ -1450,14 +1450,8 @@ msgstr "Wählen Sie zwei oder mehr Ebenen, eine pro Foto."
 msgid "Select two or more vector layers."
 msgstr "Wählen Sie zwei oder mehr Vektorebenen."
 
-msgid "Select what is in focus"
-msgstr "Wählt aus, was scharf ist"
-
 msgid "Selection"
 msgstr "Auswahl"
-
-msgid "Sensitivity"
-msgstr "Empfindlichkeit"
 
 msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
 msgstr "Schatten, Kontur, Schein, Kante, Neon, Sticker und mehr"
@@ -1750,5 +1744,38 @@ msgstr "Fügt zwei Ebenen mit schwarzer Maske hinzu. Malen Sie weiß auf die Mas
 msgid "There is nothing saved yet. Save one first."
 msgstr "Es ist noch nichts gespeichert. Speichern Sie zuerst etwas."
 
-msgid "Leave out the sky"
-msgstr "Himmel auslassen"
+msgid "The main subject"
+msgstr "Das Hauptmotiv"
+
+msgid "Everything in focus"
+msgstr "Alles Scharfe"
+
+msgid "Sensitivity (everything in focus)"
+msgstr "Empfindlichkeit (alles Scharfe)"
+
+msgid "Leave out the sky (everything in focus)"
+msgstr "Himmel auslassen (alles Scharfe)"
+
+msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+msgstr "Fehlt etwas oder ist etwas zu viel, malen Sie darüber. Ein kurzer Strich genügt: Der Rand wird von selbst gefunden."
+
+msgid "This stays"
+msgstr "Das bleibt"
+
+msgid "This goes (or right click)"
+msgstr "Das kommt weg (oder Rechtsklick)"
+
+msgid "Brush"
+msgstr "Pinsel"
+
+msgid "Undo stroke"
+msgstr "Strich rückgängig"
+
+msgid "Clear strokes"
+msgstr "Striche löschen"
+
+msgid "Brush strokes"
+msgstr "Pinselstriche"
+
+msgid "Select the subject or what is in focus, and correct it with a brush"
+msgstr "Wählt das Motiv oder alles Scharfe aus und korrigiert es mit einem Pinsel"

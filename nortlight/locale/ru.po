@@ -1450,14 +1450,8 @@ msgstr "Выберите два или более слоя, по одному н
 msgid "Select two or more vector layers."
 msgstr "Выберите два или более векторных слоя."
 
-msgid "Select what is in focus"
-msgstr "Выделяет то, что в фокусе"
-
 msgid "Selection"
 msgstr "Выделение"
-
-msgid "Sensitivity"
-msgstr "Чувствительность"
 
 msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
 msgstr "Тень, обводка, свечение, фаска, неон, наклейка и другое"
@@ -1750,5 +1744,38 @@ msgstr "Добавляет два слоя с чёрной маской. Рис�
 msgid "There is nothing saved yet. Save one first."
 msgstr "Пока ничего не сохранено. Сначала сохраните."
 
-msgid "Leave out the sky"
-msgstr "Исключить небо"
+msgid "The main subject"
+msgstr "Главный объект"
+
+msgid "Everything in focus"
+msgstr "Всё, что в фокусе"
+
+msgid "Sensitivity (everything in focus)"
+msgstr "Чувствительность (всё в фокусе)"
+
+msgid "Leave out the sky (everything in focus)"
+msgstr "Исключить небо (всё в фокусе)"
+
+msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+msgstr "Если чего-то не хватает или есть лишнее, закрасьте это. Достаточно короткого штриха: край найдётся сам."
+
+msgid "This stays"
+msgstr "Оставить"
+
+msgid "This goes (or right click)"
+msgstr "Убрать (или правая кнопка)"
+
+msgid "Brush"
+msgstr "Кисть"
+
+msgid "Undo stroke"
+msgstr "Отменить штрих"
+
+msgid "Clear strokes"
+msgstr "Очистить штрихи"
+
+msgid "Brush strokes"
+msgstr "Штрихи кисти"
+
+msgid "Select the subject or what is in focus, and correct it with a brush"
+msgstr "Выделяет объект или всё в фокусе с правкой кистью"

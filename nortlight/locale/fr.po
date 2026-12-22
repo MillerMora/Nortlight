@@ -1450,14 +1450,8 @@ msgstr "Sélectionnez au moins deux calques, un par photo."
 msgid "Select two or more vector layers."
 msgstr "Sélectionnez au moins deux calques vectoriels."
 
-msgid "Select what is in focus"
-msgstr "Sélectionne ce qui est net"
-
 msgid "Selection"
 msgstr "Sélection"
-
-msgid "Sensitivity"
-msgstr "Sensibilité"
 
 msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
 msgstr "Ombre, contour, lueur, biseau, néon, autocollant et plus"
@@ -1750,5 +1744,38 @@ msgstr "Ajoute deux calques avec un masque noir. Peignez en blanc sur le masque 
 msgid "There is nothing saved yet. Save one first."
 msgstr "Rien n'est encore enregistré. Enregistrez-en d'abord un."
 
-msgid "Leave out the sky"
-msgstr "Exclure le ciel"
+msgid "The main subject"
+msgstr "Le sujet principal"
+
+msgid "Everything in focus"
+msgstr "Tout ce qui est net"
+
+msgid "Sensitivity (everything in focus)"
+msgstr "Sensibilité (tout ce qui est net)"
+
+msgid "Leave out the sky (everything in focus)"
+msgstr "Exclure le ciel (tout ce qui est net)"
+
+msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+msgstr "S'il manque ou reste quelque chose, peignez dessus. Un trait court suffit : le contour est trouvé tout seul."
+
+msgid "This stays"
+msgstr "Ceci reste"
+
+msgid "This goes (or right click)"
+msgstr "Ceci part (ou clic droit)"
+
+msgid "Brush"
+msgstr "Pinceau"
+
+msgid "Undo stroke"
+msgstr "Annuler le trait"
+
+msgid "Clear strokes"
+msgstr "Effacer les traits"
+
+msgid "Brush strokes"
+msgstr "Traits de pinceau"
+
+msgid "Select the subject or what is in focus, and correct it with a brush"
+msgstr "Sélectionne le sujet ou ce qui est net, et le corrige au pinceau"

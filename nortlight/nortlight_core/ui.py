@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Windows: the looks lab, the dialogs of the tools with their previews, and a few of their own."""
+import json
 import os
 import unicodedata
 
@@ -9,8 +10,10 @@ from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 from . import engine
 from .batch import process_folder
 from .engine import all_looks, apply_look, color, every_layer, user_looks, user_looks_path
+from .focus import resample
 from .i18n import _
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
+from .selections import Study, photo_bytes
 from .vectors import has_fixed_box, resize_text, search_note, selected_text
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
@@ -447,13 +450,114 @@ class SelectionPreview(ToolPreview):
             shade.edit_clear()
 
 
-class FocusPreview(SelectionPreview):
-    """Focus cannot be judged in a tiny copy, where everything looks sharp: it works on a larger one."""
-    def __init__(self, image, run, config):
-        super().__init__(image, run, config)
-        self.image.delete()
-        self.image = small_copy(image, 1000)
-        self.live = Live(lambda: None, lambda: self.update(self.image))      # too slow for a draft at every step
+class FocusPreview:
+    """The photo with what stays out in the dark, and a brush to say what should stay and what should go."""
+    BRUSHES = {True: (0.2, 0.9, 0.3), False: (1.0, 0.25, 0.2)}
+
+    def __init__(self, image, _run, config):
+        self.config, self.strokes, self.drawing = config, [], False
+        config.set_property("strokes", "")   # GIMP remembers the last values, and these were for another photo
+        width, height = screen_size()
+        small = small_copy(image, max(260, min(680, width - 200, round((height - 420) * max(1.0, image.get_width() / image.get_height())))))
+        self.study = Study.ready = Study(image)
+        layer = small.get_layers()[0]
+        self.picture = thumbnail(small)
+        self.w, self.h = layer.get_width(), layer.get_height()
+        self.pixels = photo_bytes(layer)
+        small.delete()
+        self.shade = None
+        self.live = Live(self.draft, self.final)
+
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
+        self.canvas.set_size_request(self.w, self.h)
+        mask = Gdk.EventMask
+        self.canvas.add_events(mask.BUTTON_PRESS_MASK | mask.BUTTON_RELEASE_MASK | mask.BUTTON_MOTION_MASK)
+        for signal, action in (("draw", self.on_draw), ("button-press-event", self.on_press),
+                               ("motion-notify-event", self.on_move), ("button-release-event", self.on_release)):
+            self.canvas.connect(signal, action)
+        self.widget.pack_start(self.canvas, False, False, 0)
+        hint = Gtk.Label(label=_("If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."),
+                         wrap=True, max_width_chars=70)
+        self.widget.pack_start(hint, False, False, 0)
+        row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+        self.keep = Gtk.RadioButton.new_with_label(None, _("This stays"))
+        leave = Gtk.RadioButton.new_with_label_from_widget(self.keep, _("This goes (or right click)"))
+        self.size = Gtk.Adjustment(value=2, lower=1, upper=10, step_increment=1, page_increment=2)
+        size = Gtk.Scale(adjustment=self.size, draw_value=False)
+        size.set_size_request(90, -1)
+        self.back = Gtk.Button(label=_("Undo stroke"))
+        self.back.connect("clicked", lambda _b: self.change(self.strokes[:-1]))
+        self.clear = Gtk.Button(label=_("Clear strokes"))
+        self.clear.connect("clicked", lambda _b: self.change([]))
+        for item in (self.keep, leave, Gtk.Label(label=_("Brush")), size, self.back, self.clear):
+            row.pack_start(item, False, False, 0)
+        self.widget.pack_start(row, False, False, 0)
+        self.change([])
+
+    def change(self, strokes):
+        self.strokes = strokes
+        self.config.set_property("strokes", json.dumps(strokes) if strokes else "")
+        for button in (self.back, self.clear):
+            button.set_sensitive(bool(strokes))
+        self.live.request()
+
+    def show(self, alpha):
+        data = bytearray((24, 12, 48, 0)) * (self.w * self.h)
+        data[3::4] = alpha.translate(bytes(round((255 - a) * 0.86) for a in range(256)))
+        self.shade = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(bytes(data)), GdkPixbuf.Colorspace.RGB, True, 8, self.w, self.h, self.w * 4)
+        self.canvas.queue_draw()
+
+    def draft(self):
+        cells, width, height, _exact = self.study.choose(self.config)
+        self.show(bytes(255 if c else 0 for c in resample(cells, width, height, self.w, self.h)))
+
+    def final(self):
+        self.show(self.study.alpha(self.config, self.pixels, self.w, self.h))
+
+    def on_draw(self, _widget, cr):
+        Gdk.cairo_set_source_pixbuf(cr, self.picture, 0, 0)
+        cr.paint()
+        if self.shade:
+            Gdk.cairo_set_source_pixbuf(cr, self.shade, 0, 0)
+            cr.paint()
+        cr.set_line_cap(1)
+        cr.set_line_join(1)
+        for stroke in self.strokes:
+            cr.set_source_rgba(*self.BRUSHES[stroke["keep"]], 0.75)
+            cr.set_line_width(max(3, 2 * stroke["size"] * max(self.w, self.h)))
+            points = stroke["points"]
+            cr.move_to(points[0][0] * self.w, points[0][1] * self.h)
+            for x, y in points[1:] or points:
+                cr.line_to(x * self.w + 0.01, y * self.h)
+            cr.stroke()
+
+    def place(self, event):
+        return [round(min(1.0, max(0.0, event.x / self.w)), 4), round(min(1.0, max(0.0, event.y / self.h)), 4)]
+
+    def on_press(self, _widget, event):
+        if event.type != Gdk.EventType.BUTTON_PRESS or event.button not in (1, 3):
+            return True
+        self.drawing = True
+        self.strokes = self.strokes + [{"keep": self.keep.get_active() and event.button == 1,
+                                        "size": self.size.get_value() / 200.0, "points": [self.place(event)]}]
+        self.canvas.queue_draw()
+        return True
+
+    def on_move(self, _widget, event):
+        if self.drawing:
+            self.strokes[-1]["points"].append(self.place(event))
+            self.canvas.queue_draw()
+        return True
+
+    def on_release(self, *_args):
+        if self.drawing:
+            self.drawing = False
+            self.change(self.strokes)
+        return True
+
+    def close(self):
+        self.live.stop()
 
 
 class DetailPreview(ToolPreview):
@@ -879,7 +983,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     for kind, name, *_rest in arguments:
         if kind == "scale":
             dialog.get_scale_entry(name, 1.0)
-        if kind not in ("hidden", "pick"):
+        if kind not in ("hidden", "pick", "memo"):
             standard.append(name)
     if standard:
         dialog.fill(standard)

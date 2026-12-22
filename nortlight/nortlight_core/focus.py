@@ -111,6 +111,22 @@ def focus_map(fine, coarse, width, height, sensitivity=0.5):
     return clean(cells, width, height, width * height * 0.004)
 
 
+def sharpness(fine, coarse, width, height):
+    """How sharp each cell is (0-1), and how much of the photo is clearly blurred (0-1)."""
+    area = max(1, round(max(width, height) / 90))
+    fine, coarse = smooth(fine, width, height, area), smooth(coarse, width, height, area)
+    noise_fine, noise_coarse = percentile(fine, 0.08), percentile(coarse, 0.08)
+    fine, coarse = [max(0.0, f - 1.25 * noise_fine) for f in fine], [max(0.0, c - 1.1 * noise_coarse) for c in coarse]
+    strong = percentile(fine, 0.97) or 1.0
+    rich = percentile(coarse, 0.97) or 1.0
+    # A blurred shape has far less fine detail than a sharp one of the same photo. Plain areas say nothing.
+    shapes = sorted(f / (c + 1e-6) for f, c in zip(fine, coarse) if c > rich * 0.03) or [1.0]
+    unlike = shapes[int(len(shapes) * 0.15)] / (shapes[int(len(shapes) * 0.8)] + 1e-6)
+    cells = focus_map(fine, coarse, width, height, 0.8)
+    near = smooth([float(c) for c in cells], width, height, 2)
+    return [n * (0.55 + 0.45 * min(1.0, f / (strong * 0.3))) for n, f in zip(near, fine)], min(1.0, max(0.0, 0.26 - unlike) / 0.16)
+
+
 def resample(values, width, height, columns, rows):
     """The same grid with another number of cells."""
     xs = [min(width - 1, int((x + 0.5) * width / columns)) for x in range(columns)]
@@ -147,10 +163,14 @@ class Matte:
     border, each pixel is compared with the colors of both sides: that also works for hair.
     """
 
-    def __init__(self, colors, cells, width, height):
+    def __init__(self, colors, cells, width, height, exact=False):
+        """exact: the mask is already on the border of things, not past it."""
         self.width, self.height = width, height
         rough = [float(c) for c in cells]
-        inner, outer = max(3, round(max(width, height) / 24)), max(2, round(max(width, height) / 130))
+        side = max(width, height)
+        inner, outer = max(3, round(side / 24)), max(2, round(side / 130))
+        if exact:
+            inner, outer = max(2, round(side / 75)), max(3, round(side / 45))
         self.inside = [v > 0.999 for v in box(rough, width, height, inner)]
         self.outside = [v < 0.001 for v in box(rough, width, height, outer)]
         radii = [max(2, round(max(width, height) * k)) for k in (0.012, 0.04, 0.15)]
@@ -170,8 +190,11 @@ class Matte:
             apart = sum((f[i] - k[i]) ** 2 for f, k in zip(self.front, self.back))
             self.known.append(min(a, b) * min(1.0, max(0.0, apart / (0.012 + 1.2 * spread_back[i] + 0.5 * spread_front[i]) - 0.3) / 1.2))
         self.loose = [0.03 + 4 * v for v in spread_back]
+        if exact:                                  # beyond the mask, color counts less and less
+            close = smooth(rough, width, height, max(1, outer // 2))
+            self.known = [k if inside > 0.5 else k * min(1.0, inside / 0.22) for k, inside in zip(self.known, close)]
         # Where both sides have the same color, only the detail can decide: its border, without the excess.
-        self.plan = smooth([1.0 if v > 0.999 else 0.0 for v in box(rough, width, height, max(1, inner // 2))], width, height, max(1, inner // 4))
+        self.plan = smooth(rough, width, height, 1) if exact else smooth([1.0 if v > 0.999 else 0.0 for v in box(rough, width, height, max(1, inner // 2))], width, height, max(1, inner // 4))
 
     def alpha(self, pixels, columns, rows):
         """How much of each pixel belongs to the subject (0-255). pixels: bytes, three per pixel."""

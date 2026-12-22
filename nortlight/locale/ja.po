@@ -1450,14 +1450,8 @@ msgstr "写真ごとに 1 つ、2 つ以上のレイヤーを選択してくだ�
 msgid "Select two or more vector layers."
 msgstr "2 つ以上のベクターレイヤーを選択してください。"
 
-msgid "Select what is in focus"
-msgstr "ピントが合った部分を選択します"
-
 msgid "Selection"
 msgstr "選択範囲"
-
-msgid "Sensitivity"
-msgstr "感度"
 
 msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
 msgstr "シャドウ、境界線、光彩、ベベル、ネオン、ステッカーなど"
@@ -1750,5 +1744,38 @@ msgstr "黒いマスク付きのレイヤーを 2 つ追加します。変えた
 msgid "There is nothing saved yet. Save one first."
 msgstr "まだ何も保存されていません。先に保存してください。"
 
-msgid "Leave out the sky"
-msgstr "空を除外"
+msgid "The main subject"
+msgstr "主な被写体"
+
+msgid "Everything in focus"
+msgstr "ピントが合っているすべて"
+
+msgid "Sensitivity (everything in focus)"
+msgstr "感度 (ピントが合っているすべて)"
+
+msgid "Leave out the sky (everything in focus)"
+msgstr "空を除外 (ピントが合っているすべて)"
+
+msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+msgstr "足りない部分や余分な部分があれば、その上を塗ってください。短い線で十分です。境界は自動で見つかります。"
+
+msgid "This stays"
+msgstr "残す"
+
+msgid "This goes (or right click)"
+msgstr "消す (または右クリック)"
+
+msgid "Brush"
+msgstr "ブラシ"
+
+msgid "Undo stroke"
+msgstr "線を取り消す"
+
+msgid "Clear strokes"
+msgstr "線をすべて消す"
+
+msgid "Brush strokes"
+msgstr "ブラシの線"
+
+msgid "Select the subject or what is in focus, and correct it with a brush"
+msgstr "被写体やピントの合った部分を選択し、ブラシで修正します"

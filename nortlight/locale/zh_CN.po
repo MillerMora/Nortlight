@@ -1450,14 +1450,8 @@ msgstr "请选择两个或更多图层，每张照片一个。"
 msgid "Select two or more vector layers."
 msgstr "请选择两个或更多矢量图层。"
 
-msgid "Select what is in focus"
-msgstr "选择对焦清晰的部分"
-
 msgid "Selection"
 msgstr "选区"
-
-msgid "Sensitivity"
-msgstr "灵敏度"
 
 msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
 msgstr "阴影、描边、发光、斜面、霓虹、贴纸等"
@@ -1750,5 +1744,38 @@ msgstr "添加两个带黑色蒙版的图层。在需要变化的地方用白色
 msgid "There is nothing saved yet. Save one first."
 msgstr "尚未保存任何内容。请先保存一个。"
 
-msgid "Leave out the sky"
-msgstr "排除天空"
+msgid "The main subject"
+msgstr "主体"
+
+msgid "Everything in focus"
+msgstr "所有对焦清晰的部分"
+
+msgid "Sensitivity (everything in focus)"
+msgstr "灵敏度（所有清晰部分）"
+
+msgid "Leave out the sky (everything in focus)"
+msgstr "排除天空（所有清晰部分）"
+
+msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+msgstr "如有缺少或多余的部分，在上面涂抹即可。短短一笔就够：边缘会自动查找。"
+
+msgid "This stays"
+msgstr "保留"
+
+msgid "This goes (or right click)"
+msgstr "去除（或右键）"
+
+msgid "Brush"
+msgstr "画笔"
+
+msgid "Undo stroke"
+msgstr "撤销笔触"
+
+msgid "Clear strokes"
+msgstr "清除笔触"
+
+msgid "Brush strokes"
+msgstr "笔触"
+
+msgid "Select the subject or what is in focus, and correct it with a brush"
+msgstr "选择主体或清晰部分，并可用画笔修正"
