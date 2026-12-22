@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""What is in focus in a photo. Pure Python, no GIMP imports.
+"""What is in focus in a photo, and its exact outline. Pure Python, no GIMP imports.
 
 Noise is everywhere and just as strong in the blurred background, so fine detail alone proves nothing.
 Two things tell them apart: noise is even across the photo, so its level can be measured and removed;
@@ -76,6 +76,11 @@ def clean(cells, width, height, smallest):
     return cells
 
 
+def is_noisy(fine):
+    """Whether even the plainest parts have fine detail, which can only be noise."""
+    return percentile(fine, 0.08) > 0.025
+
+
 def focus_map(fine, coarse, width, height, sensitivity=0.5):
     """True where the photo is in focus. fine and coarse: strength of the detail at two sizes (0-1)."""
     side = max(width, height)
@@ -90,17 +95,124 @@ def focus_map(fine, coarse, width, height, sensitivity=0.5):
     if strong <= 1e-6:
         return [False] * (width * height)
     # Compared with the sharpest part of the photo, not with a fixed amount.
-    limit = strong * (0.42 - 0.38 * sensitivity)
-    spread = smooth([min(1.0, d / limit) for d in detail], width, height, max(1, round(side / 50)))
-    return clean([v > 0.45 for v in spread], width, height, width * height * 0.004)
+    limit = strong * (0.01 + 0.3 * (1 - sensitivity) ** 1.2)
+    spread = smooth([min(1.0, d / limit) for d in detail], width, height, max(1, round(side / 140)))
+    cells = [v > 0.45 for v in spread]
+    # Clouds, or a soft shape behind, have some detail but nowhere as much as what is in focus.
+    for group in components(cells, width, height):
+        if max(detail[i] for i in group) < min(strong * 0.3, limit * 4):
+            for i in group:
+                cells[i] = False
+    # Close the gaps that a plain stretch leaves in the outline, so that what it surrounds can be filled.
+    r = max(1, round(side / 42))
+    wide = [float(v > 0.001) for v in box([float(c) for c in cells], width, height, r)]
+    closed = box(wide, width, height, r)
+    cells = [c or closed[i] > 0.999 and r <= i % width < width - r and r <= i // width < height - r for i, c in enumerate(cells)]
+    return clean(cells, width, height, width * height * 0.004)
 
 
-def follow_edges(mask, guide, width, height, r, softness=0.0005):
-    """Guided filter: move the border of a rough mask to the nearest edges of the picture."""
-    mean_g, mean_m = box(guide, width, height, r), box(mask, width, height, r)
-    both = box([g * m for g, m in zip(guide, mask)], width, height, r)
-    square = box([g * g for g in guide], width, height, r)
-    a = [(gm - g * m) / (gg - g * g + softness) for gm, g, m, gg in zip(both, mean_g, mean_m, square)]
-    b = [m - k * g for m, k, g in zip(mean_m, a, mean_g)]
-    a, b = box(a, width, height, r), box(b, width, height, r)
-    return [min(1.0, max(0.0, k * g + c)) for k, g, c in zip(a, guide, b)]
+def resample(values, width, height, columns, rows):
+    """The same grid with another number of cells."""
+    xs = [min(width - 1, int((x + 0.5) * width / columns)) for x in range(columns)]
+    ys = [min(height - 1, int((y + 0.5) * height / rows)) * width for y in range(rows)]
+    return [values[y + x] for y in ys for x in xs]
+
+
+def local_means(colors, weights, width, height, radii):
+    """Average color around each cell, counting only some cells, from the nearest ones that can tell."""
+    result = None
+    for r in radii:
+        total = smooth(weights, width, height, r)
+        means = [smooth([c * w for c, w in zip(channel, weights)], width, height, r) for channel in colors]
+        if result is None:
+            result = [[0.0] * (width * height) for _c in colors]
+            sure = [0.0] * (width * height)
+        for i, t in enumerate(total):
+            if sure[i] < 1.0 and t > 1e-4:
+                share = min(1.0 - sure[i], min(1.0, t / 0.04))
+                for channel, mean in zip(result, means):
+                    channel[i] += share * mean[i] / t
+                sure[i] += share
+    for channel in result:
+        for i, s in enumerate(sure):
+            if s:
+                channel[i] /= s
+    return result, sure
+
+
+class Matte:
+    """Turns a rough mask into an exact one, by color.
+
+    Detail is measured over an area, so the rough mask always reaches past the edge of things. Near its
+    border, each pixel is compared with the colors of both sides: that also works for hair.
+    """
+
+    def __init__(self, colors, cells, width, height):
+        self.width, self.height = width, height
+        rough = [float(c) for c in cells]
+        inner, outer = max(3, round(max(width, height) / 24)), max(2, round(max(width, height) / 130))
+        self.inside = [v > 0.999 for v in box(rough, width, height, inner)]
+        self.outside = [v < 0.001 for v in box(rough, width, height, outer)]
+        radii = [max(2, round(max(width, height) * k)) for k in (0.012, 0.04, 0.15)]
+        behind = [float(v) for v in self.outside]
+        self.back, sure_back = local_means(colors, behind, width, height, radii)
+        squares, _sure = local_means([[c * c for c in channel] for channel in colors], behind, width, height, radii)
+        spread_back = [sum(max(0.0, sq[i] - b[i] * b[i]) for sq, b in zip(squares, self.back)) for i in range(width * height)]
+        # What does not look like the background is the subject, also in thin things such as a pole.
+        subject = [1.0 if inside or not out and sum((c[i] - b[i]) ** 2 for c, b in zip(colors, self.back)) > 0.012 + 5 * spread_back[i] else 0.0
+                   for i, (inside, out) in enumerate(zip(self.inside, self.outside))]
+        self.front, sure_front = local_means(colors, subject, width, height, radii[:2])
+        squares, _sure = local_means([[c * c for c in channel] for channel in colors], subject, width, height, radii[:2])
+        spread_front = [sum(max(0.0, sq[i] - f[i] * f[i]) for sq, f in zip(squares, self.front)) for i in range(width * height)]
+        # Color decides only as far as both sides are farther from each other than within themselves.
+        self.known = []
+        for i, (a, b) in enumerate(zip(sure_back, sure_front)):
+            apart = sum((f[i] - k[i]) ** 2 for f, k in zip(self.front, self.back))
+            self.known.append(min(a, b) * min(1.0, max(0.0, apart / (0.012 + 1.2 * spread_back[i] + 0.5 * spread_front[i]) - 0.3) / 1.2))
+        self.loose = [0.03 + 4 * v for v in spread_back]
+        # Where both sides have the same color, only the detail can decide: its border, without the excess.
+        self.plan = smooth([1.0 if v > 0.999 else 0.0 for v in box(rough, width, height, max(1, inner // 2))], width, height, max(1, inner // 4))
+
+    def alpha(self, pixels, columns, rows):
+        """How much of each pixel belongs to the subject (0-255). pixels: bytes, three per pixel."""
+        width, height = self.width, self.height
+        result = bytearray(columns * rows)
+        near = [min(width - 1, x * width // columns) for x in range(columns)]
+        spots = []
+        for x in range(columns):
+            p = min(max(0.0, (x + 0.5) * width / columns - 0.5), width - 1.0)
+            left = min(int(p), max(0, width - 2))
+            spots.append((left, p - left))
+        planes = self.back + self.front + [self.known, self.plan, self.loose]
+        for y in range(rows):
+            base = min(height - 1, y * height // rows) * width
+            states = [255 if self.inside[base + n] else 0 if self.outside[base + n] else None for n in near]
+            line = y * columns
+            if None not in states:
+                result[line:line + columns] = bytes(states)
+                continue
+            p = min(max(0.0, (y + 0.5) * height / rows - 0.5), height - 1.0)
+            top = min(int(p), max(0, height - 2))
+            v, a = p - top, top * width
+            b = a + width
+            mixed = [[m + (n - m) * v for m, n in zip(plane[a:a + width], plane[b:b + width])] for plane in planes]
+            for x, state in enumerate(states):
+                if state is not None:
+                    result[line + x] = state
+                    continue
+                i, u = spots[x]
+                b0, b1, b2, f0, f1, f2, known, plan, loose = [m[i] + (m[i + 1] - m[i]) * u for m in mixed]
+                at = (line + x) * 3
+                f0, f1, f2 = f0 - b0, f1 - b1, f2 - b2
+                apart = f0 * f0 + f1 * f1 + f2 * f2
+                r, g, k = pixels[at] / 255 - b0, pixels[at + 1] / 255 - b1, pixels[at + 2] / 255 - b2
+                off = r * r + g * g + k * k
+                along = (r * f0 + g * f1 + k * f2) / (apart + 1e-6)
+                # On the line between both colors, how far along; off the line, a color that the background lacks.
+                away = off - along * along * apart
+                value = max(along, min(1.0, away / loose)) if along < 1 else 1.0
+                value = min(1.0, max(0.0, (value - 0.12) / 0.55))
+                trust = known
+                value = value * trust + plan * (1.0 - trust)
+                result[line + x] = round(255 * value)
+        return bytes(result)

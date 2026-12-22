@@ -451,8 +451,9 @@ class FocusPreview(SelectionPreview):
     """Focus cannot be judged in a tiny copy, where everything looks sharp: it works on a larger one."""
     def __init__(self, image, run, config):
         super().__init__(image, run, config)
-        self.draft.delete()
-        self.draft, self.image = self.image, small_copy(image, 1000)
+        self.image.delete()
+        self.image = small_copy(image, 1000)
+        self.live = Live(lambda: None, lambda: self.update(self.image))      # too slow for a draft at every step
 
 
 class DetailPreview(ToolPreview):

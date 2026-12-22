@@ -5,7 +5,7 @@ from gi.repository import Gegl, Gimp
 
 from .adjustments import COLORS, color_range_layer
 from .engine import add_filter, make_free_curve, mask_value, stack, without_selection
-from .focus import focus_map, follow_edges
+from .focus import Matte, focus_map, is_noisy, resample
 from .i18n import _
 from .looks import smooth_band
 
@@ -68,9 +68,7 @@ def color_range(image, config):
 
     def build(copy, flat):
         # Noise has every color: without this, grays full of specks would be selected.
-        k = min(1.0, 2000.0 / max(copy.get_width(), copy.get_height()))
-        if k < 1.0:
-            copy.scale(max(1, round(copy.get_width() * k)), max(1, round(copy.get_height() * k)))
+        shrink(copy, 2000.0)
         calm = max(copy.get_width(), copy.get_height()) / 1000.0
         add_filter(flat, "gegl:median-blur", "Less noise", bake=True, radius=max(1, round(1.6 * calm)))
         add_filter(flat, "gegl:gaussian-blur", "Less noise", bake=True, std_dev_x=calm, std_dev_y=calm)
@@ -113,52 +111,71 @@ def detail_at(copy, flat, inner, outer, width, height):
     add_filter(layer, "gegl:gaussian-blur", "Less noise", bake=True, std_dev_x=inner, std_dev_y=inner)
     add_filter(layer, "gegl:high-pass", "Detail", bake=True, std_dev=outer, contrast=1.0)
     add_filter(layer, "gimp:curves", "Strength", bake=True, curve=make_free_curve(lambda x: min(1.0, abs(x - 0.5) * 8)))
-    values = gray_values(layer, width, height)
+    values = color_values(layer, width, height)[0]
     copy.remove_layer(layer)
     return values
 
 
-def gray_values(layer, width, height):
+def color_values(layer, width, height):
+    """Red, green and blue of a small version of the layer, as three lists of numbers from 0 to 1."""
     pixbuf = layer.get_thumbnail(width, height, Gimp.PixbufTransparency.KEEP_ALPHA)
     data, step, row = pixbuf.get_pixels(), pixbuf.get_n_channels(), pixbuf.get_rowstride()
-    values = []
-    for y in range(pixbuf.get_height()):
-        values += [v / 255.0 for v in data[y * row:y * row + pixbuf.get_width() * step:step]]
-    if len(values) != width * height:
-        raise ValueError(_("Could not open that image."))
-    return values
+    # GIMP may round the size of a thumbnail differently: read it cell by cell.
+    xs = [min(pixbuf.get_width() - 1, x) * step for x in range(width)]
+    ys = [min(pixbuf.get_height() - 1, y) * row for y in range(height)]
+    return [[data[y + x + c] / 255.0 for y in ys for x in xs] for c in range(3)]
+
+
+def grid_of(copy, side):
+    k = min(1.0, side / max(copy.get_width(), copy.get_height()))
+    return max(4, round(copy.get_width() * k)), max(4, round(copy.get_height() * k))
 
 
 def focus_area(image, config):
     """Select what is in focus: see focus.py."""
     def build(copy, flat):
-        k = min(1.0, 1000.0 / max(copy.get_width(), copy.get_height()))
-        if k < 1.0:
-            copy.scale(max(1, round(copy.get_width() * k)), max(1, round(copy.get_height() * k)))
-        if copy.get_precision() != Gimp.Precision.FLOAT_NON_LINEAR:      # the detail is faint: 8 bits would lose it
-            copy.convert_precision(Gimp.Precision.FLOAT_NON_LINEAR)
-        add_filter(flat, "gimp:desaturate", "Tones", bake=True, mode=Gimp.DesaturateMode.LUMA)
-        k = min(1.0, 420.0 / max(copy.get_width(), copy.get_height()))
-        width, height = max(4, round(copy.get_width() * k)), max(4, round(copy.get_height() * k))
-        fine, coarse = (detail_at(copy, flat, *sizes, width, height) for sizes in ((0.8, 1.6), (2.0, 5.0)))
+        shrink(copy, 2000.0)
+        photo, columns, rows = flat.copy(), copy.get_width(), copy.get_height()
+        # Where: from the detail of a smaller version, always the same size, so that the result does not depend on it.
+        small = copy.duplicate()
+        try:
+            small.undo_disable()
+            shrink(small, 1000.0)
+            if small.get_precision() != Gimp.Precision.FLOAT_NON_LINEAR:     # the detail is faint: 8 bits would lose it
+                small.convert_precision(Gimp.Precision.FLOAT_NON_LINEAR)
+            tones = small.flatten()
+            add_filter(tones, "gimp:desaturate", "Tones", bake=True, mode=Gimp.DesaturateMode.LUMA)
+            width, height = grid_of(small, 420.0)
+            fine, coarse = (detail_at(small, tones, *sizes, width, height) for sizes in ((0.8, 1.6), (2.0, 5.0)))
+        finally:
+            small.delete()
         cells = focus_map(fine, coarse, width, height, config.get_property("sensitivity") / 100.0)
-        r = max(2, round(max(width, height) / 45))
-        mask = follow_edges([float(c) for c in cells], gray_values(flat, width, height), width, height, r)
-        soft = 0.06 + 0.44 * config.get_property("softness") / 100.0
-        step = smooth_band(0.5 - soft, 0.5 + soft, 2, 3)
-        return layer_of_values(copy, [step(v) for v in mask], width, height)
+        # The exact outline: from the colors, pixel by pixel.
+        copy.insert_layer(photo, None, 0)
+        if is_noisy(fine):
+            add_filter(photo, "gegl:median-blur", "Less noise", bake=True, radius=1)
+        w, h = grid_of(copy, 256.0)
+        matte = Matte(color_values(photo, w, h), resample(cells, width, height, w, h), w, h)
+        area = Gegl.Rectangle.new(0, 0, columns, rows)
+        alpha = matte.alpha(photo.get_buffer().get(area, 1.0, "R'G'B' u8", Gegl.AbyssPolicy.CLAMP), columns, rows)
+        layer = Gimp.Layer.new(copy, "Mask", columns, rows, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+        copy.insert_layer(layer, None, 0)
+        buffer, data = layer.get_buffer(), bytearray(3 * len(alpha))
+        data[0::3] = data[1::3] = data[2::3] = alpha
+        buffer.set(area, "R'G'B' u8", bytes(data))
+        buffer.flush()
+        layer.update(0, 0, columns, rows)
+        soft = config.get_property("feather") / 100.0 * max(columns, rows) / 50.0
+        if soft > 0.3:
+            add_filter(layer, "gegl:gaussian-blur", "Soften", bake=True, std_dev_x=soft, std_dev_y=soft)
+        return layer
     output_gray(image, build)
 
 
-def layer_of_values(image, values, width, height):
-    layer = Gimp.Layer.new(image, "Mask", width, height, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
-    image.insert_layer(layer, None, 0)
-    buffer = layer.get_buffer()
-    data = bytes(v for value in values for v in (round(value * 255),) * 3)
-    buffer.set(Gegl.Rectangle.new(0, 0, width, height), "R'G'B' u8", data)
-    buffer.flush()
-    layer.update(0, 0, width, height)
-    return layer
+def shrink(image, side):
+    k = min(1.0, side / max(image.get_width(), image.get_height()))
+    if k < 1.0:
+        image.scale(max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k)))
 
 
 def sharpness(layer, area):
@@ -178,5 +195,5 @@ SELECTION_ARGUMENTS = {
     "color-range": [("choice", "range", "Select", {"highlights": "Highlights", "midtones": "Midtones", "shadows": "Shadows",
                                                    "skin": "Skin tones", **{c: c.capitalize() for c in COLORS}}, "highlights"),
                     ("scale", "fuzziness", "Fuzziness", 0, 100, 40)],
-    "focus-area": [("scale", "sensitivity", "Sensitivity", 0, 100, 80), ("scale", "softness", "Soft edges", 0, 100, 20)],
+    "focus-area": [("scale", "sensitivity", "Sensitivity", 0, 100, 80), ("scale", "feather", "Soft edges", 0, 100, 0)],
 }

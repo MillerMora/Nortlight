@@ -248,6 +248,15 @@ class Focus(unittest.TestCase):
         both = sum(a and b for a, b in zip(found, inside))
         self.assertGreater(both / sum(a or b for a, b in zip(found, inside)), 0.8)
 
+    def test_outline_follows_the_color(self):
+        w, h = 64, 48                        # a red square on blue, and a mask that reaches 3 cells past it
+        square = [20 <= i % w < 44 and 14 <= i // w < 36 for i in range(w * h)]
+        rough = [17 <= i % w < 47 and 11 <= i // w < 39 for i in range(w * h)]
+        colors = [[0.8 if s else 0.1 for s in square], [0.1] * (w * h), [0.1 if s else 0.8 for s in square]]
+        pixels = bytes(round(255 * channel[i]) for i in range(w * h) for channel in colors)
+        alpha = focus.Matte(colors, rough, w, h).alpha(pixels, w, h)
+        self.assertEqual([a > 127 for a in alpha], square)
+
     def test_holes_and_specks(self):
         w, h = 40, 40
         cells = [10 <= i % w < 30 and 10 <= i // w < 30 for i in range(w * h)]
