@@ -11,12 +11,14 @@ from .engine import (BW_MIX, add_curves, add_filter, add_mask, adjustment_group,
 from .i18n import _
 from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
 from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS
+from .masks import MASK_ARGUMENTS, MASK_TOOLS, load_mask_options
+from .printing import PRINT_ARGUMENTS, PRINT_TOOLS
 from .retouch import RETOUCH_ARGUMENTS, RETOUCH_TOOLS
 from .selections import SELECTION_ARGUMENTS, SELECTION_TOOLS
-from .shapes import SHAPE_ARGUMENTS, SHAPE_TOOLS
+from .shapes import SHAPE_ARGUMENTS, SHAPE_TOOLS, load_shape
 from .stacks import STACK_ARGUMENTS, STACK_TOOLS
 from .styles import STYLE_ARGUMENTS, STYLE_TOOLS
-from .vectors import VECTOR_ARGUMENTS, VECTOR_TOOLS
+from .vectors import VECTOR_ARGUMENTS, VECTOR_TOOLS, load_features
 from .workflow import WORKFLOW_ARGUMENTS, WORKFLOW_TOOLS
 
 NONINTERACTIVE = Gimp.RunMode.NONINTERACTIVE
@@ -208,14 +210,14 @@ TOOLS = {
     "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
-for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, RETOUCH_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS,
+for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, RETOUCH_TOOLS, MASK_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS,
              LIBRARY_TOOLS):
     TOOLS.update(more)
-for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, RETOUCH_ARGUMENTS, STACK_ARGUMENTS,
-             WORKFLOW_ARGUMENTS, LIBRARY_ARGUMENTS):
+for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, RETOUCH_ARGUMENTS, MASK_ARGUMENTS, STACK_ARGUMENTS,
+             WORKFLOW_ARGUMENTS, PRINT_ARGUMENTS, LIBRARY_ARGUMENTS):
     ARGUMENTS.update(more)
 # These do not change the image in a way worth repeating, or are part of recording itself.
-NOT_RECORDED = {"actions", "action-folder", "variables", "snapshots", "comps", "compare", "contact-sheet", "export-sizes"}
+NOT_RECORDED = {"actions", "action-folder", "variables", "snapshots", "comps", "compare", "contact-sheet", "export-sizes", "print-file"}
 
 ARGUMENTS.update({
     "duotone": [("color", "shadows", "Shadow color", DUOTONE[0]), ("color", "highlights", "Highlight color", DUOTONE[1])],
@@ -223,3 +225,5 @@ ARGUMENTS.update({
     "cinema-bars": [("choice", "format", "Format", {k: v[0] for k, v in FORMATS.items()}, "239")],
     "double-exposure": [("file", "photo", "Second photo")],
 })
+# Tools whose dialog opens with the options of what is selected.
+PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features}

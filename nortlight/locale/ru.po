@@ -1920,3 +1920,153 @@ msgstr "Скрыть внутреннюю часть"
 
 msgid "GIMP did not take the new selection. Try again."
 msgstr "GIMP не применил новое выделение. Попробуйте ещё раз."
+
+msgid "A TIFF or JPEG file in CMYK for a print shop"
+msgstr "Файл TIFF или JPEG в CMYK для типографии"
+
+msgid "Alternative style (0: none)"
+msgstr "Альтернативный стиль (0: нет)"
+
+msgid "Alternative style"
+msgstr "Альтернативный стиль"
+
+msgid "Bend a layer by moving pins"
+msgstr "Изгибает слой перемещением булавок"
+
+msgid "Choose a layer that has a mask."
+msgstr "Выберите слой с маской."
+
+msgid "Choose the print profile (.icc). Your print shop can tell you which one to use."
+msgstr "Выберите профиль печати (.icc). В типографии подскажут, какой нужен."
+
+msgid "Click to put pins, and drag them to bend. The ones you do not move hold their place. Right click removes one."
+msgstr "Щёлкайте, чтобы ставить булавки, и тяните их, чтобы изгибать. Неподвижные удерживают своё место. Правый щелчок удаляет булавку."
+
+msgid "Click to put some pins, and drag one of them."
+msgstr "Поставьте щелчком несколько булавок и потяните одну из них."
+
+msgid "Density (%)"
+msgstr "Плотность (%)"
+
+msgid "Flexible"
+msgstr "Гибко"
+
+msgid "How it bends"
+msgstr "Как изгибается"
+
+msgid "In gray"
+msgstr "В сером"
+
+msgid "In its color"
+msgstr "В своём цвете"
+
+msgid "Inks (at most %d %%)"
+msgstr "Краски (не более %d %%)"
+
+msgid "Ligatures, small capitals, fractions and other forms that a font has"
+msgstr "Лигатуры, капитель, дроби и другие формы шрифта"
+
+msgid "Mask properties..."
+msgstr "Свойства маски..."
+
+msgid "One layer for each print ink, with a print profile"
+msgstr "Слой для каждой печатной краски, с профилем печати"
+
+msgid "OpenType features..."
+msgstr "Возможности OpenType..."
+
+msgid "Paper"
+msgstr "Бумага"
+
+msgid "Pins"
+msgstr "Булавки"
+
+msgid "Print profile (.icc)"
+msgstr "Профиль печати (.icc)"
+
+msgid "Print profile: %s"
+msgstr "Профиль печати: %s"
+
+msgid "Puppet warp..."
+msgstr "Марионеточная деформация..."
+
+msgid "Remove all pins"
+msgstr "Убрать все булавки"
+
+msgid "Rigid"
+msgstr "Жёстко"
+
+msgid "Save for print (CMYK)..."
+msgstr "Сохранить для печати (CMYK)..."
+
+msgid "Saved: %s"
+msgstr "Сохранено: %s"
+
+msgid "Select one layer that is not a group."
+msgstr "Выберите один слой, не группу."
+
+msgid "Separate inks (CMYK)..."
+msgstr "Разделить краски (CMYK)..."
+
+msgid "Show each ink"
+msgstr "Показать каждую краску"
+
+msgid "Shrink or grow (px)"
+msgstr "Сжать или расширить (px)"
+
+msgid "Soften, grow or lighten a mask, and change it again later"
+msgstr "Смягчает, расширяет или ослабляет маску, и её можно изменить снова"
+
+msgid "TIFF"
+msgstr "TIFF"
+
+msgid "This font has no other forms for this text."
+msgstr "В этом шрифте нет других форм для этого текста."
+
+msgid "This is not a print profile (CMYK)."
+msgstr "Это не профиль печати (CMYK)."
+
+msgid "With this font, your text changes with: %s."
+msgstr "С этим шрифтом текст меняют: %s."
+
+msgid "bent"
+msgstr "изогнут"
+
+msgid "Ligatures"
+msgstr "Лигатуры"
+
+msgid "Decorative ligatures"
+msgstr "Декоративные лигатуры"
+
+msgid "Small capitals"
+msgstr "Капитель"
+
+msgid "Fractions"
+msgstr "Дроби"
+
+msgid "Superscript"
+msgstr "Верхний индекс"
+
+msgid "Ordinals"
+msgstr "Порядковые числительные"
+
+msgid "Old-style figures"
+msgstr "Минускульные цифры"
+
+msgid "Figures of the same width"
+msgstr "Цифры одинаковой ширины"
+
+msgid "Slashed zero"
+msgstr "Перечёркнутый ноль"
+
+msgid "Swashes"
+msgstr "Росчерки"
+
+msgid "Kerning"
+msgstr "Кернинг"
+
+msgid "GIMP forgets these options when you edit the text. If that happens, open this window again and accept."
+msgstr "GIMP забывает эти параметры при правке текста. В этом случае снова откройте это окно и подтвердите."
+
+msgid "This layer is empty."
+msgstr "Этот слой пуст."

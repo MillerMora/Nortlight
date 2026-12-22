@@ -1920,3 +1920,153 @@ msgstr ""
 
 msgid "GIMP did not take the new selection. Try again."
 msgstr ""
+
+msgid "A TIFF or JPEG file in CMYK for a print shop"
+msgstr ""
+
+msgid "Alternative style (0: none)"
+msgstr ""
+
+msgid "Alternative style"
+msgstr ""
+
+msgid "Bend a layer by moving pins"
+msgstr ""
+
+msgid "Choose a layer that has a mask."
+msgstr ""
+
+msgid "Choose the print profile (.icc). Your print shop can tell you which one to use."
+msgstr ""
+
+msgid "Click to put pins, and drag them to bend. The ones you do not move hold their place. Right click removes one."
+msgstr ""
+
+msgid "Click to put some pins, and drag one of them."
+msgstr ""
+
+msgid "Density (%)"
+msgstr ""
+
+msgid "Flexible"
+msgstr ""
+
+msgid "How it bends"
+msgstr ""
+
+msgid "In gray"
+msgstr ""
+
+msgid "In its color"
+msgstr ""
+
+msgid "Inks (at most %d %%)"
+msgstr ""
+
+msgid "Ligatures, small capitals, fractions and other forms that a font has"
+msgstr ""
+
+msgid "Mask properties..."
+msgstr ""
+
+msgid "One layer for each print ink, with a print profile"
+msgstr ""
+
+msgid "OpenType features..."
+msgstr ""
+
+msgid "Paper"
+msgstr ""
+
+msgid "Pins"
+msgstr ""
+
+msgid "Print profile (.icc)"
+msgstr ""
+
+msgid "Print profile: %s"
+msgstr ""
+
+msgid "Puppet warp..."
+msgstr ""
+
+msgid "Remove all pins"
+msgstr ""
+
+msgid "Rigid"
+msgstr ""
+
+msgid "Save for print (CMYK)..."
+msgstr ""
+
+msgid "Saved: %s"
+msgstr ""
+
+msgid "Select one layer that is not a group."
+msgstr ""
+
+msgid "Separate inks (CMYK)..."
+msgstr ""
+
+msgid "Show each ink"
+msgstr ""
+
+msgid "Shrink or grow (px)"
+msgstr ""
+
+msgid "Soften, grow or lighten a mask, and change it again later"
+msgstr ""
+
+msgid "TIFF"
+msgstr ""
+
+msgid "This font has no other forms for this text."
+msgstr ""
+
+msgid "This is not a print profile (CMYK)."
+msgstr ""
+
+msgid "With this font, your text changes with: %s."
+msgstr ""
+
+msgid "bent"
+msgstr ""
+
+msgid "Ligatures"
+msgstr ""
+
+msgid "Decorative ligatures"
+msgstr ""
+
+msgid "Small capitals"
+msgstr ""
+
+msgid "Fractions"
+msgstr ""
+
+msgid "Superscript"
+msgstr ""
+
+msgid "Ordinals"
+msgstr ""
+
+msgid "Old-style figures"
+msgstr ""
+
+msgid "Figures of the same width"
+msgstr ""
+
+msgid "Slashed zero"
+msgstr ""
+
+msgid "Swashes"
+msgstr ""
+
+msgid "Kerning"
+msgstr ""
+
+msgid "GIMP forgets these options when you edit the text. If that happens, open this window again and accept."
+msgstr ""
+
+msgid "This layer is empty."
+msgstr ""

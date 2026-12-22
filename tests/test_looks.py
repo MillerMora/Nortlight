@@ -12,6 +12,7 @@ import unittest
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
 from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
+from nortlight_core import puppet  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -435,6 +436,46 @@ class Libraries(unittest.TestCase):
                     if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "LIBRARIES":
                         pinned = ast.literal_eval(node.value)
         self.assertEqual(used - set(pinned), set())
+
+
+class Puppet(unittest.TestCase):
+    PINS = [((10, 10), (10, 10)), ((90, 10), (90, 10)), ((50, 90), (70, 80))]
+
+    def test_pins_arrive_where_they_were_dragged(self):
+        for mode in puppet.MODES:
+            fn = puppet.follow_pins(self.PINS, mode)
+            for start, now in self.PINS:
+                for x, y, z in zip(fn(start[0] + 0.001, start[1]), fn(*start), now):
+                    self.assertAlmostEqual(x, z, delta=0.1)
+                    self.assertAlmostEqual(y, z, delta=0.1)
+
+    def test_still_pins_change_nothing(self):
+        for mode in puppet.MODES:
+            for x, y in ((0, 0), (33, 71), (120, -5)):
+                u, v = puppet.follow_pins([(a, a) for a, _b in self.PINS], mode)(x, y)
+                self.assertAlmostEqual(u, x)
+                self.assertAlmostEqual(v, y)
+
+    def test_one_pin_moves_and_two_turn(self):
+        self.assertEqual(puppet.follow_pins([((0, 0), (5, 7))])(10, 10), (15, 17))
+        x, y = puppet.follow_pins([((0, 0), (0, 0)), ((10, 0), (0, 10))])(5, 0)
+        self.assertAlmostEqual(x, 0)
+        self.assertAlmostEqual(y, 5)
+
+    def test_pins_in_one_place_or_line(self):
+        for pins in ([((5, 5), (5, 5)), ((5, 5), (9, 9))], [((0, 0), (0, 0)), ((5, 5), (6, 5)), ((9, 9), (9, 9))]):
+            for mode in puppet.MODES:
+                self.assertTrue(all(abs(v) < 1000 for v in puppet.follow_pins(pins, mode)(20, 3)))
+
+
+class Features(unittest.TestCase):
+    def test_round_trip(self):
+        for text in ("plain", "<markup>a <b>b</b></markup>"):
+            done = markup.set_features(text, ["smcp=1", "liga=0"])
+            self.assertEqual(markup.get_features(done), {"smcp": 1, "liga": 0})
+            self.assertEqual(markup.plain(done), markup.plain(text))
+            self.assertEqual(done, markup.set_features(done, ["smcp=1", "liga=0"]))
+            self.assertEqual(markup.get_features(markup.set_features(done, [])), {})
 
 
 class Translations(unittest.TestCase):

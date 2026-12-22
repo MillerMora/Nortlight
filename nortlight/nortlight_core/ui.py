@@ -13,9 +13,11 @@ from .batch import process_folder
 from .engine import all_looks, apply_look, color, every_layer, layer_id, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
 from .i18n import _
+from .masks import as_painted
+from .puppet import follow_pins
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
 from .selections import Study, photo_bytes
-from .vectors import SOURCE, has_fixed_box, resize_text, search_note, selected_text
+from .vectors import SOURCE, has_fixed_box, resize_text, search_note, selected_text, useful_features
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
 
@@ -508,6 +510,145 @@ class AreaPreview(LayeredPreview):
     KEEP_SELECTION = True
 
 
+class MaskPreview(LayeredPreview):
+    """For changes on a mask: they start from the mask as it was painted, not from the last result."""
+    def copy(self, image, side):
+        if image is getattr(self, "image", None):
+            return super().copy(image, side)
+        start = as_painted(image)
+        try:
+            return super().copy(start or image, side)
+        finally:
+            if start:
+                start.delete()
+
+
+class FontPreview(LayeredPreview):
+    """The text, and which options do something with its font."""
+    def copy(self, image, side):
+        """Only the text over a plain color: in the whole image, a ligature could not be seen."""
+        if image is getattr(self, "image", None):
+            return super().copy(image, side)
+        layer, _previous = selected_text(image)
+        page = Gimp.Image.new(1, 1, Gimp.ImageBaseType.RGB)
+        page.undo_disable()
+        _ok, across, down = image.get_resolution()
+        page.set_resolution(across, down)
+        text = Gimp.Layer.new_from_drawable(layer, page)
+        page.insert_layer(text, None, 0)
+        if text.get_mask():
+            text.remove_mask(Gimp.MaskApplyMode.DISCARD)
+        text.set_visible(True)
+        margin = max(4, text.get_height() // 8)
+        page.resize(text.get_width() + 2 * margin, text.get_height() + 2 * margin, margin, margin)
+        text.set_offsets(margin, margin)
+        paper = Gimp.Layer.new(page, "paper", page.get_width(), page.get_height(), Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+        page.insert_layer(paper, None, 1)
+        red, green, blue, _alpha = text.get_color().get_rgba()
+        dark = 0.3 * red + 0.59 * green + 0.11 * blue < 0.4       # these are linear values
+        Gimp.context_push()
+        Gimp.context_set_foreground(color("white" if dark else "black"))
+        paper.fill(Gimp.FillType.FOREGROUND)
+        Gimp.context_pop()
+        side = max(side, min(540, side * page.get_width() // page.get_height()))      # a line of text is wide and low
+        page.set_selected_layers([text])
+        try:
+            return super().copy(page, side)
+        finally:
+            page.delete()
+
+    def __init__(self, image, run, config):
+        super().__init__(image, run, config)
+        found = useful_features(image)
+        text = _("With this font, your text changes with: %s.") % ", ".join(found) if found else _("This font has no other forms for this text.")
+        text += "\n" + _("GIMP forgets these options when you edit the text. If that happens, open this window again and accept.")
+        self.widget.pack_start(Gtk.Label(label=text, wrap=True, max_width_chars=60), False, False, 0)
+
+
+class PinPreview(LayeredPreview):
+    """The layer as it bends, with pins to click, drag and remove."""
+    NEAR = 11                                # pixels around a pin where a click takes it
+
+    def __init__(self, image, run, config):
+        config.set_property("pins", "")      # GIMP remembers the last ones, and they were for another picture
+        super().__init__(image, run, config)
+        layer = self.image.get_selected_layers()
+        layer = layer[0] if len(layer) == 1 else None
+        self.pins, self.held = [], None
+        self.box = (*layer.get_offsets()[1:], layer.get_width(), layer.get_height()) if layer else (0, 0, 1, 1)
+        self.widget.remove(self.picture)
+        self.canvas = Gtk.DrawingArea()
+        mask = Gdk.EventMask
+        self.canvas.add_events(mask.BUTTON_PRESS_MASK | mask.BUTTON_RELEASE_MASK | mask.BUTTON_MOTION_MASK)
+        for signal, action in (("draw", self.on_draw), ("button-press-event", self.on_press),
+                               ("motion-notify-event", self.on_move), ("button-release-event", self.on_release)):
+            self.canvas.connect(signal, action)
+        over = Gtk.Overlay(halign=Gtk.Align.CENTER)
+        over.add(self.picture)
+        over.add_overlay(self.canvas)
+        self.widget.pack_start(over, False, False, 0)
+        self.widget.reorder_child(over, 0)
+        self.widget.pack_start(Gtk.Label(label=_("Click to put pins, and drag them to bend. The ones you do not move hold their place. Right click removes one."),
+                                         wrap=True, max_width_chars=70), False, False, 0)
+        clear = Gtk.Button(label=_("Remove all pins"), halign=Gtk.Align.CENTER)
+        clear.connect("clicked", lambda _b: self.change([]))
+        self.widget.pack_start(clear, False, False, 0)
+
+    def place(self, event):
+        x, y, width, height = self.box
+        return [round((event.x - x) / width, 4), round((event.y - y) / height, 4)]
+
+    def spot(self, point):
+        x, y, width, height = self.box
+        return x + point[0] * width, y + point[1] * height
+
+    def change(self, pins):
+        self.pins = pins
+        self.config.set_property("pins", json.dumps(pins) if pins else "")
+        self.canvas.queue_draw()
+
+    def on_draw(self, _widget, cr):
+        for start, now in self.pins:
+            x, y = self.spot(now)
+            for radius, shade in ((6, (0, 0, 0, 0.8)), (4.5, (1, 0.85, 0.1, 1) if start != now else (1, 1, 1, 1))):
+                cr.set_source_rgba(*shade)
+                cr.arc(x, y, radius, 0, 6.2832)
+                cr.fill()
+
+    def on_press(self, _widget, event):
+        if event.type != Gdk.EventType.BUTTON_PRESS or event.button not in (1, 3):
+            return True
+        far = [((self.spot(now)[0] - event.x) ** 2 + (self.spot(now)[1] - event.y) ** 2, i) for i, (_start, now) in enumerate(self.pins)]
+        close = min(far)[1] if far and min(far)[0] <= self.NEAR ** 2 else None
+        if event.button == 3:
+            if close is not None:
+                self.change(self.pins[:close] + self.pins[close + 1:])
+        elif close is not None:
+            self.held = close
+        else:
+            self.held = len(self.pins)
+            self.change(self.pins + [[self.origin(event), self.place(event)]])
+        return True
+
+    def origin(self, event):
+        """Where a new pin goes in the layer before it bends: the picture may be bent already where it was clicked."""
+        x, y, width, height = self.box
+        pins = [((c * width, d * height), (a * width, b * height)) for (a, b), (c, d) in self.pins]
+        u, v = follow_pins(pins, self.config.get_property("mode"))(event.x - x, event.y - y)
+        return [round(u / width, 4), round(v / height, 4)]
+
+    def on_move(self, _widget, event):
+        if self.held is not None:
+            pins = [list(pin) for pin in self.pins]
+            pins[self.held][1] = self.place(event)
+            self.change(pins)
+        return True
+
+    def on_release(self, *_args):
+        self.held = None
+        return True
+
+
 class PlacePreview(ToolPreview):
     """For tools that add something where the selection is, whatever the layers are."""
     KEEP_SELECTION = True
@@ -989,14 +1130,14 @@ class GlyphPicker:
 
 
 PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
-            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
+            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
             "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PlacePreview, "content-move": PlacePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # These write files, or change something that a picture of the photo does not show.
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
-              "export-sizes", "sponge", "thin-selection"}
+              "export-sizes", "sponge", "thin-selection", "print-file"}
 
 
 def ready_to_type(widget):

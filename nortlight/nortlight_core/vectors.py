@@ -3,6 +3,7 @@
 """Text and shapes made of outlines: warp text, text on a path, shapes, and text helpers."""
 import bisect
 import contextlib
+import json
 import math
 import re
 
@@ -457,6 +458,68 @@ def fit_text(image, config):
     layer.set_offsets(round((x0 + x1 - layer.get_width()) / 2), round((y0 + y1 - layer.get_height()) / 2))
 
 
+FEATURES_MARK = "nortlight-features"
+# option: (OpenType names, whether fonts use it by default)
+FEATURES = {"ligatures": (("liga", "clig"), True), "decorative": (("dlig",), False), "small-caps": (("smcp",), False),
+            "fractions": (("frac",), False), "superscript": (("sups",), False), "ordinals": (("ordn",), False),
+            "old-figures": (("onum",), False), "even-figures": (("tnum",), False), "zero": (("zero",), False),
+            "swash": (("swsh",), False), "kerning": (("kern",), True)}
+
+
+def wanted_features(config):
+    result = []
+    for option, (names, usual) in FEATURES.items():
+        if config.get_property(option) != usual:
+            result += ["%s=%d" % (name, not usual) for name in names]
+    style = int(config.get_property("style"))
+    return result + (["ss%02d=1" % style] if style else [])
+
+
+def give_features(layer, features):
+    text = layer.get_markup() or markup.escape(layer.get_text() or "")
+    layer.set_markup(markup.set_features(text, features) or text)
+
+
+def opentype(image, config):
+    """GIMP's text tool drops these options when the text is edited, so the layer also remembers them."""
+    layer, _previous = selected_text(image)
+    features = wanted_features(config)
+    give_features(layer, features)
+    layer.attach_parasite(Gimp.Parasite.new(FEATURES_MARK, MARK_FLAGS, json.dumps(features).encode()))
+
+
+def load_features(image, config):
+    """Before the dialog opens: the features that the text has now, or had before it was edited."""
+    layer, _previous = selected_text(image)
+    found, mark = markup.get_features(layer.get_markup()), layer.get_parasite(FEATURES_MARK)
+    if not found and mark:
+        found = {name: int(number) for name, number in (item.split("=") for item in json.loads(bytes(mark.get_data()).decode()))}
+    for option, (names, usual) in FEATURES.items():
+        config.set_property(option, bool(found.get(names[0], usual)))
+    config.set_property("style", float(next((int(name[2:]) for name in found if re.fullmatch(r"ss\d\d", name)), 0)))
+
+
+def useful_features(image):
+    """Which options change this text with its font, as labels. Most fonts have only a few."""
+    layer, _previous = selected_text(image)
+
+    def shape(probe, features):
+        give_features(probe, features)
+        path = Gimp.Path.new_from_text_layer(probe.get_image(), probe)
+        return [[round(v, 1) for v in path.stroke_get_points(s)[1]] for s in path.get_strokes()] if path else []
+    with trial(image, layer) as probe:
+        change_words(probe, lambda t: t[:60])        # enough to tell, also in a long text
+        resize_text(probe, 40.0 / max(1.0, probe.get_font_size()[0]))
+        probe.resize(1600, 100)                      # outlines do not need a large box, and it is painted each time
+        usual, result = shape(probe, []), []
+        labels = {item[1]: item[2] for item in VECTOR_ARGUMENTS["opentype"]}
+        for option, (names, on) in FEATURES.items():
+            if shape(probe, ["%s=%d" % (name, not on) for name in names]) != usual:
+                result.append(_(labels[option]))
+        styles = [n for n in range(1, 11) if shape(probe, ["ss%02d=1" % n]) != usual]
+    return result + ([_("Alternative style") + " " + ", ".join(map(str, styles))] if styles else [])
+
+
 # procedure suffix: (submenu, menu label, function, description)
 VECTOR_TOOLS = {
     "warp-text":    ("Text", "Warp text...", warp_text, "Bend a text layer; the result is a vector layer"),
@@ -464,6 +527,7 @@ VECTOR_TOOLS = {
     "fit-text":     ("Text", "Fit text to the area...", fit_text, "Largest size that fits in the selection or the image"),
     "find-text":    ("Text", "Find and replace text...", find_and_replace, "In every text layer of the image"),
     "placeholder":  ("Text", "Placeholder text...", placeholder_text, "Fill a text layer with sample words"),
+    "opentype":     ("Text", "OpenType features...", opentype, "Ligatures, small capitals, fractions and other forms that a font has"),
     "glyphs":       ("Text", "Glyphs...", insert_glyphs, "Special characters; click to add them to the text"),
     "shape-ops":    ("Shapes", "Join or cut shapes...", shape_operation, "Unite, subtract, intersect or exclude vector layers"),
 }
@@ -477,6 +541,12 @@ VECTOR_ARGUMENTS = {
     "fit-text": [("scale", "margin", "Margin (%)", 0, 40, 5)],
     "find-text": [("text", "find", "Find"), ("text", "replace", "Replace with"), ("switch", "match-case", "Match case", False)],
     "placeholder": [("text", "text", "Your text (empty: Lorem ipsum)"), ("scale", "words", "Words", 1, 300, 30)],
+    "opentype": [("switch", "ligatures", "Ligatures", True), ("switch", "decorative", "Decorative ligatures", False),
+                 ("switch", "small-caps", "Small capitals", False), ("switch", "fractions", "Fractions", False),
+                 ("switch", "superscript", "Superscript", False), ("switch", "ordinals", "Ordinals", False),
+                 ("switch", "old-figures", "Old-style figures", False), ("switch", "even-figures", "Figures of the same width", False),
+                 ("switch", "zero", "Slashed zero", False), ("switch", "swash", "Swashes", False),
+                 ("switch", "kerning", "Kerning", True), ("scale", "style", "Alternative style (0: none)", 0, 20, 0)],
     "glyphs": [("text", "text", "Characters")],
     "shape-ops": [("choice", "operation", "Operation", OPERATIONS, "union")],
 }

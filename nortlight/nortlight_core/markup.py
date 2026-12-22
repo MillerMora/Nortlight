@@ -54,6 +54,27 @@ def strip(markup, names):
     return "".join(result)
 
 
+def set_features(markup, features):
+    """Give the whole text some OpenType features, such as "smcp=1", instead of the ones it has."""
+    text = strip(markup, ("font_features",))
+    if not features:
+        return text
+    outer = re.fullmatch(r"\s*<markup>(.*)</markup>\s*", text, re.S)
+    return '<markup><span font_features="%s">%s</span></markup>' % (", ".join(features), outer[1] if outer else text)
+
+
+def get_features(markup):
+    """The OpenType features of a text, as {name: number}."""
+    found = {}
+    for piece in TAG.split(markup or ""):
+        for name, value in ATTRIBUTE.findall(piece) if piece.startswith("<") else ():
+            if name == "font_features":
+                for part in value[1:-1].split(","):
+                    key, _equals, number = part.strip().partition("=")
+                    found[key.strip("'\" ")] = int(number) if number.strip().isdigit() else 1
+    return found
+
+
 def main_values(markup):
     """The attributes that cover most of the letters, by kind: color, size and font."""
     totals, stack = {"color": {}, "size": {}, "font": {}}, [{}]

@@ -22,8 +22,7 @@ from nortlight_core.batch import process_folder  # noqa: E402
 from nortlight_core.engine import all_looks, apply_look, color  # noqa: E402
 from nortlight_core.i18n import _  # noqa: E402
 from nortlight_core.library import properties, record  # noqa: E402
-from nortlight_core.shapes import PREPARE  # noqa: E402
-from nortlight_core.tools import ARGUMENTS, NOT_RECORDED, TOOLS  # noqa: E402
+from nortlight_core.tools import ARGUMENTS, NOT_RECORDED, PREPARE, TOOLS  # noqa: E402
 
 PREFIX = "nortlight-"
 SERVICE = PREFIX + "autosave-service"        # GIMP starts it by itself, because it is persistent and has no options

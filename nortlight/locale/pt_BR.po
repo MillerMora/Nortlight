@@ -1920,3 +1920,153 @@ msgstr "Ocultar o interior"
 
 msgid "GIMP did not take the new selection. Try again."
 msgstr "O GIMP não aplicou a nova seleção. Tente novamente."
+
+msgid "A TIFF or JPEG file in CMYK for a print shop"
+msgstr "Um arquivo TIFF ou JPEG em CMYK para a gráfica"
+
+msgid "Alternative style (0: none)"
+msgstr "Estilo alternativo (0: nenhum)"
+
+msgid "Alternative style"
+msgstr "Estilo alternativo"
+
+msgid "Bend a layer by moving pins"
+msgstr "Dobra uma camada movendo alfinetes"
+
+msgid "Choose a layer that has a mask."
+msgstr "Escolha uma camada que tenha máscara."
+
+msgid "Choose the print profile (.icc). Your print shop can tell you which one to use."
+msgstr "Escolha o perfil de impressão (.icc). A gráfica pode dizer qual usar."
+
+msgid "Click to put pins, and drag them to bend. The ones you do not move hold their place. Right click removes one."
+msgstr "Clique para colocar alfinetes e arraste-os para dobrar. Os que você não mover seguram o lugar. O clique direito remove um."
+
+msgid "Click to put some pins, and drag one of them."
+msgstr "Clique para colocar alguns alfinetes e arraste um deles."
+
+msgid "Density (%)"
+msgstr "Densidade (%)"
+
+msgid "Flexible"
+msgstr "Flexível"
+
+msgid "How it bends"
+msgstr "Como dobra"
+
+msgid "In gray"
+msgstr "Em cinza"
+
+msgid "In its color"
+msgstr "Na sua cor"
+
+msgid "Inks (at most %d %%)"
+msgstr "Tintas (no máximo %d %%)"
+
+msgid "Ligatures, small capitals, fractions and other forms that a font has"
+msgstr "Ligaduras, versaletes, frações e outras formas que uma fonte tem"
+
+msgid "Mask properties..."
+msgstr "Propriedades da máscara..."
+
+msgid "One layer for each print ink, with a print profile"
+msgstr "Uma camada para cada tinta de impressão, com um perfil de impressão"
+
+msgid "OpenType features..."
+msgstr "Recursos OpenType..."
+
+msgid "Paper"
+msgstr "Papel"
+
+msgid "Pins"
+msgstr "Alfinetes"
+
+msgid "Print profile (.icc)"
+msgstr "Perfil de impressão (.icc)"
+
+msgid "Print profile: %s"
+msgstr "Perfil de impressão: %s"
+
+msgid "Puppet warp..."
+msgstr "Distorção de marionete..."
+
+msgid "Remove all pins"
+msgstr "Remover todos os alfinetes"
+
+msgid "Rigid"
+msgstr "Rígida"
+
+msgid "Save for print (CMYK)..."
+msgstr "Salvar para impressão (CMYK)..."
+
+msgid "Saved: %s"
+msgstr "Salvo: %s"
+
+msgid "Select one layer that is not a group."
+msgstr "Selecione uma camada que não seja um grupo."
+
+msgid "Separate inks (CMYK)..."
+msgstr "Separar tintas (CMYK)..."
+
+msgid "Show each ink"
+msgstr "Mostrar cada tinta"
+
+msgid "Shrink or grow (px)"
+msgstr "Encolher ou expandir (px)"
+
+msgid "Soften, grow or lighten a mask, and change it again later"
+msgstr "Suaviza, expande ou clareia uma máscara, e muda de novo depois"
+
+msgid "TIFF"
+msgstr "TIFF"
+
+msgid "This font has no other forms for this text."
+msgstr "Esta fonte não tem outras formas para este texto."
+
+msgid "This is not a print profile (CMYK)."
+msgstr "Este não é um perfil de impressão (CMYK)."
+
+msgid "With this font, your text changes with: %s."
+msgstr "Com esta fonte, seu texto muda com: %s."
+
+msgid "bent"
+msgstr "dobrada"
+
+msgid "Ligatures"
+msgstr "Ligaduras"
+
+msgid "Decorative ligatures"
+msgstr "Ligaduras decorativas"
+
+msgid "Small capitals"
+msgstr "Versaletes"
+
+msgid "Fractions"
+msgstr "Frações"
+
+msgid "Superscript"
+msgstr "Sobrescrito"
+
+msgid "Ordinals"
+msgstr "Ordinais"
+
+msgid "Old-style figures"
+msgstr "Algarismos no estilo antigo"
+
+msgid "Figures of the same width"
+msgstr "Algarismos da mesma largura"
+
+msgid "Slashed zero"
+msgstr "Zero cortado"
+
+msgid "Swashes"
+msgstr "Ornamentos caligráficos"
+
+msgid "Kerning"
+msgstr "Ajuste entre letras (kerning)"
+
+msgid "GIMP forgets these options when you edit the text. If that happens, open this window again and accept."
+msgstr "O GIMP esquece estas opções quando você edita o texto. Se acontecer, abra esta janela de novo e aceite."
+
+msgid "This layer is empty."
+msgstr "Esta camada está vazia."

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 - 2026-12-22
+
+Second part of phase 4.
+
+- Puppet warp: click to put pins on a layer and drag them to bend it. The pins that do not move hold their place. Rigid, normal or flexible
+- Mask properties: soft edges, shrink or grow, contrast, density and invert. Every change starts from the mask as it was painted, so it never wears out, and all of them can be changed again later
+- OpenType features: ligatures, small capitals, fractions, superscript, old-style figures, swashes, alternative styles and more. The window says which ones change your text with its font
+- Separate inks (CMYK): one layer for each print ink, made with a print profile, and the highest total of ink
+- Save for print (CMYK): a TIFF or JPEG file with its print profile inside
+- The roadmap now says why a mixer brush and stronger stroke smoothing are not possible for a plug-in
+
 ## 1.3.1 - 2026-12-22
 
 A performance release, after measuring every tool on its own, mixed with others, and in documents with many layers.
