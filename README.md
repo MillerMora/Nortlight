@@ -12,14 +12,14 @@ Everything lives in the **Nortlight** menu.
 | --- | --- |
 | **Looks lab** | 32 looks (social, cinema, film, black and white, creative) previewed on your own photo, 19 sliders, a random look generator, and your own saved looks |
 | **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map, match color, selective color, automatic tone, contrast and color, and `.cube` LUTs, with a live preview |
-| **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, vector masks, photo frames, Apply Image, Blend If |
-| **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs |
+| **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, vector masks, mask properties, photo frames, Apply Image, Blend If |
+| **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs, OpenType features |
 | **Shapes** | 13 vector shapes that can be edited later, and unite, subtract, intersect or exclude |
 | **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, quick selection, refine edge for hair, calculations, single row or column |
-| **Retouch** | Patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible |
+| **Retouch** | Puppet warp, patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible |
 | **Combine photos** | Auto-align layers, focus stacking, image stacks (median, mean, lightest, darkest) |
 | **Effects** | Halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
-| **Workflow** | Actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, guide layouts, compare with the original |
+| **Workflow** | Actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, print inks and CMYK files, guide layouts, compare with the original |
 | **Auto-save and recover** | Copies of the images with unsaved changes every few minutes. Off until you tick the box in *Nortlight > Auto-save and recover*; your own files are never touched |
 | **Apply look to a folder** | Exports JPG copies to a subfolder; your originals are never touched |
 
@@ -70,6 +70,11 @@ Save your work as `.xcf` to keep everything editable.
 - Patch and *Move and fill* copy one other area of the photo. They work best on textures such as skin, sky, grass or wood.
 - Quick selection and refine edge work by color: where hair and background look alike, for example dark hair over a shadow, some background may stay.
 - After you edit the path of a vector mask, use *Update vector masks*. GIMP does not tell a plug-in that a path has changed.
+- Mask properties are not live filters, which GIMP does not have for masks: the layer remembers the painted mask, and each change starts from it. If you paint on the mask later, that becomes the new start.
+- Puppet warp makes a new layer, and the original stays hidden below. To change the pins, start again from the original. A whole 24 MP photo takes about 12 seconds; a cutout takes less, because empty areas are skipped.
+- GIMP's text tool forgets the OpenType options when you edit the text. Open *OpenType features* again and accept: Nortlight remembers them.
+- GIMP works in RGB, so CMYK is a last step: *Separate inks* shows what each ink prints, and *Save for print* writes a TIFF or JPEG file with a print profile. You cannot paint on the inks. Ask your print shop for its profile.
+- A plug-in cannot act while you paint, so a mixer brush and stronger stroke smoothing are not possible.
 - Auto-save stops GIMP for a moment while it writes: 0.7 seconds for a 24 MP image with 4 layers. With heavy images it saves less often.
 - In a document with more than 8 layers, previews leave out what is above the selected layer.
 - Spell check is not included: the Flatpak version of GIMP has no dictionaries that a plug-in could use.

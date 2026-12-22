@@ -195,5 +195,3 @@ SHAPE_ARGUMENTS = {
                    ("scale", "height", "Height (px)", 1, 20000, 300), *LOOK, ("switch", "fill", "Fill", True), *LINE],
     "vector-mask": [("scale", "feather", "Soft edges (px)", 0, 200, 0), ("switch", "invert", "Hide the inside", False)],
 }
-# Tools whose dialog opens with the options of what is selected.
-PREPARE = {"edit-shape": load_shape}

@@ -1920,3 +1920,159 @@ msgstr "Nascondi l'interno"
 
 msgid "GIMP did not take the new selection. Try again."
 msgstr "GIMP non ha applicato la nuova selezione. Riprova."
+
+msgid "A TIFF or JPEG file in CMYK for a print shop"
+msgstr "Un file TIFF o JPEG in CMYK per la tipografia"
+
+msgid "Alternative style (0: none)"
+msgstr "Stile alternativo (0: nessuno)"
+
+msgid "Alternative style"
+msgstr "Stile alternativo"
+
+msgid "Bend a layer by moving pins"
+msgstr "Piega un livello spostando delle puntine"
+
+msgid "Choose a layer that has a mask."
+msgstr "Scegli un livello che abbia una maschera."
+
+msgid "Choose the print profile (.icc). Your print shop can tell you which one to use."
+msgstr "Scegli il profilo di stampa (.icc). La tipografia può dirti quale usare."
+
+msgid "Click to put pins, and drag them to bend. The ones you do not move hold their place. Right click removes one."
+msgstr "Fai clic per mettere delle puntine e trascinale per piegare. Quelle che non sposti tengono fermo il loro punto. Il clic destro ne toglie una."
+
+msgid "Click to put some pins, and drag one of them."
+msgstr "Fai clic per mettere alcune puntine e trascinane una."
+
+msgid "Density (%)"
+msgstr "Densità (%)"
+
+msgid "Flexible"
+msgstr "Flessibile"
+
+msgid "How it bends"
+msgstr "Come si piega"
+
+msgid "In gray"
+msgstr "In grigio"
+
+msgid "In its color"
+msgstr "Nel suo colore"
+
+msgid "Inks (at most %d %%)"
+msgstr "Inchiostri (al massimo %d %%)"
+
+msgid "Ligatures, small capitals, fractions and other forms that a font has"
+msgstr "Legature, maiuscoletto, frazioni e altre forme di un carattere"
+
+msgid "Mask properties..."
+msgstr "Proprietà della maschera..."
+
+msgid "One layer for each print ink, with a print profile"
+msgstr "Un livello per ogni inchiostro di stampa, con un profilo di stampa"
+
+msgid "OpenType features..."
+msgstr "Funzioni OpenType..."
+
+msgid "Paper"
+msgstr "Carta"
+
+msgid "Pins"
+msgstr "Puntine"
+
+msgid "Print profile (.icc)"
+msgstr "Profilo di stampa (.icc)"
+
+msgid "Print profile: %s"
+msgstr "Profilo di stampa: %s"
+
+msgid "Puppet warp..."
+msgstr "Alterazione marionetta..."
+
+msgid "Remove all pins"
+msgstr "Togli tutte le puntine"
+
+msgid "Rigid"
+msgstr "Rigida"
+
+msgid "Save for print (CMYK)..."
+msgstr "Salva per la stampa (CMYK)..."
+
+msgid "Saved: %s"
+msgstr "Salvato: %s"
+
+msgid "Select one layer that is not a group."
+msgstr "Seleziona un livello che non sia un gruppo."
+
+msgid "Separate inks (CMYK)..."
+msgstr "Separa gli inchiostri (CMYK)..."
+
+msgid "Show each ink"
+msgstr "Mostra ogni inchiostro"
+
+msgid "Shrink or grow (px)"
+msgstr "Riduci o espandi (px)"
+
+msgid "Soften, grow or lighten a mask, and change it again later"
+msgstr "Ammorbidisce, espande o schiarisce una maschera, e la cambia di nuovo in seguito"
+
+msgid "TIFF"
+msgstr "TIFF"
+
+msgid "This font has no other forms for this text."
+msgstr "Questo carattere non ha altre forme per questo testo."
+
+msgid "This is not a print profile (CMYK)."
+msgstr "Questo non è un profilo di stampa (CMYK)."
+
+msgid "With this font, your text changes with: %s."
+msgstr "Con questo carattere, il testo cambia con: %s."
+
+msgid "bent"
+msgstr "piegato"
+
+msgid "Ligatures"
+msgstr "Legature"
+
+msgid "Decorative ligatures"
+msgstr "Legature decorative"
+
+msgid "Small capitals"
+msgstr "Maiuscoletto"
+
+msgid "Fractions"
+msgstr "Frazioni"
+
+msgid "Superscript"
+msgstr "Apice"
+
+msgid "Ordinals"
+msgstr "Ordinali"
+
+msgid "Old-style figures"
+msgstr "Numeri in stile antico"
+
+msgid "Figures of the same width"
+msgstr "Numeri della stessa larghezza"
+
+msgid "Slashed zero"
+msgstr "Zero barrato"
+
+msgid "Swashes"
+msgstr "Lettere ornate"
+
+msgid "Kerning"
+msgstr "Crenatura"
+
+msgid "GIMP forgets these options when you edit the text. If that happens, open this window again and accept."
+msgstr "GIMP dimentica queste opzioni quando modifichi il testo. Se succede, riapri questa finestra e conferma."
+
+msgid "This layer is empty."
+msgstr "Questo livello è vuoto."
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight ha bisogno di un'immagine RGB. Usa Immagine > Modalità > RGB."
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "Questa maschera è di un solo colore, quindi non ha ancora bordi da cambiare. Prima dipingici sopra: il nero nasconde e il bianco mostra."

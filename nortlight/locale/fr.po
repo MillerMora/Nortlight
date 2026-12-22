@@ -1920,3 +1920,159 @@ msgstr "Masquer l'intérieur"
 
 msgid "GIMP did not take the new selection. Try again."
 msgstr "GIMP n'a pas appliqué la nouvelle sélection. Réessayez."
+
+msgid "A TIFF or JPEG file in CMYK for a print shop"
+msgstr "Un fichier TIFF ou JPEG en CMJN pour l'imprimeur"
+
+msgid "Alternative style (0: none)"
+msgstr "Style alternatif (0 : aucun)"
+
+msgid "Alternative style"
+msgstr "Style alternatif"
+
+msgid "Bend a layer by moving pins"
+msgstr "Déforme un calque en déplaçant des punaises"
+
+msgid "Choose a layer that has a mask."
+msgstr "Choisissez un calque qui a un masque."
+
+msgid "Choose the print profile (.icc). Your print shop can tell you which one to use."
+msgstr "Choisissez le profil d'impression (.icc). Votre imprimeur peut vous dire lequel utiliser."
+
+msgid "Click to put pins, and drag them to bend. The ones you do not move hold their place. Right click removes one."
+msgstr "Cliquez pour poser des punaises et faites-les glisser pour déformer. Celles que vous ne bougez pas tiennent leur place. Un clic droit en retire une."
+
+msgid "Click to put some pins, and drag one of them."
+msgstr "Cliquez pour poser quelques punaises, puis faites-en glisser une."
+
+msgid "Density (%)"
+msgstr "Densité (%)"
+
+msgid "Flexible"
+msgstr "Souple"
+
+msgid "How it bends"
+msgstr "Façon de se déformer"
+
+msgid "In gray"
+msgstr "En gris"
+
+msgid "In its color"
+msgstr "Dans sa couleur"
+
+msgid "Inks (at most %d %%)"
+msgstr "Encres (au plus %d %%)"
+
+msgid "Ligatures, small capitals, fractions and other forms that a font has"
+msgstr "Ligatures, petites capitales, fractions et autres formes d'une police"
+
+msgid "Mask properties..."
+msgstr "Propriétés du masque..."
+
+msgid "One layer for each print ink, with a print profile"
+msgstr "Un calque par encre d'impression, avec un profil d'impression"
+
+msgid "OpenType features..."
+msgstr "Fonctions OpenType..."
+
+msgid "Paper"
+msgstr "Papier"
+
+msgid "Pins"
+msgstr "Punaises"
+
+msgid "Print profile (.icc)"
+msgstr "Profil d'impression (.icc)"
+
+msgid "Print profile: %s"
+msgstr "Profil d'impression : %s"
+
+msgid "Puppet warp..."
+msgstr "Déformation de la marionnette..."
+
+msgid "Remove all pins"
+msgstr "Retirer toutes les punaises"
+
+msgid "Rigid"
+msgstr "Rigide"
+
+msgid "Save for print (CMYK)..."
+msgstr "Enregistrer pour l'impression (CMJN)..."
+
+msgid "Saved: %s"
+msgstr "Enregistré : %s"
+
+msgid "Select one layer that is not a group."
+msgstr "Sélectionnez un calque qui ne soit pas un groupe."
+
+msgid "Separate inks (CMYK)..."
+msgstr "Séparer les encres (CMJN)..."
+
+msgid "Show each ink"
+msgstr "Afficher chaque encre"
+
+msgid "Shrink or grow (px)"
+msgstr "Réduire ou agrandir (px)"
+
+msgid "Soften, grow or lighten a mask, and change it again later"
+msgstr "Adoucit, agrandit ou allège un masque, et le modifie à nouveau plus tard"
+
+msgid "TIFF"
+msgstr "TIFF"
+
+msgid "This font has no other forms for this text."
+msgstr "Cette police n'a pas d'autres formes pour ce texte."
+
+msgid "This is not a print profile (CMYK)."
+msgstr "Ce n'est pas un profil d'impression (CMJN)."
+
+msgid "With this font, your text changes with: %s."
+msgstr "Avec cette police, votre texte change avec : %s."
+
+msgid "bent"
+msgstr "déformé"
+
+msgid "Ligatures"
+msgstr "Ligatures"
+
+msgid "Decorative ligatures"
+msgstr "Ligatures décoratives"
+
+msgid "Small capitals"
+msgstr "Petites capitales"
+
+msgid "Fractions"
+msgstr "Fractions"
+
+msgid "Superscript"
+msgstr "Exposant"
+
+msgid "Ordinals"
+msgstr "Ordinaux"
+
+msgid "Old-style figures"
+msgstr "Chiffres elzéviriens"
+
+msgid "Figures of the same width"
+msgstr "Chiffres de même largeur"
+
+msgid "Slashed zero"
+msgstr "Zéro barré"
+
+msgid "Swashes"
+msgstr "Lettres ornées"
+
+msgid "Kerning"
+msgstr "Crénage"
+
+msgid "GIMP forgets these options when you edit the text. If that happens, open this window again and accept."
+msgstr "GIMP oublie ces options quand vous modifiez le texte. Dans ce cas, rouvrez cette fenêtre et validez."
+
+msgid "This layer is empty."
+msgstr "Ce calque est vide."
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight a besoin d'une image RVB. Utilisez Image > Mode > RVB."
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "Ce masque est d'une seule couleur : il n'a pas encore de bords à modifier. Peignez d'abord dessus : le noir masque et le blanc montre."

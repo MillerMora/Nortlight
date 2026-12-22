@@ -22,8 +22,7 @@ from nortlight_core.batch import process_folder  # noqa: E402
 from nortlight_core.engine import all_looks, apply_look, color  # noqa: E402
 from nortlight_core.i18n import _  # noqa: E402
 from nortlight_core.library import properties, record  # noqa: E402
-from nortlight_core.shapes import PREPARE  # noqa: E402
-from nortlight_core.tools import ARGUMENTS, NOT_RECORDED, TOOLS  # noqa: E402
+from nortlight_core.tools import ARGUMENTS, NOT_RECORDED, PREPARE, TOOLS  # noqa: E402
 
 PREFIX = "nortlight-"
 SERVICE = PREFIX + "autosave-service"        # GIMP starts it by itself, because it is persistent and has no options
@@ -66,7 +65,7 @@ class Nortlight(Gimp.PlugIn):
             proc.add_int_argument("long-side", _("Long side in px (0 = original size)"), "", 0, 20000, 0, FLAGS)
         else:
             proc = Gimp.ImageProcedure.new(self, name, Gimp.PDBProcType.PLUGIN, self.run_image, key)
-            proc.set_image_types("RGB*")
+            proc.set_image_types("RGB*, GRAY*")        # GRAY: with the mask of a layer active, GIMP looks at the mask
             mask = Gimp.ProcedureSensitivityMask
             proc.set_sensitivity_mask(mask.DRAWABLE | mask.DRAWABLES | mask.NO_DRAWABLES)
             if key == "looks":
@@ -129,6 +128,8 @@ class Nortlight(Gimp.PlugIn):
         # This process ends with the tool, and some of them handle millions of numbers: look for garbage less often.
         gc.set_threshold(200000, 50, 100)
         try:
+            if image.get_base_type() != Gimp.ImageBaseType.RGB:
+                raise ValueError(_("Nortlight needs an RGB image. Use Image > Mode > RGB."))
             if mode == INTERACTIVE and (key in ("looks", "compare") or key in ARGUMENTS):
                 from nortlight_core import ui
                 ui.GimpUi.init("nortlight")

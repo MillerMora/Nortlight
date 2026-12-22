@@ -20,6 +20,8 @@ Include your GIMP version, your system (and whether GIMP is a Flatpak), the tool
 | `nortlight/nortlight_core/vectors.py`, `geometry.py` | Text and shapes, and the math of their outlines |
 | `nortlight/nortlight_core/selections.py`, `regions.py`, `edges.py`, `focus.py`, `sky.py` | Color range, focus area, quick selection and refine edge, and the math that finds the subject, its exact border, what is in focus and what is sky |
 | `nortlight/nortlight_core/shapes.py` | Shapes that can be edited later, and vector masks |
+| `nortlight/nortlight_core/masks.py`, `puppet.py` | Mask properties and puppet warp, and the math of the pins |
+| `nortlight/nortlight_core/printing.py` | Print inks and CMYK files |
 | `nortlight/nortlight_core/autosave.py` | The background process that keeps copies |
 | `nortlight/nortlight_core/markup.py` | Texts with their own colors and sizes |
 | `nortlight/nortlight_core/retouch.py`, `matching.py` | Patch, align, sharpen, levels and perspective, and the math behind them |

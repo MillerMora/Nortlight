@@ -1920,3 +1920,159 @@ msgstr "隐藏内部"
 
 msgid "GIMP did not take the new selection. Try again."
 msgstr "GIMP 未应用新选区。请重试。"
+
+msgid "A TIFF or JPEG file in CMYK for a print shop"
+msgstr "供印刷厂使用的 CMYK TIFF 或 JPEG 文件"
+
+msgid "Alternative style (0: none)"
+msgstr "替代样式（0：无）"
+
+msgid "Alternative style"
+msgstr "替代样式"
+
+msgid "Bend a layer by moving pins"
+msgstr "移动图钉来弯曲图层"
+
+msgid "Choose a layer that has a mask."
+msgstr "请选择带有蒙版的图层。"
+
+msgid "Choose the print profile (.icc). Your print shop can tell you which one to use."
+msgstr "请选择印刷配置文件 (.icc)。印刷厂可以告诉您该用哪个。"
+
+msgid "Click to put pins, and drag them to bend. The ones you do not move hold their place. Right click removes one."
+msgstr "单击放置图钉，拖动图钉来弯曲。未移动的图钉会固定其位置。右键单击可移除。"
+
+msgid "Click to put some pins, and drag one of them."
+msgstr "单击放置几个图钉，然后拖动其中一个。"
+
+msgid "Density (%)"
+msgstr "密度 (%)"
+
+msgid "Flexible"
+msgstr "灵活"
+
+msgid "How it bends"
+msgstr "弯曲方式"
+
+msgid "In gray"
+msgstr "以灰度显示"
+
+msgid "In its color"
+msgstr "以其颜色显示"
+
+msgid "Inks (at most %d %%)"
+msgstr "油墨（最多 %d %%）"
+
+msgid "Ligatures, small capitals, fractions and other forms that a font has"
+msgstr "连字、小型大写字母、分数以及字体自带的其他字形"
+
+msgid "Mask properties..."
+msgstr "蒙版属性..."
+
+msgid "One layer for each print ink, with a print profile"
+msgstr "使用印刷配置文件，每种油墨一个图层"
+
+msgid "OpenType features..."
+msgstr "OpenType 功能..."
+
+msgid "Paper"
+msgstr "纸张"
+
+msgid "Pins"
+msgstr "图钉"
+
+msgid "Print profile (.icc)"
+msgstr "印刷配置文件 (.icc)"
+
+msgid "Print profile: %s"
+msgstr "印刷配置文件：%s"
+
+msgid "Puppet warp..."
+msgstr "操控变形..."
+
+msgid "Remove all pins"
+msgstr "移除所有图钉"
+
+msgid "Rigid"
+msgstr "刚性"
+
+msgid "Save for print (CMYK)..."
+msgstr "存储为印刷用文件 (CMYK)..."
+
+msgid "Saved: %s"
+msgstr "已保存：%s"
+
+msgid "Select one layer that is not a group."
+msgstr "请选择一个不是图层组的图层。"
+
+msgid "Separate inks (CMYK)..."
+msgstr "分离油墨 (CMYK)..."
+
+msgid "Show each ink"
+msgstr "显示每种油墨"
+
+msgid "Shrink or grow (px)"
+msgstr "收缩或扩展 (px)"
+
+msgid "Soften, grow or lighten a mask, and change it again later"
+msgstr "柔化、扩展或减淡蒙版，以后还可再次更改"
+
+msgid "TIFF"
+msgstr "TIFF"
+
+msgid "This font has no other forms for this text."
+msgstr "此字体没有适用于该文本的其他字形。"
+
+msgid "This is not a print profile (CMYK)."
+msgstr "这不是印刷配置文件 (CMYK)。"
+
+msgid "With this font, your text changes with: %s."
+msgstr "使用此字体时，以下选项会改变您的文本：%s。"
+
+msgid "bent"
+msgstr "已弯曲"
+
+msgid "Ligatures"
+msgstr "连字"
+
+msgid "Decorative ligatures"
+msgstr "装饰连字"
+
+msgid "Small capitals"
+msgstr "小型大写字母"
+
+msgid "Fractions"
+msgstr "分数"
+
+msgid "Superscript"
+msgstr "上标"
+
+msgid "Ordinals"
+msgstr "序数"
+
+msgid "Old-style figures"
+msgstr "旧式数字"
+
+msgid "Figures of the same width"
+msgstr "等宽数字"
+
+msgid "Slashed zero"
+msgstr "带斜线的零"
+
+msgid "Swashes"
+msgstr "花饰字"
+
+msgid "Kerning"
+msgstr "字距调整"
+
+msgid "GIMP forgets these options when you edit the text. If that happens, open this window again and accept."
+msgstr "编辑文本后 GIMP 会丢失这些选项。遇到这种情况时，请再次打开此窗口并确定。"
+
+msgid "This layer is empty."
+msgstr "此图层为空。"
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight 需要 RGB 图像。请使用“图像 > 模式 > RGB”。"
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "此蒙版只有一种颜色，还没有可更改的边缘。请先在上面绘画：黑色隐藏，白色显示。"

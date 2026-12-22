@@ -61,14 +61,14 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 - [x] Quick selection, and refine edge for hair
 - [x] Vector masks
 - [x] Auto-save
-- [ ] OpenType features *(study)*
+- [x] OpenType features
 - [ ] Editable text and adjustment layers from PSD files *(study)*
-- [ ] Artboards *(study)*
-- [ ] Animation timeline *(study)*
-- [ ] Filters on layer masks *(study)*
-- [ ] CMYK separations *(study)*
-- [ ] Puppet warp *(study)*
-- [ ] Mixer brush and stronger stroke smoothing *(study)*
+- [ ] Artboards
+- [ ] Animation timeline
+- [x] Filters on layer masks (mask properties: soften, grow, contrast, density, invert)
+- [x] CMYK separations, and files for print
+- [x] Puppet warp
+- [ ] Mixer brush and stronger stroke smoothing *(not possible: GIMP does not let a plug-in act while you paint)*
 
 ## Out of scope
 

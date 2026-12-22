@@ -1920,3 +1920,159 @@ msgstr "内側を隠す"
 
 msgid "GIMP did not take the new selection. Try again."
 msgstr "GIMP が新しい選択範囲を適用できませんでした。もう一度お試しください。"
+
+msgid "A TIFF or JPEG file in CMYK for a print shop"
+msgstr "印刷所向けの CMYK の TIFF または JPEG ファイル"
+
+msgid "Alternative style (0: none)"
+msgstr "代替スタイル（0：なし）"
+
+msgid "Alternative style"
+msgstr "代替スタイル"
+
+msgid "Bend a layer by moving pins"
+msgstr "ピンを動かしてレイヤーを曲げる"
+
+msgid "Choose a layer that has a mask."
+msgstr "マスクのあるレイヤーを選んでください。"
+
+msgid "Choose the print profile (.icc). Your print shop can tell you which one to use."
+msgstr "印刷プロファイル (.icc) を選んでください。どれを使うかは印刷所で確認できます。"
+
+msgid "Click to put pins, and drag them to bend. The ones you do not move hold their place. Right click removes one."
+msgstr "クリックでピンを置き、ドラッグで曲げます。動かさないピンはその場所を固定します。右クリックで取り除きます。"
+
+msgid "Click to put some pins, and drag one of them."
+msgstr "クリックでピンをいくつか置き、1 つをドラッグしてください。"
+
+msgid "Density (%)"
+msgstr "濃度 (%)"
+
+msgid "Flexible"
+msgstr "柔らかい"
+
+msgid "How it bends"
+msgstr "曲がり方"
+
+msgid "In gray"
+msgstr "グレーで"
+
+msgid "In its color"
+msgstr "その色で"
+
+msgid "Inks (at most %d %%)"
+msgstr "インク（最大 %d %%）"
+
+msgid "Ligatures, small capitals, fractions and other forms that a font has"
+msgstr "合字、スモールキャップ、分数など、フォントが持つ字形"
+
+msgid "Mask properties..."
+msgstr "マスクのプロパティ..."
+
+msgid "One layer for each print ink, with a print profile"
+msgstr "印刷プロファイルを使い、インクごとに 1 レイヤー"
+
+msgid "OpenType features..."
+msgstr "OpenType 機能..."
+
+msgid "Paper"
+msgstr "紙"
+
+msgid "Pins"
+msgstr "ピン"
+
+msgid "Print profile (.icc)"
+msgstr "印刷プロファイル (.icc)"
+
+msgid "Print profile: %s"
+msgstr "印刷プロファイル: %s"
+
+msgid "Puppet warp..."
+msgstr "パペットワープ..."
+
+msgid "Remove all pins"
+msgstr "すべてのピンを取り除く"
+
+msgid "Rigid"
+msgstr "硬い"
+
+msgid "Save for print (CMYK)..."
+msgstr "印刷用に保存 (CMYK)..."
+
+msgid "Saved: %s"
+msgstr "保存しました: %s"
+
+msgid "Select one layer that is not a group."
+msgstr "グループではないレイヤーを 1 つ選んでください。"
+
+msgid "Separate inks (CMYK)..."
+msgstr "インクを分ける (CMYK)..."
+
+msgid "Show each ink"
+msgstr "各インクの表示"
+
+msgid "Shrink or grow (px)"
+msgstr "縮小または拡大 (px)"
+
+msgid "Soften, grow or lighten a mask, and change it again later"
+msgstr "マスクをぼかす、広げる、薄くする。後から何度でも変更できます"
+
+msgid "TIFF"
+msgstr "TIFF"
+
+msgid "This font has no other forms for this text."
+msgstr "このフォントには、このテキストの別の字形がありません。"
+
+msgid "This is not a print profile (CMYK)."
+msgstr "これは印刷プロファイル (CMYK) ではありません。"
+
+msgid "With this font, your text changes with: %s."
+msgstr "このフォントでテキストが変わる項目: %s。"
+
+msgid "bent"
+msgstr "変形"
+
+msgid "Ligatures"
+msgstr "合字"
+
+msgid "Decorative ligatures"
+msgstr "飾り合字"
+
+msgid "Small capitals"
+msgstr "スモールキャップ"
+
+msgid "Fractions"
+msgstr "分数"
+
+msgid "Superscript"
+msgstr "上付き文字"
+
+msgid "Ordinals"
+msgstr "序数表記"
+
+msgid "Old-style figures"
+msgstr "オールドスタイル数字"
+
+msgid "Figures of the same width"
+msgstr "等幅数字"
+
+msgid "Slashed zero"
+msgstr "スラッシュ付きゼロ"
+
+msgid "Swashes"
+msgstr "スワッシュ"
+
+msgid "Kerning"
+msgstr "カーニング"
+
+msgid "GIMP forgets these options when you edit the text. If that happens, open this window again and accept."
+msgstr "テキストを編集すると GIMP はこの設定を忘れます。その場合は、このウィンドウをもう一度開いて確定してください。"
+
+msgid "This layer is empty."
+msgstr "このレイヤーは空です。"
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight には RGB 画像が必要です。「画像 > モード > RGB」を使ってください。"
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "このマスクは 1 色なので、変更できる境界がまだありません。先にマスクへ描いてください。黒で隠れ、白で表示されます。"
