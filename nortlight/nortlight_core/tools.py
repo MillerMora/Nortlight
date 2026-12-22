@@ -6,7 +6,7 @@ import random
 from gi.repository import Gimp
 
 from .adjustments import ADJUSTMENTS, ARGUMENTS
-from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve,
+from .engine import (BW_MIX, add_curves, add_filter, add_mask, adjustment_group, color, make_curve,
                      new_layer, save_selection, scale_of, stamp_visible, to_srgb)
 from .i18n import _
 from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
@@ -44,10 +44,8 @@ def duotone(image, config):
     group = adjustment_group(image, _("Duotone"))
     add_filter(group, "gegl:mono-mixer", _("Black and white"), **BW_MIX)
     ch = Gimp.HistogramChannel
-    for channel, a, b, label in zip((ch.RED, ch.GREEN, ch.BLUE), dark, light,
-                                    (_("Red curve"), _("Green curve"), _("Blue curve"))):
-        add_filter(group, "gimp:curves", label, channel=channel,
-                   curve=make_curve(lambda x, a=a, b=b: a + (b - a) * x, 2))
+    add_curves(group, _("Curves"), {channel: lambda x, a=a, b=b: a + (b - a) * x
+                                    for channel, a, b in zip((ch.RED, ch.GREEN, ch.BLUE), dark, light)}, 2)
     image.set_selected_layers([group])
 
 
@@ -99,8 +97,7 @@ def halation(image, config):
                curve=make_curve(lambda x: max(0, (x - 0.72) / 0.28) ** 1.5, 15))
     add_filter(layer, "gegl:gaussian-blur", _("Spread"), std_dev_x=radius, std_dev_y=radius)
     ch = Gimp.HistogramChannel
-    add_filter(layer, "gimp:curves", _("Green curve"), channel=ch.GREEN, curve=make_curve(lambda x: 0.28 * x, 2))
-    add_filter(layer, "gimp:curves", _("Blue curve"), channel=ch.BLUE, curve=make_curve(lambda x: 0.08 * x, 2))
+    add_curves(layer, _("Curves"), {ch.GREEN: lambda x: 0.28 * x, ch.BLUE: lambda x: 0.08 * x}, 2)
     layer.set_mode(Gimp.LayerMode.SCREEN)
     layer.set_opacity(70)
 

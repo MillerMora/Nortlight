@@ -7,7 +7,7 @@ import os
 from gi.repository import Gimp, Gio
 
 from .batch import EXTENSIONS
-from .engine import color, new_layer
+from .engine import color, new_layer, save_image, shrink, visible_copy
 from .i18n import _
 from .layers import clipping_mask
 
@@ -64,8 +64,11 @@ def contact_sheet(image, config):
             continue
         if photo.get_base_type() != Gimp.ImageBaseType.RGB:
             photo.convert_rgb()
-        k = cell / max(photo.get_width(), photo.get_height())
-        photo.scale(max(1, round(photo.get_width() * k)), max(1, round(photo.get_height() * k)))
+        if max(photo.get_width(), photo.get_height()) > cell:
+            shrink(photo, cell)
+        else:
+            k = cell / max(photo.get_width(), photo.get_height())
+            photo.scale(max(1, round(photo.get_width() * k)), max(1, round(photo.get_height() * k)))
         layer = Gimp.Layer.new_from_drawable(photo.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE), sheet)
         photo.delete()
         sheet.insert_layer(layer, None, 0)
@@ -95,28 +98,29 @@ def export_sizes(image, config):
     sizes = [k for name, k in (("half", 0.5), ("one", 1), ("two", 2), ("three", 3)) if config.get_property(name)]
     source = image.get_file()
     base = os.path.splitext(os.path.basename(source.get_path()))[0] if source and source.get_path() else _("image")
-    for k in sizes:
-        copy = image.duplicate()
-        try:
-            copy.undo_disable()
-            Gimp.Selection.none(copy)
-            if extension == "jpg":
-                copy.flatten()
-            else:
-                copy.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE)
-            if k != 1:
-                Gimp.context_push()
-                Gimp.context_set_interpolation(Gimp.InterpolationType.NOHALO)
-                copy.scale(max(1, round(copy.get_width() * k)), max(1, round(copy.get_height() * k)))
-                Gimp.context_pop()
-            name = "%s%s.%s" % (base, "" if k == 1 else "@%gx" % k, extension)
-            target = os.path.join(folder, name)
-            if os.path.exists(target):       # never overwrite, above all not the photo itself
-                target = os.path.join(folder, "%s (%s).%s" % (os.path.splitext(name)[0], _("copy"), extension))
-            if not Gimp.file_save(NONINTERACTIVE, copy, Gio.File.new_for_path(target), None):
-                raise ValueError(_("could not export"))
-        finally:
-            copy.delete()
+    whole, _layer = visible_copy(image, False, extension == "jpg")        # the layers are joined once, not for each size
+    try:
+        if image.get_metadata():
+            whole.set_metadata(image.get_metadata())
+        for k in sizes:
+            copy = whole.duplicate()
+            try:
+                copy.undo_disable()
+                if k != 1:
+                    Gimp.context_push()
+                    Gimp.context_set_interpolation(Gimp.InterpolationType.NOHALO)
+                    copy.scale(max(1, round(copy.get_width() * k)), max(1, round(copy.get_height() * k)))
+                    Gimp.context_pop()
+                name = "%s%s.%s" % (base, "" if k == 1 else "@%gx" % k, extension)
+                target = os.path.join(folder, name)
+                if os.path.exists(target):   # never overwrite, above all not the photo itself
+                    target = os.path.join(folder, "%s (%s).%s" % (os.path.splitext(name)[0], _("copy"), extension))
+                if not save_image(copy, target):
+                    raise ValueError(_("could not export"))
+            finally:
+                copy.delete()
+    finally:
+        whole.delete()
 
 
 def photo_frame(image, config):

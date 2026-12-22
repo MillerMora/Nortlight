@@ -6,6 +6,7 @@ import json
 from gi.repository import Gegl, Gimp
 
 from .adjustments import COLORS, color_range_layer
+from . import engine
 from .edges import Edge
 from .engine import (add_filter, color, empty_copy, make_free_curve, save_selection, select_layers, shrink, stack, stretch,
                      visible_copy)
@@ -163,7 +164,9 @@ class Study:
     """Everything that is found out about a photo once, however many times the options change afterwards."""
     ready = None                             # the one of the open dialog, so that applying gives what was shown
 
-    def __init__(self, image):
+    def __init__(self, image, quick=False):
+        """quick: only for strokes, where it does not matter what is in focus."""
+        self.quick = quick
         copy, photo = visible_copy(image)
         try:
             shrink(copy, 1000.0)
@@ -175,7 +178,8 @@ class Study:
                 copy.convert_precision(Gimp.Precision.FLOAT_NON_LINEAR)
             tones = copy.flatten()
             add_filter(tones, "gimp:desaturate", "Tones", bake=True, mode=Gimp.DesaturateMode.LUMA)
-            self.fine, self.coarse = (detail_at(copy, tones, *sizes, *self.grid) for sizes in ((0.8, 1.6), (2.0, 5.0)))
+            self.fine = detail_at(copy, tones, 0.8, 1.6, *self.grid)
+            self.coarse = None if quick else detail_at(copy, tones, 2.0, 5.0, *self.grid)
         finally:
             copy.delete()
         self.noisy = is_noisy(self.fine)
@@ -183,7 +187,9 @@ class Study:
         self.rough, self.matte = (None, None), (None, None)      # the last ones, each with its options
 
     def patches(self):
-        if self.regions is None:
+        if self.regions is None and self.quick:
+            self.regions = Regions(self.small_colors, *self.small)
+        elif self.regions is None:
             sharp, blurred = sharp_parts(self.fine, self.coarse, *self.grid)
             self.regions = Regions(self.small_colors, *self.small, resample(sharp, *self.grid, *self.small), blurred)
         return self.regions
@@ -253,7 +259,7 @@ def focus_area(image, config):
     """Select the subject, everything in focus, or what was painted. See regions.py, focus.py and sky.py."""
     if mode_of(config) == "quick" and not any(s["keep"] for s in read_strokes(config)):
         raise ValueError(_("Paint over what you want to select."))
-    study = Study.ready or Study(image)
+    study = Study.ready or Study(image, mode_of(config) == "quick")
 
     def build(copy, flat):
         shrink(copy, 2000.0)
@@ -342,7 +348,9 @@ def refine_edge(image, config):
         shrink(copy, 2000.0)
         flat = copy.get_layers()[0]
         w, h = copy.get_width(), copy.get_height()
-        grid = grid_of(copy, 420.0)
+        # A preview is smaller, and its draft much more so: they do not show what the largest grid adds.
+        side = 420.0 if engine.preview_scale == 1.0 else 300.0 if max(w, h) > 320 else 150.0
+        grid = grid_of(copy, side)
         cells = max(1, round(reach * max(grid) / max(right - left, bottom - top)))
         key = (width, height, cells)
         if key not in EDGES:
@@ -416,11 +424,16 @@ def cut_out(image, source, edge, area):
     image.set_selected_layers([layer])
 
 
-def sharpness(layer, area):
-    """Turn a layer into a map of its fine detail, averaged over an area in pixels."""
+def sharpness(layer, area, rest=1.0):
+    """Turn a layer into a map of its fine detail, averaged over an area in pixels.
+
+    rest: how many times smaller the map can be. The area is then counted in pixels of the map.
+    """
     add_filter(layer, "gimp:desaturate", "Tones", bake=True, mode=Gimp.DesaturateMode.LUMA)
     add_filter(layer, "gegl:high-pass", "Detail", bake=True, std_dev=2.0, contrast=1.0)
     add_filter(layer, "gimp:curves", "Strength", bake=True, curve=make_free_curve(lambda x: min(1.0, abs(x - 0.5) * 4)))
+    if rest > 1.0:
+        stretch(layer, max(1, round(layer.get_width() / rest)), max(1, round(layer.get_height() / rest)))
     add_filter(layer, "gegl:gaussian-blur", "Average", bake=True, std_dev_x=area / 2, std_dev_y=area / 2)
     return layer
 

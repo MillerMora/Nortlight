@@ -12,7 +12,7 @@ from gi.repository import Gimp, Gio, GObject
 from .batch import EXTENSIONS
 from . import markup
 from .engine import (MARK_FLAGS, add_filter, adjustment_group, apply_look, color, every_layer, give_id, layer_id, make_curve,
-                     selected_in_order, to_srgb)
+                     save_image, selected_in_order, to_srgb)
 from .i18n import _
 from .vectors import selected_text, shown_color
 
@@ -228,7 +228,7 @@ def chosen_folder(config, name="folder"):
 def save_as(image, target, extension):
     if extension == "jpg":
         image.flatten()
-    if not Gimp.file_save(NONINTERACTIVE, image, Gio.File.new_for_path(target), None):
+    if not save_image(image, target):
         raise ValueError(_("could not export"))
 
 

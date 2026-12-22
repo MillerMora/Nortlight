@@ -10,43 +10,102 @@ from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 
 from . import autosave, engine
 from .batch import process_folder
-from .engine import all_looks, apply_look, color, every_layer, shrink, user_looks, user_looks_path, visible_copy
+from .engine import all_looks, apply_look, color, every_layer, layer_id, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
 from .i18n import _
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
 from .selections import Study, photo_bytes
-from .vectors import has_fixed_box, resize_text, search_note, selected_text
+from .vectors import SOURCE, has_fixed_box, resize_text, search_note, selected_text
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
 
 
+CROWD = 8                                    # layers: with more than these, a preview shows only what matters
+
+
+def keep_what_matters(image, side):
+    """Leave only the selected layers, over a single small picture of what lies below them. Returns that picture.
+
+    Scaling dozens of layers takes many seconds, and each step of a slider would draw all of them again. What is above
+    the selected layers does not appear: it cannot be turned into one layer if some of it changes the colors below.
+    """
+    chosen = list(image.get_selected_layers())
+    sources = {bytes(layer.get_parasite(SOURCE).get_data()).decode() for layer in chosen if layer.get_parasite(SOURCE)}
+    wanted = {layer.get_id() for layer in chosen}
+    if sources:
+        wanted |= {layer.get_id() for layer in every_layer(image.get_layers()) if layer_id(layer) in sources}
+    needed = set(wanted)                     # with the groups that they are in
+    for layer in chosen:
+        while layer.get_parent():
+            layer = layer.get_parent()
+            needed.add(layer.get_id())
+    extra, hidden = [], []
+
+    def visit(layers):
+        """Hide what is not below, starting at the top, and note what is not needed. Returns whether the lowest one was found."""
+        last = max((n for n, layer in enumerate(layers) if layer.get_id() in needed), default=-1)
+        for n, layer in enumerate(layers):
+            if layer.get_id() not in needed:
+                extra.append(layer)
+            elif layer.get_id() not in wanted:
+                visit(layer.get_children())
+                if n == last:
+                    continue                 # what is in this group and below the selected layer is still seen
+            if n <= last and layer.get_visible():
+                layer.set_visible(False)
+                hidden.append(layer)
+    visit(image.get_layers())
+    below = image.get_thumbnail(*fitting(image, side), Gimp.PixbufTransparency.KEEP_ALPHA)
+    for layer in hidden:
+        if layer.get_id() in needed:
+            layer.set_visible(True)
+    for layer in extra:
+        image.remove_layer(layer)
+    return below
+
+
+def fitting(image, side):
+    k = min(1.0, side / max(image.get_width(), image.get_height()))
+    return max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k))
+
+
 def small_copy(image, side, flat=True, keep_selection=False):
     """A small copy, to preview without touching the original."""
-    if flat and not keep_selection:
-        copy, _layer = visible_copy(image)
-    else:
-        copy = image.duplicate()
-        copy.undo_disable()
-        if not keep_selection:
-            Gimp.Selection.none(copy)
-        if flat:
-            copy.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE)
+    if flat:
+        copy, _layer = visible_copy(image, keep_selection)
+        shrink(copy, side)
+        return copy
+    copy, below = image.duplicate(), None
+    copy.undo_disable()
+    if not keep_selection and not Gimp.Selection.is_empty(copy):
+        Gimp.Selection.none(copy)
+    twins = list(zip(every_layer(image.get_layers()), every_layer(copy.get_layers())))
+    if len(twins) > CROWD and copy.get_selected_layers():
+        below = keep_what_matters(copy, side)
+        left = {layer.get_id() for layer in every_layer(copy.get_layers())}
+        twins = [(original, layer) for original, layer in twins if layer.get_id() in left]
     k = shrink(copy, side)
     if k < 1.0:
-        if not flat:
-            # GIMP turns texts and shapes into pixels when it scales them: bring them back, smaller.
-            for original, layer in zip(every_layer(image.get_layers()), every_layer(copy.get_layers())):
-                if isinstance(layer, Gimp.Rasterizable) and layer.is_rasterized() and not original.is_rasterized():
-                    layer.restore()
-                if layer.is_text_layer() and not layer.is_rasterized():
-                    fixed = has_fixed_box(copy, layer)
-                    resize_text(layer, k)
-                    layer.set_letter_spacing(original.get_letter_spacing() * k)
-                    layer.set_line_spacing(original.get_line_spacing() * k)
-                    layer.set_indent(original.get_indent() * k)
-                    if fixed:
-                        layer.resize(max(1, round(original.get_width() * k)), max(1, round(original.get_height() * k)))
-                    layer.set_offsets(*(round(v * k) for v in original.get_offsets()[1:]))
+        # GIMP turns texts and shapes into pixels when it scales them: bring them back, smaller.
+        for original, layer in twins:
+            if isinstance(layer, Gimp.Rasterizable) and layer.is_rasterized() and not original.is_rasterized():
+                layer.restore()
+            if layer.is_text_layer() and not layer.is_rasterized():
+                fixed = has_fixed_box(copy, layer)
+                resize_text(layer, k)
+                layer.set_letter_spacing(original.get_letter_spacing() * k)
+                layer.set_line_spacing(original.get_line_spacing() * k)
+                layer.set_indent(original.get_indent() * k)
+                if fixed:
+                    layer.resize(max(1, round(original.get_width() * k)), max(1, round(original.get_height() * k)))
+                layer.set_offsets(*(round(v * k) for v in original.get_offsets()[1:]))
+    if below:
+        selected = copy.get_selected_layers()
+        layer = Gimp.Layer.new_from_pixbuf(copy, "Below", below, 100, Gimp.LayerMode.NORMAL, 0, 0)
+        copy.insert_layer(layer, None, len(copy.get_layers()))
+        if (layer.get_width(), layer.get_height()) != (copy.get_width(), copy.get_height()):
+            layer.scale(copy.get_width(), copy.get_height(), False)
+        copy.set_selected_layers(selected)
     return copy
 
 
@@ -449,6 +508,11 @@ class AreaPreview(LayeredPreview):
     KEEP_SELECTION = True
 
 
+class PlacePreview(ToolPreview):
+    """For tools that add something where the selection is, whatever the layers are."""
+    KEEP_SELECTION = True
+
+
 class SelectionPreview(ToolPreview):
     """For tools that select: what stays out is darkened."""
     def finish(self, trial):
@@ -558,7 +622,7 @@ class FocusPreview:
         # Scaling a large photo down is the slowest part: once is enough for the study and for the picture.
         base = small_copy(image, 1000)
         small = small_copy(base, max(260, min(680, width - 200, round((height - 420) * max(1.0, image.get_width() / image.get_height())))))
-        self.study = Study.ready = Study(base)
+        self.study = Study.ready = Study(base, self.quick)
         base.delete()
         layer = small.get_layers()[0]
         self.picture = thumbnail(small)
@@ -925,9 +989,9 @@ class GlyphPicker:
 
 
 PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
-            "apply-image": LayeredPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
+            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
-            "fit-text": AreaPreview, "shape": AreaPreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": AreaPreview, "patch": AreaPreview, "content-move": AreaPreview,
+            "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PlacePreview, "content-move": PlacePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # These write files, or change something that a picture of the photo does not show.

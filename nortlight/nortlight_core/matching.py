@@ -83,6 +83,9 @@ def difference(a, b):
     return sum([abs(v - mean) for v in d]) / len(d)
 
 
+SOME = 5                                     # does not divide the width of a patch, so it takes all columns
+
+
 def find_patch(a, b, x, y, half, guess, reach):
     """Where the area around (x, y) of picture a is in picture b, as (x, y), or None."""
     wanted = a.patch(x, y, half)
@@ -91,16 +94,22 @@ def find_patch(a, b, x, y, half, guess, reach):
     mean = sum(wanted) / len(wanted)
     if sum([abs(v - mean) for v in wanted]) / len(wanted) < 3:       # plain sky: could be anywhere
         return None
-    scores = {}
     cx, cy = round(guess[0]), round(guess[1])
+    # First with a part of the pixels, to discard most places. Then the best ones with all of them.
+    others, quick, few = {}, {}, wanted[::SOME]
     for dy in range(-reach, reach + 1):
         for dx in range(-reach, reach + 1):
             other = b.patch(cx + dx, cy + dy, half)
             if other is not None:
-                scores[dx, dy] = difference(wanted, other)
-    if not scores:
+                others[dx, dy] = other
+                quick[dx, dy] = difference(few, other[::SOME])
+    if not quick:
         return None
+    scores = {place: difference(wanted, others[place]) for place in sorted(quick, key=quick.get)[:12]}
     dx, dy = min(scores, key=scores.get)
+    for place in ((dx - 1, dy), (dx + 1, dy), (dx, dy - 1), (dx, dy + 1)):
+        if place in others:
+            scores[place] = difference(wanted, others[place])
     if abs(dx) == reach or abs(dy) == reach:
         return None                          # the best is on the edge of the search: not reliable
 
