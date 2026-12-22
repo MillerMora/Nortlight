@@ -270,17 +270,13 @@ def color_lookup(image, config):
         raise ValueError(_("Choose a .cube file."))
     profile = lut_profile(path, os.path.getmtime(path))
     srgb, intent = Gimp.ColorProfile.new_rgb_srgb(), Gimp.ColorRenderingIntent.RELATIVE_COLORIMETRIC
-    copy = image.duplicate()
+    copy, visible = visible_copy(image, False, False)
     try:
-        copy.undo_disable()
-        Gimp.Selection.none(copy)
-        copy.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE)
         if copy.get_color_profile():
             copy.convert_color_profile(srgb, intent, False)
         copy.set_color_profile(profile)      # "these numbers mean the colors of the table"
         if not copy.convert_color_profile(srgb, intent, False):
             raise ValueError(_("This is not a usable .cube file."))
-        visible = [layer for layer in copy.get_layers() if layer.get_visible()][0]
         layer = Gimp.Layer.new_from_drawable(visible, image)
     finally:
         copy.delete()
