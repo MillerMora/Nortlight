@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 - Unreleased
+## 1.2.0 - 2026-12-22
 
 Phases 2 and 3 of the roadmap together: 38 new tools.
 
