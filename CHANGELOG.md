@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 - Unreleased
+
+Phases 2 and 3 of the roadmap together: 38 new tools.
+
+- Layers: 12 layer styles, layer comps, photo frames, Apply Image
+- Text: warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs
+- Shapes: 13 vector shapes, and unite, subtract, intersect or exclude
+- Selection: color range, focus area, calculations, single row or column
+- Retouch: patch, move and fill, sponge, smart sharpen, erase a color, paint back the original
+- Combine photos: auto-align, focus stacking, image stacks
+- Effects: path blur
+- Adjustments: automatic tone, contrast and color
+- Workflow: actions, snapshots, templates from a table, perspective crop, several sizes, contact sheet, guide layouts, compare
+- Previews now say what is missing when a tool cannot work yet
+
 ## 1.1.0 - 2026-12-21
 
 - Color lookup: apply `.cube` LUT files, with no extra packages

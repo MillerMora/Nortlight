@@ -1,0 +1,218 @@
+# SPDX-FileCopyrightText: 2026 Surnight
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Finding things in photos: alignment, patches, corners and tones. Pure Python, no GIMP imports."""
+import math
+from operator import sub
+
+
+def solve(matrix, values):
+    """Solve a small system of linear equations."""
+    n = len(values)
+    rows = [list(map(float, r)) + [float(v)] for r, v in zip(matrix, values)]
+    for i in range(n):
+        pivot = max(range(i, n), key=lambda r: abs(rows[r][i]))
+        if abs(rows[pivot][i]) < 1e-9:
+            raise ValueError("no solution")
+        rows[i], rows[pivot] = rows[pivot], rows[i]
+        for r in range(n):
+            if r != i:
+                k = rows[r][i] / rows[i][i]
+                rows[r] = [a - k * b for a, b in zip(rows[r], rows[i])]
+    return [rows[i][n] / rows[i][i] for i in range(n)]
+
+
+def homography(source, target):
+    """The 3 x 3 perspective matrix, as 9 numbers, that takes four points to other four."""
+    matrix, values = [], []
+    for (x, y), (u, v) in zip(source, target):
+        matrix += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+        values += [u, v]
+    return solve(matrix, values) + [1.0]
+
+
+def project(m, x, y):
+    w = m[6] * x + m[7] * y + m[8]
+    return (m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w
+
+
+def convex(points):
+    turns = []
+    for i in range(4):
+        (ax, ay), (bx, by), (cx, cy) = points[i], points[(i + 1) % 4], points[(i + 2) % 4]
+        turns.append((bx - ax) * (cy - by) - (by - ay) * (cx - bx))
+    return all(t > 1e-6 for t in turns)
+
+
+def percentiles(values, low, high):
+    """The levels (0-255) that leave a fraction of the pixels below and above."""
+    counts = [0] * 256
+    for v in values:
+        counts[v] += 1
+    total, result = len(values), []
+    for order, share in ((range(256), low), (range(255, -1, -1), high)):
+        seen = 0
+        for level in order:
+            seen += counts[level]
+            if seen > total * share:
+                result.append(level)
+                break
+    return result
+
+
+class Gray:
+    """A grayscale picture: width, height and one byte per pixel."""
+
+    def __init__(self, width, height, data):
+        self.width, self.height, self.data = width, height, data
+
+    def patch(self, x, y, half):
+        size = 2 * half + 1
+        if x < half or y < half or x + half >= self.width or y + half >= self.height:
+            return None
+        rows = []
+        for row in range(y - half, y + half + 1):
+            start = row * self.width + x - half
+            rows.extend(self.data[start:start + size])
+        return rows
+
+
+def difference(a, b):
+    """How different two patches are, ignoring that one is brighter."""
+    d = list(map(sub, a, b))
+    mean = sum(d) / len(d)
+    return sum([abs(v - mean) for v in d]) / len(d)
+
+
+def find_patch(a, b, x, y, half, guess, reach):
+    """Where the area around (x, y) of picture a is in picture b, as (x, y), or None."""
+    wanted = a.patch(x, y, half)
+    if wanted is None:
+        return None
+    mean = sum(wanted) / len(wanted)
+    if sum([abs(v - mean) for v in wanted]) / len(wanted) < 3:       # plain sky: could be anywhere
+        return None
+    scores = {}
+    cx, cy = round(guess[0]), round(guess[1])
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            other = b.patch(cx + dx, cy + dy, half)
+            if other is not None:
+                scores[dx, dy] = difference(wanted, other)
+    if not scores:
+        return None
+    dx, dy = min(scores, key=scores.get)
+    if abs(dx) == reach or abs(dy) == reach:
+        return None                          # the best is on the edge of the search: not reliable
+
+    def refine(before, after):
+        middle = scores[dx, dy]
+        if before is None or after is None or before + after <= 2 * middle:
+            return 0.0
+        return 0.5 * (before - after) / (before + after - 2 * middle)
+    return (cx + dx + refine(scores.get((dx - 1, dy)), scores.get((dx + 1, dy))),
+            cy + dy + refine(scores.get((dx, dy - 1)), scores.get((dx, dy + 1))))
+
+
+def fit_similarity(pairs):
+    """Shift, rotation and scale (a, b, tx, ty) that best take points to others, ignoring bad pairs."""
+    pairs = list(pairs)
+    while True:
+        n = len(pairs)
+        if n < 3:
+            return None
+        mx, my = sum(p[0][0] for p in pairs) / n, sum(p[0][1] for p in pairs) / n
+        mu, mv = sum(p[1][0] for p in pairs) / n, sum(p[1][1] for p in pairs) / n
+        size = sum((x - mx) ** 2 + (y - my) ** 2 for (x, y), _q in pairs) or 1e-9
+        a = sum((x - mx) * (u - mu) + (y - my) * (v - mv) for (x, y), (u, v) in pairs) / size
+        b = sum((x - mx) * (v - mv) - (y - my) * (u - mu) for (x, y), (u, v) in pairs) / size
+        fit = a, b, mu - a * mx + b * my, mv - b * mx - a * my
+        errors = [math.dist(apply_similarity(fit, *p), q) for p, q in pairs]
+        limit = max(0.75, 2.5 * sorted(errors)[n // 2])
+        good = [pair for pair, error in zip(pairs, errors) if error <= limit]
+        if len(good) == n:
+            return fit
+        pairs = good
+
+
+def apply_similarity(fit, x, y):
+    a, b, tx, ty = fit
+    return a * x - b * y + tx, b * x + a * y + ty
+
+
+def align(level_a, level_b):
+    """Similarity from picture a to picture b. Each argument is a list of Gray, small to large."""
+    small_a, small_b = level_a[0], level_b[0]
+    half = min(small_a.width, small_a.height) // 2 - 1
+    reach = max(6, max(small_a.width, small_a.height) // 7)
+    # First the overall shift, comparing the center of one with the whole other.
+    half = max(6, half - reach)
+    found = find_patch(small_a, small_b, small_a.width // 2, small_a.height // 2, half,
+                       (small_a.width // 2, small_a.height // 2), reach)
+    if found is None:
+        return None
+    fit = (1.0, 0.0, found[0] - small_a.width // 2, found[1] - small_a.height // 2)
+    for previous, a, b in zip(level_a, level_a[1:], level_b[1:]):
+        k = a.width / previous.width
+        fit = (fit[0], fit[1], fit[2] * k, fit[3] * k)
+        better = refine_fit(fit, a, b, 13, max(4, math.ceil(k * 1.5)))
+        if better is None:
+            return None
+        fit = better
+    return fit
+
+
+def refine_fit(fit, a, b, half, reach, grid=6):
+    pairs = []
+    for row in range(grid):
+        for column in range(grid):
+            x = round(a.width * (column + 0.5) / grid)
+            y = round(a.height * (row + 0.5) / grid)
+            found = find_patch(a, b, x, y, half, apply_similarity(fit, x, y), reach)
+            if found:
+                pairs.append(((x, y), found))
+    return fit_similarity(pairs) if len(pairs) >= 4 else None
+
+
+def best_source(pixels, width, height, hole, start=None, reach=None):
+    """The shift (dx, dy) whose surroundings look most like those of a hole.
+
+    pixels: list of (r, g, b). hole: set of indexes. Without a start, the whole picture is searched.
+    """
+    ring = set()
+    for index in hole:
+        x, y = index % width, index // width
+        for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (-1, 0), (1, 0), (0, -1), (0, 1)):
+            u, v = x + dx, y + dy
+            if 0 <= u < width and 0 <= v < height and v * width + u not in hole:
+                ring.add((u, v))
+    ring = sorted(ring)
+    if not ring:
+        return None
+    ring = ring[::max(1, len(ring) // 160)]
+    inside = sorted(hole)
+    inside = [(i % width, i // width) for i in inside[::max(1, len(inside) // 120)]]
+    xs, ys = [p[0] for p in inside], [p[1] for p in inside]
+    x_range, y_range = (-min(xs), width - 1 - max(xs)), (-min(ys), height - 1 - max(ys))
+    if start:
+        x_range = max(x_range[0], start[0] - reach), min(x_range[1], start[0] + reach)
+        y_range = max(y_range[0], start[1] - reach), min(y_range[1], start[1] + reach)
+    wanted = [pixels[v * width + u] for u, v in ring]
+    best, best_score = None, math.inf
+    for dy in range(y_range[0], y_range[1] + 1):
+        for dx in range(x_range[0], x_range[1] + 1):
+            # Farther is slightly worse: light and focus change across a photo.
+            score = 0.12 * math.hypot(dx, dy) / max(width, height) * len(ring) * 60
+            if any((y + dy) * width + x + dx in hole for x, y in inside):
+                continue
+            for (u, v), (r, g, b) in zip(ring, wanted):
+                x, y = u + dx, v + dy
+                if 0 <= x < width and 0 <= y < height:
+                    r2, g2, b2 = pixels[y * width + x]
+                    score += abs(r - r2) + abs(g - g2) + abs(b - b2)
+                else:
+                    score += 60
+                if score >= best_score:
+                    break
+            else:
+                best, best_score = (dx, dy), score
+    return best

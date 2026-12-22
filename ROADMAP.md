@@ -23,36 +23,37 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 
 ## Phase 2: design and workflow
 
-- [ ] Layer styles with presets
-- [ ] Layer comps
-- [ ] Warp text
-- [ ] Dynamic text and custom placeholder text
-- [ ] Character and paragraph styles
-- [ ] Find and replace text
-- [ ] Color range (highlights, midtones, shadows, skin)
-- [ ] Sponge
-- [ ] Auto tone, contrast and color
-- [ ] Apply image and calculations
-- [ ] Perspective crop
-- [ ] Export at several sizes
-- [ ] Contact sheet
-- [ ] History snapshots
-- [ ] Guide layouts
-- [ ] Quick compare
+- [x] Layer styles with presets
+- [x] Layer comps
+- [x] Warp text
+- [x] Dynamic text and custom placeholder text
+- [x] Character and paragraph styles
+- [x] Find and replace text
+- [x] Color range (highlights, midtones, shadows, skin)
+- [x] Sponge
+- [x] Auto tone, contrast and color
+- [x] Apply image and calculations
+- [x] Perspective crop
+- [x] Export at several sizes
+- [x] Contact sheet
+- [x] History snapshots
+- [x] Guide layouts
+- [x] Quick compare
 
 ## Phase 3: advanced
 
-- [ ] Actions
-- [ ] Patch and content-aware move
-- [ ] Focus area
-- [ ] Auto-align layers and focus stacking
-- [ ] Image stacks (mean, median)
-- [ ] Smart sharpen and path blur
-- [ ] Data-driven templates (variables)
-- [ ] Frame tool
-- [ ] Editable text on a path, glyphs panel, spell check
-- [ ] Custom shapes and shape operations
-- [ ] History brush, magic eraser, single row and column selection
+- [x] Actions
+- [x] Patch and content-aware move
+- [x] Focus area
+- [x] Auto-align layers and focus stacking
+- [x] Image stacks (mean, median)
+- [x] Smart sharpen and path blur
+- [x] Data-driven templates (variables)
+- [x] Frame tool
+- [x] Editable text on a path, glyphs panel
+- [ ] Spell check *(blocked: the Flatpak version of GIMP has no dictionaries that a plug-in could use)*
+- [x] Custom shapes and shape operations
+- [x] History brush, magic eraser, single row and column selection
 
 ## Phase 4: ahead of GIMP
 

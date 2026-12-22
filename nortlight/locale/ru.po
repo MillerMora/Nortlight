@@ -798,3 +798,864 @@ msgstr "Добавляет или убирает краску в одном ди
 
 msgid "Apply the look of a .cube file"
 msgstr "Применяет стиль из файла .cube"
+
+msgid "A selection as thin as one pixel"
+msgstr "Выделение толщиной в один пиксель"
+
+msgid "Accents"
+msgstr "Буквы с диакритикой"
+
+msgid "Action"
+msgstr "Действие"
+
+msgid "Actions..."
+msgstr "Действия..."
+
+msgid "Addition"
+msgstr "Сложение"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Apply an action to a folder..."
+msgstr "Применить действие к папке..."
+
+msgid "Apply image"
+msgstr "Внешний канал"
+
+msgid "Apply image..."
+msgstr "Внешний канал..."
+
+msgid "Arc"
+msgstr "Дуга"
+
+msgid "Arch"
+msgstr "Арка"
+
+msgid "Arrow"
+msgstr "Стрелка"
+
+msgid "Arrows"
+msgstr "Стрелки"
+
+msgid "Auto color"
+msgstr "Автоцвет"
+
+msgid "Auto contrast"
+msgstr "Автоконтраст"
+
+msgid "Auto tone"
+msgstr "Автотон"
+
+msgid "Auto tone, contrast and color..."
+msgstr "Автотон, автоконтраст и автоцвет..."
+
+msgid "Auto-align layers"
+msgstr "Автовыравнивание слоёв"
+
+msgid "Background"
+msgstr "Фон"
+
+msgid "Bend"
+msgstr "Изгиб"
+
+msgid "Bend a text layer; the result is a vector layer"
+msgstr "Изгибает текстовый слой; результат — векторный слой"
+
+msgid "Bevel"
+msgstr "Фаска"
+
+msgid "Blend"
+msgstr "Наложение"
+
+msgid "Blend one channel over the image"
+msgstr "Накладывает один канал на изображение"
+
+msgid "Blue"
+msgstr "Синий"
+
+msgid "Bulge"
+msgstr "Выпуклость"
+
+msgid "Burst"
+msgstr "Вспышка"
+
+msgid "Calculations"
+msgstr "Вычисления"
+
+msgid "Calculations..."
+msgstr "Вычисления..."
+
+msgid "Channel"
+msgstr "Канал"
+
+msgid "Character: font, size, color, spacing"
+msgstr "Символ: шрифт, размер, цвет, интервал"
+
+msgid "Characters"
+msgstr "Символы"
+
+msgid "Check mark"
+msgstr "Галочка"
+
+msgid "Choose a photo."
+msgstr "Выберите фото."
+
+msgid "Choose a table (.csv)."
+msgstr "Выберите таблицу (.csv)."
+
+msgid "Clear layer style"
+msgstr "Очистить стиль слоя"
+
+msgid "Clipping (per thousand)"
+msgstr "Отсечение (промилле)"
+
+msgid "Color overlay"
+msgstr "Наложение цвета"
+
+msgid "Color range..."
+msgstr "Цветовой диапазон..."
+
+msgid "Column"
+msgstr "Столбец"
+
+msgid "Columns"
+msgstr "Столбцы"
+
+msgid "Columns, rows, margins and gutters"
+msgstr "Столбцы, строки, поля и промежутки"
+
+msgid "Combine photos"
+msgstr "Объединение фото"
+
+msgid "Compare with the original"
+msgstr "Сравнить с оригиналом"
+
+msgid "Compare with the original..."
+msgstr "Сравнить с оригиналом..."
+
+msgid "Contact sheet..."
+msgstr "Контактный лист..."
+
+msgid "Correct"
+msgstr "Исправить"
+
+msgid "Could not align: %s"
+msgstr "Не удалось выровнять: %s"
+
+msgid "Could not read %s: %s"
+msgstr "Не удалось прочитать %s: %s"
+
+msgid "Could not record this step: %s"
+msgstr "Не удалось записать этот шаг: %s"
+
+msgid "Cover the hole"
+msgstr "Закрыть пустое место"
+
+msgid "Cover the selected area with another part of the photo"
+msgstr "Закрывает выделенную область другой частью фото"
+
+msgid "Currency"
+msgstr "Валюта"
+
+msgid "Cyrillic"
+msgstr "Кириллица"
+
+msgid "Darken only"
+msgstr "Только темнее"
+
+msgid "Darkest"
+msgstr "Самое тёмное"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Desaturate (paint white on the mask)"
+msgstr "Обесцветить (рисуйте белым по маске)"
+
+msgid "Detail size"
+msgstr "Размер деталей"
+
+msgid "Difference"
+msgstr "Разница"
+
+msgid "Direction"
+msgstr "Направление"
+
+msgid "Distance to the path (px)"
+msgstr "Расстояние до контура (px)"
+
+msgid "Do"
+msgstr "Что сделать"
+
+msgid "Double (2x)"
+msgstr "Двойной (2x)"
+
+msgid "Drag a line between before and after"
+msgstr "Линия между «до» и «после»"
+
+msgid "Drag the corners onto what should become a straight rectangle."
+msgstr "Перетащите углы на то, что должно стать ровным прямоугольником."
+
+msgid "Draw a path with the Paths tool first."
+msgstr "Сначала нарисуйте контур инструментом «Контуры»."
+
+msgid "Draw a shape..."
+msgstr "Нарисовать фигуру..."
+
+msgid "Drop"
+msgstr "Капля"
+
+msgid "Drop shadow"
+msgstr "Тень"
+
+msgid "Ellipse"
+msgstr "Эллипс"
+
+msgid "Erase a color..."
+msgstr "Стереть цвет..."
+
+msgid "Exclude overlap"
+msgstr "Исключить пересечение"
+
+msgid "Export at several sizes..."
+msgstr "Экспорт в нескольких размерах..."
+
+msgid "File names"
+msgstr "Имена файлов"
+
+msgid "Fill a text layer with sample words"
+msgstr "Заполняет текстовый слой словами-примерами"
+
+msgid "Find"
+msgstr "Найти"
+
+msgid "Find and replace text..."
+msgstr "Найти и заменить текст..."
+
+msgid "First channel"
+msgstr "Первый канал"
+
+msgid "Fish"
+msgstr "Рыба"
+
+msgid "Fit text to the area..."
+msgstr "Подогнать текст под область..."
+
+msgid "Flag"
+msgstr "Флаг"
+
+msgid "Focus area..."
+msgstr "Область фокусировки..."
+
+msgid "Focus stack"
+msgstr "Стекинг по фокусу"
+
+msgid "Focus stack..."
+msgstr "Стекинг по фокусу..."
+
+msgid "Frame"
+msgstr "Рамка"
+
+msgid "Fuzziness"
+msgstr "Разброс"
+
+msgid "Glyphs..."
+msgstr "Глифы..."
+
+msgid "Gold"
+msgstr "Золото"
+
+msgid "Gray"
+msgstr "Серый"
+
+msgid "Greek"
+msgstr "Греческий"
+
+msgid "Guide layout..."
+msgstr "Макет направляющих..."
+
+msgid "Gutter (px)"
+msgstr "Промежуток (px)"
+
+msgid "Half (0.5x)"
+msgstr "Половина (0.5x)"
+
+msgid "Half, normal, double and triple size at once"
+msgstr "Половинный, обычный, двойной и тройной размер сразу"
+
+msgid "Hard light"
+msgstr "Жёсткий свет"
+
+msgid "Heart"
+msgstr "Сердце"
+
+msgid "Hide a color of the layer with its mask"
+msgstr "Скрывает цвет слоя с помощью маски"
+
+msgid "Horizontal distance (%)"
+msgstr "Смещение по горизонтали (%)"
+
+msgid "Image stack"
+msgstr "Набор изображений"
+
+msgid "Image stack..."
+msgstr "Набор изображений..."
+
+msgid "In every text layer of the image"
+msgstr "Во всех текстовых слоях изображения"
+
+msgid "Inflate"
+msgstr "Раздувание"
+
+msgid "Inner glow"
+msgstr "Внутреннее свечение"
+
+msgid "Inner shadow"
+msgstr "Внутренняя тень"
+
+msgid "Intersect"
+msgstr "Пересечь"
+
+msgid "Invert"
+msgstr "Инвертировать"
+
+msgid "Invert the first"
+msgstr "Инвертировать первый"
+
+msgid "Invert the second"
+msgstr "Инвертировать второй"
+
+msgid "JPG"
+msgstr "JPG"
+
+msgid "Join or cut shapes..."
+msgstr "Объединить или вырезать фигуры..."
+
+msgid "Join the sharpest parts of several photos"
+msgstr "Соединяет самые резкие части нескольких фото"
+
+msgid "Keep full copies of the image while you work"
+msgstr "Сохраняет полные копии изображения во время работы"
+
+msgid "Largest size that fits in the selection or the image"
+msgstr "Наибольший размер, который помещается в выделение или изображение"
+
+msgid "Layer"
+msgstr "Слой"
+
+msgid "Layer comps..."
+msgstr "Композиции слоёв..."
+
+msgid "Layer mask"
+msgstr "Маска слоя"
+
+msgid "Layer style..."
+msgstr "Стиль слоя..."
+
+msgid "Layers added after saving the comp, left as they were: %d"
+msgstr "Слои, добавленные после сохранения композиции, без изменений: %d"
+
+msgid "Left: the lowest layer. Right: the image as it is now."
+msgstr "Слева: нижний слой. Справа: текущее изображение."
+
+msgid "Left: the saved file. Right: the image as it is now."
+msgstr "Слева: сохранённый файл. Справа: текущее изображение."
+
+msgid "Levels chosen from the photo itself"
+msgstr "Уровни, подобранные по самой фотографии"
+
+msgid "Lighten only"
+msgstr "Только светлее"
+
+msgid "Lightest"
+msgstr "Самое светлое"
+
+msgid "Lightning"
+msgstr "Молния"
+
+msgid "Like a history brush, from the file on disk"
+msgstr "Как архивная кисть, из файла на диске"
+
+msgid "Line up photos of the same scene"
+msgstr "Совмещает фото одной сцены"
+
+msgid "Long shadow"
+msgstr "Длинная тень"
+
+msgid "Make a text layer follow a path"
+msgstr "Располагает текстовый слой вдоль контура"
+
+msgid "Margin (%)"
+msgstr "Поле (%)"
+
+msgid "Margin (px)"
+msgstr "Поле (px)"
+
+msgid "Match case"
+msgstr "Учитывать регистр"
+
+msgid "Match the surroundings"
+msgstr "Согласовать с окружением"
+
+msgid "Mathematics"
+msgstr "Математика"
+
+msgid "Mean"
+msgstr "Среднее"
+
+msgid "Mean, median, lightest or darkest of several photos"
+msgstr "Среднее, медиана, самое светлое или тёмное из нескольких фото"
+
+msgid "Median"
+msgstr "Медиана"
+
+msgid "Midtones"
+msgstr "Средние тона"
+
+msgid "Mix two channels into a selection, channel, mask or layer"
+msgstr "Смешивает два канала в выделение, канал, маску или слой"
+
+msgid "Motion blur with the shape of a path"
+msgstr "Размытие в движении по форме контура"
+
+msgid "Move and fill..."
+msgstr "Переместить и заполнить..."
+
+msgid "Move the selected area and cover the hole it leaves"
+msgstr "Перемещает выделенную область и закрывает пустое место"
+
+msgid "Moved area"
+msgstr "Перемещённая область"
+
+msgid "Multiply"
+msgstr "Умножение"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Neon"
+msgstr "Неон"
+
+msgid "No text or layer name uses {column} with a column of the table."
+msgstr "Ни один текст или имя слоя не содержит {столбец} из таблицы."
+
+msgid "Normal"
+msgstr "Обычный"
+
+msgid "Normal (1x)"
+msgstr "Обычный (1x)"
+
+msgid "Nothing is being recorded."
+msgstr "Запись не ведётся."
+
+msgid "Nothing was recorded."
+msgstr "Ничего не записано."
+
+msgid "Nothing would be left of these shapes."
+msgstr "От этих фигур ничего не останется."
+
+msgid "Numbers"
+msgstr "Числа"
+
+msgid "One image per row of a .csv table"
+msgstr "Одно изображение на каждую строку таблицы .csv"
+
+msgid "Only edges"
+msgstr "Только края"
+
+msgid "Open"
+msgstr "Открыть"
+
+msgid "Open the sheet"
+msgstr "Открыть лист"
+
+msgid "Operation"
+msgstr "Операция"
+
+msgid "Original (paint white on the mask)"
+msgstr "Оригинал (рисуйте белым по маске)"
+
+msgid "Other side"
+msgstr "Другая сторона"
+
+msgid "Outer glow"
+msgstr "Внешнее свечение"
+
+msgid "Overlay"
+msgstr "Перекрытие"
+
+msgid "PNG"
+msgstr "PNG"
+
+msgid "Paint back the original"
+msgstr "Вернуть оригинал кистью"
+
+msgid "Paragraph: lines, indent, alignment"
+msgstr "Абзац: строки, отступ, выравнивание"
+
+msgid "Patch"
+msgstr "Заплатка"
+
+msgid "Patch..."
+msgstr "Заплатка..."
+
+msgid "Path blur"
+msgstr "Размытие по контуру"
+
+msgid "Path blur..."
+msgstr "Размытие по контуру..."
+
+msgid "Perspective"
+msgstr "Перспектива"
+
+msgid "Perspective crop..."
+msgstr "Кадрирование с перспективой..."
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "Photo in a frame..."
+msgstr "Фото в рамке..."
+
+msgid "Photos that could not be opened: %d"
+msgstr "Не удалось открыть фото: %d"
+
+msgid "Place a photo inside the selected area"
+msgstr "Помещает фото в выделенную область"
+
+msgid "Placeholder text..."
+msgstr "Текст-заполнитель..."
+
+msgid "Plus sign"
+msgstr "Плюс"
+
+msgid "Points or sides"
+msgstr "Лучи или стороны"
+
+msgid "Polygon"
+msgstr "Многоугольник"
+
+msgid "Position (%)"
+msgstr "Положение (%)"
+
+msgid "Position on the path (%)"
+msgstr "Положение на контуре (%)"
+
+msgid "Punctuation"
+msgstr "Пунктуация"
+
+msgid "Quality"
+msgstr "Качество"
+
+msgid "Radius (px)"
+msgstr "Радиус (px)"
+
+msgid "Record steps, or save the adjustments of a layer, and repeat them"
+msgstr "Записывает шаги или настройки слоя и повторяет их"
+
+msgid "Recording. Use the Nortlight tools you want, then open Actions and choose \"Stop and save\"."
+msgstr "Идёт запись. Используйте нужные инструменты Nortlight, затем откройте «Действия» и выберите «Остановить и сохранить»."
+
+msgid "Rectangle"
+msgstr "Прямоугольник"
+
+msgid "Red"
+msgstr "Красный"
+
+msgid "Reduce noise"
+msgstr "Уменьшить шум"
+
+msgid "Remove the current guides"
+msgstr "Удалить текущие направляющие"
+
+msgid "Remove the styles that Nortlight added"
+msgstr "Удаляет стили, добавленные Nortlight"
+
+msgid "Replace the current style"
+msgstr "Заменить текущий стиль"
+
+msgid "Replace with"
+msgstr "Заменить на"
+
+msgid "Replaced: %d"
+msgstr "Заменено: %d"
+
+msgid "Result"
+msgstr "Результат"
+
+msgid "Retro title"
+msgstr "Ретро-заголовок"
+
+msgid "Rise"
+msgstr "Подъём"
+
+msgid "Rounded rectangle"
+msgstr "Скруглённый прямоугольник"
+
+msgid "Row"
+msgstr "Строка"
+
+msgid "Row %d: there is no file %s"
+msgstr "Строка %d: нет файла %s"
+
+msgid "Rows"
+msgstr "Строки"
+
+msgid "Run an action on every photo of a folder"
+msgstr "Выполняет действие для каждого фото в папке"
+
+msgid "Saturate (paint white on the mask)"
+msgstr "Насытить (рисуйте белым по маске)"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Save in"
+msgstr "Сохранить в"
+
+msgid "Save the filters of the layer"
+msgstr "Сохранить фильтры слоя"
+
+msgid "Save the format of a text and give it to others"
+msgstr "Сохраняет формат текста и применяет его к другим"
+
+msgid "Save which layers show, and switch between versions"
+msgstr "Сохраняет видимость слоёв и переключает версии"
+
+msgid "Screen"
+msgstr "Экран"
+
+msgid "Second channel"
+msgstr "Второй канал"
+
+msgid "Select"
+msgstr "Выделить"
+
+msgid "Select a text layer."
+msgstr "Выберите текстовый слой."
+
+msgid "Select an area first."
+msgstr "Сначала выделите область."
+
+msgid "Select highlights, midtones, shadows, skin or one color"
+msgstr "Выделяет света, средние тона, тени, кожу или один цвет"
+
+msgid "Select the area of the frame first."
+msgstr "Сначала выделите область рамки."
+
+msgid "Select two or more layers, one per photo."
+msgstr "Выберите два или более слоя, по одному на фото."
+
+msgid "Select two or more vector layers."
+msgstr "Выберите два или более векторных слоя."
+
+msgid "Select what is in focus"
+msgstr "Выделяет то, что в фокусе"
+
+msgid "Selection"
+msgstr "Выделение"
+
+msgid "Sensitivity"
+msgstr "Чувствительность"
+
+msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
+msgstr "Тень, обводка, свечение, фаска, неон, наклейка и другое"
+
+msgid "Shapes"
+msgstr "Фигуры"
+
+msgid "Sharpen edges without adding noise"
+msgstr "Повышает резкость краёв без добавления шума"
+
+msgid "Single row or column..."
+msgstr "Одна строка или столбец..."
+
+msgid "Size (px)"
+msgstr "Размер (px)"
+
+msgid "Skin tones"
+msgstr "Тона кожи"
+
+msgid "Smart sharpen"
+msgstr "Умная резкость"
+
+msgid "Smart sharpen..."
+msgstr "Умная резкость..."
+
+msgid "Snapshots..."
+msgstr "Снимки..."
+
+msgid "Soft edges"
+msgstr "Мягкие края"
+
+msgid "Special characters; click to add them to the text"
+msgstr "Специальные символы; щёлкните, чтобы добавить в текст"
+
+msgid "Speech bubble"
+msgstr "Облачко с текстом"
+
+msgid "Sponge..."
+msgstr "Губка..."
+
+msgid "Squeeze"
+msgstr "Сжатие"
+
+msgid "Star"
+msgstr "Звезда"
+
+msgid "Start recording"
+msgstr "Начать запись"
+
+msgid "Sticker"
+msgstr "Наклейка"
+
+msgid "Stop and save"
+msgstr "Остановить и сохранить"
+
+msgid "Straighten something seen at an angle"
+msgstr "Выпрямляет то, что снято под углом"
+
+msgid "Stroke"
+msgstr "Обводка"
+
+msgid "Style"
+msgstr "Стиль"
+
+msgid "Subtract"
+msgstr "Вычитание"
+
+msgid "Subtract front"
+msgstr "Вычесть верхнюю"
+
+msgid "Symbols"
+msgstr "Символы и значки"
+
+msgid "Table (.csv)"
+msgstr "Таблица (.csv)"
+
+msgid "Take it from"
+msgstr "Взять из"
+
+msgid "Taller or flatter"
+msgstr "Выше или ниже"
+
+msgid "Templates from a table..."
+msgstr "Шаблоны из таблицы..."
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Text on a path..."
+msgstr "Текст по контуру..."
+
+msgid "Text styles..."
+msgstr "Стили текста..."
+
+msgid "That would move it out of the image."
+msgstr "Так область выйдет за пределы изображения."
+
+msgid "The four corners must form a frame, in order, without crossing."
+msgstr "Четыре угла должны по порядку образовать рамку без пересечений."
+
+msgid "The layer \"%s\" has no filters to save."
+msgstr "У слоя «%s» нет фильтров для сохранения."
+
+msgid "The margins and gutters do not fit in the image."
+msgstr "Поля и промежутки не помещаются в изображение."
+
+msgid "The median works with up to %d photos."
+msgstr "Медиана работает не более чем с %d фото."
+
+msgid "The most similar area"
+msgstr "Самая похожая область"
+
+msgid "The place I choose"
+msgstr "Место по моему выбору"
+
+msgid "The selected area is too large to find a source for it."
+msgstr "Выделенная область слишком велика, чтобы найти для неё источник."
+
+msgid "The table has no rows."
+msgstr "В таблице нет строк."
+
+msgid "The text layer is empty."
+msgstr "Текстовый слой пуст."
+
+msgid "There is nothing saved as \"%s\""
+msgstr "Нет сохранённого с именем «%s»"
+
+msgid "Thickness (px)"
+msgstr "Толщина (px)"
+
+msgid "This action needs a newer version of Nortlight."
+msgstr "Для этого действия нужна более новая версия Nortlight."
+
+msgid "This computer does not have the font %s."
+msgstr "На этом компьютере нет шрифта %s."
+
+msgid "This image has not been opened from a file."
+msgstr "Это изображение не было открыто из файла."
+
+msgid "Thumbnail size (px)"
+msgstr "Размер миниатюр (px)"
+
+msgid "Thumbnails of a folder on one page"
+msgstr "Миниатюры из папки на одной странице"
+
+msgid "Tolerance"
+msgstr "Допуск"
+
+msgid "Tone"
+msgstr "Тон"
+
+msgid "Triple (3x)"
+msgstr "Тройной (3x)"
+
+msgid "Two layers to paint more or less saturation"
+msgstr "Два слоя, чтобы кистью повышать или снижать насыщенность"
+
+msgid "Type or choose a name."
+msgstr "Введите или выберите имя."
+
+msgid "Type the text to find."
+msgstr "Введите текст для поиска."
+
+msgid "Unite"
+msgstr "Объединить"
+
+msgid "Unite, subtract, intersect or exclude vector layers"
+msgstr "Объединяет, вычитает, пересекает или исключает векторные слои"
+
+msgid "Vector shape in the selection or the center of the image"
+msgstr "Векторная фигура в выделении или в центре изображения"
+
+msgid "Vertical distance (%)"
+msgstr "Смещение по вертикали (%)"
+
+msgid "Warp text..."
+msgstr "Деформировать текст..."
+
+msgid "Wave"
+msgstr "Волна"
+
+msgid "WebP"
+msgstr "WebP"
+
+msgid "Words"
+msgstr "Слова"
+
+msgid "Workflow"
+msgstr "Рабочий процесс"
+
+msgid "Your text (empty: Lorem ipsum)"
+msgstr "Ваш текст (пусто: Lorem ipsum)"
+
+msgid "copy"
+msgstr "копия"
+
+msgid "image"
+msgstr "изображение"
+
+msgid "on a path"
+msgstr "по контуру"

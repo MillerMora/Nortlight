@@ -19,7 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nortlight_core.batch import process_folder  # noqa: E402
 from nortlight_core.engine import all_looks, apply_look, color  # noqa: E402
 from nortlight_core.i18n import _  # noqa: E402
-from nortlight_core.tools import ARGUMENTS, TOOLS  # noqa: E402
+from nortlight_core.library import properties, record  # noqa: E402
+from nortlight_core.tools import ARGUMENTS, NOT_RECORDED, TOOLS  # noqa: E402
 
 PREFIX = "nortlight-"
 FLAGS = GObject.ParamFlags.READWRITE
@@ -78,7 +79,7 @@ class Nortlight(Gimp.PlugIn):
     def add_tool_arguments(proc, key):
         for kind, name, label, *rest in ARGUMENTS.get(key, ()):
             text = _(label)
-            if kind == "scale":
+            if kind in ("scale", "hidden"):
                 proc.add_double_argument(name, text, "", *rest, FLAGS)
             elif kind == "switch":
                 proc.add_boolean_argument(name, text, "", *rest, FLAGS)
@@ -90,6 +91,10 @@ class Nortlight(Gimp.PlugIn):
                 proc.add_pattern_argument(name, text, "", True, None, True, FLAGS)
             elif kind == "file":
                 proc.add_file_argument(name, text, "", Gimp.FileChooserAction.OPEN, False, None, FLAGS)
+            elif kind == "folder":
+                proc.add_file_argument(name, text, "", Gimp.FileChooserAction.SELECT_FOLDER, False, None, FLAGS)
+            elif kind in ("text", "pick"):
+                proc.add_string_argument(name, text, "", "", FLAGS)
             elif kind == "choice":
                 choice = Gimp.Choice.new()
                 for i, (nick, option) in enumerate(rest[0].items()):
@@ -107,7 +112,7 @@ class Nortlight(Gimp.PlugIn):
 
     def run_image(self, proc, mode, image, drawables, config, key):
         try:
-            if mode == INTERACTIVE and (key == "looks" or key in ARGUMENTS):
+            if mode == INTERACTIVE and (key in ("looks", "compare") or key in ARGUMENTS):
                 from nortlight_core import ui
                 ui.GimpUi.init("nortlight")
             if key == "looks":
@@ -122,6 +127,9 @@ class Nortlight(Gimp.PlugIn):
                     if name not in looks:
                         raise ValueError(_("There is no look called \"%s\"") % name)
                     recipe = looks[name][1]
+            elif mode == INTERACTIVE and key == "compare":
+                ui.compare_window(image)
+                return proc.new_return_values(STATUS.SUCCESS, None)
             elif mode == INTERACTIVE and key in ARGUMENTS:
                 if not self.ask_tool_options(ui, proc, config, image, key):
                     return proc.new_return_values(STATUS.CANCEL, None)
@@ -131,6 +139,10 @@ class Nortlight(Gimp.PlugIn):
                     apply_look(image, recipe, name, intensity)
                 else:
                     TOOLS[key][2](image, config)
+                if key == "looks":
+                    record({"look": recipe, "name": name, "intensity": intensity})
+                elif key not in NOT_RECORDED:
+                    record({"tool": key, "values": properties(config)})
             finally:
                 image.undo_group_end()
             Gimp.displays_flush()

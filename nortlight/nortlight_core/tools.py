@@ -10,6 +10,13 @@ from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make
                      new_layer, scale_of, stamp_visible, to_srgb)
 from .i18n import _
 from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
+from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS
+from .retouch import RETOUCH_ARGUMENTS, RETOUCH_TOOLS
+from .selections import SELECTION_ARGUMENTS, SELECTION_TOOLS
+from .stacks import STACK_ARGUMENTS, STACK_TOOLS
+from .styles import STYLE_ARGUMENTS, STYLE_TOOLS
+from .vectors import VECTOR_ARGUMENTS, VECTOR_TOOLS
+from .workflow import WORKFLOW_ARGUMENTS, WORKFLOW_TOOLS
 
 NONINTERACTIVE = Gimp.RunMode.NONINTERACTIVE
 DUOTONE = ("#1b1464", "#ffb35c")
@@ -203,9 +210,14 @@ TOOLS = {
     "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
-TOOLS.update(ADJUSTMENTS)
-TOOLS.update(LAYER_TOOLS)
-ARGUMENTS.update(LAYER_ARGUMENTS)
+for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, SELECTION_TOOLS, RETOUCH_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS,
+             LIBRARY_TOOLS):
+    TOOLS.update(more)
+for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, SELECTION_ARGUMENTS, RETOUCH_ARGUMENTS, STACK_ARGUMENTS,
+             WORKFLOW_ARGUMENTS, LIBRARY_ARGUMENTS):
+    ARGUMENTS.update(more)
+# These do not change the image in a way worth repeating, or are part of recording itself.
+NOT_RECORDED = {"actions", "action-folder", "variables", "snapshots", "comps", "compare", "contact-sheet", "export-sizes"}
 
 ARGUMENTS.update({
     "duotone": [("color", "shadows", "Shadow color", DUOTONE[0]), ("color", "highlights", "Highlight color", DUOTONE[1])],

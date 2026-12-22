@@ -210,3 +210,13 @@ def match_curve(source, target, strength=1.0):
         matched = (x - source[0]) * ratio + target[0]
         return min(1.0, max(0.0, x + (matched - x) * strength))
     return fn
+
+
+def smooth_band(a, b, c, d):
+    """1 between b and c, 0 below a and above d, with smooth steps between them."""
+    def step(x, low, high):
+        if high <= low:
+            return 1.0 if x >= high else 0.0
+        t = min(1.0, max(0.0, (x - low) / (high - low)))
+        return t * t * (3 - 2 * t)
+    return lambda x: step(x, a, b) * (1.0 - step(x, c, d))

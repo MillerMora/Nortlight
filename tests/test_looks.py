@@ -11,7 +11,7 @@ import unittest
 
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
-from nortlight_core import looks, lut  # noqa: E402
+from nortlight_core import geometry, looks, lut, matching  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -64,21 +64,29 @@ def source_texts():
                 if (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_"
                         and isinstance(node.args[0], ast.Constant)):
                     texts.add(node.args[0].value)
-                # The TOOLS and FORMATS tables are translated when they are used.
-                if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("TOOLS", "FORMATS", "TINTS", "ADJUSTMENTS",
-                                                                                       "LAYER_TOOLS"):
+                # These tables are translated when they are used.
+                table = getattr(node.targets[0], "id", "") if isinstance(node, ast.Assign) else ""
+                if table.endswith("TOOLS") or table in ("FORMATS", "TINTS", "ADJUSTMENTS"):
                     for entry in node.value.values:
                         texts.update(e.value for e in entry.elts
                                      if isinstance(e, ast.Constant) and isinstance(e.value, str)
                                      and not e.value.startswith("#"))
+                if table in ("STYLES", "SHAPE_NAMES", "OPERATIONS", "CHANNELS", "BLENDS", "SAVE_APPLY_DELETE") and isinstance(node.value, ast.Dict):
+                    texts.update(e.value for e in node.value.values)
+                if table == "GLYPHS":
+                    texts.update(entry.elts[0].value for entry in node.value.elts)
+                if table == "WARPS":
+                    texts.update(e.value.capitalize() for e in node.value.elts)
                 # Labels of the dialogs: ("scale", "amount", "Amount", ...)
                 if isinstance(node, ast.Tuple) and len(node.elts) > 2 and all(
                         isinstance(e, ast.Constant) and isinstance(e.value, str) for e in node.elts[:3]):
-                    if node.elts[0].value in ("scale", "choice", "color", "file", "gradient", "pattern", "switch"):
+                    if node.elts[0].value in ("scale", "choice", "color", "file", "gradient", "pattern", "switch", "folder",
+                                              "text", "pick"):
                         texts.add(node.elts[2].value)
                         for options in (e for e in node.elts[3:] if isinstance(e, ast.Dict)):
                             texts.update(e.value for e in options.values if isinstance(e, ast.Constant))
-    return texts | {"Reds", "Yellows", "Greens", "Cyans", "Blues", "Magentas", "Whites", "Neutrals", "Blacks"}
+    return texts | {"Reds", "Yellows", "Greens", "Cyans", "Blues", "Magentas", "Whites", "Neutrals", "Blacks",
+                    "Auto tone", "Auto contrast", "Auto color", "Red", "Green", "Blue"}
 
 
 class Adjustments(unittest.TestCase):
@@ -144,6 +152,72 @@ class Lut(unittest.TestCase):
         self.assertEqual(int.from_bytes(data[:4], "big"), len(data))
         self.assertEqual((data[36:40], data[16:20], data[20:24]), (b"acsp", b"RGB ", b"Lab "))
         self.assertAlmostEqual(lut.srgb_to_lab((1, 1, 1))[0], 100, places=2)
+
+
+class Geometry(unittest.TestCase):
+    SQUARE = geometry.polyline([(0, 0), (100, 0), (100, 40), (0, 40)])
+
+    def test_subdividing_keeps_the_outline(self):
+        cut = geometry.subdivide(self.SQUARE, 4)
+        self.assertEqual(len(cut[0]), 16)
+        self.assertEqual(geometry.bounds([cut]), (0, 0, 100, 40))
+        self.assertIn((25, 0), [tuple(round(v, 6) for v in a[1]) for a in cut[0]])
+
+    def test_flat_round_trip(self):
+        self.assertEqual(geometry.from_flat(geometry.to_flat(self.SQUARE), True), self.SQUARE)
+
+    def test_no_bend_changes_nothing(self):
+        for style in geometry.WARPS:
+            fn = geometry.warp_function(style, 0.0, 200, 50)
+            for point in ((-100, -25), (0, 0), (60, 20)):
+                for got, wanted in zip(fn(*point), point):
+                    self.assertAlmostEqual(got, wanted, msg=style)
+
+    def test_shapes_fit_their_box(self):
+        for name, build in geometry.SHAPES.items():
+            for v in geometry.bounds(build(5)):
+                self.assertTrue(-0.001 <= v <= 1.001, name)
+
+
+class Matching(unittest.TestCase):
+    def test_homography(self):
+        source, target = [(10, 12), (90, 5), (95, 88), (3, 80)], [(0, 0), (100, 0), (100, 50), (0, 50)]
+        m = matching.homography(source, target)
+        for point, wanted in zip(source, target):
+            for a, b in zip(matching.project(m, *point), wanted):
+                self.assertAlmostEqual(a, b, places=6)
+
+    def test_convex(self):
+        self.assertTrue(matching.convex([(0, 0), (9, 0), (9, 9), (0, 9)]))
+        self.assertFalse(matching.convex([(0, 0), (9, 9), (9, 0), (0, 9)]))
+
+    def test_percentiles(self):
+        self.assertEqual(matching.percentiles([10] * 5 + [100] * 990 + [250] * 5, 0.01, 0.01), [100, 100])
+        self.assertEqual(matching.percentiles([10] * 5 + [100] * 990 + [250] * 5, 0, 0), [10, 250])
+
+    def test_similarity_ignores_bad_pairs(self):
+        fit = (0.99, 0.05, 12.0, -7.0)
+        points = [(x, y) for x in range(0, 100, 20) for y in range(0, 100, 20)]
+        pairs = [(p, matching.apply_similarity(fit, *p)) for p in points] + [((50, 50), (900, 3)), ((10, 90), (-400, 70))]
+        for got, wanted in zip(matching.fit_similarity(pairs), fit):
+            self.assertAlmostEqual(got, wanted, places=6)
+
+    def test_patch_comes_from_the_same_pattern(self):
+        width = height = 24                  # stripes 6 px wide: the best shift keeps them in place
+        pixels = [(255, 255, 255) if x // 3 % 2 else (0, 0, 0) for _y in range(height) for x in range(width)]
+        hole = {y * width + x for y in range(9, 13) for x in range(9, 13)}
+        for i in hole:
+            pixels[i] = (200, 0, 0)
+        dx, dy = matching.best_source(pixels, width, height, hole)
+        self.assertEqual(dx % 6, 0)
+        self.assertTrue(abs(dx) >= 4 or abs(dy) >= 4)
+
+
+class Bands(unittest.TestCase):
+    def test_smooth_band(self):
+        fn = looks.smooth_band(0.2, 0.4, 0.6, 0.8)
+        self.assertEqual((fn(0.1), fn(0.5), fn(0.9)), (0, 1, 0))
+        self.assertAlmostEqual(fn(0.3), 0.5)
 
 
 class Libraries(unittest.TestCase):

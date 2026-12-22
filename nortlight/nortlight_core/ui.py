@@ -1,27 +1,43 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Windows: the looks lab and the folder dialog."""
+"""Windows: the looks lab, the dialogs of the tools with their previews, and a few of their own."""
+import os
+import unicodedata
+
 from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 
 from . import engine
 from .batch import process_folder
-from .engine import all_looks, apply_look, user_looks, user_looks_path
+from .engine import all_looks, apply_look, color, every_layer, user_looks, user_looks_path
 from .i18n import _
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
+from .vectors import selected_text
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
 
 
-def small_copy(image, side, flat=True):
+def small_copy(image, side, flat=True, keep_selection=False):
     """A small copy, to preview without touching the original."""
     copy = image.duplicate()
     copy.undo_disable()
-    Gimp.Selection.none(copy)
+    if not keep_selection:
+        Gimp.Selection.none(copy)
     if flat:
-        copy.flatten()
+        copy.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE) if keep_selection else copy.flatten()
     k = min(1.0, side / max(copy.get_width(), copy.get_height()))
     if k < 1.0:
         copy.scale(max(1, round(copy.get_width() * k)), max(1, round(copy.get_height() * k)))
+        if not flat:
+            # GIMP turns texts and shapes into pixels when it scales them: bring them back, smaller.
+            for original, layer in zip(every_layer(image.get_layers()), every_layer(copy.get_layers())):
+                if isinstance(layer, Gimp.Rasterizable) and layer.is_rasterized() and not original.is_rasterized():
+                    layer.restore()
+                if layer.is_text_layer() and not layer.is_rasterized():
+                    size, unit = original.get_font_size()
+                    layer.set_font_size(size * k, unit)
+                    layer.set_letter_spacing(original.get_letter_spacing() * k)
+                    layer.set_line_spacing(original.get_line_spacing() * k)
+                    layer.set_offsets(*(round(v * k) for v in original.get_offsets()[1:]))
     return copy
 
 
@@ -356,7 +372,7 @@ def ask_look(image):
 
 class ToolPreview:
     """The tool applied to a small copy of the photo."""
-    FLAT = True
+    FLAT, KEEP_SELECTION = True, False
 
     def __init__(self, image, run, config):
         width, height = screen_size()
@@ -365,11 +381,15 @@ class ToolPreview:
         self.image = self.copy(image, max(260, min(520, width - 200, height - 460)))
         self.draft = self.copy(self.image, Live.DRAFT)
         self.before = thumbnail(self.image)
-        self.widget = Gtk.Image.new_from_pixbuf(self.before)
+        self.picture = Gtk.Image.new_from_pixbuf(self.before)
+        self.note = Gtk.Label(wrap=True, max_width_chars=50)
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.widget.pack_start(self.picture, False, False, 0)
+        self.widget.pack_start(self.note, False, False, 0)
         self.live = Live(lambda: self.update(self.draft), lambda: self.update(self.image))
 
     def copy(self, image, side):
-        return small_copy(image, side, flat=self.FLAT)
+        return small_copy(image, side, self.FLAT, self.KEEP_SELECTION)
 
     def update(self, image):
         trial = image.duplicate()
@@ -377,12 +397,20 @@ class ToolPreview:
         engine.preview_scale = max(image.get_width(), image.get_height()) / self.full
         try:
             self.run(trial, self.config)
-            self.widget.set_from_pixbuf(enlarge(thumbnail(trial), self.before))
-        except Exception:                    # e.g. no photo chosen yet
-            self.widget.set_from_pixbuf(self.before)
+            self.finish(trial)
+            self.picture.set_from_pixbuf(enlarge(thumbnail(trial), self.before))
+            self.note.set_text("")
+        except Exception as e:               # e.g. no photo chosen yet: say what is missing
+            self.picture.set_from_pixbuf(self.before)
+            self.note.set_text(str(e) if isinstance(e, ValueError) else "")
+            if os.environ.get("NORTLIGHT_DEBUG"):
+                print("Nortlight preview:", repr(e), flush=True)
         finally:
             engine.preview_scale = 1.0
             trial.delete()
+
+    def finish(self, trial):
+        """Last changes before showing the result."""
 
     def close(self):
         self.live.stop()
@@ -393,6 +421,44 @@ class ToolPreview:
 class LayeredPreview(ToolPreview):
     """For tools that work on the selected layer: the copy keeps its layers."""
     FLAT = False
+
+
+class AreaPreview(LayeredPreview):
+    """For tools that also need the selection."""
+    KEEP_SELECTION = True
+
+
+class SelectionPreview(ToolPreview):
+    """For tools that select: what stays out is darkened."""
+    def finish(self, trial):
+        if self.config.find_property("result") and self.config.get_property("result") != "selection":
+            return
+        shade = engine.new_layer(trial, "shade")
+        with engine.without_selection(trial):
+            Gimp.context_push()
+            Gimp.context_set_foreground(color("#101030"))
+            shade.fill(Gimp.FillType.FOREGROUND)
+            Gimp.context_pop()
+        shade.set_opacity(88)
+        if not Gimp.Selection.is_empty(trial):
+            shade.edit_clear()
+
+
+class DetailPreview(ToolPreview):
+    """For sharpening: the center of the photo, or of the selection, at 100 %."""
+    def copy(self, image, side):
+        if image is getattr(self, "image", None):
+            return image.duplicate()
+        self.full = 1
+        empty = Gimp.Selection.is_empty(image)
+        x0, y0, x1, y1 = (0, 0, image.get_width(), image.get_height()) if empty else Gimp.Selection.bounds(image)[2:]
+        copy = small_copy(image, 1 << 20)
+        w, h = min(side, copy.get_width()), min(round(side * 0.7), copy.get_height())
+        x = min(max(0, (x0 + x1 - w) // 2), copy.get_width() - w)
+        y = min(max(0, (y0 + y1 - h) // 2), copy.get_height() - h)
+        copy.crop(w, h, x, y)
+        self.full = max(w, h)
+        return copy
 
 
 class FrequencyPreview:
@@ -490,18 +556,257 @@ class FrequencyPreview:
         self.area.delete()
 
 
-PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview}
+class PerspectivePreview:
+    """The photo with four corners to drag."""
+    REACH = 26
+
+    def __init__(self, image, _run, config):
+        self.config, self.held = config, None
+        width, height = screen_size()
+        small = small_copy(image, max(260, min(760, width - 200, height - 260)))
+        self.picture = thumbnail(small)
+        small.delete()
+        self.w, self.h = self.picture.get_width(), self.picture.get_height()
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
+        self.canvas.set_size_request(self.w, self.h)
+        mask = Gdk.EventMask
+        self.canvas.add_events(mask.BUTTON_PRESS_MASK | mask.BUTTON_RELEASE_MASK | mask.BUTTON1_MOTION_MASK)
+        self.canvas.connect("draw", self.on_draw)
+        self.canvas.connect("button-press-event", self.on_press)
+        self.canvas.connect("motion-notify-event", self.on_move)
+        self.canvas.connect("button-release-event", self.on_release)
+        self.widget.pack_start(self.canvas, False, False, 0)
+        self.widget.pack_start(Gtk.Label(label=_("Drag the corners onto what should become a straight rectangle.")), False, False, 0)
+        self.live = Live(self.canvas.queue_draw, lambda: None)
+
+    def corners(self):
+        return [(self.config.get_property("x%d" % i) / 100.0 * self.w, self.config.get_property("y%d" % i) / 100.0 * self.h)
+                for i in range(1, 5)]
+
+    def on_draw(self, _widget, cr):
+        Gdk.cairo_set_source_pixbuf(cr, self.picture, 0, 0)
+        cr.paint()
+        points = self.corners()
+
+        def outline():
+            cr.move_to(*points[0])
+            for point in points[1:]:
+                cr.line_to(*point)
+            cr.close_path()
+        cr.set_fill_rule(1)                  # even-odd: darken only outside the frame
+        cr.rectangle(0, 0, self.w, self.h)
+        outline()
+        cr.set_source_rgba(0, 0, 0, 0.55)
+        cr.fill()
+        for width, shade in ((3, 0), (1.5, 1)):
+            cr.set_source_rgb(shade, shade, shade)
+            cr.set_line_width(width)
+            outline()
+            for (ax, ay), (bx, by), (cx, cy), (dx, dy) in (points, points[1:] + points[:1]):
+                for t in (1 / 3, 2 / 3):
+                    cr.move_to(ax + (bx - ax) * t, ay + (by - ay) * t)
+                    cr.line_to(dx + (cx - dx) * t, dy + (cy - dy) * t)
+            cr.stroke()
+        for x, y in points:
+            cr.arc(x, y, 7, 0, 6.2832)
+            cr.set_source_rgb(1, 1, 1)
+            cr.fill_preserve()
+            cr.set_source_rgb(0, 0, 0)
+            cr.set_line_width(2)
+            cr.stroke()
+
+    def on_press(self, _widget, event):
+        distance, nearest = min((((x - event.x) ** 2 + (y - event.y) ** 2) ** 0.5, i) for i, (x, y) in enumerate(self.corners(), 1))
+        self.held = nearest if distance <= self.REACH else None
+        return True
+
+    def on_move(self, _widget, event):
+        if self.held:
+            self.config.set_property("x%d" % self.held, min(100.0, max(0.0, event.x / self.w * 100)))
+            self.config.set_property("y%d" % self.held, min(100.0, max(0.0, event.y / self.h * 100)))
+        return True
+
+    def on_release(self, *_args):
+        self.held = None
+        return True
+
+    def close(self):
+        self.live.stop()
+
+
+GLYPHS = (("Accents", ((0xC0, 0x17F),)), ("Punctuation", ((0xA1, 0xBF), (0x2010, 0x205E))), ("Numbers", ((0x2070, 0x209C), (0x2150, 0x218B), (0x2460, 0x24FF))),
+          ("Currency", ((0x20A0, 0x20C0), (0xA2, 0xA5))), ("Arrows", ((0x2190, 0x21FF), (0x2794, 0x27BE))), ("Mathematics", ((0x2200, 0x22FF),)),
+          ("Symbols", ((0x2600, 0x26FF), (0x2701, 0x2767), (0x2100, 0x214F))), ("Shapes", ((0x25A0, 0x25FF),)),
+          ("Greek", ((0x391, 0x3CE),)), ("Cyrillic", ((0x400, 0x45F),)))
+
+
+class GlyphPicker:
+    """A table of characters. Clicking one adds it to the text field of the dialog."""
+
+    def __init__(self, image, _run, config):
+        self.config = config
+        self.live = Live(lambda: None, lambda: None)
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.combo = Gtk.ComboBoxText()
+        for name, _ranges in GLYPHS:
+            self.combo.append(name, _(name))
+        self.combo.connect("changed", self.fill)
+        self.widget.pack_start(self.combo, False, False, 0)
+        self.model = Gtk.ListStore(str, str)
+        view = Gtk.IconView(model=self.model, item_width=30, margin=2, item_padding=3, activate_on_single_click=True, tooltip_column=1)
+        cell = Gtk.CellRendererText(xalign=0.5, size_points=17)
+        try:
+            font = selected_text(image)[0].get_font().get_pango_font_description()
+            cell.set_property("family", font.get_family())
+        except (ValueError, AttributeError):
+            pass
+        view.pack_start(cell, True)
+        view.add_attribute(cell, "text", 0)
+        view.connect("item-activated", self.on_click)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        scroll.set_size_request(520, 300)
+        scroll.add(view)
+        self.widget.pack_start(scroll, True, True, 0)
+        config.set_property("text", "")
+        self.combo.set_active(6)
+
+    def fill(self, *_args):
+        self.model.clear()
+        for low, high in dict(GLYPHS)[self.combo.get_active_id()]:
+            for code in range(low, high + 1):
+                name = unicodedata.name(chr(code), "")
+                if name and unicodedata.category(chr(code))[0] not in "CZ":
+                    self.model.append([chr(code), "U+%04X %s" % (code, name.capitalize().replace("&", "&amp;"))])
+
+    def on_click(self, _view, path):
+        self.config.set_property("text", (self.config.get_property("text") or "") + self.model[path][0])
+
+    def close(self):
+        self.live.stop()
+
+
+PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
+            "apply-image": LayeredPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
+            "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
+            "fit-text": AreaPreview, "shape": AreaPreview, "frame": AreaPreview, "patch": AreaPreview, "content-move": AreaPreview,
+            "color-range": SelectionPreview, "focus-area": SelectionPreview, "calculations": SelectionPreview,
+            "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
+# These write files, or change something that a picture of the photo does not show.
+NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
+              "export-sizes", "sponge", "thin-selection"}
+
+
+def name_row(label, names, config, name):
+    """A field to type a name or choose one that exists."""
+    row = Gtk.Box(spacing=12)
+    combo = Gtk.ComboBoxText.new_with_entry()
+    for option in names:
+        combo.append_text(option)
+    entry = combo.get_child()
+    entry.set_activates_default(True)
+    entry.connect("changed", lambda e: config.set_property(name, e.get_text()))
+    current = config.get_property(name) or ""
+    entry.set_text(current if current in names else names[-1] if names else "")
+    config.set_property(name, entry.get_text())
+    text = Gtk.Label(label=label, xalign=0)
+    text.set_mnemonic_widget(entry)
+    row.pack_start(text, False, False, 0)
+    row.pack_start(combo, True, True, 0)
+    return row
+
+
+class Split:
+    """Two versions of a picture with a line between them that follows the mouse."""
+
+    def __init__(self, before, after):
+        self.before, self.after, self.at = before, after, 0.5
+        self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
+        self.canvas.set_size_request(after.get_width(), after.get_height())
+        self.canvas.add_events(Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.BUTTON_PRESS_MASK)
+        self.canvas.connect("draw", self.on_draw)
+        self.canvas.connect("motion-notify-event", self.on_move)
+
+    def on_move(self, _widget, event):
+        self.at = min(1.0, max(0.0, event.x / self.after.get_width()))
+        self.canvas.queue_draw()
+        return True
+
+    def on_draw(self, _widget, cr):
+        w, h = self.after.get_width(), self.after.get_height()
+        line = round(self.at * w)
+        for picture, x, width in ((self.before, 0, line), (self.after, line, w - line)):
+            cr.save()
+            cr.rectangle(x, 0, width, h)
+            cr.clip()
+            Gdk.cairo_set_source_pixbuf(cr, picture, 0, 0)
+            cr.paint()
+            cr.restore()
+        for width, shade in ((4, 0), (2, 1)):
+            cr.set_source_rgb(shade, shade, shade)
+            cr.set_line_width(width)
+            cr.move_to(line, 0)
+            cr.line_to(line, h)
+            cr.stroke()
+
+
+def compare_window(image):
+    width, height = screen_size()
+    side = min(1000, width - 80, round((height - 200) * max(1.0, image.get_width() / image.get_height())))
+    small = small_copy(image, side)
+    after = thumbnail(small)
+    small.delete()
+    file, original = image.get_file(), None
+    if file and file.query_exists(None):
+        original = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, file)
+    if original:
+        note = _("Left: the saved file. Right: the image as it is now.")
+    else:
+        note = _("Left: the lowest layer. Right: the image as it is now.")
+        original = image.duplicate()
+        for layer in original.get_layers()[:-1]:
+            layer.set_visible(False)
+        original.get_layers()[-1].set_visible(True)
+    small = small_copy(original, side)
+    before = thumbnail(small)
+    small.delete()
+    original.delete()
+    if (before.get_width(), before.get_height()) != (after.get_width(), after.get_height()):
+        before = enlarge(before, after)
+    dialog = GimpUi.Dialog(title=_("Compare with the original"), role="nortlight-compare", use_header_bar=False)
+    dialog.add_button(_("_Close"), CANCEL)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, border_width=10)
+    box.pack_start(Split(before, after).canvas, True, True, 0)
+    box.pack_start(Gtk.Label(label=note), False, False, 0)
+    dialog.get_content_area().add(box)
+    dialog.show_all()
+    dialog.run()
+    dialog.destroy()
 
 
 def tool_dialog(proc, config, image, key, title, run, arguments):
     """GIMP's standard dialog plus a preview that follows the sliders."""
     dialog = GimpUi.ProcedureDialog.new(proc, config, title)
+    standard = []
     for kind, name, *_rest in arguments:
         if kind == "scale":
             dialog.get_scale_entry(name, 1.0)
-    dialog.fill(None)
-    preview = PREVIEWS.get(key, ToolPreview)(image, run, config)
+        if kind not in ("hidden", "pick"):
+            standard.append(name)
+    if standard:
+        dialog.fill(standard)
     area = dialog.get_content_area()
+    for kind, name, label, *rest in arguments:
+        if kind == "pick":
+            row = name_row(_(label), rest[0](image), config, name)
+            row.set_border_width(12)
+            area.pack_start(row, False, False, 0)
+            row.show_all()
+    if key in NO_PREVIEW:
+        accepted = dialog.run()
+        dialog.destroy()
+        return accepted
+    preview = PREVIEWS.get(key, ToolPreview)(image, run, config)
     area.pack_start(preview.widget, False, False, 6)
     area.reorder_child(preview.widget, 0)
     preview.widget.show_all()

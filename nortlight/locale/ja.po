@@ -798,3 +798,864 @@ msgstr "1つの色域でインクを増減"
 
 msgid "Apply the look of a .cube file"
 msgstr ".cube ファイルのルックを適用"
+
+msgid "A selection as thin as one pixel"
+msgstr "1 ピクセル幅の選択範囲"
+
+msgid "Accents"
+msgstr "アクセント付き文字"
+
+msgid "Action"
+msgstr "アクション"
+
+msgid "Actions..."
+msgstr "アクション..."
+
+msgid "Addition"
+msgstr "加算"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "Apply an action to a folder..."
+msgstr "フォルダーにアクションを適用..."
+
+msgid "Apply image"
+msgstr "画像操作"
+
+msgid "Apply image..."
+msgstr "画像操作..."
+
+msgid "Arc"
+msgstr "円弧"
+
+msgid "Arch"
+msgstr "アーチ"
+
+msgid "Arrow"
+msgstr "矢印"
+
+msgid "Arrows"
+msgstr "矢印"
+
+msgid "Auto color"
+msgstr "自動カラー補正"
+
+msgid "Auto contrast"
+msgstr "自動コントラスト"
+
+msgid "Auto tone"
+msgstr "自動トーン補正"
+
+msgid "Auto tone, contrast and color..."
+msgstr "自動トーン・コントラスト・カラー..."
+
+msgid "Auto-align layers"
+msgstr "レイヤーを自動整列"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Bend"
+msgstr "カーブ"
+
+msgid "Bend a text layer; the result is a vector layer"
+msgstr "テキストレイヤーを変形します。結果はベクターレイヤーです"
+
+msgid "Bevel"
+msgstr "ベベル"
+
+msgid "Blend"
+msgstr "描画モード"
+
+msgid "Blend one channel over the image"
+msgstr "1 つのチャンネルを画像に合成します"
+
+msgid "Blue"
+msgstr "青"
+
+msgid "Bulge"
+msgstr "でこぼこ"
+
+msgid "Burst"
+msgstr "バースト"
+
+msgid "Calculations"
+msgstr "演算"
+
+msgid "Calculations..."
+msgstr "演算..."
+
+msgid "Channel"
+msgstr "チャンネル"
+
+msgid "Character: font, size, color, spacing"
+msgstr "文字: フォント、サイズ、色、間隔"
+
+msgid "Characters"
+msgstr "文字"
+
+msgid "Check mark"
+msgstr "チェックマーク"
+
+msgid "Choose a photo."
+msgstr "写真を選んでください。"
+
+msgid "Choose a table (.csv)."
+msgstr "表 (.csv) を選んでください。"
+
+msgid "Clear layer style"
+msgstr "レイヤースタイルを消去"
+
+msgid "Clipping (per thousand)"
+msgstr "クリップ (千分率)"
+
+msgid "Color overlay"
+msgstr "カラーオーバーレイ"
+
+msgid "Color range..."
+msgstr "色域指定..."
+
+msgid "Column"
+msgstr "列"
+
+msgid "Columns"
+msgstr "列数"
+
+msgid "Columns, rows, margins and gutters"
+msgstr "列、行、余白、間隔"
+
+msgid "Combine photos"
+msgstr "写真を合成"
+
+msgid "Compare with the original"
+msgstr "元の画像と比較"
+
+msgid "Compare with the original..."
+msgstr "元の画像と比較..."
+
+msgid "Contact sheet..."
+msgstr "コンタクトシート..."
+
+msgid "Correct"
+msgstr "補正"
+
+msgid "Could not align: %s"
+msgstr "整列できませんでした: %s"
+
+msgid "Could not read %s: %s"
+msgstr "%s を読み込めませんでした: %s"
+
+msgid "Could not record this step: %s"
+msgstr "この手順を記録できませんでした: %s"
+
+msgid "Cover the hole"
+msgstr "空いた部分を埋める"
+
+msgid "Cover the selected area with another part of the photo"
+msgstr "選択範囲を写真の別の部分で覆います"
+
+msgid "Currency"
+msgstr "通貨"
+
+msgid "Cyrillic"
+msgstr "キリル文字"
+
+msgid "Darken only"
+msgstr "比較 (暗)"
+
+msgid "Darkest"
+msgstr "最も暗い"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Desaturate (paint white on the mask)"
+msgstr "彩度を下げる (マスクに白で描画)"
+
+msgid "Detail size"
+msgstr "ディテールの大きさ"
+
+msgid "Difference"
+msgstr "差の絶対値"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Distance to the path (px)"
+msgstr "パスからの距離 (px)"
+
+msgid "Do"
+msgstr "操作"
+
+msgid "Double (2x)"
+msgstr "2 倍 (2x)"
+
+msgid "Drag a line between before and after"
+msgstr "前後を分ける線を動かして比べます"
+
+msgid "Drag the corners onto what should become a straight rectangle."
+msgstr "まっすぐな長方形にしたい部分に四隅をドラッグしてください。"
+
+msgid "Draw a path with the Paths tool first."
+msgstr "先にパスツールでパスを描いてください。"
+
+msgid "Draw a shape..."
+msgstr "シェイプを描く..."
+
+msgid "Drop"
+msgstr "しずく"
+
+msgid "Drop shadow"
+msgstr "ドロップシャドウ"
+
+msgid "Ellipse"
+msgstr "楕円"
+
+msgid "Erase a color..."
+msgstr "色を消す..."
+
+msgid "Exclude overlap"
+msgstr "重なりを除外"
+
+msgid "Export at several sizes..."
+msgstr "複数のサイズで書き出し..."
+
+msgid "File names"
+msgstr "ファイル名"
+
+msgid "Fill a text layer with sample words"
+msgstr "テキストレイヤーをサンプルの文章で埋めます"
+
+msgid "Find"
+msgstr "検索"
+
+msgid "Find and replace text..."
+msgstr "テキストの検索と置換..."
+
+msgid "First channel"
+msgstr "1 つ目のチャンネル"
+
+msgid "Fish"
+msgstr "魚形"
+
+msgid "Fit text to the area..."
+msgstr "テキストを範囲に合わせる..."
+
+msgid "Flag"
+msgstr "旗"
+
+msgid "Focus area..."
+msgstr "焦点領域..."
+
+msgid "Focus stack"
+msgstr "深度合成"
+
+msgid "Focus stack..."
+msgstr "深度合成..."
+
+msgid "Frame"
+msgstr "フレーム"
+
+msgid "Fuzziness"
+msgstr "許容量"
+
+msgid "Glyphs..."
+msgstr "字形..."
+
+msgid "Gold"
+msgstr "ゴールド"
+
+msgid "Gray"
+msgstr "グレー"
+
+msgid "Greek"
+msgstr "ギリシャ文字"
+
+msgid "Guide layout..."
+msgstr "ガイドレイアウト..."
+
+msgid "Gutter (px)"
+msgstr "間隔 (px)"
+
+msgid "Half (0.5x)"
+msgstr "半分 (0.5x)"
+
+msgid "Half, normal, double and triple size at once"
+msgstr "半分、等倍、2 倍、3 倍を一度に"
+
+msgid "Hard light"
+msgstr "ハードライト"
+
+msgid "Heart"
+msgstr "ハート"
+
+msgid "Hide a color of the layer with its mask"
+msgstr "マスクでレイヤーの 1 色を隠します"
+
+msgid "Horizontal distance (%)"
+msgstr "水平方向の距離 (%)"
+
+msgid "Image stack"
+msgstr "画像スタック"
+
+msgid "Image stack..."
+msgstr "画像スタック..."
+
+msgid "In every text layer of the image"
+msgstr "画像のすべてのテキストレイヤーで"
+
+msgid "Inflate"
+msgstr "膨張"
+
+msgid "Inner glow"
+msgstr "光彩 (内側)"
+
+msgid "Inner shadow"
+msgstr "シャドウ (内側)"
+
+msgid "Intersect"
+msgstr "交差"
+
+msgid "Invert"
+msgstr "反転"
+
+msgid "Invert the first"
+msgstr "1 つ目を反転"
+
+msgid "Invert the second"
+msgstr "2 つ目を反転"
+
+msgid "JPG"
+msgstr "JPG"
+
+msgid "Join or cut shapes..."
+msgstr "シェイプの結合と切り抜き..."
+
+msgid "Join the sharpest parts of several photos"
+msgstr "複数の写真の最も鮮明な部分をつなぎます"
+
+msgid "Keep full copies of the image while you work"
+msgstr "作業中に画像の完全なコピーを保存します"
+
+msgid "Largest size that fits in the selection or the image"
+msgstr "選択範囲または画像に収まる最大サイズ"
+
+msgid "Layer"
+msgstr "レイヤー"
+
+msgid "Layer comps..."
+msgstr "レイヤーカンプ..."
+
+msgid "Layer mask"
+msgstr "レイヤーマスク"
+
+msgid "Layer style..."
+msgstr "レイヤースタイル..."
+
+msgid "Layers added after saving the comp, left as they were: %d"
+msgstr "カンプ保存後に追加され、そのままのレイヤー: %d"
+
+msgid "Left: the lowest layer. Right: the image as it is now."
+msgstr "左: 一番下のレイヤー。右: 現在の画像。"
+
+msgid "Left: the saved file. Right: the image as it is now."
+msgstr "左: 保存済みファイル。右: 現在の画像。"
+
+msgid "Levels chosen from the photo itself"
+msgstr "写真そのものから決めたレベル補正"
+
+msgid "Lighten only"
+msgstr "比較 (明)"
+
+msgid "Lightest"
+msgstr "最も明るい"
+
+msgid "Lightning"
+msgstr "稲妻"
+
+msgid "Like a history brush, from the file on disk"
+msgstr "保存済みファイルを使うヒストリーブラシ"
+
+msgid "Line up photos of the same scene"
+msgstr "同じ場面の写真を重ね合わせます"
+
+msgid "Long shadow"
+msgstr "ロングシャドウ"
+
+msgid "Make a text layer follow a path"
+msgstr "テキストレイヤーをパスに沿わせます"
+
+msgid "Margin (%)"
+msgstr "余白 (%)"
+
+msgid "Margin (px)"
+msgstr "余白 (px)"
+
+msgid "Match case"
+msgstr "大文字と小文字を区別"
+
+msgid "Match the surroundings"
+msgstr "周囲になじませる"
+
+msgid "Mathematics"
+msgstr "数学記号"
+
+msgid "Mean"
+msgstr "平均"
+
+msgid "Mean, median, lightest or darkest of several photos"
+msgstr "複数の写真の平均、中央値、最も明るい・暗い値"
+
+msgid "Median"
+msgstr "中央値"
+
+msgid "Midtones"
+msgstr "中間調"
+
+msgid "Mix two channels into a selection, channel, mask or layer"
+msgstr "2 つのチャンネルから選択範囲、チャンネル、マスク、レイヤーを作ります"
+
+msgid "Motion blur with the shape of a path"
+msgstr "パスの形に沿ったモーションぼかし"
+
+msgid "Move and fill..."
+msgstr "移動して埋める..."
+
+msgid "Move the selected area and cover the hole it leaves"
+msgstr "選択範囲を移動し、空いた部分を埋めます"
+
+msgid "Moved area"
+msgstr "移動した部分"
+
+msgid "Multiply"
+msgstr "乗算"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Neon"
+msgstr "ネオン"
+
+msgid "No text or layer name uses {column} with a column of the table."
+msgstr "表の列を {列名} の形で使っているテキストやレイヤー名がありません。"
+
+msgid "Normal"
+msgstr "標準"
+
+msgid "Normal (1x)"
+msgstr "等倍 (1x)"
+
+msgid "Nothing is being recorded."
+msgstr "記録中ではありません。"
+
+msgid "Nothing was recorded."
+msgstr "何も記録されませんでした。"
+
+msgid "Nothing would be left of these shapes."
+msgstr "これらのシェイプには何も残りません。"
+
+msgid "Numbers"
+msgstr "数字"
+
+msgid "One image per row of a .csv table"
+msgstr ".csv の表の 1 行ごとに 1 枚の画像"
+
+msgid "Only edges"
+msgstr "エッジのみ"
+
+msgid "Open"
+msgstr "開く"
+
+msgid "Open the sheet"
+msgstr "シートを開く"
+
+msgid "Operation"
+msgstr "操作"
+
+msgid "Original (paint white on the mask)"
+msgstr "元の画像 (マスクに白で描画)"
+
+msgid "Other side"
+msgstr "反対側"
+
+msgid "Outer glow"
+msgstr "光彩 (外側)"
+
+msgid "Overlay"
+msgstr "オーバーレイ"
+
+msgid "PNG"
+msgstr "PNG"
+
+msgid "Paint back the original"
+msgstr "元の画像を描き戻す"
+
+msgid "Paragraph: lines, indent, alignment"
+msgstr "段落: 行間、字下げ、揃え"
+
+msgid "Patch"
+msgstr "パッチ"
+
+msgid "Patch..."
+msgstr "パッチ..."
+
+msgid "Path blur"
+msgstr "パスぼかし"
+
+msgid "Path blur..."
+msgstr "パスぼかし..."
+
+msgid "Perspective"
+msgstr "遠近法"
+
+msgid "Perspective crop..."
+msgstr "遠近法の切り抜き..."
+
+msgid "Photo"
+msgstr "写真"
+
+msgid "Photo in a frame..."
+msgstr "フレームに写真を入れる..."
+
+msgid "Photos that could not be opened: %d"
+msgstr "開けなかった写真: %d"
+
+msgid "Place a photo inside the selected area"
+msgstr "選択範囲の中に写真を配置します"
+
+msgid "Placeholder text..."
+msgstr "ダミーテキスト..."
+
+msgid "Plus sign"
+msgstr "プラス記号"
+
+msgid "Points or sides"
+msgstr "頂点または辺の数"
+
+msgid "Polygon"
+msgstr "多角形"
+
+msgid "Position (%)"
+msgstr "位置 (%)"
+
+msgid "Position on the path (%)"
+msgstr "パス上の位置 (%)"
+
+msgid "Punctuation"
+msgstr "約物"
+
+msgid "Quality"
+msgstr "品質"
+
+msgid "Radius (px)"
+msgstr "半径 (px)"
+
+msgid "Record steps, or save the adjustments of a layer, and repeat them"
+msgstr "手順の記録やレイヤーの調整の保存と再実行"
+
+msgid "Recording. Use the Nortlight tools you want, then open Actions and choose \"Stop and save\"."
+msgstr "記録中です。Nortlight のツールを使ったあと、「アクション」を開いて「停止して保存」を選んでください。"
+
+msgid "Rectangle"
+msgstr "長方形"
+
+msgid "Red"
+msgstr "赤"
+
+msgid "Reduce noise"
+msgstr "ノイズを軽減"
+
+msgid "Remove the current guides"
+msgstr "現在のガイドを消去"
+
+msgid "Remove the styles that Nortlight added"
+msgstr "Nortlight が追加したスタイルを消去します"
+
+msgid "Replace the current style"
+msgstr "現在のスタイルを置き換える"
+
+msgid "Replace with"
+msgstr "置換後"
+
+msgid "Replaced: %d"
+msgstr "置換した数: %d"
+
+msgid "Result"
+msgstr "結果"
+
+msgid "Retro title"
+msgstr "レトロタイトル"
+
+msgid "Rise"
+msgstr "上昇"
+
+msgid "Rounded rectangle"
+msgstr "角丸長方形"
+
+msgid "Row"
+msgstr "行"
+
+msgid "Row %d: there is no file %s"
+msgstr "%d 行目: ファイル %s がありません"
+
+msgid "Rows"
+msgstr "行数"
+
+msgid "Run an action on every photo of a folder"
+msgstr "フォルダー内のすべての写真にアクションを実行します"
+
+msgid "Saturate (paint white on the mask)"
+msgstr "彩度を上げる (マスクに白で描画)"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save in"
+msgstr "保存先"
+
+msgid "Save the filters of the layer"
+msgstr "レイヤーのフィルターを保存"
+
+msgid "Save the format of a text and give it to others"
+msgstr "テキストの書式を保存して別のテキストに適用します"
+
+msgid "Save which layers show, and switch between versions"
+msgstr "表示するレイヤーを保存し、バージョンを切り替えます"
+
+msgid "Screen"
+msgstr "スクリーン"
+
+msgid "Second channel"
+msgstr "2 つ目のチャンネル"
+
+msgid "Select"
+msgstr "選択"
+
+msgid "Select a text layer."
+msgstr "テキストレイヤーを選択してください。"
+
+msgid "Select an area first."
+msgstr "先に範囲を選択してください。"
+
+msgid "Select highlights, midtones, shadows, skin or one color"
+msgstr "ハイライト、中間調、シャドウ、肌、または 1 色を選択します"
+
+msgid "Select the area of the frame first."
+msgstr "先にフレームの範囲を選択してください。"
+
+msgid "Select two or more layers, one per photo."
+msgstr "写真ごとに 1 つ、2 つ以上のレイヤーを選択してください。"
+
+msgid "Select two or more vector layers."
+msgstr "2 つ以上のベクターレイヤーを選択してください。"
+
+msgid "Select what is in focus"
+msgstr "ピントが合った部分を選択します"
+
+msgid "Selection"
+msgstr "選択範囲"
+
+msgid "Sensitivity"
+msgstr "感度"
+
+msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
+msgstr "シャドウ、境界線、光彩、ベベル、ネオン、ステッカーなど"
+
+msgid "Shapes"
+msgstr "シェイプ"
+
+msgid "Sharpen edges without adding noise"
+msgstr "ノイズを増やさずにエッジをシャープにします"
+
+msgid "Single row or column..."
+msgstr "1 行または 1 列..."
+
+msgid "Size (px)"
+msgstr "サイズ (px)"
+
+msgid "Skin tones"
+msgstr "肌色"
+
+msgid "Smart sharpen"
+msgstr "スマートシャープ"
+
+msgid "Smart sharpen..."
+msgstr "スマートシャープ..."
+
+msgid "Snapshots..."
+msgstr "スナップショット..."
+
+msgid "Soft edges"
+msgstr "柔らかい境界"
+
+msgid "Special characters; click to add them to the text"
+msgstr "特殊文字。クリックするとテキストに追加します"
+
+msgid "Speech bubble"
+msgstr "吹き出し"
+
+msgid "Sponge..."
+msgstr "スポンジ..."
+
+msgid "Squeeze"
+msgstr "絞り込み"
+
+msgid "Star"
+msgstr "星"
+
+msgid "Start recording"
+msgstr "記録を開始"
+
+msgid "Sticker"
+msgstr "ステッカー"
+
+msgid "Stop and save"
+msgstr "停止して保存"
+
+msgid "Straighten something seen at an angle"
+msgstr "斜めから写ったものをまっすぐにします"
+
+msgid "Stroke"
+msgstr "境界線"
+
+msgid "Style"
+msgstr "スタイル"
+
+msgid "Subtract"
+msgstr "減算"
+
+msgid "Subtract front"
+msgstr "前面を引く"
+
+msgid "Symbols"
+msgstr "記号"
+
+msgid "Table (.csv)"
+msgstr "表 (.csv)"
+
+msgid "Take it from"
+msgstr "取得元"
+
+msgid "Taller or flatter"
+msgstr "高さの調整"
+
+msgid "Templates from a table..."
+msgstr "表からテンプレートを作成..."
+
+msgid "Text"
+msgstr "テキスト"
+
+msgid "Text on a path..."
+msgstr "パス上のテキスト..."
+
+msgid "Text styles..."
+msgstr "テキストスタイル..."
+
+msgid "That would move it out of the image."
+msgstr "画像の外に出てしまいます。"
+
+msgid "The four corners must form a frame, in order, without crossing."
+msgstr "四隅は順番どおりに、交差せずに枠を作る必要があります。"
+
+msgid "The layer \"%s\" has no filters to save."
+msgstr "レイヤー「%s」には保存するフィルターがありません。"
+
+msgid "The margins and gutters do not fit in the image."
+msgstr "余白と間隔が画像に収まりません。"
+
+msgid "The median works with up to %d photos."
+msgstr "中央値で使える写真は %d 枚までです。"
+
+msgid "The most similar area"
+msgstr "最も似ている部分"
+
+msgid "The place I choose"
+msgstr "自分で選ぶ場所"
+
+msgid "The selected area is too large to find a source for it."
+msgstr "選択範囲が大きすぎて、元になる部分が見つかりません。"
+
+msgid "The table has no rows."
+msgstr "表に行がありません。"
+
+msgid "The text layer is empty."
+msgstr "テキストレイヤーが空です。"
+
+msgid "There is nothing saved as \"%s\""
+msgstr "「%s」という名前で保存されたものはありません"
+
+msgid "Thickness (px)"
+msgstr "太さ (px)"
+
+msgid "This action needs a newer version of Nortlight."
+msgstr "このアクションには新しいバージョンの Nortlight が必要です。"
+
+msgid "This computer does not have the font %s."
+msgstr "このコンピューターにはフォント %s がありません。"
+
+msgid "This image has not been opened from a file."
+msgstr "この画像はファイルから開かれたものではありません。"
+
+msgid "Thumbnail size (px)"
+msgstr "サムネイルのサイズ (px)"
+
+msgid "Thumbnails of a folder on one page"
+msgstr "フォルダーのサムネイルを 1 ページに並べます"
+
+msgid "Tolerance"
+msgstr "許容値"
+
+msgid "Tone"
+msgstr "トーン"
+
+msgid "Triple (3x)"
+msgstr "3 倍 (3x)"
+
+msgid "Two layers to paint more or less saturation"
+msgstr "彩度の増減をブラシで描くための 2 つのレイヤー"
+
+msgid "Type or choose a name."
+msgstr "名前を入力するか選んでください。"
+
+msgid "Type the text to find."
+msgstr "検索するテキストを入力してください。"
+
+msgid "Unite"
+msgstr "合体"
+
+msgid "Unite, subtract, intersect or exclude vector layers"
+msgstr "ベクターレイヤーの合体、減算、交差、除外"
+
+msgid "Vector shape in the selection or the center of the image"
+msgstr "選択範囲または画像の中央にベクターシェイプを描きます"
+
+msgid "Vertical distance (%)"
+msgstr "垂直方向の距離 (%)"
+
+msgid "Warp text..."
+msgstr "ワープテキスト..."
+
+msgid "Wave"
+msgstr "波形"
+
+msgid "WebP"
+msgstr "WebP"
+
+msgid "Words"
+msgstr "単語数"
+
+msgid "Workflow"
+msgstr "ワークフロー"
+
+msgid "Your text (empty: Lorem ipsum)"
+msgstr "テキスト (空欄: Lorem ipsum)"
+
+msgid "copy"
+msgstr "コピー"
+
+msgid "image"
+msgstr "画像"
+
+msgid "on a path"
+msgstr "パス上"

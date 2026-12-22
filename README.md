@@ -11,13 +11,20 @@ Everything lives in the **Nortlight** menu.
 | Menu | What you get |
 | --- | --- |
 | **Looks lab** | 32 looks (social, cinema, film, black and white, creative) previewed on your own photo, 19 sliders, a random look generator, and your own saved looks |
-| **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map, match color, selective color and `.cube` LUTs, with a live preview |
-| **Layers** | Color, gradient and pattern fill layers, clipping masks, Blend If |
-| **Retouch** | Frequency separation, dodge and burn, high pass sharpening, stamp visible |
-| **Effects** | Halation, Orton effect, background blur, light leak, cinema bars, double exposure |
+| **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map, match color, selective color, automatic tone, contrast and color, and `.cube` LUTs, with a live preview |
+| **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, photo frames, Apply Image, Blend If |
+| **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs |
+| **Shapes** | 13 vector shapes, and unite, subtract, intersect or exclude |
+| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area, calculations, single row or column |
+| **Retouch** | Patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible |
+| **Combine photos** | Auto-align layers, focus stacking, image stacks (median, mean, lightest, darkest) |
+| **Effects** | Halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
+| **Workflow** | Actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, guide layouts, compare with the original |
 | **Apply look to a folder** | Exports JPG copies to a subfolder; your originals are never touched |
 
 ![The 32 looks](docs/looks.jpg)
+
+![Layer styles, warped text and text on a path](docs/design.jpg)
 
 ## Install
 
@@ -53,6 +60,11 @@ Save your work as `.xcf` to keep everything editable.
 - RGB images only.
 - Dehaze, color lookup, Blend If, selective color and black and white by color read the photo when you apply them. If you change the layers below, apply them again.
 - Selective color is close to Photoshop's but not identical: GIMP blends partly affected colors in linear light.
+- Warped text and text on a path are vector layers. The original text stays hidden below: edit it, and use the tool again to update the result.
+- Actions record Nortlight's own tools and the filters of a layer. GIMP does not let a plug-in record its menus or brushes.
+- Joined shapes are traced again, so their curves are very close to the originals but not identical.
+- Patch and *Move and fill* copy one other area of the photo. They work best on textures such as skin, sky, grass or wood.
+- Spell check is not included: the Flatpak version of GIMP has no dictionaries that a plug-in could use.
 - A look on a 24 MP photo took 7 to 18 seconds on a 2-core machine. Stacking two heavy looks took almost a minute.
 
 ## Languages

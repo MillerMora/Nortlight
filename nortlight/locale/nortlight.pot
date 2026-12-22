@@ -798,3 +798,864 @@ msgstr ""
 
 msgid "Apply the look of a .cube file"
 msgstr ""
+
+msgid "A selection as thin as one pixel"
+msgstr ""
+
+msgid "Accents"
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "Actions..."
+msgstr ""
+
+msgid "Addition"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Apply an action to a folder..."
+msgstr ""
+
+msgid "Apply image"
+msgstr ""
+
+msgid "Apply image..."
+msgstr ""
+
+msgid "Arc"
+msgstr ""
+
+msgid "Arch"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Arrows"
+msgstr ""
+
+msgid "Auto color"
+msgstr ""
+
+msgid "Auto contrast"
+msgstr ""
+
+msgid "Auto tone"
+msgstr ""
+
+msgid "Auto tone, contrast and color..."
+msgstr ""
+
+msgid "Auto-align layers"
+msgstr ""
+
+msgid "Background"
+msgstr ""
+
+msgid "Bend"
+msgstr ""
+
+msgid "Bend a text layer; the result is a vector layer"
+msgstr ""
+
+msgid "Bevel"
+msgstr ""
+
+msgid "Blend"
+msgstr ""
+
+msgid "Blend one channel over the image"
+msgstr ""
+
+msgid "Blue"
+msgstr ""
+
+msgid "Bulge"
+msgstr ""
+
+msgid "Burst"
+msgstr ""
+
+msgid "Calculations"
+msgstr ""
+
+msgid "Calculations..."
+msgstr ""
+
+msgid "Channel"
+msgstr ""
+
+msgid "Character: font, size, color, spacing"
+msgstr ""
+
+msgid "Characters"
+msgstr ""
+
+msgid "Check mark"
+msgstr ""
+
+msgid "Choose a photo."
+msgstr ""
+
+msgid "Choose a table (.csv)."
+msgstr ""
+
+msgid "Clear layer style"
+msgstr ""
+
+msgid "Clipping (per thousand)"
+msgstr ""
+
+msgid "Color overlay"
+msgstr ""
+
+msgid "Color range..."
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Columns, rows, margins and gutters"
+msgstr ""
+
+msgid "Combine photos"
+msgstr ""
+
+msgid "Compare with the original"
+msgstr ""
+
+msgid "Compare with the original..."
+msgstr ""
+
+msgid "Contact sheet..."
+msgstr ""
+
+msgid "Correct"
+msgstr ""
+
+msgid "Could not align: %s"
+msgstr ""
+
+msgid "Could not read %s: %s"
+msgstr ""
+
+msgid "Could not record this step: %s"
+msgstr ""
+
+msgid "Cover the hole"
+msgstr ""
+
+msgid "Cover the selected area with another part of the photo"
+msgstr ""
+
+msgid "Currency"
+msgstr ""
+
+msgid "Cyrillic"
+msgstr ""
+
+msgid "Darken only"
+msgstr ""
+
+msgid "Darkest"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Desaturate (paint white on the mask)"
+msgstr ""
+
+msgid "Detail size"
+msgstr ""
+
+msgid "Difference"
+msgstr ""
+
+msgid "Direction"
+msgstr ""
+
+msgid "Distance to the path (px)"
+msgstr ""
+
+msgid "Do"
+msgstr ""
+
+msgid "Double (2x)"
+msgstr ""
+
+msgid "Drag a line between before and after"
+msgstr ""
+
+msgid "Drag the corners onto what should become a straight rectangle."
+msgstr ""
+
+msgid "Draw a path with the Paths tool first."
+msgstr ""
+
+msgid "Draw a shape..."
+msgstr ""
+
+msgid "Drop"
+msgstr ""
+
+msgid "Drop shadow"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Erase a color..."
+msgstr ""
+
+msgid "Exclude overlap"
+msgstr ""
+
+msgid "Export at several sizes..."
+msgstr ""
+
+msgid "File names"
+msgstr ""
+
+msgid "Fill a text layer with sample words"
+msgstr ""
+
+msgid "Find"
+msgstr ""
+
+msgid "Find and replace text..."
+msgstr ""
+
+msgid "First channel"
+msgstr ""
+
+msgid "Fish"
+msgstr ""
+
+msgid "Fit text to the area..."
+msgstr ""
+
+msgid "Flag"
+msgstr ""
+
+msgid "Focus area..."
+msgstr ""
+
+msgid "Focus stack"
+msgstr ""
+
+msgid "Focus stack..."
+msgstr ""
+
+msgid "Frame"
+msgstr ""
+
+msgid "Fuzziness"
+msgstr ""
+
+msgid "Glyphs..."
+msgstr ""
+
+msgid "Gold"
+msgstr ""
+
+msgid "Gray"
+msgstr ""
+
+msgid "Greek"
+msgstr ""
+
+msgid "Guide layout..."
+msgstr ""
+
+msgid "Gutter (px)"
+msgstr ""
+
+msgid "Half (0.5x)"
+msgstr ""
+
+msgid "Half, normal, double and triple size at once"
+msgstr ""
+
+msgid "Hard light"
+msgstr ""
+
+msgid "Heart"
+msgstr ""
+
+msgid "Hide a color of the layer with its mask"
+msgstr ""
+
+msgid "Horizontal distance (%)"
+msgstr ""
+
+msgid "Image stack"
+msgstr ""
+
+msgid "Image stack..."
+msgstr ""
+
+msgid "In every text layer of the image"
+msgstr ""
+
+msgid "Inflate"
+msgstr ""
+
+msgid "Inner glow"
+msgstr ""
+
+msgid "Inner shadow"
+msgstr ""
+
+msgid "Intersect"
+msgstr ""
+
+msgid "Invert"
+msgstr ""
+
+msgid "Invert the first"
+msgstr ""
+
+msgid "Invert the second"
+msgstr ""
+
+msgid "JPG"
+msgstr ""
+
+msgid "Join or cut shapes..."
+msgstr ""
+
+msgid "Join the sharpest parts of several photos"
+msgstr ""
+
+msgid "Keep full copies of the image while you work"
+msgstr ""
+
+msgid "Largest size that fits in the selection or the image"
+msgstr ""
+
+msgid "Layer"
+msgstr ""
+
+msgid "Layer comps..."
+msgstr ""
+
+msgid "Layer mask"
+msgstr ""
+
+msgid "Layer style..."
+msgstr ""
+
+msgid "Layers added after saving the comp, left as they were: %d"
+msgstr ""
+
+msgid "Left: the lowest layer. Right: the image as it is now."
+msgstr ""
+
+msgid "Left: the saved file. Right: the image as it is now."
+msgstr ""
+
+msgid "Levels chosen from the photo itself"
+msgstr ""
+
+msgid "Lighten only"
+msgstr ""
+
+msgid "Lightest"
+msgstr ""
+
+msgid "Lightning"
+msgstr ""
+
+msgid "Like a history brush, from the file on disk"
+msgstr ""
+
+msgid "Line up photos of the same scene"
+msgstr ""
+
+msgid "Long shadow"
+msgstr ""
+
+msgid "Make a text layer follow a path"
+msgstr ""
+
+msgid "Margin (%)"
+msgstr ""
+
+msgid "Margin (px)"
+msgstr ""
+
+msgid "Match case"
+msgstr ""
+
+msgid "Match the surroundings"
+msgstr ""
+
+msgid "Mathematics"
+msgstr ""
+
+msgid "Mean"
+msgstr ""
+
+msgid "Mean, median, lightest or darkest of several photos"
+msgstr ""
+
+msgid "Median"
+msgstr ""
+
+msgid "Midtones"
+msgstr ""
+
+msgid "Mix two channels into a selection, channel, mask or layer"
+msgstr ""
+
+msgid "Motion blur with the shape of a path"
+msgstr ""
+
+msgid "Move and fill..."
+msgstr ""
+
+msgid "Move the selected area and cover the hole it leaves"
+msgstr ""
+
+msgid "Moved area"
+msgstr ""
+
+msgid "Multiply"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Neon"
+msgstr ""
+
+msgid "No text or layer name uses {column} with a column of the table."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Normal (1x)"
+msgstr ""
+
+msgid "Nothing is being recorded."
+msgstr ""
+
+msgid "Nothing was recorded."
+msgstr ""
+
+msgid "Nothing would be left of these shapes."
+msgstr ""
+
+msgid "Numbers"
+msgstr ""
+
+msgid "One image per row of a .csv table"
+msgstr ""
+
+msgid "Only edges"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open the sheet"
+msgstr ""
+
+msgid "Operation"
+msgstr ""
+
+msgid "Original (paint white on the mask)"
+msgstr ""
+
+msgid "Other side"
+msgstr ""
+
+msgid "Outer glow"
+msgstr ""
+
+msgid "Overlay"
+msgstr ""
+
+msgid "PNG"
+msgstr ""
+
+msgid "Paint back the original"
+msgstr ""
+
+msgid "Paragraph: lines, indent, alignment"
+msgstr ""
+
+msgid "Patch"
+msgstr ""
+
+msgid "Patch..."
+msgstr ""
+
+msgid "Path blur"
+msgstr ""
+
+msgid "Path blur..."
+msgstr ""
+
+msgid "Perspective"
+msgstr ""
+
+msgid "Perspective crop..."
+msgstr ""
+
+msgid "Photo"
+msgstr ""
+
+msgid "Photo in a frame..."
+msgstr ""
+
+msgid "Photos that could not be opened: %d"
+msgstr ""
+
+msgid "Place a photo inside the selected area"
+msgstr ""
+
+msgid "Placeholder text..."
+msgstr ""
+
+msgid "Plus sign"
+msgstr ""
+
+msgid "Points or sides"
+msgstr ""
+
+msgid "Polygon"
+msgstr ""
+
+msgid "Position (%)"
+msgstr ""
+
+msgid "Position on the path (%)"
+msgstr ""
+
+msgid "Punctuation"
+msgstr ""
+
+msgid "Quality"
+msgstr ""
+
+msgid "Radius (px)"
+msgstr ""
+
+msgid "Record steps, or save the adjustments of a layer, and repeat them"
+msgstr ""
+
+msgid "Recording. Use the Nortlight tools you want, then open Actions and choose \"Stop and save\"."
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Red"
+msgstr ""
+
+msgid "Reduce noise"
+msgstr ""
+
+msgid "Remove the current guides"
+msgstr ""
+
+msgid "Remove the styles that Nortlight added"
+msgstr ""
+
+msgid "Replace the current style"
+msgstr ""
+
+msgid "Replace with"
+msgstr ""
+
+msgid "Replaced: %d"
+msgstr ""
+
+msgid "Result"
+msgstr ""
+
+msgid "Retro title"
+msgstr ""
+
+msgid "Rise"
+msgstr ""
+
+msgid "Rounded rectangle"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Row %d: there is no file %s"
+msgstr ""
+
+msgid "Rows"
+msgstr ""
+
+msgid "Run an action on every photo of a folder"
+msgstr ""
+
+msgid "Saturate (paint white on the mask)"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save in"
+msgstr ""
+
+msgid "Save the filters of the layer"
+msgstr ""
+
+msgid "Save the format of a text and give it to others"
+msgstr ""
+
+msgid "Save which layers show, and switch between versions"
+msgstr ""
+
+msgid "Screen"
+msgstr ""
+
+msgid "Second channel"
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Select a text layer."
+msgstr ""
+
+msgid "Select an area first."
+msgstr ""
+
+msgid "Select highlights, midtones, shadows, skin or one color"
+msgstr ""
+
+msgid "Select the area of the frame first."
+msgstr ""
+
+msgid "Select two or more layers, one per photo."
+msgstr ""
+
+msgid "Select two or more vector layers."
+msgstr ""
+
+msgid "Select what is in focus"
+msgstr ""
+
+msgid "Selection"
+msgstr ""
+
+msgid "Sensitivity"
+msgstr ""
+
+msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
+msgstr ""
+
+msgid "Shapes"
+msgstr ""
+
+msgid "Sharpen edges without adding noise"
+msgstr ""
+
+msgid "Single row or column..."
+msgstr ""
+
+msgid "Size (px)"
+msgstr ""
+
+msgid "Skin tones"
+msgstr ""
+
+msgid "Smart sharpen"
+msgstr ""
+
+msgid "Smart sharpen..."
+msgstr ""
+
+msgid "Snapshots..."
+msgstr ""
+
+msgid "Soft edges"
+msgstr ""
+
+msgid "Special characters; click to add them to the text"
+msgstr ""
+
+msgid "Speech bubble"
+msgstr ""
+
+msgid "Sponge..."
+msgstr ""
+
+msgid "Squeeze"
+msgstr ""
+
+msgid "Star"
+msgstr ""
+
+msgid "Start recording"
+msgstr ""
+
+msgid "Sticker"
+msgstr ""
+
+msgid "Stop and save"
+msgstr ""
+
+msgid "Straighten something seen at an angle"
+msgstr ""
+
+msgid "Stroke"
+msgstr ""
+
+msgid "Style"
+msgstr ""
+
+msgid "Subtract"
+msgstr ""
+
+msgid "Subtract front"
+msgstr ""
+
+msgid "Symbols"
+msgstr ""
+
+msgid "Table (.csv)"
+msgstr ""
+
+msgid "Take it from"
+msgstr ""
+
+msgid "Taller or flatter"
+msgstr ""
+
+msgid "Templates from a table..."
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Text on a path..."
+msgstr ""
+
+msgid "Text styles..."
+msgstr ""
+
+msgid "That would move it out of the image."
+msgstr ""
+
+msgid "The four corners must form a frame, in order, without crossing."
+msgstr ""
+
+msgid "The layer \"%s\" has no filters to save."
+msgstr ""
+
+msgid "The margins and gutters do not fit in the image."
+msgstr ""
+
+msgid "The median works with up to %d photos."
+msgstr ""
+
+msgid "The most similar area"
+msgstr ""
+
+msgid "The place I choose"
+msgstr ""
+
+msgid "The selected area is too large to find a source for it."
+msgstr ""
+
+msgid "The table has no rows."
+msgstr ""
+
+msgid "The text layer is empty."
+msgstr ""
+
+msgid "There is nothing saved as \"%s\""
+msgstr ""
+
+msgid "Thickness (px)"
+msgstr ""
+
+msgid "This action needs a newer version of Nortlight."
+msgstr ""
+
+msgid "This computer does not have the font %s."
+msgstr ""
+
+msgid "This image has not been opened from a file."
+msgstr ""
+
+msgid "Thumbnail size (px)"
+msgstr ""
+
+msgid "Thumbnails of a folder on one page"
+msgstr ""
+
+msgid "Tolerance"
+msgstr ""
+
+msgid "Tone"
+msgstr ""
+
+msgid "Triple (3x)"
+msgstr ""
+
+msgid "Two layers to paint more or less saturation"
+msgstr ""
+
+msgid "Type or choose a name."
+msgstr ""
+
+msgid "Type the text to find."
+msgstr ""
+
+msgid "Unite"
+msgstr ""
+
+msgid "Unite, subtract, intersect or exclude vector layers"
+msgstr ""
+
+msgid "Vector shape in the selection or the center of the image"
+msgstr ""
+
+msgid "Vertical distance (%)"
+msgstr ""
+
+msgid "Warp text..."
+msgstr ""
+
+msgid "Wave"
+msgstr ""
+
+msgid "WebP"
+msgstr ""
+
+msgid "Words"
+msgstr ""
+
+msgid "Workflow"
+msgstr ""
+
+msgid "Your text (empty: Lorem ipsum)"
+msgstr ""
+
+msgid "copy"
+msgstr ""
+
+msgid "image"
+msgstr ""
+
+msgid "on a path"
+msgstr ""

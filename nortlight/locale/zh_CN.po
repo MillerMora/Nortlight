@@ -798,3 +798,864 @@ msgstr "在一个颜色范围内增减油墨"
 
 msgid "Apply the look of a .cube file"
 msgstr "应用 .cube 文件的风格"
+
+msgid "A selection as thin as one pixel"
+msgstr "细至一个像素的选区"
+
+msgid "Accents"
+msgstr "带音标字母"
+
+msgid "Action"
+msgstr "动作"
+
+msgid "Actions..."
+msgstr "动作..."
+
+msgid "Addition"
+msgstr "相加"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Apply an action to a folder..."
+msgstr "对文件夹应用动作..."
+
+msgid "Apply image"
+msgstr "应用图像"
+
+msgid "Apply image..."
+msgstr "应用图像..."
+
+msgid "Arc"
+msgstr "扇形"
+
+msgid "Arch"
+msgstr "拱形"
+
+msgid "Arrow"
+msgstr "箭头"
+
+msgid "Arrows"
+msgstr "箭头"
+
+msgid "Auto color"
+msgstr "自动颜色"
+
+msgid "Auto contrast"
+msgstr "自动对比度"
+
+msgid "Auto tone"
+msgstr "自动色调"
+
+msgid "Auto tone, contrast and color..."
+msgstr "自动色调、对比度和颜色..."
+
+msgid "Auto-align layers"
+msgstr "自动对齐图层"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Bend"
+msgstr "弯曲"
+
+msgid "Bend a text layer; the result is a vector layer"
+msgstr "弯曲文字图层；结果为矢量图层"
+
+msgid "Bevel"
+msgstr "斜面"
+
+msgid "Blend"
+msgstr "混合"
+
+msgid "Blend one channel over the image"
+msgstr "将一个通道混合到图像上"
+
+msgid "Blue"
+msgstr "蓝"
+
+msgid "Bulge"
+msgstr "凸起"
+
+msgid "Burst"
+msgstr "爆炸形"
+
+msgid "Calculations"
+msgstr "计算"
+
+msgid "Calculations..."
+msgstr "计算..."
+
+msgid "Channel"
+msgstr "通道"
+
+msgid "Character: font, size, color, spacing"
+msgstr "字符：字体、大小、颜色、间距"
+
+msgid "Characters"
+msgstr "字符"
+
+msgid "Check mark"
+msgstr "对勾"
+
+msgid "Choose a photo."
+msgstr "请选择照片。"
+
+msgid "Choose a table (.csv)."
+msgstr "请选择表格 (.csv)。"
+
+msgid "Clear layer style"
+msgstr "清除图层样式"
+
+msgid "Clipping (per thousand)"
+msgstr "剪切（千分比）"
+
+msgid "Color overlay"
+msgstr "颜色叠加"
+
+msgid "Color range..."
+msgstr "色彩范围..."
+
+msgid "Column"
+msgstr "列"
+
+msgid "Columns"
+msgstr "列数"
+
+msgid "Columns, rows, margins and gutters"
+msgstr "列、行、边距和间距"
+
+msgid "Combine photos"
+msgstr "合并照片"
+
+msgid "Compare with the original"
+msgstr "与原图比较"
+
+msgid "Compare with the original..."
+msgstr "与原图比较..."
+
+msgid "Contact sheet..."
+msgstr "联系表..."
+
+msgid "Correct"
+msgstr "校正"
+
+msgid "Could not align: %s"
+msgstr "无法对齐：%s"
+
+msgid "Could not read %s: %s"
+msgstr "无法读取 %s：%s"
+
+msgid "Could not record this step: %s"
+msgstr "无法录制此步骤：%s"
+
+msgid "Cover the hole"
+msgstr "填补空缺"
+
+msgid "Cover the selected area with another part of the photo"
+msgstr "用照片的其他部分覆盖所选区域"
+
+msgid "Currency"
+msgstr "货币"
+
+msgid "Cyrillic"
+msgstr "西里尔字母"
+
+msgid "Darken only"
+msgstr "仅变暗"
+
+msgid "Darkest"
+msgstr "最暗"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Desaturate (paint white on the mask)"
+msgstr "降低饱和度（在蒙版上涂白色）"
+
+msgid "Detail size"
+msgstr "细节大小"
+
+msgid "Difference"
+msgstr "差值"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Distance to the path (px)"
+msgstr "与路径的距离 (px)"
+
+msgid "Do"
+msgstr "操作"
+
+msgid "Double (2x)"
+msgstr "两倍 (2x)"
+
+msgid "Drag a line between before and after"
+msgstr "拖动线条比较前后效果"
+
+msgid "Drag the corners onto what should become a straight rectangle."
+msgstr "将四角拖到应成为矩形的区域上。"
+
+msgid "Draw a path with the Paths tool first."
+msgstr "请先用路径工具绘制路径。"
+
+msgid "Draw a shape..."
+msgstr "绘制形状..."
+
+msgid "Drop"
+msgstr "水滴"
+
+msgid "Drop shadow"
+msgstr "投影"
+
+msgid "Ellipse"
+msgstr "椭圆"
+
+msgid "Erase a color..."
+msgstr "擦除颜色..."
+
+msgid "Exclude overlap"
+msgstr "排除重叠"
+
+msgid "Export at several sizes..."
+msgstr "以多种尺寸导出..."
+
+msgid "File names"
+msgstr "文件名"
+
+msgid "Fill a text layer with sample words"
+msgstr "用示例文字填充文字图层"
+
+msgid "Find"
+msgstr "查找"
+
+msgid "Find and replace text..."
+msgstr "查找和替换文字..."
+
+msgid "First channel"
+msgstr "第一个通道"
+
+msgid "Fish"
+msgstr "鱼形"
+
+msgid "Fit text to the area..."
+msgstr "使文字适合区域..."
+
+msgid "Flag"
+msgstr "旗帜"
+
+msgid "Focus area..."
+msgstr "焦点区域..."
+
+msgid "Focus stack"
+msgstr "焦点堆栈"
+
+msgid "Focus stack..."
+msgstr "焦点堆栈..."
+
+msgid "Frame"
+msgstr "图框"
+
+msgid "Fuzziness"
+msgstr "颜色容差"
+
+msgid "Glyphs..."
+msgstr "字形..."
+
+msgid "Gold"
+msgstr "金色"
+
+msgid "Gray"
+msgstr "灰色"
+
+msgid "Greek"
+msgstr "希腊字母"
+
+msgid "Guide layout..."
+msgstr "参考线版面..."
+
+msgid "Gutter (px)"
+msgstr "间距 (px)"
+
+msgid "Half (0.5x)"
+msgstr "一半 (0.5x)"
+
+msgid "Half, normal, double and triple size at once"
+msgstr "一次导出一半、正常、两倍和三倍尺寸"
+
+msgid "Hard light"
+msgstr "强光"
+
+msgid "Heart"
+msgstr "心形"
+
+msgid "Hide a color of the layer with its mask"
+msgstr "用蒙版隐藏图层中的一种颜色"
+
+msgid "Horizontal distance (%)"
+msgstr "水平距离 (%)"
+
+msgid "Image stack"
+msgstr "图像堆栈"
+
+msgid "Image stack..."
+msgstr "图像堆栈..."
+
+msgid "In every text layer of the image"
+msgstr "在图像的所有文字图层中"
+
+msgid "Inflate"
+msgstr "膨胀"
+
+msgid "Inner glow"
+msgstr "内发光"
+
+msgid "Inner shadow"
+msgstr "内阴影"
+
+msgid "Intersect"
+msgstr "相交"
+
+msgid "Invert"
+msgstr "反相"
+
+msgid "Invert the first"
+msgstr "反相第一个"
+
+msgid "Invert the second"
+msgstr "反相第二个"
+
+msgid "JPG"
+msgstr "JPG"
+
+msgid "Join or cut shapes..."
+msgstr "合并或裁切形状..."
+
+msgid "Join the sharpest parts of several photos"
+msgstr "合并多张照片中最清晰的部分"
+
+msgid "Keep full copies of the image while you work"
+msgstr "工作时保留图像的完整副本"
+
+msgid "Largest size that fits in the selection or the image"
+msgstr "适合选区或图像的最大字号"
+
+msgid "Layer"
+msgstr "图层"
+
+msgid "Layer comps..."
+msgstr "图层复合..."
+
+msgid "Layer mask"
+msgstr "图层蒙版"
+
+msgid "Layer style..."
+msgstr "图层样式..."
+
+msgid "Layers added after saving the comp, left as they were: %d"
+msgstr "保存复合后添加的图层，保持不变：%d"
+
+msgid "Left: the lowest layer. Right: the image as it is now."
+msgstr "左：最底层图层。右：当前图像。"
+
+msgid "Left: the saved file. Right: the image as it is now."
+msgstr "左：已保存的文件。右：当前图像。"
+
+msgid "Levels chosen from the photo itself"
+msgstr "根据照片本身选择的色阶"
+
+msgid "Lighten only"
+msgstr "仅变亮"
+
+msgid "Lightest"
+msgstr "最亮"
+
+msgid "Lightning"
+msgstr "闪电"
+
+msgid "Like a history brush, from the file on disk"
+msgstr "类似历史记录画笔，取自磁盘上的文件"
+
+msgid "Line up photos of the same scene"
+msgstr "对齐同一场景的照片"
+
+msgid "Long shadow"
+msgstr "长阴影"
+
+msgid "Make a text layer follow a path"
+msgstr "使文字图层沿路径排列"
+
+msgid "Margin (%)"
+msgstr "边距 (%)"
+
+msgid "Margin (px)"
+msgstr "边距 (px)"
+
+msgid "Match case"
+msgstr "区分大小写"
+
+msgid "Match the surroundings"
+msgstr "匹配周围"
+
+msgid "Mathematics"
+msgstr "数学"
+
+msgid "Mean"
+msgstr "平均值"
+
+msgid "Mean, median, lightest or darkest of several photos"
+msgstr "多张照片的平均值、中间值、最亮或最暗"
+
+msgid "Median"
+msgstr "中间值"
+
+msgid "Midtones"
+msgstr "中间调"
+
+msgid "Mix two channels into a selection, channel, mask or layer"
+msgstr "将两个通道混合为选区、通道、蒙版或图层"
+
+msgid "Motion blur with the shape of a path"
+msgstr "按路径形状的动感模糊"
+
+msgid "Move and fill..."
+msgstr "移动并填补..."
+
+msgid "Move the selected area and cover the hole it leaves"
+msgstr "移动所选区域并填补留下的空缺"
+
+msgid "Moved area"
+msgstr "已移动区域"
+
+msgid "Multiply"
+msgstr "正片叠底"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Neon"
+msgstr "霓虹"
+
+msgid "No text or layer name uses {column} with a column of the table."
+msgstr "没有文字或图层名称使用表格中的 {列名}。"
+
+msgid "Normal"
+msgstr "正常"
+
+msgid "Normal (1x)"
+msgstr "正常 (1x)"
+
+msgid "Nothing is being recorded."
+msgstr "当前没有录制。"
+
+msgid "Nothing was recorded."
+msgstr "没有录制任何内容。"
+
+msgid "Nothing would be left of these shapes."
+msgstr "这些形状将不会留下任何内容。"
+
+msgid "Numbers"
+msgstr "数字"
+
+msgid "One image per row of a .csv table"
+msgstr ".csv 表格每行生成一张图像"
+
+msgid "Only edges"
+msgstr "仅边缘"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Open the sheet"
+msgstr "打开联系表"
+
+msgid "Operation"
+msgstr "操作"
+
+msgid "Original (paint white on the mask)"
+msgstr "原图（在蒙版上涂白色）"
+
+msgid "Other side"
+msgstr "另一侧"
+
+msgid "Outer glow"
+msgstr "外发光"
+
+msgid "Overlay"
+msgstr "叠加"
+
+msgid "PNG"
+msgstr "PNG"
+
+msgid "Paint back the original"
+msgstr "用画笔恢复原图"
+
+msgid "Paragraph: lines, indent, alignment"
+msgstr "段落：行距、缩进、对齐"
+
+msgid "Patch"
+msgstr "修补"
+
+msgid "Patch..."
+msgstr "修补..."
+
+msgid "Path blur"
+msgstr "路径模糊"
+
+msgid "Path blur..."
+msgstr "路径模糊..."
+
+msgid "Perspective"
+msgstr "透视"
+
+msgid "Perspective crop..."
+msgstr "透视裁剪..."
+
+msgid "Photo"
+msgstr "照片"
+
+msgid "Photo in a frame..."
+msgstr "图框中的照片..."
+
+msgid "Photos that could not be opened: %d"
+msgstr "无法打开的照片：%d"
+
+msgid "Place a photo inside the selected area"
+msgstr "将照片置入所选区域"
+
+msgid "Placeholder text..."
+msgstr "占位文字..."
+
+msgid "Plus sign"
+msgstr "加号"
+
+msgid "Points or sides"
+msgstr "角数或边数"
+
+msgid "Polygon"
+msgstr "多边形"
+
+msgid "Position (%)"
+msgstr "位置 (%)"
+
+msgid "Position on the path (%)"
+msgstr "路径上的位置 (%)"
+
+msgid "Punctuation"
+msgstr "标点"
+
+msgid "Quality"
+msgstr "质量"
+
+msgid "Radius (px)"
+msgstr "半径 (px)"
+
+msgid "Record steps, or save the adjustments of a layer, and repeat them"
+msgstr "录制步骤或保存图层的调整，并重复使用"
+
+msgid "Recording. Use the Nortlight tools you want, then open Actions and choose \"Stop and save\"."
+msgstr "正在录制。使用所需的 Nortlight 工具，然后打开“动作”并选择“停止并保存”。"
+
+msgid "Rectangle"
+msgstr "矩形"
+
+msgid "Red"
+msgstr "红"
+
+msgid "Reduce noise"
+msgstr "减少杂色"
+
+msgid "Remove the current guides"
+msgstr "移除当前参考线"
+
+msgid "Remove the styles that Nortlight added"
+msgstr "移除 Nortlight 添加的样式"
+
+msgid "Replace the current style"
+msgstr "替换当前样式"
+
+msgid "Replace with"
+msgstr "替换为"
+
+msgid "Replaced: %d"
+msgstr "已替换：%d"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "Retro title"
+msgstr "复古标题"
+
+msgid "Rise"
+msgstr "上升"
+
+msgid "Rounded rectangle"
+msgstr "圆角矩形"
+
+msgid "Row"
+msgstr "行"
+
+msgid "Row %d: there is no file %s"
+msgstr "第 %d 行：文件 %s 不存在"
+
+msgid "Rows"
+msgstr "行数"
+
+msgid "Run an action on every photo of a folder"
+msgstr "对文件夹中的每张照片执行动作"
+
+msgid "Saturate (paint white on the mask)"
+msgstr "提高饱和度（在蒙版上涂白色）"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save in"
+msgstr "保存到"
+
+msgid "Save the filters of the layer"
+msgstr "保存图层的滤镜"
+
+msgid "Save the format of a text and give it to others"
+msgstr "保存文字格式并应用到其他文字"
+
+msgid "Save which layers show, and switch between versions"
+msgstr "保存图层的显示状态并在版本间切换"
+
+msgid "Screen"
+msgstr "滤色"
+
+msgid "Second channel"
+msgstr "第二个通道"
+
+msgid "Select"
+msgstr "选择"
+
+msgid "Select a text layer."
+msgstr "请选择文字图层。"
+
+msgid "Select an area first."
+msgstr "请先选择一个区域。"
+
+msgid "Select highlights, midtones, shadows, skin or one color"
+msgstr "选择高光、中间调、阴影、肤色或一种颜色"
+
+msgid "Select the area of the frame first."
+msgstr "请先选择图框区域。"
+
+msgid "Select two or more layers, one per photo."
+msgstr "请选择两个或更多图层，每张照片一个。"
+
+msgid "Select two or more vector layers."
+msgstr "请选择两个或更多矢量图层。"
+
+msgid "Select what is in focus"
+msgstr "选择对焦清晰的部分"
+
+msgid "Selection"
+msgstr "选区"
+
+msgid "Sensitivity"
+msgstr "灵敏度"
+
+msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
+msgstr "阴影、描边、发光、斜面、霓虹、贴纸等"
+
+msgid "Shapes"
+msgstr "形状"
+
+msgid "Sharpen edges without adding noise"
+msgstr "锐化边缘而不增加杂色"
+
+msgid "Single row or column..."
+msgstr "单行或单列..."
+
+msgid "Size (px)"
+msgstr "大小 (px)"
+
+msgid "Skin tones"
+msgstr "肤色"
+
+msgid "Smart sharpen"
+msgstr "智能锐化"
+
+msgid "Smart sharpen..."
+msgstr "智能锐化..."
+
+msgid "Snapshots..."
+msgstr "快照..."
+
+msgid "Soft edges"
+msgstr "柔化边缘"
+
+msgid "Special characters; click to add them to the text"
+msgstr "特殊字符；点击即可添加到文字"
+
+msgid "Speech bubble"
+msgstr "对话气泡"
+
+msgid "Sponge..."
+msgstr "海绵..."
+
+msgid "Squeeze"
+msgstr "挤压"
+
+msgid "Star"
+msgstr "星形"
+
+msgid "Start recording"
+msgstr "开始录制"
+
+msgid "Sticker"
+msgstr "贴纸"
+
+msgid "Stop and save"
+msgstr "停止并保存"
+
+msgid "Straighten something seen at an angle"
+msgstr "拉直以倾斜角度拍摄的对象"
+
+msgid "Stroke"
+msgstr "描边"
+
+msgid "Style"
+msgstr "样式"
+
+msgid "Subtract"
+msgstr "减去"
+
+msgid "Subtract front"
+msgstr "减去顶层"
+
+msgid "Symbols"
+msgstr "符号"
+
+msgid "Table (.csv)"
+msgstr "表格 (.csv)"
+
+msgid "Take it from"
+msgstr "取自"
+
+msgid "Taller or flatter"
+msgstr "更高或更扁"
+
+msgid "Templates from a table..."
+msgstr "根据表格生成模板..."
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Text on a path..."
+msgstr "沿路径排列文字..."
+
+msgid "Text styles..."
+msgstr "文字样式..."
+
+msgid "That would move it out of the image."
+msgstr "这会将其移出图像。"
+
+msgid "The four corners must form a frame, in order, without crossing."
+msgstr "四个角必须按顺序构成边框，且不能交叉。"
+
+msgid "The layer \"%s\" has no filters to save."
+msgstr "图层“%s”没有可保存的滤镜。"
+
+msgid "The margins and gutters do not fit in the image."
+msgstr "边距和间距超出图像范围。"
+
+msgid "The median works with up to %d photos."
+msgstr "中间值最多支持 %d 张照片。"
+
+msgid "The most similar area"
+msgstr "最相似的区域"
+
+msgid "The place I choose"
+msgstr "我指定的位置"
+
+msgid "The selected area is too large to find a source for it."
+msgstr "所选区域太大，找不到可用的来源。"
+
+msgid "The table has no rows."
+msgstr "表格没有数据行。"
+
+msgid "The text layer is empty."
+msgstr "文字图层为空。"
+
+msgid "There is nothing saved as \"%s\""
+msgstr "没有保存名为“%s”的内容"
+
+msgid "Thickness (px)"
+msgstr "粗细 (px)"
+
+msgid "This action needs a newer version of Nortlight."
+msgstr "此动作需要更新版本的 Nortlight。"
+
+msgid "This computer does not have the font %s."
+msgstr "此电脑没有字体 %s。"
+
+msgid "This image has not been opened from a file."
+msgstr "此图像不是从文件打开的。"
+
+msgid "Thumbnail size (px)"
+msgstr "缩略图大小 (px)"
+
+msgid "Thumbnails of a folder on one page"
+msgstr "将文件夹的缩略图排在一页上"
+
+msgid "Tolerance"
+msgstr "容差"
+
+msgid "Tone"
+msgstr "色调"
+
+msgid "Triple (3x)"
+msgstr "三倍 (3x)"
+
+msgid "Two layers to paint more or less saturation"
+msgstr "用两个图层涂抹以增减饱和度"
+
+msgid "Type or choose a name."
+msgstr "请输入或选择名称。"
+
+msgid "Type the text to find."
+msgstr "请输入要查找的文字。"
+
+msgid "Unite"
+msgstr "合并"
+
+msgid "Unite, subtract, intersect or exclude vector layers"
+msgstr "合并、减去、相交或排除矢量图层"
+
+msgid "Vector shape in the selection or the center of the image"
+msgstr "在选区或图像中心绘制矢量形状"
+
+msgid "Vertical distance (%)"
+msgstr "垂直距离 (%)"
+
+msgid "Warp text..."
+msgstr "文字变形..."
+
+msgid "Wave"
+msgstr "波浪"
+
+msgid "WebP"
+msgstr "WebP"
+
+msgid "Words"
+msgstr "字词数"
+
+msgid "Workflow"
+msgstr "工作流程"
+
+msgid "Your text (empty: Lorem ipsum)"
+msgstr "您的文字（留空：Lorem ipsum）"
+
+msgid "copy"
+msgstr "副本"
+
+msgid "image"
+msgstr "图像"
+
+msgid "on a path"
+msgstr "沿路径"

@@ -798,3 +798,864 @@ msgstr "Ajoute ou retire de l'encre dans une gamme de couleurs"
 
 msgid "Apply the look of a .cube file"
 msgstr "Applique le look d'un fichier .cube"
+
+msgid "A selection as thin as one pixel"
+msgstr "Une sélection d'un pixel d'épaisseur"
+
+msgid "Accents"
+msgstr "Accents"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Actions..."
+msgstr "Actions..."
+
+msgid "Addition"
+msgstr "Addition"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Apply an action to a folder..."
+msgstr "Appliquer une action à un dossier..."
+
+msgid "Apply image"
+msgstr "Appliquer une image"
+
+msgid "Apply image..."
+msgstr "Appliquer une image..."
+
+msgid "Arc"
+msgstr "Arc"
+
+msgid "Arch"
+msgstr "Arche"
+
+msgid "Arrow"
+msgstr "Flèche"
+
+msgid "Arrows"
+msgstr "Flèches"
+
+msgid "Auto color"
+msgstr "Couleur automatique"
+
+msgid "Auto contrast"
+msgstr "Contraste automatique"
+
+msgid "Auto tone"
+msgstr "Ton automatique"
+
+msgid "Auto tone, contrast and color..."
+msgstr "Ton, contraste et couleur automatiques..."
+
+msgid "Auto-align layers"
+msgstr "Aligner les calques automatiquement"
+
+msgid "Background"
+msgstr "Arrière-plan"
+
+msgid "Bend"
+msgstr "Courbure"
+
+msgid "Bend a text layer; the result is a vector layer"
+msgstr "Déforme un calque de texte ; le résultat est un calque vectoriel"
+
+msgid "Bevel"
+msgstr "Biseau"
+
+msgid "Blend"
+msgstr "Fusion"
+
+msgid "Blend one channel over the image"
+msgstr "Fusionne un canal sur l'image"
+
+msgid "Blue"
+msgstr "Bleu"
+
+msgid "Bulge"
+msgstr "Renflement"
+
+msgid "Burst"
+msgstr "Éclat"
+
+msgid "Calculations"
+msgstr "Calculs"
+
+msgid "Calculations..."
+msgstr "Calculs..."
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Character: font, size, color, spacing"
+msgstr "Caractère : police, taille, couleur, espacement"
+
+msgid "Characters"
+msgstr "Caractères"
+
+msgid "Check mark"
+msgstr "Coche"
+
+msgid "Choose a photo."
+msgstr "Choisissez une photo."
+
+msgid "Choose a table (.csv)."
+msgstr "Choisissez un tableau (.csv)."
+
+msgid "Clear layer style"
+msgstr "Effacer le style de calque"
+
+msgid "Clipping (per thousand)"
+msgstr "Écrêtage (pour mille)"
+
+msgid "Color overlay"
+msgstr "Incrustation couleur"
+
+msgid "Color range..."
+msgstr "Plage de couleurs..."
+
+msgid "Column"
+msgstr "Colonne"
+
+msgid "Columns"
+msgstr "Colonnes"
+
+msgid "Columns, rows, margins and gutters"
+msgstr "Colonnes, lignes, marges et gouttières"
+
+msgid "Combine photos"
+msgstr "Combiner des photos"
+
+msgid "Compare with the original"
+msgstr "Comparer à l'original"
+
+msgid "Compare with the original..."
+msgstr "Comparer à l'original..."
+
+msgid "Contact sheet..."
+msgstr "Planche contact..."
+
+msgid "Correct"
+msgstr "Corriger"
+
+msgid "Could not align: %s"
+msgstr "Alignement impossible : %s"
+
+msgid "Could not read %s: %s"
+msgstr "Impossible de lire %s : %s"
+
+msgid "Could not record this step: %s"
+msgstr "Impossible d'enregistrer cette étape : %s"
+
+msgid "Cover the hole"
+msgstr "Combler le trou"
+
+msgid "Cover the selected area with another part of the photo"
+msgstr "Couvre la zone sélectionnée avec une autre partie de la photo"
+
+msgid "Currency"
+msgstr "Devises"
+
+msgid "Cyrillic"
+msgstr "Cyrillique"
+
+msgid "Darken only"
+msgstr "Assombrir seulement"
+
+msgid "Darkest"
+msgstr "Le plus sombre"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Desaturate (paint white on the mask)"
+msgstr "Désaturer (peignez en blanc sur le masque)"
+
+msgid "Detail size"
+msgstr "Taille des détails"
+
+msgid "Difference"
+msgstr "Différence"
+
+msgid "Direction"
+msgstr "Direction"
+
+msgid "Distance to the path (px)"
+msgstr "Distance au chemin (px)"
+
+msgid "Do"
+msgstr "Faire"
+
+msgid "Double (2x)"
+msgstr "Double (2x)"
+
+msgid "Drag a line between before and after"
+msgstr "Déplacez une ligne entre avant et après"
+
+msgid "Drag the corners onto what should become a straight rectangle."
+msgstr "Placez les coins sur ce qui doit devenir un rectangle droit."
+
+msgid "Draw a path with the Paths tool first."
+msgstr "Tracez d'abord un chemin avec l'outil Chemins."
+
+msgid "Draw a shape..."
+msgstr "Dessiner une forme..."
+
+msgid "Drop"
+msgstr "Goutte"
+
+msgid "Drop shadow"
+msgstr "Ombre portée"
+
+msgid "Ellipse"
+msgstr "Ellipse"
+
+msgid "Erase a color..."
+msgstr "Effacer une couleur..."
+
+msgid "Exclude overlap"
+msgstr "Exclure le chevauchement"
+
+msgid "Export at several sizes..."
+msgstr "Exporter en plusieurs tailles..."
+
+msgid "File names"
+msgstr "Noms des fichiers"
+
+msgid "Fill a text layer with sample words"
+msgstr "Remplit un calque de texte de mots d'exemple"
+
+msgid "Find"
+msgstr "Rechercher"
+
+msgid "Find and replace text..."
+msgstr "Rechercher et remplacer du texte..."
+
+msgid "First channel"
+msgstr "Premier canal"
+
+msgid "Fish"
+msgstr "Poisson"
+
+msgid "Fit text to the area..."
+msgstr "Ajuster le texte à la zone..."
+
+msgid "Flag"
+msgstr "Drapeau"
+
+msgid "Focus area..."
+msgstr "Zone de mise au point..."
+
+msgid "Focus stack"
+msgstr "Empilement de mise au point"
+
+msgid "Focus stack..."
+msgstr "Empilement de mise au point..."
+
+msgid "Frame"
+msgstr "Cadre"
+
+msgid "Fuzziness"
+msgstr "Tolérance"
+
+msgid "Glyphs..."
+msgstr "Glyphes..."
+
+msgid "Gold"
+msgstr "Or"
+
+msgid "Gray"
+msgstr "Gris"
+
+msgid "Greek"
+msgstr "Grec"
+
+msgid "Guide layout..."
+msgstr "Disposition des guides..."
+
+msgid "Gutter (px)"
+msgstr "Gouttière (px)"
+
+msgid "Half (0.5x)"
+msgstr "Moitié (0.5x)"
+
+msgid "Half, normal, double and triple size at once"
+msgstr "Moitié, normal, double et triple à la fois"
+
+msgid "Hard light"
+msgstr "Lumière dure"
+
+msgid "Heart"
+msgstr "Cœur"
+
+msgid "Hide a color of the layer with its mask"
+msgstr "Masque une couleur du calque avec son masque"
+
+msgid "Horizontal distance (%)"
+msgstr "Distance horizontale (%)"
+
+msgid "Image stack"
+msgstr "Pile d'images"
+
+msgid "Image stack..."
+msgstr "Pile d'images..."
+
+msgid "In every text layer of the image"
+msgstr "Dans tous les calques de texte de l'image"
+
+msgid "Inflate"
+msgstr "Gonfler"
+
+msgid "Inner glow"
+msgstr "Lueur interne"
+
+msgid "Inner shadow"
+msgstr "Ombre interne"
+
+msgid "Intersect"
+msgstr "Intersection"
+
+msgid "Invert"
+msgstr "Inverser"
+
+msgid "Invert the first"
+msgstr "Inverser le premier"
+
+msgid "Invert the second"
+msgstr "Inverser le second"
+
+msgid "JPG"
+msgstr "JPG"
+
+msgid "Join or cut shapes..."
+msgstr "Unir ou découper des formes..."
+
+msgid "Join the sharpest parts of several photos"
+msgstr "Réunit les parties les plus nettes de plusieurs photos"
+
+msgid "Keep full copies of the image while you work"
+msgstr "Garde des copies complètes de l'image pendant le travail"
+
+msgid "Largest size that fits in the selection or the image"
+msgstr "La plus grande taille qui tient dans la sélection ou l'image"
+
+msgid "Layer"
+msgstr "Calque"
+
+msgid "Layer comps..."
+msgstr "Compositions de calques..."
+
+msgid "Layer mask"
+msgstr "Masque de calque"
+
+msgid "Layer style..."
+msgstr "Style de calque..."
+
+msgid "Layers added after saving the comp, left as they were: %d"
+msgstr "Calques ajoutés après l'enregistrement de la composition, laissés tels quels : %d"
+
+msgid "Left: the lowest layer. Right: the image as it is now."
+msgstr "À gauche : le calque du bas. À droite : l'image actuelle."
+
+msgid "Left: the saved file. Right: the image as it is now."
+msgstr "À gauche : le fichier enregistré. À droite : l'image actuelle."
+
+msgid "Levels chosen from the photo itself"
+msgstr "Niveaux choisis d'après la photo elle-même"
+
+msgid "Lighten only"
+msgstr "Éclaircir seulement"
+
+msgid "Lightest"
+msgstr "Le plus clair"
+
+msgid "Lightning"
+msgstr "Éclair"
+
+msgid "Like a history brush, from the file on disk"
+msgstr "Comme une forme d'historique, depuis le fichier enregistré"
+
+msgid "Line up photos of the same scene"
+msgstr "Aligne des photos de la même scène"
+
+msgid "Long shadow"
+msgstr "Ombre longue"
+
+msgid "Make a text layer follow a path"
+msgstr "Fait suivre un chemin à un calque de texte"
+
+msgid "Margin (%)"
+msgstr "Marge (%)"
+
+msgid "Margin (px)"
+msgstr "Marge (px)"
+
+msgid "Match case"
+msgstr "Respecter la casse"
+
+msgid "Match the surroundings"
+msgstr "Adapter à l'entourage"
+
+msgid "Mathematics"
+msgstr "Mathématiques"
+
+msgid "Mean"
+msgstr "Moyenne"
+
+msgid "Mean, median, lightest or darkest of several photos"
+msgstr "Moyenne, médiane, le plus clair ou le plus sombre de plusieurs photos"
+
+msgid "Median"
+msgstr "Médiane"
+
+msgid "Midtones"
+msgstr "Tons moyens"
+
+msgid "Mix two channels into a selection, channel, mask or layer"
+msgstr "Mélange deux canaux en sélection, canal, masque ou calque"
+
+msgid "Motion blur with the shape of a path"
+msgstr "Flou de mouvement suivant la forme d'un chemin"
+
+msgid "Move and fill..."
+msgstr "Déplacer et combler..."
+
+msgid "Move the selected area and cover the hole it leaves"
+msgstr "Déplace la zone sélectionnée et comble le trou laissé"
+
+msgid "Moved area"
+msgstr "Zone déplacée"
+
+msgid "Multiply"
+msgstr "Multiplier"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Neon"
+msgstr "Néon"
+
+msgid "No text or layer name uses {column} with a column of the table."
+msgstr "Aucun texte ni nom de calque n'utilise {colonne} avec une colonne du tableau."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Normal (1x)"
+msgstr "Normal (1x)"
+
+msgid "Nothing is being recorded."
+msgstr "Aucun enregistrement en cours."
+
+msgid "Nothing was recorded."
+msgstr "Rien n'a été enregistré."
+
+msgid "Nothing would be left of these shapes."
+msgstr "Il ne resterait rien de ces formes."
+
+msgid "Numbers"
+msgstr "Nombres"
+
+msgid "One image per row of a .csv table"
+msgstr "Une image par ligne d'un tableau .csv"
+
+msgid "Only edges"
+msgstr "Contours seulement"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Open the sheet"
+msgstr "Ouvrir la planche"
+
+msgid "Operation"
+msgstr "Opération"
+
+msgid "Original (paint white on the mask)"
+msgstr "Original (peignez en blanc sur le masque)"
+
+msgid "Other side"
+msgstr "Autre côté"
+
+msgid "Outer glow"
+msgstr "Lueur externe"
+
+msgid "Overlay"
+msgstr "Superposer"
+
+msgid "PNG"
+msgstr "PNG"
+
+msgid "Paint back the original"
+msgstr "Repeindre l'original"
+
+msgid "Paragraph: lines, indent, alignment"
+msgstr "Paragraphe : lignes, retrait, alignement"
+
+msgid "Patch"
+msgstr "Pièce"
+
+msgid "Patch..."
+msgstr "Pièce..."
+
+msgid "Path blur"
+msgstr "Flou de tracé"
+
+msgid "Path blur..."
+msgstr "Flou de tracé..."
+
+msgid "Perspective"
+msgstr "Perspective"
+
+msgid "Perspective crop..."
+msgstr "Recadrage en perspective..."
+
+msgid "Photo"
+msgstr "Photo"
+
+msgid "Photo in a frame..."
+msgstr "Photo dans un cadre..."
+
+msgid "Photos that could not be opened: %d"
+msgstr "Photos impossibles à ouvrir : %d"
+
+msgid "Place a photo inside the selected area"
+msgstr "Place une photo dans la zone sélectionnée"
+
+msgid "Placeholder text..."
+msgstr "Texte de substitution..."
+
+msgid "Plus sign"
+msgstr "Signe plus"
+
+msgid "Points or sides"
+msgstr "Pointes ou côtés"
+
+msgid "Polygon"
+msgstr "Polygone"
+
+msgid "Position (%)"
+msgstr "Position (%)"
+
+msgid "Position on the path (%)"
+msgstr "Position sur le chemin (%)"
+
+msgid "Punctuation"
+msgstr "Ponctuation"
+
+msgid "Quality"
+msgstr "Qualité"
+
+msgid "Radius (px)"
+msgstr "Rayon (px)"
+
+msgid "Record steps, or save the adjustments of a layer, and repeat them"
+msgstr "Enregistre des étapes ou les réglages d'un calque, et les répète"
+
+msgid "Recording. Use the Nortlight tools you want, then open Actions and choose \"Stop and save\"."
+msgstr "Enregistrement en cours. Utilisez les outils Nortlight voulus, puis ouvrez Actions et choisissez \"Arrêter et enregistrer\"."
+
+msgid "Rectangle"
+msgstr "Rectangle"
+
+msgid "Red"
+msgstr "Rouge"
+
+msgid "Reduce noise"
+msgstr "Réduire le bruit"
+
+msgid "Remove the current guides"
+msgstr "Supprimer les guides actuels"
+
+msgid "Remove the styles that Nortlight added"
+msgstr "Supprime les styles ajoutés par Nortlight"
+
+msgid "Replace the current style"
+msgstr "Remplacer le style actuel"
+
+msgid "Replace with"
+msgstr "Remplacer par"
+
+msgid "Replaced: %d"
+msgstr "Remplacements : %d"
+
+msgid "Result"
+msgstr "Résultat"
+
+msgid "Retro title"
+msgstr "Titre rétro"
+
+msgid "Rise"
+msgstr "Montée"
+
+msgid "Rounded rectangle"
+msgstr "Rectangle arrondi"
+
+msgid "Row"
+msgstr "Ligne"
+
+msgid "Row %d: there is no file %s"
+msgstr "Ligne %d : le fichier %s n'existe pas"
+
+msgid "Rows"
+msgstr "Lignes"
+
+msgid "Run an action on every photo of a folder"
+msgstr "Exécute une action sur chaque photo d'un dossier"
+
+msgid "Saturate (paint white on the mask)"
+msgstr "Saturer (peignez en blanc sur le masque)"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save in"
+msgstr "Enregistrer dans"
+
+msgid "Save the filters of the layer"
+msgstr "Enregistrer les filtres du calque"
+
+msgid "Save the format of a text and give it to others"
+msgstr "Enregistre le format d'un texte et l'applique à d'autres"
+
+msgid "Save which layers show, and switch between versions"
+msgstr "Enregistre les calques visibles et passe d'une version à l'autre"
+
+msgid "Screen"
+msgstr "Écran"
+
+msgid "Second channel"
+msgstr "Second canal"
+
+msgid "Select"
+msgstr "Sélectionner"
+
+msgid "Select a text layer."
+msgstr "Sélectionnez un calque de texte."
+
+msgid "Select an area first."
+msgstr "Sélectionnez d'abord une zone."
+
+msgid "Select highlights, midtones, shadows, skin or one color"
+msgstr "Sélectionne hautes lumières, tons moyens, ombres, peau ou une couleur"
+
+msgid "Select the area of the frame first."
+msgstr "Sélectionnez d'abord la zone du cadre."
+
+msgid "Select two or more layers, one per photo."
+msgstr "Sélectionnez au moins deux calques, un par photo."
+
+msgid "Select two or more vector layers."
+msgstr "Sélectionnez au moins deux calques vectoriels."
+
+msgid "Select what is in focus"
+msgstr "Sélectionne ce qui est net"
+
+msgid "Selection"
+msgstr "Sélection"
+
+msgid "Sensitivity"
+msgstr "Sensibilité"
+
+msgid "Shadow, stroke, glow, bevel, neon, sticker and more"
+msgstr "Ombre, contour, lueur, biseau, néon, autocollant et plus"
+
+msgid "Shapes"
+msgstr "Formes"
+
+msgid "Sharpen edges without adding noise"
+msgstr "Accentue les contours sans ajouter de bruit"
+
+msgid "Single row or column..."
+msgstr "Une seule ligne ou colonne..."
+
+msgid "Size (px)"
+msgstr "Taille (px)"
+
+msgid "Skin tones"
+msgstr "Tons chair"
+
+msgid "Smart sharpen"
+msgstr "Netteté optimisée"
+
+msgid "Smart sharpen..."
+msgstr "Netteté optimisée..."
+
+msgid "Snapshots..."
+msgstr "Instantanés..."
+
+msgid "Soft edges"
+msgstr "Bords doux"
+
+msgid "Special characters; click to add them to the text"
+msgstr "Caractères spéciaux ; cliquez pour les ajouter au texte"
+
+msgid "Speech bubble"
+msgstr "Bulle"
+
+msgid "Sponge..."
+msgstr "Éponge..."
+
+msgid "Squeeze"
+msgstr "Resserrer"
+
+msgid "Star"
+msgstr "Étoile"
+
+msgid "Start recording"
+msgstr "Commencer l'enregistrement"
+
+msgid "Sticker"
+msgstr "Autocollant"
+
+msgid "Stop and save"
+msgstr "Arrêter et enregistrer"
+
+msgid "Straighten something seen at an angle"
+msgstr "Redresse un objet vu de biais"
+
+msgid "Stroke"
+msgstr "Contour"
+
+msgid "Style"
+msgstr "Style"
+
+msgid "Subtract"
+msgstr "Soustraire"
+
+msgid "Subtract front"
+msgstr "Soustraire l'avant"
+
+msgid "Symbols"
+msgstr "Symboles"
+
+msgid "Table (.csv)"
+msgstr "Tableau (.csv)"
+
+msgid "Take it from"
+msgstr "Prendre depuis"
+
+msgid "Taller or flatter"
+msgstr "Plus haut ou plus plat"
+
+msgid "Templates from a table..."
+msgstr "Modèles à partir d'un tableau..."
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Text on a path..."
+msgstr "Texte sur un chemin..."
+
+msgid "Text styles..."
+msgstr "Styles de texte..."
+
+msgid "That would move it out of the image."
+msgstr "Cela le ferait sortir de l'image."
+
+msgid "The four corners must form a frame, in order, without crossing."
+msgstr "Les quatre coins doivent former un cadre, dans l'ordre et sans se croiser."
+
+msgid "The layer \"%s\" has no filters to save."
+msgstr "Le calque \"%s\" n'a pas de filtres à enregistrer."
+
+msgid "The margins and gutters do not fit in the image."
+msgstr "Les marges et gouttières ne tiennent pas dans l'image."
+
+msgid "The median works with up to %d photos."
+msgstr "La médiane accepte jusqu'à %d photos."
+
+msgid "The most similar area"
+msgstr "La zone la plus ressemblante"
+
+msgid "The place I choose"
+msgstr "L'endroit que je choisis"
+
+msgid "The selected area is too large to find a source for it."
+msgstr "La zone sélectionnée est trop grande pour lui trouver une source."
+
+msgid "The table has no rows."
+msgstr "Le tableau n'a aucune ligne."
+
+msgid "The text layer is empty."
+msgstr "Le calque de texte est vide."
+
+msgid "There is nothing saved as \"%s\""
+msgstr "Rien n'est enregistré sous \"%s\""
+
+msgid "Thickness (px)"
+msgstr "Épaisseur (px)"
+
+msgid "This action needs a newer version of Nortlight."
+msgstr "Cette action nécessite une version plus récente de Nortlight."
+
+msgid "This computer does not have the font %s."
+msgstr "Cet ordinateur n'a pas la police %s."
+
+msgid "This image has not been opened from a file."
+msgstr "Cette image n'a pas été ouverte depuis un fichier."
+
+msgid "Thumbnail size (px)"
+msgstr "Taille des vignettes (px)"
+
+msgid "Thumbnails of a folder on one page"
+msgstr "Vignettes d'un dossier sur une page"
+
+msgid "Tolerance"
+msgstr "Tolérance"
+
+msgid "Tone"
+msgstr "Ton"
+
+msgid "Triple (3x)"
+msgstr "Triple (3x)"
+
+msgid "Two layers to paint more or less saturation"
+msgstr "Deux calques pour peindre plus ou moins de saturation"
+
+msgid "Type or choose a name."
+msgstr "Saisissez ou choisissez un nom."
+
+msgid "Type the text to find."
+msgstr "Saisissez le texte à rechercher."
+
+msgid "Unite"
+msgstr "Unir"
+
+msgid "Unite, subtract, intersect or exclude vector layers"
+msgstr "Unit, soustrait, croise ou exclut des calques vectoriels"
+
+msgid "Vector shape in the selection or the center of the image"
+msgstr "Forme vectorielle dans la sélection ou au centre de l'image"
+
+msgid "Vertical distance (%)"
+msgstr "Distance verticale (%)"
+
+msgid "Warp text..."
+msgstr "Déformer le texte..."
+
+msgid "Wave"
+msgstr "Vague"
+
+msgid "WebP"
+msgstr "WebP"
+
+msgid "Words"
+msgstr "Mots"
+
+msgid "Workflow"
+msgstr "Flux de travail"
+
+msgid "Your text (empty: Lorem ipsum)"
+msgstr "Votre texte (vide : Lorem ipsum)"
+
+msgid "copy"
+msgstr "copie"
+
+msgid "image"
+msgstr "image"
+
+msgid "on a path"
+msgstr "sur un chemin"

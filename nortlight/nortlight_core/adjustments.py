@@ -175,51 +175,54 @@ def match_color(image, config):
     image.set_selected_layers([group])
 
 
-def color_range_mask(image, name):
+def color_range_layer(copy, flat, name):
     """How much each pixel belongs to a color range, with Photoshop's kind of weights.
 
     Reds, for example, weigh red - max(green, blue): pure red is 1 and any gray is 0.
     """
     mode = Gimp.LayerMode
+
+    def channel(letter):
+        layer = flat.copy()
+        copy.insert_layer(layer, None, 0)
+        add_filter(layer, "gegl:component-extract", "Channel", bake=True, component="rgb-" + letter, linear=False)
+        return layer
+
+    def extreme(letters, how):
+        result = channel(letters[0])
+        for letter in letters[1:]:
+            result = stack(copy, result, channel(letter), how)
+        return result
+
+    if name in RANGES:
+        own, others, primary = RANGES[name]
+        if primary:
+            return stack(copy, channel(own), extreme(others, mode.LIGHTEN_ONLY), mode.SUBTRACT)
+        return stack(copy, extreme(others, mode.DARKEN_ONLY), channel(own), mode.SUBTRACT)
+    if name == "whites":
+        weight = extreme("rgb", mode.DARKEN_ONLY)
+        add_filter(weight, "gimp:levels", "Upper half", bake=True, trc=Gimp.TRCType.PERCEPTUAL, low_input=0.5)
+    elif name == "blacks":
+        weight = extreme("rgb", mode.LIGHTEN_ONLY)
+        add_filter(weight, "gimp:levels", "Lower half", bake=True, trc=Gimp.TRCType.PERCEPTUAL,
+                   high_input=0.5, low_output=1.0, high_output=0.0, clamp_output=True, clamp_input=True)
+    else:                                    # neutrals: far from both black and white, and with little color
+        distances = []
+        for how in (mode.LIGHTEN_ONLY, mode.DARKEN_ONLY):
+            layer = extreme("rgb", how)
+            add_filter(layer, "gimp:curves", "Distance to gray", bake=True, curve=make_free_curve(lambda x: abs(x - 0.5)))
+            distances.append(layer)
+        weight = stack(copy, *distances, mode.ADDITION)
+        add_filter(weight, "gegl:invert-gamma", "Invert", bake=True)
+    return weight
+
+
+def color_range_mask(image, name):
     copy = image.duplicate()
     try:
         copy.undo_disable()
         Gimp.Selection.none(copy)
-        flat = copy.flatten()
-
-        def channel(letter):
-            layer = flat.copy()
-            copy.insert_layer(layer, None, 0)
-            add_filter(layer, "gegl:component-extract", "Channel", bake=True, component="rgb-" + letter, linear=False)
-            return layer
-
-        def extreme(letters, how):
-            result = channel(letters[0])
-            for letter in letters[1:]:
-                result = stack(copy, result, channel(letter), how)
-            return result
-
-        if name in RANGES:
-            own, others, primary = RANGES[name]
-            if primary:
-                weight = stack(copy, channel(own), extreme(others, mode.LIGHTEN_ONLY), mode.SUBTRACT)
-            else:
-                weight = stack(copy, extreme(others, mode.DARKEN_ONLY), channel(own), mode.SUBTRACT)
-        elif name == "whites":
-            weight = extreme("rgb", mode.DARKEN_ONLY)
-            add_filter(weight, "gimp:levels", "Upper half", bake=True, trc=Gimp.TRCType.PERCEPTUAL, low_input=0.5)
-        elif name == "blacks":
-            weight = extreme("rgb", mode.LIGHTEN_ONLY)
-            add_filter(weight, "gimp:levels", "Lower half", bake=True, trc=Gimp.TRCType.PERCEPTUAL,
-                       high_input=0.5, low_output=1.0, high_output=0.0, clamp_output=True, clamp_input=True)
-        else:                                # neutrals: far from both black and white, and with little color
-            distances = []
-            for how in (mode.LIGHTEN_ONLY, mode.DARKEN_ONLY):
-                layer = extreme("rgb", how)
-                add_filter(layer, "gimp:curves", "Distance to gray", bake=True, curve=make_free_curve(lambda x: abs(x - 0.5)))
-                distances.append(layer)
-            weight = stack(copy, *distances, mode.ADDITION)
-            add_filter(weight, "gegl:invert-gamma", "Invert", bake=True)
+        weight = color_range_layer(copy, copy.flatten(), name)
         add_filter(weight, "gimp:curves", "To mask", bake=True, curve=make_free_curve(mask_value))
         layer = Gimp.Layer.new_from_drawable(weight, image)
         image.insert_layer(layer, None, 0)

@@ -10,6 +10,7 @@ import contextlib
 import math
 import os
 import random
+import uuid
 
 from gi.repository import Gegl, Gimp
 
@@ -45,10 +46,12 @@ def to_srgb(value, default):
     return [12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in list(rgba)[:3]]
 
 
-def add_filter(layer, operation, name, opacity=1.0, bake=False, **props):
+def add_filter(layer, operation, name, opacity=1.0, bake=False, own_opacity=None, **props):
     """Add a non-destructive filter on top of the layer's stack (bake=True applies it to the pixels)."""
     f = Gimp.DrawableFilter.new(layer, operation, name)
     config = f.get_config()
+    if own_opacity is not None:              # of the operation, apart from the one of the filter
+        config.set_property("opacity", own_opacity)
     for key, value in props.items():
         config.set_property(key.replace("_", "-"), value)
         # GIMP silently keeps the old value when a choice does not exist.
@@ -138,6 +141,35 @@ def add_mask(image, layer, mask_type=None):
         empty = Gimp.Selection.is_empty(image)
         mask_type = Gimp.AddMaskType.WHITE if empty else Gimp.AddMaskType.SELECTION
     layer.add_mask(layer.create_mask(mask_type))
+
+
+def every_layer(layers):
+    """All the layers, from top to bottom, also inside groups."""
+    for layer in layers:
+        yield layer
+        if layer.is_group():
+            yield from every_layer(layer.get_children())
+
+
+def selected_in_order(image):
+    """The selected layers from top to bottom: GIMP returns them in the order they were clicked."""
+    ids = {layer.get_id() for layer in image.get_selected_layers()}
+    return [layer for layer in every_layer(image.get_layers()) if layer.get_id() in ids]
+
+
+LAYER_ID = "nortlight-id"
+
+
+def layer_id(layer):
+    """The name we gave to this layer, or None. GIMP's own numbers change when an image is duplicated."""
+    mark = layer.get_parasite(LAYER_ID)
+    return bytes(mark.get_data()).decode() if mark else None
+
+
+def give_id(layer):
+    name = uuid.uuid4().hex[:12]
+    layer.attach_parasite(Gimp.Parasite.new(LAYER_ID, Gimp.PARASITE_PERSISTENT, name.encode()))
+    return name
 
 
 def adjustment_group(image, name, mask_type=None, with_mask=True):

@@ -16,13 +16,20 @@ Include your GIMP version, your system (and whether GIMP is a Flatpak), the tool
 | `nortlight/nortlight_core/tools.py` | One function per tool |
 | `nortlight/nortlight_core/adjustments.py` | Adjustments that open a dialog |
 | `nortlight/nortlight_core/layers.py` | Fill layers, clipping masks and Blend If |
+| `nortlight/nortlight_core/styles.py` | Layer styles |
+| `nortlight/nortlight_core/vectors.py`, `geometry.py` | Text and shapes, and the math of their outlines |
+| `nortlight/nortlight_core/selections.py` | Color range and focus area |
+| `nortlight/nortlight_core/retouch.py`, `matching.py` | Patch, align, sharpen, levels and perspective, and the math behind them |
+| `nortlight/nortlight_core/stacks.py` | Image stacks and focus stacking |
+| `nortlight/nortlight_core/workflow.py` | Guides, contact sheet, exports and frames |
+| `nortlight/nortlight_core/library.py` | Things saved by name: actions, text styles, comps, snapshots; and templates |
 | `nortlight/nortlight_core/lut.py` | `.cube` files and the ICC profiles that apply them (no GIMP needed) |
 | `nortlight/nortlight_core/batch.py` | Folder processing |
 | `nortlight/nortlight_core/ui.py` | Windows |
 | `nortlight/nortlight_core/i18n.py` | Translations |
 
 - **Add a look:** add a line to `LOOKS` in `looks.py`.
-- **Add a tool:** write a function in `tools.py` and list it in `TOOLS`. If it has options, describe them in `ARGUMENTS` and the dialog, with its preview, is built for you.
+- **Add a tool:** write a function in `tools.py` and list it in `TOOLS`. If it has options, describe them in `ARGUMENTS` and the dialog, with its preview, is built for you. If it writes files, add it to `NO_PREVIEW` in `ui.py`: the preview runs the tool every time an option changes.
 - **New text:** wrap it in `_()` and add it to `locale/nortlight.pot` and `locale/es.po`. The tests fail if you forget.
 
 Run the tests, which do not need GIMP:
