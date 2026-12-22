@@ -213,10 +213,10 @@ class Regions:
         solid = {k: v for k, v in votes.items() if sum(v) >= min(4, 0.12 * self.sizes[k])}
         return {k for k, v in solid.items() if v[1] >= v[0]}, {k for k, v in solid.items() if v[1] < v[0]}
 
-    def select(self, keep=(), leave=(), score=None, rounds=4):
+    def select(self, keep=(), leave=(), score=None, rounds=4, cut=None):
         """Which patches are the subject. keep and leave: patches the user marked. score: another first guess."""
         keep, leave, score = set(keep), set(leave), score or self.score
-        cut = max(0.28, otsu(sorted(score)))
+        cut = cut or max(0.28, otsu(sorted(score)))
         chosen = [s > cut for s in score]
         prior = [min(0.96, max(0.04, (s * s + 0.003) / (s * s + cut * cut + 0.003))) for s in score]
         for k in range(self.count) if keep or leave else ():
@@ -235,6 +235,21 @@ class Regions:
                 break
             chosen = new
         return self.fill(self.main_parts(chosen, keep), leave)
+
+    def quick(self, keep, leave, size=0.5):
+        """What was painted and what goes on from it, instead of the subject of the photo. size: from 0 to 1."""
+        if not keep:
+            return [False] * self.count
+        far = 0.015 * 30 ** size
+        score = [self.reach(k, keep, far) for k in range(self.count)]
+        chosen = self.select(keep, leave, score, rounds=3, cut=0.35)
+        # Only what is joined to a stroke: the same color somewhere else is another thing.
+        result = [False] * self.count
+        for group in self.groups(chosen):
+            if any(k in keep for k in group):
+                for k in group:
+                    result[k] = True
+        return result
 
     def reach(self, k, marks, distance):
         """How much some marks say about a patch: only through even color, and less the farther it is.

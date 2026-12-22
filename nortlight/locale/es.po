@@ -1779,3 +1779,141 @@ msgstr "Trazos del pincel"
 
 msgid "Select the subject or what is in focus, and correct it with a brush"
 msgstr "Selecciona al protagonista o lo enfocado, y corrígelo con un pincel"
+
+msgid "_Auto-save and recover..."
+msgstr "_Autoguardar y recuperar..."
+
+msgid "Auto-save and recover"
+msgstr "Autoguardar y recuperar"
+
+msgid "Keep copies of your work, in case GIMP closes unexpectedly"
+msgstr "Guarda copias de tu trabajo, por si GIMP se cierra de golpe"
+
+msgid "Keep a copy of the images with unsaved changes"
+msgstr "Guardar una copia de las imágenes con cambios sin guardar"
+
+msgid "Minutes between copies"
+msgstr "Minutos entre copias"
+
+msgid "Your own files are never touched. When you save or close an image its copy is deleted, and the ones of a session that ended badly stay here for %d days."
+msgstr "Tus archivos nunca se tocan. Al guardar o cerrar una imagen se borra su copia, y las de una sesión que acabó mal se quedan aquí %d días."
+
+msgid "There are no copies."
+msgstr "No hay copias."
+
+msgid "Open as a new image"
+msgstr "Abrir como imagen nueva"
+
+msgid "Delete copy"
+msgstr "Borrar copia"
+
+msgid "Copies you can recover"
+msgstr "Copias que puedes recuperar"
+
+msgid "Quick selection..."
+msgstr "Selección rápida..."
+
+msgid "Paint over something and it finds its border"
+msgstr "Pinta sobre algo y encuentra su borde"
+
+msgid "Paint over what you want to select."
+msgstr "Pinta sobre lo que quieras seleccionar."
+
+msgid "Paint over what you want to select. A short stroke is enough: it finds the border by itself."
+msgstr "Pinta sobre lo que quieras seleccionar. Basta un trazo corto: el borde lo encuentra solo."
+
+msgid "How far each stroke reaches"
+msgstr "Alcance de cada trazo"
+
+msgid "Add to the current selection"
+msgstr "Añadir a la selección actual"
+
+msgid "Refine edge and hair..."
+msgstr "Refinar borde y cabello..."
+
+msgid "Find the exact border of a rough selection or mask"
+msgstr "Encuentra el borde exacto de una selección o máscara hecha por encima"
+
+msgid "Select something first, or choose a layer that has a mask."
+msgstr "Selecciona algo primero, o elige una capa que tenga máscara."
+
+msgid "Width of the border (more for hair)"
+msgstr "Ancho del borde (más para el pelo)"
+
+msgid "Smooth outline"
+msgstr "Suavizar contorno"
+
+msgid "Shrink or grow"
+msgstr "Encoger o agrandar"
+
+msgid "Mask of the selected layer"
+msgstr "Máscara de la capa seleccionada"
+
+msgid "New layer with clean colors"
+msgstr "Capa nueva con colores limpios"
+
+msgid "Cutout"
+msgstr "Recorte"
+
+msgid "See it over"
+msgstr "Ver sobre"
+
+msgid "White"
+msgstr "Blanco"
+
+msgid "Edit shape..."
+msgstr "Editar forma..."
+
+msgid "Change the corners, points, size or colors of a shape that is already drawn"
+msgstr "Cambia las esquinas, las puntas, el tamaño o los colores de una forma ya dibujada"
+
+msgid "Select a shape made with \"Draw a shape\"."
+msgstr "Selecciona una forma hecha con \"Dibujar una forma\"."
+
+msgid "Without a fill, give the shape an outline."
+msgstr "Si no lleva relleno, ponle un contorno."
+
+msgid "Inner size of the star (%)"
+msgstr "Tamaño interior de la estrella (%)"
+
+msgid "Round corners (%)"
+msgstr "Redondear esquinas (%)"
+
+msgid "Rotation"
+msgstr "Rotación"
+
+msgid "Fill"
+msgstr "Relleno"
+
+msgid "Outline (px)"
+msgstr "Contorno (px)"
+
+msgid "Outline color"
+msgstr "Color del contorno"
+
+msgid "Width (px)"
+msgstr "Ancho (px)"
+
+msgid "Height (px)"
+msgstr "Alto (px)"
+
+msgid "Vector mask..."
+msgstr "Máscara vectorial..."
+
+msgid "Mask with the shape of a path; the path can still be edited"
+msgstr "Máscara con la forma de un trazado, que puedes seguir editando"
+
+msgid "Update vector masks"
+msgstr "Actualizar máscaras vectoriales"
+
+msgid "After you change a path, make its masks again"
+msgstr "Después de cambiar un trazado, rehace sus máscaras"
+
+msgid "No layer has a vector mask."
+msgstr "Ninguna capa tiene máscara vectorial."
+
+msgid "Soft edges (px)"
+msgstr "Bordes suaves (px)"
+
+msgid "Hide the inside"
+msgstr "Ocultar el interior"

@@ -13,6 +13,7 @@ from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
 from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS
 from .retouch import RETOUCH_ARGUMENTS, RETOUCH_TOOLS
 from .selections import SELECTION_ARGUMENTS, SELECTION_TOOLS
+from .shapes import SHAPE_ARGUMENTS, SHAPE_TOOLS
 from .stacks import STACK_ARGUMENTS, STACK_TOOLS
 from .styles import STYLE_ARGUMENTS, STYLE_TOOLS
 from .vectors import VECTOR_ARGUMENTS, VECTOR_TOOLS
@@ -210,10 +211,10 @@ TOOLS = {
     "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
-for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, SELECTION_TOOLS, RETOUCH_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS,
+for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, RETOUCH_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS,
              LIBRARY_TOOLS):
     TOOLS.update(more)
-for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, SELECTION_ARGUMENTS, RETOUCH_ARGUMENTS, STACK_ARGUMENTS,
+for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, RETOUCH_ARGUMENTS, STACK_ARGUMENTS,
              WORKFLOW_ARGUMENTS, LIBRARY_ARGUMENTS):
     ARGUMENTS.update(more)
 # These do not change the image in a way worth repeating, or are part of recording itself.

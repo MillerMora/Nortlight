@@ -57,10 +57,10 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 
 ## Phase 4: ahead of GIMP
 
-- [ ] Live shapes (rectangle, ellipse, polygon, star)
-- [ ] Quick selection, and refine edge for hair
-- [ ] Vector masks
-- [ ] Auto-save
+- [x] Live shapes (rectangle, ellipse, polygon, star)
+- [x] Quick selection, and refine edge for hair
+- [x] Vector masks
+- [x] Auto-save
 - [ ] OpenType features *(study)*
 - [ ] Editable text and adjustment layers from PSD files *(study)*
 - [ ] Artboards *(study)*

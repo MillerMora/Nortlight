@@ -16,13 +16,16 @@ for library, version in LIBRARIES.items():
 from gi.repository import Gimp, GLib, GObject  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nortlight_core import autosave  # noqa: E402
 from nortlight_core.batch import process_folder  # noqa: E402
 from nortlight_core.engine import all_looks, apply_look, color  # noqa: E402
 from nortlight_core.i18n import _  # noqa: E402
 from nortlight_core.library import properties, record  # noqa: E402
+from nortlight_core.shapes import PREPARE  # noqa: E402
 from nortlight_core.tools import ARGUMENTS, NOT_RECORDED, TOOLS  # noqa: E402
 
 PREFIX = "nortlight-"
+SERVICE = PREFIX + "autosave-service"        # GIMP starts it by itself, because it is persistent and has no options
 FLAGS = GObject.ParamFlags.READWRITE
 INTERACTIVE = Gimp.RunMode.INTERACTIVE
 STATUS = Gimp.PDBStatusType
@@ -38,11 +41,20 @@ class Nortlight(Gimp.PlugIn):
         return False                    # translations live in nortlight_core/i18n.py
 
     def do_query_procedures(self):
-        return [PREFIX + "looks", PREFIX + "folder"] + [PREFIX + key for key in TOOLS]
+        return [PREFIX + "looks", PREFIX + "folder", PREFIX + "autosave", SERVICE] + [PREFIX + key for key in TOOLS]
 
     def do_create_procedure(self, name):
         key = name[len(PREFIX):]
-        if key == "folder":
+        if name == SERVICE:
+            proc = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PERSISTENT, self.run_service, None)
+            proc.set_documentation("Saves copies of the open images, if the user turned it on", "", name)
+        elif key == "autosave":
+            proc = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PLUGIN, self.run_autosave, None)
+            proc.set_menu_label(_("_Auto-save and recover..."))
+            proc.add_menu_path(menu())
+            proc.set_documentation(_("Keep copies of your work, in case GIMP closes unexpectedly"), "", name)
+            proc.add_enum_argument("run-mode", "Run mode", "", Gimp.RunMode, INTERACTIVE, FLAGS)
+        elif key == "folder":
             proc = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PLUGIN, self.run_folder, None)
             proc.set_menu_label(_("Apply look to a _folder..."))
             proc.add_menu_path(menu())
@@ -103,6 +115,8 @@ class Nortlight(Gimp.PlugIn):
 
     @staticmethod
     def ask_tool_options(ui, proc, config, image, key):
+        if key in PREPARE:
+            PREPARE[key](image, config)
         for kind, name, _label, *rest in ARGUMENTS[key]:
             if kind == "color":              # GIMP hands over transparent if nobody has picked one yet
                 value = config.get_property(name)
@@ -149,6 +163,26 @@ class Nortlight(Gimp.PlugIn):
             return proc.new_return_values(STATUS.SUCCESS, None)
         except Exception as e:
             return proc.new_return_values(STATUS.EXECUTION_ERROR, GLib.Error("Nortlight: %s" % e))
+
+    def run_autosave(self, proc, config, data):
+        try:
+            from nortlight_core import ui
+            ui.GimpUi.init("nortlight")
+            ui.autosave_dialog()
+            # GIMP starts the service only when it opens. Until then this process does its work. It cannot start the
+            # other one: whoever runs a persistent procedure waits until it ends.
+            if autosave.read_settings()["on"]:
+                autosave.Service().run()
+            return proc.new_return_values(STATUS.SUCCESS, None)
+        except Exception as e:
+            return proc.new_return_values(STATUS.EXECUTION_ERROR, GLib.Error("Nortlight: %s" % e))
+
+    @staticmethod
+    def run_service(proc, config, data):
+        if autosave.read_settings()["on"]:
+            proc.persistent_ready()
+            autosave.Service().run()
+        return proc.new_return_values(STATUS.SUCCESS, None)
 
     def run_folder(self, proc, config, data):
         try:

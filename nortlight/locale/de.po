@@ -1779,3 +1779,141 @@ msgstr "Pinselstriche"
 
 msgid "Select the subject or what is in focus, and correct it with a brush"
 msgstr "Wählt das Motiv oder alles Scharfe aus und korrigiert es mit einem Pinsel"
+
+msgid "_Auto-save and recover..."
+msgstr "_Automatisch speichern und wiederherstellen..."
+
+msgid "Auto-save and recover"
+msgstr "Automatisch speichern und wiederherstellen"
+
+msgid "Keep copies of your work, in case GIMP closes unexpectedly"
+msgstr "Bewahrt Kopien Ihrer Arbeit auf, falls GIMP unerwartet beendet wird"
+
+msgid "Keep a copy of the images with unsaved changes"
+msgstr "Kopie der Bilder mit ungespeicherten Änderungen aufbewahren"
+
+msgid "Minutes between copies"
+msgstr "Minuten zwischen den Kopien"
+
+msgid "Your own files are never touched. When you save or close an image its copy is deleted, and the ones of a session that ended badly stay here for %d days."
+msgstr "Ihre eigenen Dateien werden nie verändert. Beim Speichern oder Schließen eines Bildes wird seine Kopie gelöscht; die einer abgestürzten Sitzung bleiben %d Tage hier."
+
+msgid "There are no copies."
+msgstr "Es gibt keine Kopien."
+
+msgid "Open as a new image"
+msgstr "Als neues Bild öffnen"
+
+msgid "Delete copy"
+msgstr "Kopie löschen"
+
+msgid "Copies you can recover"
+msgstr "Wiederherstellbare Kopien"
+
+msgid "Quick selection..."
+msgstr "Schnellauswahl..."
+
+msgid "Paint over something and it finds its border"
+msgstr "Übermalen Sie etwas, und der Rand wird gefunden"
+
+msgid "Paint over what you want to select."
+msgstr "Übermalen Sie, was ausgewählt werden soll."
+
+msgid "Paint over what you want to select. A short stroke is enough: it finds the border by itself."
+msgstr "Übermalen Sie, was ausgewählt werden soll. Ein kurzer Strich genügt: Der Rand wird von selbst gefunden."
+
+msgid "How far each stroke reaches"
+msgstr "Reichweite jedes Strichs"
+
+msgid "Add to the current selection"
+msgstr "Zur aktuellen Auswahl hinzufügen"
+
+msgid "Refine edge and hair..."
+msgstr "Kante und Haare verbessern..."
+
+msgid "Find the exact border of a rough selection or mask"
+msgstr "Findet den genauen Rand einer groben Auswahl oder Maske"
+
+msgid "Select something first, or choose a layer that has a mask."
+msgstr "Wählen Sie zuerst etwas aus oder nehmen Sie eine Ebene mit Maske."
+
+msgid "Width of the border (more for hair)"
+msgstr "Breite des Randes (mehr für Haare)"
+
+msgid "Smooth outline"
+msgstr "Umriss glätten"
+
+msgid "Shrink or grow"
+msgstr "Verkleinern oder vergrößern"
+
+msgid "Mask of the selected layer"
+msgstr "Maske der ausgewählten Ebene"
+
+msgid "New layer with clean colors"
+msgstr "Neue Ebene mit bereinigten Farben"
+
+msgid "Cutout"
+msgstr "Freisteller"
+
+msgid "See it over"
+msgstr "Ansehen auf"
+
+msgid "White"
+msgstr "Weiß"
+
+msgid "Edit shape..."
+msgstr "Form bearbeiten..."
+
+msgid "Change the corners, points, size or colors of a shape that is already drawn"
+msgstr "Ändert Ecken, Zacken, Größe oder Farben einer bereits gezeichneten Form"
+
+msgid "Select a shape made with \"Draw a shape\"."
+msgstr "Wählen Sie eine Form, die mit „Form zeichnen“ erstellt wurde."
+
+msgid "Without a fill, give the shape an outline."
+msgstr "Ohne Füllung braucht die Form einen Umriss."
+
+msgid "Inner size of the star (%)"
+msgstr "Innere Größe des Sterns (%)"
+
+msgid "Round corners (%)"
+msgstr "Ecken abrunden (%)"
+
+msgid "Rotation"
+msgstr "Drehung"
+
+msgid "Fill"
+msgstr "Füllung"
+
+msgid "Outline (px)"
+msgstr "Umriss (px)"
+
+msgid "Outline color"
+msgstr "Umrissfarbe"
+
+msgid "Width (px)"
+msgstr "Breite (px)"
+
+msgid "Height (px)"
+msgstr "Höhe (px)"
+
+msgid "Vector mask..."
+msgstr "Vektormaske..."
+
+msgid "Mask with the shape of a path; the path can still be edited"
+msgstr "Maske in der Form eines Pfads, der bearbeitbar bleibt"
+
+msgid "Update vector masks"
+msgstr "Vektormasken aktualisieren"
+
+msgid "After you change a path, make its masks again"
+msgstr "Erstellt nach dem Ändern eines Pfads seine Masken neu"
+
+msgid "No layer has a vector mask."
+msgstr "Keine Ebene hat eine Vektormaske."
+
+msgid "Soft edges (px)"
+msgstr "Weiche Kanten (px)"
+
+msgid "Hide the inside"
+msgstr "Inneres verbergen"

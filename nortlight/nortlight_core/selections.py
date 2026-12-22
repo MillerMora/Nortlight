@@ -6,7 +6,8 @@ import json
 from gi.repository import Gegl, Gimp
 
 from .adjustments import COLORS, color_range_layer
-from .engine import add_filter, color, make_free_curve, shrink, stack, stretch, visible_copy
+from .edges import Edge
+from .engine import (add_filter, color, empty_copy, make_free_curve, shrink, stack, stretch, visible_copy)
 from .focus import Matte, focus_map, is_noisy, resample, sharpness as sharp_parts
 from .i18n import _
 from .looks import smooth_band
@@ -184,12 +185,17 @@ class Study:
 
     @staticmethod
     def options(config):
-        mode = config.get_property("mode")
+        mode = mode_of(config)
+        if mode == "quick":
+            return mode, config.get_property("strokes"), config.get_property("reach")
         return mode, config.get_property("strokes"), mode == "sharp" and config.get_property("sensitivity")
 
     def find(self, config):
         strokes = read_strokes(config)
         score = None
+        if mode_of(config) == "quick":
+            regions = self.patches()
+            return regions.cells(regions.quick(*regions.marked(strokes), config.get_property("reach") / 100.0)), *self.small, True
         if config.get_property("mode") == "sharp":
             cells = focus_map(self.fine, self.coarse, *self.grid, config.get_property("sensitivity") / 100.0)
             if not strokes:
@@ -204,7 +210,7 @@ class Study:
         if self.matte[0] != self.rough[0]:
             self.matte = self.rough[0], self.outline(cells, width, height, exact)
         alpha = self.matte[1].alpha(pixels, columns, rows)
-        if config.get_property("mode") == "sharp" and config.get_property("no-sky"):
+        if mode_of(config) == "sharp" and config.get_property("no-sky"):
             self.sky = self.sky or Sky(self.colors, *self.grid)
             if self.sky.found:
                 alpha = self.sky.remove_loose(self.sky.remove(alpha, pixels, columns, rows), columns, rows)
@@ -213,6 +219,10 @@ class Study:
     def outline(self, cells, width, height, exact):
         side = self.small if exact else (max(4, width * 256 // max(width, height)), max(4, height * 256 // max(width, height)))
         return Matte([resample(c, *self.small, *side) for c in self.small_colors], resample(cells, width, height, *side), *side, exact)
+
+
+def mode_of(config):
+    return config.get_property("mode") if config.find_property("mode") else "quick"
 
 
 def read_strokes(config):
@@ -228,7 +238,9 @@ def photo_bytes(layer):
 
 
 def focus_area(image, config):
-    """Select the subject, or everything in focus. See regions.py, focus.py and sky.py."""
+    """Select the subject, everything in focus, or what was painted. See regions.py, focus.py and sky.py."""
+    if mode_of(config) == "quick" and not any(s["keep"] for s in read_strokes(config)):
+        raise ValueError(_("Paint over what you want to select."))
     study = Study.ready or Study(image)
 
     def build(copy, flat):
@@ -237,20 +249,159 @@ def focus_area(image, config):
         if study.noisy:
             add_filter(flat, "gegl:median-blur", "Less noise", bake=True, radius=1)
         alpha = study.alpha(config, photo_bytes(flat), columns, rows)
-        layer = Gimp.Layer.new(copy, "Mask", columns, rows, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
-        copy.insert_layer(layer, None, 0)
-        buffer, data = layer.get_buffer(), bytearray(3 * len(alpha))
-        data[0::3] = data[1::3] = data[2::3] = alpha
-        buffer.set(Gegl.Rectangle.new(0, 0, columns, rows), "R'G'B' u8", bytes(data))
-        buffer.flush()
-        layer.update(0, 0, columns, rows)
-        if config.get_property("mode") == "subject":     # single pixels that color got wrong along the border
+        layer = layer_of(copy, [alpha] * 3, columns, rows)
+        if mode_of(config) != "sharp":       # single pixels that color got wrong along the border
             add_filter(layer, "gegl:median-blur", "Clean", bake=True, radius=1)
         soft = config.get_property("feather") / 100.0 * max(columns, rows) / 50.0
         if soft > 0.3:
             add_filter(layer, "gegl:gaussian-blur", "Soften", bake=True, std_dev_x=soft, std_dev_y=soft)
         return layer
+    before = None
+    if config.find_property("add") and config.get_property("add") and not Gimp.Selection.is_empty(image):
+        before = Gimp.Selection.save(image)
     output_gray(image, build)
+    if before:
+        image.select_item(Gimp.ChannelOps.ADD, before)
+        image.remove_channel(before)
+
+
+def layer_of(image, channels, columns, rows):
+    """A layer on top with these values: red, green and blue as bytes, one per pixel."""
+    layer = Gimp.Layer.new(image, "Values", columns, rows, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    buffer, data = layer.get_buffer(), bytearray(3 * columns * rows)
+    data[0::3], data[1::3], data[2::3] = channels
+    buffer.set(Gegl.Rectangle.new(0, 0, columns, rows), "R'G'B' u8", bytes(data))
+    buffer.flush()
+    layer.update(0, 0, columns, rows)
+    return layer
+
+
+def rough_selection(image):
+    """What has to be refined: the selection or, without one, the mask of the selected layer.
+
+    Returns a function (left, top, width, height, columns, rows) that gives a grid of numbers from 0 to 1.
+    """
+    if not Gimp.Selection.is_empty(image):
+        item, dx, dy = image.get_selection(), 0, 0
+    else:
+        selected = image.get_selected_layers()
+        item = selected[0].get_mask() if len(selected) == 1 else None
+        if not item:
+            raise ValueError(_("Select something first, or choose a layer that has a mask."))
+        dx, dy = selected[0].get_offsets()[1:]
+    form = "Y' u8" if image.get_precision() == Gimp.Precision.U8_NON_LINEAR else "Y u8"
+    buffer = item.get_buffer()
+
+    def read(left, top, width, height, columns, rows):
+        area = Gegl.Rectangle.new(left - dx, top - dy, width, height)
+        data = buffer.get(area, 1.0, form, Gegl.AbyssPolicy.NONE)
+        xs = [min(width - 1, int((x + 0.5) * width / columns)) for x in range(columns)]
+        lines = (min(height - 1, int((y + 0.5) * height / rows)) * width for y in range(rows))
+        return [data[line + x] / 255.0 for line in lines for x in xs]
+    return read
+
+
+EDGES = {}                                   # borders already studied while a dialog is open, by size and reach
+
+
+def refine_edge(image, config):
+    """Find the exact border of a rough selection, also through hair. See edges.py."""
+    read, result = rough_selection(image), config.get_property("result")
+    width, height = image.get_width(), image.get_height()
+    # Only the area of the selection is studied: the smaller it is, the finer the detail.
+    k = min(1.0, 400.0 / max(width, height))
+    columns, rows = max(4, round(width * k)), max(4, round(height * k))
+    rough = read(0, 0, width, height, columns, rows)
+    xs = [i % columns for i, v in enumerate(rough) if v > 0.5]
+    ys = [i // columns for i, v in enumerate(rough) if v > 0.5]
+    if not xs:
+        raise ValueError(_("Select something first, or choose a layer that has a mask."))
+    size = (max(max(xs) - min(xs), max(ys) - min(ys)) + 1) / k
+    reach = max(1.0, config.get_property("width") / 100.0 * 0.1 * size)
+    margin = 0.15 * size + 8
+    left, top = max(0, int(min(xs) / k - margin)), max(0, int(min(ys) / k - margin))
+    right = min(width, int((max(xs) + 1) / k + margin) + 1)
+    bottom = min(height, int((max(ys) + 1) / k + margin) + 1)
+    found = {}
+
+    def build(copy, _flat):
+        copy.crop(right - left, bottom - top, left, top)
+        shrink(copy, 2000.0)
+        flat = copy.get_layers()[0]
+        w, h = copy.get_width(), copy.get_height()
+        grid = grid_of(copy, 420.0)
+        cells = max(1, round(reach * max(grid) / max(right - left, bottom - top)))
+        key = (width, height, cells)
+        if key not in EDGES:
+            rough = read(left, top, right - left, bottom - top, *grid)
+            EDGES[key] = Edge(color_values(flat, *grid), rough, *grid, cells)
+        edge = found["edge"] = EDGES[key]
+        layer = layer_of(copy, [edge.alpha(photo_bytes(flat), w, h)] * 3, w, h)
+        smooth = config.get_property("smooth") / 100.0 * max(w, h) / 120.0
+        if smooth > 0.2:
+            add_filter(layer, "gegl:gaussian-blur", "Smooth", bake=True, std_dev_x=smooth, std_dev_y=smooth)
+        shift, steep = config.get_property("shift") / 100.0 * 0.45, 2.5 if smooth > 0.2 else 1.0
+        if shift or steep > 1.0:
+            add_filter(layer, "gimp:curves", "Border", bake=True,
+                       curve=make_free_curve(lambda x: 0.0 if x <= 0 else (x - 0.5 + shift) * steep / (1 - abs(shift)) + 0.5))
+        soft = config.get_property("feather") / 100.0 * max(w, h) / 50.0
+        if soft > 0.3:
+            add_filter(layer, "gegl:gaussian-blur", "Soften", bake=True, std_dev_x=soft, std_dev_y=soft)
+        stretch(layer, right - left, bottom - top)
+        Gimp.context_push()
+        Gimp.context_set_background(color("black"))
+        layer.resize(width, height, left, top)
+        Gimp.context_pop()
+        return layer
+    if result != "layer":
+        output_gray(image, build, result)
+        return
+    source = image.get_selected_layers()
+    output_gray(image, build)
+    cut_out(image, source, found["edge"], (left, top, right, bottom))
+
+
+def cut_out(image, source, edge, area):
+    """A new layer with the selection as its mask, where the border no longer has the color of the old background."""
+    left, top, right, bottom = area
+    single = len(source) == 1 and not source[0].is_group()
+    bench = empty_copy(image)
+    try:
+        if single:
+            layer = Gimp.Layer.new_from_drawable(source[0], bench)
+            bench.insert_layer(layer, None, 0)
+            if layer.get_mask():
+                layer.remove_mask(Gimp.MaskApplyMode.DISCARD)
+        else:
+            layer = Gimp.Layer.new_from_visible(image, bench, "Visible")
+            bench.insert_layer(layer, None, 0)
+        if hasattr(layer, "merge_filters"):
+            layer.merge_filters()
+        layer.set_mode(Gimp.LayerMode.NORMAL)
+        layer.set_opacity(100)
+        # Under each transparent pixel goes the color that the subject has nearby.
+        front = layer_of(bench, [bytes(min(255, max(0, round(v * 255))) for v in c) for c in edge.front], *edge.small)
+        stretch(front, right - left, bottom - top)
+        front.set_offsets(left, top)
+        area = Gegl.Rectangle.new(0, 0, image.get_width(), image.get_height())
+        ordinary = image.get_precision() == Gimp.Precision.U8_NON_LINEAR
+        form = "Y' u8" if ordinary else "Y u8"
+        values = image.get_selection().get_buffer().get(area, 1.0, form, Gegl.AbyssPolicy.NONE)
+        put_mask(bench, values.translate(bytes(range(255, -1, -1))), form, area, front, "mask", "")
+        layer = bench.merge_down(front, Gimp.MergeType.CLIP_TO_BOTTOM_LAYER)
+        layer = Gimp.Layer.new_from_drawable(layer, image)
+    finally:
+        bench.delete()
+    image.insert_layer(layer, source[0].get_parent() if single else None, image.get_item_position(source[0]) if single else 0)
+    layer.set_name(_("Cutout"))
+    if not layer.has_alpha():
+        layer.add_alpha()
+    layer.add_mask(layer.create_mask(Gimp.AddMaskType.SELECTION))
+    Gimp.Selection.none(image)
+    for old in source:                       # the original stays below, hidden
+        old.set_visible(False)
+    image.set_selected_layers([layer])
 
 
 def sharpness(layer, area):
@@ -265,8 +416,16 @@ def sharpness(layer, area):
 SELECTION_TOOLS = {
     "color-range": ("Selection", "Color range...", color_range, "Select highlights, midtones, shadows, skin or one color"),
     "focus-area":  ("Selection", "Focus area...", focus_area, "Select the subject or what is in focus, and correct it with a brush"),
+    "quick-select": ("Selection", "Quick selection...", focus_area, "Paint over something and it finds its border"),
+    "refine-edge": ("Selection", "Refine edge and hair...", refine_edge, "Find the exact border of a rough selection or mask"),
 }
 SELECTION_ARGUMENTS = {
+    "quick-select": [("scale", "reach", "How far each stroke reaches", 0, 100, 50), ("scale", "feather", "Soft edges", 0, 100, 0),
+                     ("switch", "add", "Add to the current selection", False), ("memo", "strokes", "Brush strokes")],
+    "refine-edge": [("scale", "width", "Width of the border (more for hair)", 1, 100, 30), ("scale", "smooth", "Smooth outline", 0, 100, 0),
+                    ("scale", "shift", "Shrink or grow", -100, 100, 0), ("scale", "feather", "Soft edges", 0, 100, 0),
+                    ("choice", "result", "Result", {"selection": "Selection", "mask": "Mask of the selected layer",
+                                                    "layer": "New layer with clean colors"}, "selection")],
     "color-range": [("choice", "range", "Select", {"highlights": "Highlights", "midtones": "Midtones", "shadows": "Shadows",
                                                    "skin": "Skin tones", **{c: c.capitalize() for c in COLORS}}, "highlights"),
                     ("scale", "fuzziness", "Fuzziness", 0, 100, 40)],

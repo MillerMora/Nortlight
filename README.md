@@ -12,14 +12,15 @@ Everything lives in the **Nortlight** menu.
 | --- | --- |
 | **Looks lab** | 32 looks (social, cinema, film, black and white, creative) previewed on your own photo, 19 sliders, a random look generator, and your own saved looks |
 | **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map, match color, selective color, automatic tone, contrast and color, and `.cube` LUTs, with a live preview |
-| **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, photo frames, Apply Image, Blend If |
+| **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, vector masks, photo frames, Apply Image, Blend If |
 | **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs |
-| **Shapes** | 13 vector shapes, and unite, subtract, intersect or exclude |
-| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, calculations, single row or column |
+| **Shapes** | 13 vector shapes that can be edited later, and unite, subtract, intersect or exclude |
+| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, quick selection, refine edge for hair, calculations, single row or column |
 | **Retouch** | Patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible |
 | **Combine photos** | Auto-align layers, focus stacking, image stacks (median, mean, lightest, darkest) |
 | **Effects** | Halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
 | **Workflow** | Actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, guide layouts, compare with the original |
+| **Auto-save and recover** | Copies of the images with unsaved changes every few minutes. Off until you turn it on; your own files are never touched |
 | **Apply look to a folder** | Exports JPG copies to a subfolder; your originals are never touched |
 
 ![The 32 looks](docs/looks.jpg)
@@ -67,6 +68,9 @@ Save your work as `.xcf` to keep everything editable.
 - Actions record Nortlight's own tools and the filters of a layer. GIMP does not let a plug-in record its menus or brushes.
 - Joined shapes are traced again, so their curves are very close to the originals but not identical.
 - Patch and *Move and fill* copy one other area of the photo. They work best on textures such as skin, sky, grass or wood.
+- Quick selection and refine edge work by color: where hair and background look alike, for example dark hair over a shadow, some background may stay.
+- After you edit the path of a vector mask, use *Update vector masks*. GIMP does not tell a plug-in that a path has changed.
+- Auto-save stops GIMP for a moment while it writes: 0.7 seconds for a 24 MP image with 4 layers. With heavy images it saves less often.
 - Spell check is not included: the Flatpak version of GIMP has no dictionaries that a plug-in could use.
 - A look on a 24 MP photo took 7 to 18 seconds on a 2-core machine. Stacking two heavy looks took almost a minute.
 

@@ -11,7 +11,7 @@ import unittest
 
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
-from nortlight_core import focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
+from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -183,6 +183,25 @@ class Geometry(unittest.TestCase):
             for got, wanted in zip(geometry.bounds([geometry.subdivide(bent, 12)]), geometry.bounds([exact])):
                 self.assertAlmostEqual(got, wanted, delta=0.4, msg=style)
 
+    def test_rounded_corners(self):
+        self.assertEqual(geometry.round_corners(self.SQUARE, 0.0)[0][0][1], (0, 0))
+        round_one = geometry.round_corners(self.SQUARE, 1.0)
+        self.assertEqual((len(round_one[0]), round_one[1]), (8, True))
+        self.assertEqual(geometry.bounds([round_one]), (0, 0, 100, 40))
+        # The corner is an arc of radius 20 around the point 20, 20.
+        for x, y in (a[1] for a in geometry.subdivide(round_one, 8)[0]):
+            if x < 20 and y < 20:
+                self.assertAlmostEqual((x - 20) ** 2 + (y - 20) ** 2, 400, delta=1.5)
+        circle = [geometry.ellipse(0, 0, 5, 5)]
+        self.assertEqual([geometry.round_corners(s, 1.0) for s in circle], circle)
+
+    def test_finds_out_how_a_shape_was_changed(self):
+        points = [a[1] for a in geometry.regular(5, 0.4)[0]]
+        moved = [(2 * x - y + 7, x + 3 * y - 4) for x, y in points]
+        for got, wanted in zip(geometry.affine_between(points, moved), (2, -1, 1, 3, 7, -4)):
+            self.assertAlmostEqual(got, wanted)
+        self.assertRaises(ValueError, geometry.affine_between, points, moved[:3])
+
     def test_bending_keeps_open_lines_and_dots(self):
         line, dot = geometry.polyline([(0, 0), (50, 0), (100, 0)], False), geometry.polyline([(3, 4)])
         bent = geometry.bend([line, dot], lambda x, y: (x + 1, y))
@@ -286,6 +305,31 @@ class Focus(unittest.TestCase):
         self.assertEqual(focus.clean(broken, w, h, 5), cells)
 
 
+class Edges(unittest.TestCase):
+    W, H = 120, 90
+
+    def test_finds_the_border_of_a_rough_selection(self):
+        """A dark disc with thin hairs on a light ground, selected as a circle that is a bit too large."""
+        true = []
+        for i in range(self.W * self.H):
+            x, y = i % self.W - 60, i // self.W - 45
+            hair = y % 6 == 0 and 20 <= abs(x) < 27 and abs(y) < 14
+            true.append(x * x + y * y < 400 or hair)
+        colors = [[a if t else b for t in true] for a, b in ((0.15, 0.85), (0.1, 0.8), (0.1, 0.7))]
+        rough = [float((i % self.W - 60) ** 2 + (i // self.W - 45) ** 2 < 24 ** 2) for i in range(self.W * self.H)]
+        pixels = bytes(round(255 * c[i]) for i in range(self.W * self.H) for c in colors)
+        alpha = edges.Edge(colors, rough, self.W, self.H, 8).alpha(pixels, self.W, self.H)
+        wrong = [abs(a / 255 - t) for a, t in zip(alpha, true)]
+        before = sum(abs(r - t) for r, t in zip(rough, true))
+        self.assertLess(sum(wrong), 0.2 * before)
+        self.assertEqual((alpha[45 * self.W + 60], alpha[0]), (255, 0))
+
+    def test_nothing_and_everything(self):
+        flat, pixels = [[0.5] * 400] * 3, bytes([128]) * 1200
+        for value in (0.0, 1.0):
+            self.assertEqual(set(edges.Edge(flat, [value] * 400, 20, 20, 2).alpha(pixels, 20, 20)), {round(255 * value)})
+
+
 class RegionsTest(unittest.TestCase):
     W, H = 90, 60
 
@@ -308,6 +352,13 @@ class RegionsTest(unittest.TestCase):
     def test_finds_the_subject(self):
         photo, circle = self.scene()
         self.assertGreater(self.overlap(photo.cells(photo.select()), circle), 0.95)
+
+    def test_quick_selection_takes_what_was_painted(self):
+        photo, circle = self.scene()
+        self.assertFalse(any(photo.quick(set(), set())))
+        for place, wanted in (([0.5, 0.5], circle), ([0.92, 0.9], [i % self.W > 74 and i // self.W > 44 for i in range(self.W * self.H)])):
+            keep, leave = photo.marked([{"keep": True, "size": 0.02, "points": [place]}])
+            self.assertGreater(self.overlap(photo.cells(photo.quick(keep, leave)), wanted), 0.95)
 
     def test_strokes_win(self):
         photo, circle = self.scene()

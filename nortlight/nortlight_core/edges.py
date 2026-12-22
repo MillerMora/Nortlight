@@ -1,0 +1,131 @@
+# SPDX-FileCopyrightText: 2026 Surnight
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The exact border of a selection that was made roughly, also through hair. Pure Python, no GIMP imports.
+
+Two things say how much of a pixel belongs to the subject: its color, compared with the colors of both sides,
+and how far it is from the border that the user drew. Color decides near that border, and distance where both
+sides look alike. Then a guided filter (He et al., 2013) follows the photo: within a small area, how opaque a
+pixel is depends on its color in a simple way, so single hairs appear and noise does not.
+"""
+from itertools import compress
+
+from .focus import box, local_means, resample
+
+
+def clamp(v):
+    return 0.0 if v < 0.0 else 1.0 if v > 1.0 else v
+
+
+def follow(colors, values, width, height, r, faint=1e-3):
+    """The guided filter: four planes that turn a color into a value, as red, green, blue and constant."""
+    red, green, blue = colors
+    products = [(a, b) for i, a in enumerate(colors) for b in colors[i:]]
+    mean_r, mean_g, mean_b = (box(c, width, height, r) for c in colors)
+    squares = [box([x * y for x, y in zip(a, b)], width, height, r) for a, b in products]
+    mean = box(values, width, height, r)
+    mixed = [box([x * y for x, y in zip(c, values)], width, height, r) for c in colors]
+    planes = [[], [], [], []]
+    add_r, add_g, add_b, add_one = (p.append for p in planes)
+    for mr, mg, mb, rr, rg, rb, gg, gb, bb, m, vr, vg, vb in zip(mean_r, mean_g, mean_b, *squares, mean, *mixed):
+        if m < 1e-4 or m > 0.9999:           # everything around is the same: nothing to follow
+            add_r(0.0)
+            add_g(0.0)
+            add_b(0.0)
+            add_one(m)
+            continue
+        rr, rg, rb = rr - mr * mr + faint, rg - mr * mg, rb - mr * mb
+        gg, gb, bb = gg - mg * mg + faint, gb - mg * mb, bb - mb * mb + faint
+        vr, vg, vb = vr - mr * m, vg - mg * m, vb - mb * m
+        a, b, c = gg * bb - gb * gb, rb * gb - rg * bb, rg * gb - rb * gg
+        whole = 1.0 / (rr * a + rg * b + rb * c)
+        x = (a * vr + b * vg + c * vb) * whole
+        y = (b * vr + (rr * bb - rb * rb) * vg + (rb * rg - rr * gb) * vb) * whole
+        z = (c * vr + (rb * rg - rr * gb) * vg + (rr * gg - rg * rg) * vb) * whole
+        add_r(x)
+        add_g(y)
+        add_b(z)
+        add_one(m - x * mr - y * mg - z * mb)
+    return [box(p, width, height, r) for p in planes]
+
+
+class Edge:
+    """What is found out about a border once. Then alpha() gives the selection for a photo of any size."""
+
+    def __init__(self, colors, values, width, height, reach):
+        """values: the rough selection (0-1), one per cell. reach: cells to each side where the border may be."""
+        self.width, self.height = width, height
+        count, reach = width * height, max(1, reach)
+        near = max(1, round(reach / 2))
+        side = box(box([float(v > 0.5) for v in values], width, height, near), width, height, near)
+        # 0 where only background can be, 1 where only the subject can be, 0.5 on the border that was drawn.
+        self.side = side
+        inside, outside = [float(v > 0.999) for v in side], [float(v < 0.001) for v in side]
+        # The average colors of both sides change slowly: a small grid is enough, and many times faster.
+        k = min(1.0, 150 / max(width, height))
+        small = max(4, round(width * k)), max(4, round(height * k))
+        few = [resample(c, width, height, *small) for c in colors]
+        few += [[c * c for c in channel] for channel in few]
+        radii = [max(2, round(v * k)) for v in (near, 2 * reach + 2, 6 * reach + 6)]
+        sides = [local_means(few, resample(part, width, height, *small), *small, radii)[0] for part in (outside, inside)]
+        self.small, self.front = small, sides[1][:3]
+        back, front = ([resample(plane, *small, width, height) for plane in part] for part in sides)
+        guess = []
+        for i in range(count):
+            s = side[i]
+            if s > 0.999 or s < 0.001:
+                guess.append(float(s > 0.5))
+                continue
+            b = [plane[i] for plane in back]
+            f = [plane[i] for plane in front]
+            spread_back = sum(max(0.0, b[k + 3] - b[k] * b[k]) for k in range(3))
+            spread_front = sum(max(0.0, f[k + 3] - f[k] * f[k]) for k in range(3))
+            apart = off = along = 0.0
+            for k in range(3):
+                d, v = f[k] - b[k], colors[k][i] - b[k]
+                apart, off, along = apart + d * d, off + v * v, along + d * v
+            along /= apart + 1e-6
+            away = off - along * along * apart
+            value = clamp(max(along, min(1.0, away / (0.03 + 4 * spread_back))))
+            trust = clamp((apart / (0.012 + 1.2 * spread_back + 0.5 * spread_front) - 0.3) / 1.2)
+            trust *= clamp((1 - abs(s - 0.5) * 2) * 2.2)
+            guess.append(trust * value + (1 - trust) * clamp((s - 0.5) * 3 + 0.5))
+        r = max(2, round(max(width, height) / 140))
+        planes = follow(colors, guess, width, height, r)
+        again = [v if s > 0.999 or s < 0.001 else clamp(a * x + b * y + c * z + d)
+                 for v, s, a, b, c, d, x, y, z in zip(guess, side, *planes, *colors)]
+        self.planes = follow(colors, again, width, height, max(1, r - 1))
+
+    def alpha(self, pixels, columns, rows):
+        """How much of each pixel belongs to the subject (0-255). pixels: bytes, three per pixel."""
+        width, height, result = self.width, self.height, bytearray(columns * rows)
+        lefts, shares = [], []
+        for x in range(columns):
+            p = min(max(0.0, (x + 0.5) * width / columns - 0.5), width - 1.0)
+            left = min(int(p), max(0, width - 2))
+            lefts.append(left)
+            shares.append(p - left)
+        planes = [self.side] + self.planes
+        for y in range(rows):
+            p = min(max(0.0, (y + 0.5) * height / rows - 0.5), height - 1.0)
+            top = min(int(p), max(0, height - 2))
+            v, a = p - top, top * width
+            b = min(a + width, (height - 1) * width)
+            side = [m + (n - m) * v for m, n in zip(self.side[a:a + width], self.side[b:b + width])]
+            line = y * columns
+            sides = [side[i] + (side[min(i + 1, width - 1)] - side[i]) * u for i, u in zip(lefts, shares)]
+            result[line:line + columns] = bytes(255 if s > 0.5 else 0 for s in sides)
+            here = [0.001 <= s <= 0.999 for s in sides]
+            if True not in here:
+                continue
+            mixed = [[m + (n - m) * v for m, n in zip(plane[a:a + width], plane[b:b + width])] for plane in planes[1:]]
+            red, green, blue, one = mixed
+            for x in compress(range(columns), here):
+                i, u, s = lefts[x], shares[x], sides[x]
+                j, w, at = min(i + 1, width - 1), 1 - u, (line + x) * 3
+                value = ((red[i] * w + red[j] * u) * pixels[at] + (green[i] * w + green[j] * u) * pixels[at + 1]
+                         + (blue[i] * w + blue[j] * u) * pixels[at + 2]) / 255 + one[i] * w + one[j] * u
+                value = (value - 0.1) / 0.8
+                low, high = (s - 0.8) / 0.2, s / 0.2
+                value = low if value < low else high if value > high else value
+                result[line + x] = 0 if value <= 0 else 255 if value >= 1 else int(255 * value + 0.5)
+        return bytes(result)

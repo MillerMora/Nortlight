@@ -180,6 +180,51 @@ def rounded_box(x0, y0, x1, y1, r):
     return corners, True
 
 
+def round_corners(stroke, share):
+    """Round the corners between straight lines. share: 1 uses up half of the shorter line of each corner."""
+    anchors, closed = stroke
+    count, result = len(anchors), []
+    for i, (_in, here, _out) in enumerate(anchors):
+        before, after = anchors[i - 1], anchors[(i + 1) % count]
+        a, b = math.dist(before[1], here), math.dist(here, after[1])
+        straight = tuple(before[2]) == tuple(before[1]) and tuple(_in) == tuple(here) == tuple(_out) and tuple(after[0]) == tuple(after[1])
+        if not closed and i in (0, count - 1) or not straight or min(a, b) < 1e-9:
+            result.append(anchors[i])
+            continue
+        p = [(before[1][k] - here[k]) / a for k in (0, 1)]
+        q = [(after[1][k] - here[k]) / b for k in (0, 1)]
+        between = math.acos(max(-1.0, min(1.0, p[0] * q[0] + p[1] * q[1])))
+        if math.pi - between < 1e-3 or between < 1e-3:
+            result.append(anchors[i])
+            continue
+        cut = share * min(a, b) / 2
+        # A quarter of a circle for right angles, and the matching arc for the others.
+        keep = cut - 4 / 3 * math.tan((math.pi - between) / 4) * cut * math.tan(between / 2)
+        start, end = tuple(here[k] + p[k] * cut for k in (0, 1)), tuple(here[k] + q[k] * cut for k in (0, 1))
+        result.append((start, start, tuple(here[k] + p[k] * keep for k in (0, 1))))
+        result.append((tuple(here[k] + q[k] * keep for k in (0, 1)), end, end))
+    return result, closed
+
+
+def affine_between(points, moved):
+    """The matrix a, b, c, d and the shift that take some points to others: (a x + b y + e, c x + d y + f)."""
+    if len(points) != len(moved) or not points:
+        raise ValueError("different shapes")
+    n = len(points)
+    (px, py), (qx, qy) = ((sum(p[0] for p in part) / n, sum(p[1] for p in part) / n) for part in (points, moved))
+    xx = xy = yy = ux = uy = vx = vy = 0.0
+    for (x, y), (u, v) in zip(points, moved):
+        x, y, u, v = x - px, y - py, u - qx, v - qy
+        xx, xy, yy = xx + x * x, xy + x * y, yy + y * y
+        ux, uy, vx, vy = ux + u * x, uy + u * y, vx + v * x, vy + v * y
+    size = xx * yy - xy * xy
+    if size < 1e-9:
+        return 1.0, 0.0, 0.0, 1.0, qx - px, qy - py
+    a, b = (ux * yy - uy * xy) / size, (uy * xx - ux * xy) / size
+    c, d = (vx * yy - vy * xy) / size, (vy * xx - vx * xy) / size
+    return a, b, c, d, qx - a * px - b * py, qy - c * px - d * py
+
+
 def _bubble():
     anchors, _closed = rounded_box(0, 0, 1, 0.78, 0.16)
     tail = [((x, y),) * 3 for x, y in ((0.42, 0.78), (0.2, 1.0), (0.24, 0.78))]

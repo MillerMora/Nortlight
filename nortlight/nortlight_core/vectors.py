@@ -9,8 +9,8 @@ import re
 from gi.repository import Gimp
 
 from . import engine, markup
-from .engine import MARK_FLAGS, color, every_layer, give_id, layer_id, picked_color, selected_in_order
-from .geometry import (SHAPES, WARPS, along_curve, bend, bounds, from_flat, to_flat, transform,
+from .engine import MARK_FLAGS, color, every_layer, give_id, layer_id, selected_in_order
+from .geometry import (WARPS, along_curve, bend, bounds, from_flat, to_flat, transform,
                        warp_function)
 from .i18n import _
 
@@ -284,21 +284,6 @@ def polyline_point(points, distances, closed):
     return curve
 
 
-def draw_shape(image, config):
-    kind = config.get_property("shape")
-    empty = Gimp.Selection.is_empty(image)
-    if empty:
-        side = min(image.get_width(), image.get_height()) * 0.5
-        x, y = (image.get_width() - side) / 2, (image.get_height() - side) / 2
-        w = h = side
-    else:
-        x0, y0, x1, y1 = Gimp.Selection.bounds(image)[2:]
-        x, y, w, h = x0, y0, x1 - x0, y1 - y0
-    strokes = transform(SHAPES[kind](int(config.get_property("points"))), lambda u, v: (x + u * w, y + v * h))
-    layer = vector_layer(image, _(SHAPE_NAMES[kind]), strokes, picked_color(config.get_property("color"), "#c0392b"))
-    image.set_selected_layers([layer])
-
-
 def shape_operation(image, config):
     """Join or cut vector layers. The result is traced again, so its curves are very close, not identical."""
     how = config.get_property("operation")
@@ -472,10 +457,6 @@ def fit_text(image, config):
     layer.set_offsets(round((x0 + x1 - layer.get_width()) / 2), round((y0 + y1 - layer.get_height()) / 2))
 
 
-SHAPE_NAMES = {"rectangle": "Rectangle", "rounded": "Rounded rectangle", "ellipse": "Ellipse", "polygon": "Polygon",
-               "star": "Star", "burst": "Burst", "heart": "Heart", "arrow": "Arrow", "bubble": "Speech bubble",
-               "bolt": "Lightning", "check": "Check mark", "cross": "Plus sign", "drop": "Drop"}
-
 # procedure suffix: (submenu, menu label, function, description)
 VECTOR_TOOLS = {
     "warp-text":    ("Text", "Warp text...", warp_text, "Bend a text layer; the result is a vector layer"),
@@ -485,7 +466,6 @@ VECTOR_TOOLS = {
     "placeholder":  ("Text", "Placeholder text...", placeholder_text, "Fill a text layer with sample words"),
     "glyphs":       ("Text", "Glyphs...", insert_glyphs, "Special characters; click to add them to the text"),
     "shape-ops":    ("Shapes", "Join or cut shapes...", shape_operation, "Unite, subtract, intersect or exclude vector layers"),
-    "shape":        ("Shapes", "Draw a shape...", draw_shape, "Vector shape in the selection or the center of the image"),
 }
 VECTOR_ARGUMENTS = {
     "warp-text": [("choice", "style", "Style", {k: k.capitalize() for k in WARPS}, "arc"),
@@ -499,6 +479,4 @@ VECTOR_ARGUMENTS = {
     "placeholder": [("text", "text", "Your text (empty: Lorem ipsum)"), ("scale", "words", "Words", 1, 300, 30)],
     "glyphs": [("text", "text", "Characters")],
     "shape-ops": [("choice", "operation", "Operation", OPERATIONS, "union")],
-    "shape": [("choice", "shape", "Shape", SHAPE_NAMES, "star"), ("scale", "points", "Points or sides", 3, 30, 5),
-              ("color", "color", "Color", "#c0392b")],
 }

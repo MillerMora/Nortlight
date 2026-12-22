@@ -1779,3 +1779,141 @@ msgstr "Штрихи кисти"
 
 msgid "Select the subject or what is in focus, and correct it with a brush"
 msgstr "Выделяет объект или всё в фокусе с правкой кистью"
+
+msgid "_Auto-save and recover..."
+msgstr "_Автосохранение и восстановление..."
+
+msgid "Auto-save and recover"
+msgstr "Автосохранение и восстановление"
+
+msgid "Keep copies of your work, in case GIMP closes unexpectedly"
+msgstr "Хранит копии вашей работы на случай внезапного закрытия GIMP"
+
+msgid "Keep a copy of the images with unsaved changes"
+msgstr "Хранить копию изображений с несохранёнными изменениями"
+
+msgid "Minutes between copies"
+msgstr "Минут между копиями"
+
+msgid "Your own files are never touched. When you save or close an image its copy is deleted, and the ones of a session that ended badly stay here for %d days."
+msgstr "Ваши файлы никогда не затрагиваются. При сохранении или закрытии изображения его копия удаляется, а копии аварийно завершённого сеанса хранятся здесь %d дн."
+
+msgid "There are no copies."
+msgstr "Копий нет."
+
+msgid "Open as a new image"
+msgstr "Открыть как новое изображение"
+
+msgid "Delete copy"
+msgstr "Удалить копию"
+
+msgid "Copies you can recover"
+msgstr "Копии, которые можно восстановить"
+
+msgid "Quick selection..."
+msgstr "Быстрое выделение..."
+
+msgid "Paint over something and it finds its border"
+msgstr "Закрасьте объект, и его граница найдётся сама"
+
+msgid "Paint over what you want to select."
+msgstr "Закрасьте то, что хотите выделить."
+
+msgid "Paint over what you want to select. A short stroke is enough: it finds the border by itself."
+msgstr "Закрасьте то, что хотите выделить. Достаточно короткого штриха: граница найдётся сама."
+
+msgid "How far each stroke reaches"
+msgstr "Охват каждого штриха"
+
+msgid "Add to the current selection"
+msgstr "Добавить к текущему выделению"
+
+msgid "Refine edge and hair..."
+msgstr "Уточнить край и волосы..."
+
+msgid "Find the exact border of a rough selection or mask"
+msgstr "Находит точную границу грубого выделения или маски"
+
+msgid "Select something first, or choose a layer that has a mask."
+msgstr "Сначала выделите что-нибудь или выберите слой с маской."
+
+msgid "Width of the border (more for hair)"
+msgstr "Ширина границы (больше для волос)"
+
+msgid "Smooth outline"
+msgstr "Сгладить контур"
+
+msgid "Shrink or grow"
+msgstr "Сжать или расширить"
+
+msgid "Mask of the selected layer"
+msgstr "Маска выбранного слоя"
+
+msgid "New layer with clean colors"
+msgstr "Новый слой с очищенными цветами"
+
+msgid "Cutout"
+msgstr "Вырезка"
+
+msgid "See it over"
+msgstr "Показать на фоне"
+
+msgid "White"
+msgstr "Белый"
+
+msgid "Edit shape..."
+msgstr "Изменить фигуру..."
+
+msgid "Change the corners, points, size or colors of a shape that is already drawn"
+msgstr "Меняет углы, лучи, размер или цвета уже нарисованной фигуры"
+
+msgid "Select a shape made with \"Draw a shape\"."
+msgstr "Выберите фигуру, созданную инструментом «Нарисовать фигуру»."
+
+msgid "Without a fill, give the shape an outline."
+msgstr "Без заливки задайте фигуре контур."
+
+msgid "Inner size of the star (%)"
+msgstr "Внутренний размер звезды (%)"
+
+msgid "Round corners (%)"
+msgstr "Скругление углов (%)"
+
+msgid "Rotation"
+msgstr "Поворот"
+
+msgid "Fill"
+msgstr "Заливка"
+
+msgid "Outline (px)"
+msgstr "Контур (px)"
+
+msgid "Outline color"
+msgstr "Цвет контура"
+
+msgid "Width (px)"
+msgstr "Ширина (px)"
+
+msgid "Height (px)"
+msgstr "Высота (px)"
+
+msgid "Vector mask..."
+msgstr "Векторная маска..."
+
+msgid "Mask with the shape of a path; the path can still be edited"
+msgstr "Маска по форме контура, который можно менять дальше"
+
+msgid "Update vector masks"
+msgstr "Обновить векторные маски"
+
+msgid "After you change a path, make its masks again"
+msgstr "После изменения контура создаёт его маски заново"
+
+msgid "No layer has a vector mask."
+msgstr "Ни у одного слоя нет векторной маски."
+
+msgid "Soft edges (px)"
+msgstr "Мягкие края (px)"
+
+msgid "Hide the inside"
+msgstr "Скрыть внутреннюю часть"

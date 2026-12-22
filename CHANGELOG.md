@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 - 2026-12-22
+
+First part of phase 4: things that GIMP does not have yet.
+
+- Quick selection: paint over something and it finds its border
+- Refine edge and hair: the exact border of a rough selection or mask, as a selection, a mask, or a new layer without the color of the old background
+- Edit shape: every shape remembers how it was made, so its corners, points, size, rotation, fill and outline can be changed later, even after moving, scaling or rotating it with GIMP's tools
+- Shapes can have round corners, rotation and an outline from the start
+- Vector mask: a mask with the shape of a path that can still be edited; "Update vector masks" makes it again
+- Auto-save and recover: copies of the images with unsaved changes every few minutes, without touching your files. It is off until you turn it on
+- Focus area opens faster with large photos
+
 ## 1.2.1 - 2026-12-22
 
 A performance release. The tools do the same as before, with less work for GIMP.

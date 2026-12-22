@@ -8,7 +8,7 @@ import unicodedata
 
 from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 
-from . import engine
+from . import autosave, engine
 from .batch import process_folder
 from .engine import all_looks, apply_look, color, every_layer, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
@@ -390,12 +390,13 @@ def ask_look(image):
 class ToolPreview:
     """The tool applied to a small copy of the photo."""
     FLAT, KEEP_SELECTION = True, False
+    ROWS = 0                                 # options below the picture: with many, it has to be smaller
 
     def __init__(self, image, run, config):
         width, height = screen_size()
         self.run, self.config = run, config
         self.full = max(image.get_width(), image.get_height())
-        self.image = self.copy(image, max(260, min(520, width - 200, height - 460)))
+        self.image = self.copy(image, max(240, min(520, width - 200, height - 460, height - 330 - 35 * self.ROWS)))
         self.draft = self.copy(self.image, Live.DRAFT)
         self.before = thumbnail(self.image)
         self.picture = Gtk.Image.new_from_pixbuf(self.before)
@@ -461,16 +462,101 @@ class SelectionPreview(ToolPreview):
             shade.edit_clear()
 
 
+class EdgePreview(ToolPreview):
+    """The cutout over a plain background, which shows what is left of the old one."""
+    BACKDROPS = (("White", "#ffffff"), ("Gray", "#808080"), ("Black", "#000000"))
+    KEEP_SELECTION = True
+
+    def __init__(self, image, run, config):
+        self.backdrop = self.BACKDROPS[0][1]
+        super().__init__(image, run, config)
+        row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+        row.pack_start(Gtk.Label(label=_("See it over")), False, False, 0)
+        first = None
+        for name, css in self.BACKDROPS:
+            first = button = Gtk.RadioButton.new_with_label_from_widget(first, _(name))
+            button.connect("toggled", self.on_backdrop, css)
+            row.pack_start(button, False, False, 0)
+        self.widget.pack_start(row, False, False, 0)
+
+    def on_backdrop(self, button, css):
+        if button.get_active():
+            self.backdrop = css
+            self.live.request()
+
+    def copy(self, image, side):
+        """Flat, with the rough selection. If it comes from a mask, that becomes the selection."""
+        layers = image.get_selected_layers()
+        masked = image if not Gimp.Selection.is_empty(image) or len(layers) != 1 or not layers[0].get_mask() else image.duplicate()
+        try:
+            if masked is not image:
+                masked.undo_disable()
+                layer = masked.get_selected_layers()[0]
+                masked.select_item(Gimp.ChannelOps.REPLACE, layer.get_mask())
+                layer.remove_mask(Gimp.MaskApplyMode.DISCARD)
+            copy = small_copy(masked, side if image is getattr(self, "image", None) else 1 << 20, True, True)
+            found, x0, y0, x1, y1 = Gimp.Selection.bounds(copy)[1:]
+            if found and image is not getattr(self, "image", None):       # close up: hair is lost in the whole photo
+                margin = 0.2 * max(x1 - x0, y1 - y0) + 8
+                x0, y0 = max(0, int(x0 - margin)), max(0, int(y0 - margin))
+                copy.crop(min(copy.get_width(), int(x1 + margin)) - x0, min(copy.get_height(), int(y1 + margin)) - y0, x0, y0)
+                shrink(copy, side)
+            return copy
+        finally:
+            if masked is not image:
+                masked.delete()
+
+    def update(self, image):
+        result = self.config.get_property("result")
+        if result == "mask":                 # it looks the same as the selection
+            run, self.run = self.run, lambda trial, config: run(trial, Plain(config, result="selection"))
+            try:
+                super().update(image)
+            finally:
+                self.run = run
+        else:
+            super().update(image)
+
+    def finish(self, trial):
+        back = engine.new_layer(trial, "back")
+        cut = Gimp.Selection.is_empty(trial)      # already a layer of its own
+        with engine.without_selection(trial):
+            Gimp.context_push()
+            Gimp.context_set_foreground(color(self.backdrop))
+            back.fill(Gimp.FillType.FOREGROUND)
+            Gimp.context_pop()
+        if cut:
+            trial.lower_item(back)
+        else:
+            back.edit_clear()
+
+
+class Plain:
+    """The options of a tool with some of them changed."""
+    def __init__(self, config, **changes):
+        self.config, self.changes = config, changes
+
+    def get_property(self, name):
+        return self.changes[name] if name in self.changes else self.config.get_property(name)
+
+    def find_property(self, name):
+        return self.config.find_property(name)
+
+
 class FocusPreview:
     """The photo with what stays out in the dark, and a brush to say what should stay and what should go."""
     BRUSHES = {True: (0.2, 0.9, 0.3), False: (1.0, 0.25, 0.2)}
 
     def __init__(self, image, _run, config):
         self.config, self.strokes, self.drawing = config, [], False
+        self.quick = not config.find_property("mode")
         config.set_property("strokes", "")   # GIMP remembers the last values, and these were for another photo
         width, height = screen_size()
-        small = small_copy(image, max(260, min(680, width - 200, round((height - 420) * max(1.0, image.get_width() / image.get_height())))))
-        self.study = Study.ready = Study(image)
+        # Scaling a large photo down is the slowest part: once is enough for the study and for the picture.
+        base = small_copy(image, 1000)
+        small = small_copy(base, max(260, min(680, width - 200, round((height - 420) * max(1.0, image.get_width() / image.get_height())))))
+        self.study = Study.ready = Study(base)
+        base.delete()
         layer = small.get_layers()[0]
         self.picture = thumbnail(small)
         self.w, self.h = layer.get_width(), layer.get_height()
@@ -488,7 +574,8 @@ class FocusPreview:
                                ("motion-notify-event", self.on_move), ("button-release-event", self.on_release)):
             self.canvas.connect(signal, action)
         self.widget.pack_start(self.canvas, False, False, 0)
-        hint = Gtk.Label(label=_("If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."),
+        hint = Gtk.Label(label=_("Paint over what you want to select. A short stroke is enough: it finds the border by itself.") if self.quick else
+                         _("If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."),
                          wrap=True, max_width_chars=70)
         self.widget.pack_start(hint, False, False, 0)
         row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
@@ -531,7 +618,7 @@ class FocusPreview:
             self.last = self.shown()
 
     def shown(self):
-        return self.study.options(self.config), self.config.get_property("no-sky")
+        return self.study.options(self.config), not self.quick and self.config.get_property("no-sky")
 
     def on_draw(self, _widget, cr):
         Gdk.cairo_set_source_pixbuf(cr, self.picture, 0, 0)
@@ -837,8 +924,8 @@ class GlyphPicker:
 PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
             "apply-image": LayeredPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
-            "fit-text": AreaPreview, "shape": AreaPreview, "frame": AreaPreview, "patch": AreaPreview, "content-move": AreaPreview,
-            "color-range": SelectionPreview, "focus-area": FocusPreview, "calculations": SelectionPreview,
+            "fit-text": AreaPreview, "shape": AreaPreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": AreaPreview, "patch": AreaPreview, "content-move": AreaPreview,
+            "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # These write files, or change something that a picture of the photo does not show.
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
@@ -1000,7 +1087,9 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     standard = []
     for kind, name, *_rest in arguments:
         if kind == "scale":
-            dialog.get_scale_entry(name, 1.0)
+            entry = dialog.get_scale_entry(name, 1.0)
+            if _rest[2] > 5000:              # so that small numbers can also be chosen with the slider
+                entry.set_logarithmic(True)
         if kind not in ("hidden", "pick", "memo"):
             standard.append(name)
     if standard:
@@ -1026,7 +1115,9 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
         config.disconnect(handler)
         dialog.destroy()
         return accepted
+    ToolPreview.ROWS = len(arguments)
     preview = PREVIEWS.get(key, ToolPreview)(image, run, config)
+    preview.widget.set_size_request(420, -1)
     area.pack_start(preview.widget, False, False, 6)
     area.reorder_child(preview.widget, 0)
     preview.widget.show_all()
@@ -1037,6 +1128,78 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     preview.close()
     dialog.destroy()
     return accepted
+
+
+def autosave_dialog():
+    """Turn the copies on or off, and open the ones that were kept."""
+    dialog = GimpUi.Dialog(title=_("Auto-save and recover"), role="nortlight-autosave", use_header_bar=False)
+    dialog.add_button(_("_Close"), CANCEL)
+    area = dialog.get_content_area()
+    area.set_spacing(10)
+    area.set_border_width(14)
+    settings = autosave.read_settings()
+    switch = Gtk.CheckButton(label=_("Keep a copy of the images with unsaved changes"), active=settings["on"])
+    minutes = Gtk.SpinButton.new_with_range(1, 120, 1)
+    minutes.set_value(max(1, settings["minutes"]))
+    row = Gtk.Box(spacing=8)
+    row.pack_start(Gtk.Label(label=_("Minutes between copies")), False, False, 0)
+    row.pack_start(minutes, False, False, 0)
+    about = Gtk.Label(label=_("Your own files are never touched. When you save or close an image its copy is deleted, "
+                              "and the ones of a session that ended badly stay here for %d days.") % autosave.DAYS,
+                      wrap=True, max_width_chars=60, xalign=0)
+    found = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
+    found.set_placeholder(Gtk.Label(label=_("There are no copies."), margin=16, visible=True))
+    frame = Gtk.ScrolledWindow(shadow_type=Gtk.ShadowType.IN, min_content_height=150, min_content_width=420)
+    frame.add(found)
+    buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+    recover, delete = Gtk.Button(label=_("Open as a new image")), Gtk.Button(label=_("Delete copy"))
+
+    def fill():
+        for child in found.get_children():
+            child.destroy()
+        for copy in autosave.copies():
+            when = GLib.DateTime.new_from_unix_local(int(copy["time"])).format("%x  %H:%M")
+            line = Gtk.Box(spacing=16, margin=6)
+            line.pack_start(Gtk.Label(label=copy["name"], xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE), True, True, 0)
+            line.pack_start(Gtk.Label(label=when), False, False, 0)
+            line.pack_start(Gtk.Label(label=GLib.format_size(copy["size"])), False, False, 0)
+            item = Gtk.ListBoxRow()
+            item.path = copy["path"]
+            item.add(line)
+            found.add(item)
+        found.show_all()
+        choose()
+
+    def choose(*_args):
+        for button in (recover, delete):
+            button.set_sensitive(found.get_selected_row() is not None)
+
+    def on_recover(*_args):
+        if found.get_selected_row():
+            autosave.recover(found.get_selected_row().path)
+
+    def on_delete(*_args):
+        autosave.forget(found.get_selected_row().path)
+        fill()
+
+    def on_change(*_args):
+        autosave.write_settings(switch.get_active(), minutes.get_value())
+        row.set_sensitive(switch.get_active())
+    switch.connect("toggled", on_change)
+    minutes.connect("value-changed", on_change)
+    row.set_sensitive(settings["on"])
+    recover.connect("clicked", on_recover)
+    delete.connect("clicked", on_delete)
+    found.connect("row-selected", choose)
+    found.connect("row-activated", on_recover)
+    for button in (delete, recover):
+        buttons.pack_start(button, False, False, 0)
+    for item in (switch, row, about, Gtk.Label(label=_("Copies you can recover"), xalign=0), frame, buttons):
+        area.pack_start(item, item is frame, item is frame, 0)
+    fill()
+    dialog.show_all()
+    dialog.run()
+    dialog.destroy()
 
 
 def folder_dialog():

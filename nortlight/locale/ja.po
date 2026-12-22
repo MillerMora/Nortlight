@@ -1779,3 +1779,141 @@ msgstr "ブラシの線"
 
 msgid "Select the subject or what is in focus, and correct it with a brush"
 msgstr "被写体やピントの合った部分を選択し、ブラシで修正します"
+
+msgid "_Auto-save and recover..."
+msgstr "自動保存と復元(_A)..."
+
+msgid "Auto-save and recover"
+msgstr "自動保存と復元"
+
+msgid "Keep copies of your work, in case GIMP closes unexpectedly"
+msgstr "GIMP が突然終了した場合に備えて作業のコピーを残します"
+
+msgid "Keep a copy of the images with unsaved changes"
+msgstr "未保存の変更がある画像のコピーを残す"
+
+msgid "Minutes between copies"
+msgstr "コピーの間隔（分）"
+
+msgid "Your own files are never touched. When you save or close an image its copy is deleted, and the ones of a session that ended badly stay here for %d days."
+msgstr "元のファイルには一切触れません。画像を保存または閉じるとコピーは削除され、異常終了したセッションのコピーは %d 日間ここに残ります。"
+
+msgid "There are no copies."
+msgstr "コピーはありません。"
+
+msgid "Open as a new image"
+msgstr "新しい画像として開く"
+
+msgid "Delete copy"
+msgstr "コピーを削除"
+
+msgid "Copies you can recover"
+msgstr "復元できるコピー"
+
+msgid "Quick selection..."
+msgstr "クイック選択..."
+
+msgid "Paint over something and it finds its border"
+msgstr "塗った物の境界を自動で見つけます"
+
+msgid "Paint over what you want to select."
+msgstr "選択したい部分を塗ってください。"
+
+msgid "Paint over what you want to select. A short stroke is enough: it finds the border by itself."
+msgstr "選択したい部分を塗ってください。短い線で十分です。境界は自動で見つかります。"
+
+msgid "How far each stroke reaches"
+msgstr "1 本の線が届く範囲"
+
+msgid "Add to the current selection"
+msgstr "現在の選択範囲に追加"
+
+msgid "Refine edge and hair..."
+msgstr "境界線と髪の毛を調整..."
+
+msgid "Find the exact border of a rough selection or mask"
+msgstr "大まかな選択範囲やマスクの正確な境界を見つけます"
+
+msgid "Select something first, or choose a layer that has a mask."
+msgstr "先に何かを選択するか、マスクのあるレイヤーを選んでください。"
+
+msgid "Width of the border (more for hair)"
+msgstr "境界の幅（髪の毛は大きめ）"
+
+msgid "Smooth outline"
+msgstr "輪郭を滑らかに"
+
+msgid "Shrink or grow"
+msgstr "縮小または拡大"
+
+msgid "Mask of the selected layer"
+msgstr "選択したレイヤーのマスク"
+
+msgid "New layer with clean colors"
+msgstr "色を補正した新しいレイヤー"
+
+msgid "Cutout"
+msgstr "切り抜き"
+
+msgid "See it over"
+msgstr "背景の色"
+
+msgid "White"
+msgstr "白"
+
+msgid "Edit shape..."
+msgstr "シェイプを編集..."
+
+msgid "Change the corners, points, size or colors of a shape that is already drawn"
+msgstr "描画済みのシェイプの角、頂点の数、大きさ、色を変更します"
+
+msgid "Select a shape made with \"Draw a shape\"."
+msgstr "「シェイプを描く」で作成したシェイプを選んでください。"
+
+msgid "Without a fill, give the shape an outline."
+msgstr "塗りがない場合は、シェイプに輪郭線を付けてください。"
+
+msgid "Inner size of the star (%)"
+msgstr "星の内側の大きさ (%)"
+
+msgid "Round corners (%)"
+msgstr "角の丸み (%)"
+
+msgid "Rotation"
+msgstr "回転"
+
+msgid "Fill"
+msgstr "塗り"
+
+msgid "Outline (px)"
+msgstr "輪郭線 (px)"
+
+msgid "Outline color"
+msgstr "輪郭線の色"
+
+msgid "Width (px)"
+msgstr "幅 (px)"
+
+msgid "Height (px)"
+msgstr "高さ (px)"
+
+msgid "Vector mask..."
+msgstr "ベクトルマスク..."
+
+msgid "Mask with the shape of a path; the path can still be edited"
+msgstr "パスの形のマスク。パスは後から編集できます"
+
+msgid "Update vector masks"
+msgstr "ベクトルマスクを更新"
+
+msgid "After you change a path, make its masks again"
+msgstr "パスを変更した後、マスクを作り直します"
+
+msgid "No layer has a vector mask."
+msgstr "ベクトルマスクのあるレイヤーがありません。"
+
+msgid "Soft edges (px)"
+msgstr "ぼかし (px)"
+
+msgid "Hide the inside"
+msgstr "内側を隠す"

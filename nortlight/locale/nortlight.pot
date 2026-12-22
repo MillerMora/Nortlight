@@ -1779,3 +1779,141 @@ msgstr ""
 
 msgid "Select the subject or what is in focus, and correct it with a brush"
 msgstr ""
+
+msgid "_Auto-save and recover..."
+msgstr ""
+
+msgid "Auto-save and recover"
+msgstr ""
+
+msgid "Keep copies of your work, in case GIMP closes unexpectedly"
+msgstr ""
+
+msgid "Keep a copy of the images with unsaved changes"
+msgstr ""
+
+msgid "Minutes between copies"
+msgstr ""
+
+msgid "Your own files are never touched. When you save or close an image its copy is deleted, and the ones of a session that ended badly stay here for %d days."
+msgstr ""
+
+msgid "There are no copies."
+msgstr ""
+
+msgid "Open as a new image"
+msgstr ""
+
+msgid "Delete copy"
+msgstr ""
+
+msgid "Copies you can recover"
+msgstr ""
+
+msgid "Quick selection..."
+msgstr ""
+
+msgid "Paint over something and it finds its border"
+msgstr ""
+
+msgid "Paint over what you want to select."
+msgstr ""
+
+msgid "Paint over what you want to select. A short stroke is enough: it finds the border by itself."
+msgstr ""
+
+msgid "How far each stroke reaches"
+msgstr ""
+
+msgid "Add to the current selection"
+msgstr ""
+
+msgid "Refine edge and hair..."
+msgstr ""
+
+msgid "Find the exact border of a rough selection or mask"
+msgstr ""
+
+msgid "Select something first, or choose a layer that has a mask."
+msgstr ""
+
+msgid "Width of the border (more for hair)"
+msgstr ""
+
+msgid "Smooth outline"
+msgstr ""
+
+msgid "Shrink or grow"
+msgstr ""
+
+msgid "Mask of the selected layer"
+msgstr ""
+
+msgid "New layer with clean colors"
+msgstr ""
+
+msgid "Cutout"
+msgstr ""
+
+msgid "See it over"
+msgstr ""
+
+msgid "White"
+msgstr ""
+
+msgid "Edit shape..."
+msgstr ""
+
+msgid "Change the corners, points, size or colors of a shape that is already drawn"
+msgstr ""
+
+msgid "Select a shape made with \"Draw a shape\"."
+msgstr ""
+
+msgid "Without a fill, give the shape an outline."
+msgstr ""
+
+msgid "Inner size of the star (%)"
+msgstr ""
+
+msgid "Round corners (%)"
+msgstr ""
+
+msgid "Rotation"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Outline (px)"
+msgstr ""
+
+msgid "Outline color"
+msgstr ""
+
+msgid "Width (px)"
+msgstr ""
+
+msgid "Height (px)"
+msgstr ""
+
+msgid "Vector mask..."
+msgstr ""
+
+msgid "Mask with the shape of a path; the path can still be edited"
+msgstr ""
+
+msgid "Update vector masks"
+msgstr ""
+
+msgid "After you change a path, make its masks again"
+msgstr ""
+
+msgid "No layer has a vector mask."
+msgstr ""
+
+msgid "Soft edges (px)"
+msgstr ""
+
+msgid "Hide the inside"
+msgstr ""

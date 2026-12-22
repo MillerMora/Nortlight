@@ -1779,3 +1779,141 @@ msgstr "Traits de pinceau"
 
 msgid "Select the subject or what is in focus, and correct it with a brush"
 msgstr "Sélectionne le sujet ou ce qui est net, et le corrige au pinceau"
+
+msgid "_Auto-save and recover..."
+msgstr "_Enregistrement automatique et récupération..."
+
+msgid "Auto-save and recover"
+msgstr "Enregistrement automatique et récupération"
+
+msgid "Keep copies of your work, in case GIMP closes unexpectedly"
+msgstr "Garde des copies de votre travail, au cas où GIMP se fermerait subitement"
+
+msgid "Keep a copy of the images with unsaved changes"
+msgstr "Garder une copie des images dont les modifications ne sont pas enregistrées"
+
+msgid "Minutes between copies"
+msgstr "Minutes entre les copies"
+
+msgid "Your own files are never touched. When you save or close an image its copy is deleted, and the ones of a session that ended badly stay here for %d days."
+msgstr "Vos fichiers ne sont jamais modifiés. Quand vous enregistrez ou fermez une image, sa copie est supprimée ; celles d'une session mal terminée restent ici %d jours."
+
+msgid "There are no copies."
+msgstr "Il n'y a pas de copies."
+
+msgid "Open as a new image"
+msgstr "Ouvrir comme nouvelle image"
+
+msgid "Delete copy"
+msgstr "Supprimer la copie"
+
+msgid "Copies you can recover"
+msgstr "Copies récupérables"
+
+msgid "Quick selection..."
+msgstr "Sélection rapide..."
+
+msgid "Paint over something and it finds its border"
+msgstr "Peignez sur un objet et il en trouve le bord"
+
+msgid "Paint over what you want to select."
+msgstr "Peignez sur ce que vous voulez sélectionner."
+
+msgid "Paint over what you want to select. A short stroke is enough: it finds the border by itself."
+msgstr "Peignez sur ce que vous voulez sélectionner. Un trait court suffit : le bord est trouvé tout seul."
+
+msgid "How far each stroke reaches"
+msgstr "Portée de chaque trait"
+
+msgid "Add to the current selection"
+msgstr "Ajouter à la sélection actuelle"
+
+msgid "Refine edge and hair..."
+msgstr "Améliorer le contour et les cheveux..."
+
+msgid "Find the exact border of a rough selection or mask"
+msgstr "Trouve le bord exact d'une sélection ou d'un masque approximatif"
+
+msgid "Select something first, or choose a layer that has a mask."
+msgstr "Sélectionnez d'abord quelque chose, ou choisissez un calque qui a un masque."
+
+msgid "Width of the border (more for hair)"
+msgstr "Largeur du bord (plus pour les cheveux)"
+
+msgid "Smooth outline"
+msgstr "Lisser le contour"
+
+msgid "Shrink or grow"
+msgstr "Réduire ou agrandir"
+
+msgid "Mask of the selected layer"
+msgstr "Masque du calque sélectionné"
+
+msgid "New layer with clean colors"
+msgstr "Nouveau calque aux couleurs nettoyées"
+
+msgid "Cutout"
+msgstr "Détourage"
+
+msgid "See it over"
+msgstr "Voir sur"
+
+msgid "White"
+msgstr "Blanc"
+
+msgid "Edit shape..."
+msgstr "Modifier la forme..."
+
+msgid "Change the corners, points, size or colors of a shape that is already drawn"
+msgstr "Change les coins, les pointes, la taille ou les couleurs d'une forme déjà dessinée"
+
+msgid "Select a shape made with \"Draw a shape\"."
+msgstr "Sélectionnez une forme créée avec « Dessiner une forme »."
+
+msgid "Without a fill, give the shape an outline."
+msgstr "Sans remplissage, donnez un contour à la forme."
+
+msgid "Inner size of the star (%)"
+msgstr "Taille intérieure de l'étoile (%)"
+
+msgid "Round corners (%)"
+msgstr "Arrondir les coins (%)"
+
+msgid "Rotation"
+msgstr "Rotation"
+
+msgid "Fill"
+msgstr "Remplissage"
+
+msgid "Outline (px)"
+msgstr "Contour (px)"
+
+msgid "Outline color"
+msgstr "Couleur du contour"
+
+msgid "Width (px)"
+msgstr "Largeur (px)"
+
+msgid "Height (px)"
+msgstr "Hauteur (px)"
+
+msgid "Vector mask..."
+msgstr "Masque vectoriel..."
+
+msgid "Mask with the shape of a path; the path can still be edited"
+msgstr "Masque ayant la forme d'un chemin, qui reste modifiable"
+
+msgid "Update vector masks"
+msgstr "Mettre à jour les masques vectoriels"
+
+msgid "After you change a path, make its masks again"
+msgstr "Après avoir modifié un chemin, refait ses masques"
+
+msgid "No layer has a vector mask."
+msgstr "Aucun calque n'a de masque vectoriel."
+
+msgid "Soft edges (px)"
+msgstr "Bords doux (px)"
+
+msgid "Hide the inside"
+msgstr "Masquer l'intérieur"
