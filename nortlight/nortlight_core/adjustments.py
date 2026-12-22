@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Adjustments with a dialog: light, clarity, dehaze, photo filter, black and white by color,
 gradient map and match color. They only use GIMP's own filters, so the result stays editable."""
-from gi.repository import Gimp
+import functools
+import os
+
+from gi.repository import Gimp, Gio
 
 from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve,
                      scale_of, stamp_visible, to_srgb)
@@ -139,22 +142,32 @@ def color_statistics(layer):
     return result
 
 
+@functools.lru_cache(8)
+def reference_statistics(uri, _modified):
+    """Opening a large reference takes seconds, so each one is read only once per dialog."""
+    reference = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, Gio.File.new_for_uri(uri))
+    if reference is None:
+        raise ValueError(_("Could not open that image."))
+    try:
+        if reference.get_base_type() != Gimp.ImageBaseType.RGB:
+            reference.convert_rgb()
+        Gimp.Selection.none(reference)
+        return color_statistics(reference.flatten())
+    finally:
+        reference.delete()
+
+
 def match_color(image, config):
     file = config.get_property("reference")
     if file is None:
         raise ValueError(_("Choose the reference photo."))
-    reference = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, file)
-    if reference is None:
-        raise ValueError(_("Could not open that image."))
+    path = file.get_path()
+    target = reference_statistics(file.get_uri(), os.path.getmtime(path) if path and os.path.exists(path) else 0)
     copy = image.duplicate()
     try:
-        if reference.get_base_type() != Gimp.ImageBaseType.RGB:
-            reference.convert_rgb()
-        for each in (reference, copy):
-            Gimp.Selection.none(each)
-        target, source = color_statistics(reference.flatten()), color_statistics(copy.flatten())
+        Gimp.Selection.none(copy)
+        source = color_statistics(copy.flatten())
     finally:
-        reference.delete()
         copy.delete()
     strength = config.get_property("strength") / 100.0
     group = adjustment_group(image, _("Match color"))

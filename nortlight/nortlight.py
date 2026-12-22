@@ -101,8 +101,7 @@ class Nortlight(Gimp.PlugIn):
                 value = config.get_property(name)
                 if value is None or value.get_rgba()[3] == 0:
                     config.set_property(name, color(rest[0]))
-        return ui.tool_dialog(proc, config, image, _(TOOLS[key][1]).rstrip("."), TOOLS[key][2],
-                              ARGUMENTS[key], with_preview=key != "frequencies")
+        return ui.tool_dialog(proc, config, image, key, _(TOOLS[key][1]).rstrip("."), TOOLS[key][2], ARGUMENTS[key])
 
     def run_image(self, proc, mode, image, drawables, config, key):
         try:

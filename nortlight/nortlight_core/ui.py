@@ -23,13 +23,63 @@ def small_copy(image, side):
     return copy
 
 
+def thumbnail(item):
+    """Pixels of an image or a layer, at its own size."""
+    return item.get_thumbnail(item.get_width(), item.get_height(), Gimp.PixbufTransparency.KEEP_ALPHA)
+
+
 def render(image, recipe, intensity=100):
-    layers = apply_look(image, recipe, intensity=intensity) if recipe else []
+    # The grain keeps its seed: otherwise it would flicker while a slider moves.
+    layers = apply_look(image, recipe, intensity=intensity, seed=1) if recipe else []
     try:
-        return image.get_thumbnail(image.get_width(), image.get_height(), Gimp.PixbufTransparency.KEEP_ALPHA)
+        return thumbnail(image)
     finally:
         for layer in layers:
             image.remove_layer(layer)
+
+
+def enlarge(pixbuf, like):
+    return pixbuf.scale_simple(like.get_width(), like.get_height(), GdkPixbuf.InterpType.BILINEAR)
+
+
+class Live:
+    """Redraws while a slider moves: a quick draft on every step, the sharp version once it rests."""
+    DRAFT = 300                               # long side of the draft, in pixels
+
+    def __init__(self, draw_draft, draw_final):
+        self.draw_draft, self.draw_final = draw_draft, draw_final
+        self.idle = self.timer = 0
+
+    @property
+    def busy(self):
+        return bool(self.idle or self.timer)
+
+    def request(self, *_args):
+        # Idle, not a timer: the slider and the window are always served first.
+        if not self.idle:
+            self.idle = GLib.idle_add(self.on_idle)
+        if self.timer:
+            GLib.source_remove(self.timer)
+        self.timer = GLib.timeout_add(180, self.on_rest)
+
+    def on_idle(self):
+        self.idle = 0
+        self.draw_draft()
+        return False
+
+    def on_rest(self):
+        self.timer = 0
+        if self.idle:
+            GLib.source_remove(self.idle)
+            self.idle = 0
+        self.draw_final()
+        return False
+
+    def stop(self):
+        for source in (self.idle, self.timer):
+            if source:
+                GLib.source_remove(source)
+        self.idle = self.timer = 0
 
 
 def screen_size():
@@ -51,9 +101,11 @@ class LooksLab(GimpUi.Dialog):
         self.add_button(_("_Apply"), OK)
         self.set_default_response(OK)
         self.preview, self.thumb = small_copy(image, preview), small_copy(image, self.THUMB)
+        self.draft = small_copy(self.preview, Live.DRAFT)
+        self.live = Live(self.update_draft, self.update_preview)
         self.before = self.after = render(self.preview, None)
         self.recipe, self.look_name = dict(DEFAULTS), _("Custom look")
-        self.pending = self.task = 0
+        self.task = 0
         self.loading, self.queue = False, []
 
         box = Gtk.Box(spacing=12, border_width=12)
@@ -102,7 +154,7 @@ class LooksLab(GimpUi.Dialog):
         self.intensity = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
         self.intensity.set_value(100)
         self.intensity.set_value_pos(Gtk.PositionType.RIGHT)
-        self.intensity.connect("value-changed", lambda *a: self.schedule())
+        self.intensity.connect("value-changed", lambda *a: self.live.request())
         row.pack_start(self.intensity, True, True, 0)
         box.pack_start(row, False, False, 0)
         return box
@@ -156,6 +208,8 @@ class LooksLab(GimpUi.Dialog):
         if not self.queue:
             self.task = 0
             return False
+        if self.live.busy:                   # the photo being edited comes first
+            return True
         row, recipe = self.queue.pop(0)
         self.model.set_value(row, 0, render(self.thumb, recipe))
         return True
@@ -176,12 +230,12 @@ class LooksLab(GimpUi.Dialog):
             slider.set_value(recipe[key])
         self.loading = False
         self.recipe = dict(recipe)
-        self.schedule()
+        self.live.request()
 
     def on_slide(self, slider, key):
         if not self.loading:
             self.recipe[key] = slider.get_value()
-            self.schedule()
+            self.live.request()
 
     def on_random(self, *args):
         self.start_from(random_look(), _("Random look"))
@@ -234,28 +288,27 @@ class LooksLab(GimpUi.Dialog):
         dialog.run()
         dialog.destroy()
 
-    # The preview is computed once the slider stops moving.
-    def schedule(self):
-        if self.pending:
-            GLib.source_remove(self.pending)
-        self.pending = GLib.timeout_add(120, self.update_preview)
+    def update_draft(self):
+        self.show(enlarge(render(self.draft, self.recipe, self.intensity.get_value()), self.before))
 
     def update_preview(self):
-        self.pending = 0
-        self.after = render(self.preview, self.recipe, self.intensity.get_value())
+        self.show(render(self.preview, self.recipe, self.intensity.get_value()))
+
+    def show(self, pixbuf):
+        self.after = pixbuf
         self.show_before.set_active(False)
         self.draw()
-        return False
 
     def draw(self):
         self.picture.set_from_pixbuf(self.before if self.show_before.get_active() else self.after)
 
     def close_lab(self):
-        for source in (self.pending, self.task):
-            if source:
-                GLib.source_remove(source)
-        self.pending = self.task = 0
+        self.live.stop()
+        if self.task:
+            GLib.source_remove(self.task)
+            self.task = 0
         self.preview.delete()
+        self.draft.delete()
         self.thumb.delete()
         self.destroy()
 
@@ -269,55 +322,151 @@ def ask_look(image):
     return result if accepted else None
 
 
-def tool_dialog(proc, config, image, title, run, arguments, with_preview=True):
-    """GIMP's standard dialog plus a preview made by running the tool on a small copy."""
+class ToolPreview:
+    """The tool applied to a small copy of the photo."""
+
+    def __init__(self, image, run, config):
+        width, height = screen_size()
+        self.run, self.config = run, config
+        self.image = small_copy(image, max(260, min(520, width - 200, height - 460)))
+        self.draft = small_copy(self.image, Live.DRAFT)
+        self.before = render(self.image, None)
+        self.widget = Gtk.Image.new_from_pixbuf(self.before)
+        self.live = Live(lambda: self.update(self.draft), lambda: self.update(self.image))
+
+    def update(self, image):
+        trial = image.duplicate()
+        trial.undo_disable()
+        try:
+            self.run(trial, self.config)
+            self.widget.set_from_pixbuf(enlarge(thumbnail(trial), self.before))
+        except Exception:                    # e.g. no photo chosen yet
+            self.widget.set_from_pixbuf(self.before)
+        finally:
+            trial.delete()
+
+    def close(self):
+        self.live.stop()
+        self.image.delete()
+        self.draft.delete()
+
+
+class FrequencyPreview:
+    """The two layers of a frequency separation, at 100 %, for an area the user picks.
+
+    The photo as a whole does not change, and pores are lost when it is scaled down.
+    """
+    SIDE, MARGIN = 260, 60                   # shown area, and what the blur needs around it
+
+    def __init__(self, image, run, config):
+        self.run, self.config = run, config
+        self.photo = small_copy(image, 1 << 20)          # flattened, at full size
+        self.area = None
+        small = small_copy(self.photo, self.SIDE)
+        self.overview = render(small, None)
+        small.delete()
+        self.dark = self.overview.composite_color_simple(
+            self.overview.get_width(), self.overview.get_height(), GdkPixbuf.InterpType.NEAREST, 110, 8, 0, 0)
+        self.live = Live(self.update, lambda: None)
+
+        self.pictures = [Gtk.Image() for _i in range(3)]
+        clickable = Gtk.EventBox()
+        clickable.add(self.pictures[0])
+        clickable.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON1_MOTION_MASK)
+        clickable.connect("button-press-event", self.on_click)
+        clickable.connect("motion-notify-event", self.on_click)
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        row = Gtk.Box(spacing=10)
+        for text, child in ((_("Click to choose the area"), clickable), (_("Tone and color"), self.pictures[1]),
+                            (_("Texture"), self.pictures[2])):
+            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            column.pack_start(Gtk.Label(label=text), False, False, 0)
+            child.set_valign(Gtk.Align.START)
+            child.set_halign(Gtk.Align.CENTER)
+            column.pack_start(child, False, False, 0)
+            column.set_size_request(self.SIDE, -1)
+            row.pack_start(column, True, True, 0)
+        self.widget.pack_start(row, False, False, 0)
+        hint = Gtk.Label(label=_("Raise the radius until pores and spots move from Tone and color to Texture."),
+                         wrap=True, max_width_chars=80)
+        self.widget.pack_start(hint, False, False, 0)
+        self.choose(0.5, 0.4)
+
+    def on_click(self, widget, event):
+        # The event box is as large as the picture, so its coordinates are the picture's.
+        self.choose(event.x / self.overview.get_width(), event.y / self.overview.get_height())
+        self.live.request()
+        return True
+
+    def choose(self, fx, fy):
+        """Cut the area around a point (0-1) out of the full-size photo."""
+        width, height = self.photo.get_width(), self.photo.get_height()
+        w, h = min(self.SIDE, width), min(self.SIDE, height)
+        x = min(max(0, round(fx * width - w / 2)), width - w)
+        y = min(max(0, round(fy * height - h / 2)), height - h)
+        left, top = min(self.MARGIN, x), min(self.MARGIN, y)
+        right, bottom = min(self.MARGIN, width - x - w), min(self.MARGIN, height - y - h)
+        self.inner = (left, top, w, h)
+        cut = Gimp.Image.new(w + left + right, h + top + bottom, Gimp.ImageBaseType.RGB)
+        cut.undo_disable()
+        layer = Gimp.Layer.new_from_drawable(self.photo.get_layers()[0], cut)
+        cut.insert_layer(layer, None, 0)
+        layer.set_offsets(left - x, top - y)
+        layer.resize_to_image_size()
+        if self.area:
+            self.area.delete()
+        self.area = cut
+        # Overview: everything dark except the chosen area.
+        kx, ky = self.overview.get_width() / width, self.overview.get_height() / height
+        bx, by = int(x * kx), int(y * ky)
+        bw = max(6, min(self.overview.get_width() - bx, round(w * kx)))
+        bh = max(6, min(self.overview.get_height() - by, round(h * ky)))
+        bx, by = min(bx, self.overview.get_width() - bw), min(by, self.overview.get_height() - bh)
+        shown = self.dark.copy()
+        source = self.overview
+        if source.get_has_alpha() != shown.get_has_alpha():
+            shown = shown.add_alpha(False, 0, 0, 0)
+        source.copy_area(bx, by, bw, bh, shown, bx, by)
+        self.pictures[0].set_from_pixbuf(shown)
+
+    def update(self):
+        trial = self.area.duplicate()
+        trial.undo_disable()
+        try:
+            self.run(trial, self.config)
+            texture, tone = trial.get_layers()[0].get_children()
+            for picture, layer in ((self.pictures[1], tone), (self.pictures[2], texture)):
+                picture.set_from_pixbuf(thumbnail(layer).new_subpixbuf(*self.inner))
+        finally:
+            trial.delete()
+
+    def close(self):
+        self.live.stop()
+        self.photo.delete()
+        self.area.delete()
+
+
+PREVIEWS = {"frequencies": FrequencyPreview}
+
+
+def tool_dialog(proc, config, image, key, title, run, arguments):
+    """GIMP's standard dialog plus a preview that follows the sliders."""
     dialog = GimpUi.ProcedureDialog.new(proc, config, title)
     for kind, name, *_rest in arguments:
         if kind == "scale":
             dialog.get_scale_entry(name, 1.0)
     dialog.fill(None)
-    if not with_preview:
-        accepted = dialog.run()
-        dialog.destroy()
-        return accepted
-
-    width, height = screen_size()
-    small = small_copy(image, max(260, min(520, width - 200, height - 460)))
-    before = render(small, None)
-    picture = Gtk.Image.new_from_pixbuf(before)
+    preview = PREVIEWS.get(key, ToolPreview)(image, run, config)
     area = dialog.get_content_area()
-    area.pack_start(picture, False, False, 6)
-    area.reorder_child(picture, 0)
-    picture.show()
-    pending = [0]
-
-    def update():
-        pending[0] = 0
-        trial = small.duplicate()
-        trial.undo_disable()
-        try:
-            run(trial, config)
-            picture.set_from_pixbuf(trial.get_thumbnail(trial.get_width(), trial.get_height(),
-                                                        Gimp.PixbufTransparency.KEEP_ALPHA))
-        except Exception:                    # e.g. no photo chosen yet
-            picture.set_from_pixbuf(before)
-        finally:
-            trial.delete()
-        return False
-
-    def schedule(*_args):
-        if pending[0]:
-            GLib.source_remove(pending[0])
-        pending[0] = GLib.timeout_add(150, update)
-
-    handler = config.connect("notify", schedule)
-    schedule()
+    area.pack_start(preview.widget, False, False, 6)
+    area.reorder_child(preview.widget, 0)
+    preview.widget.show_all()
+    handler = config.connect("notify", preview.live.request)
+    preview.live.request()
     accepted = dialog.run()
     config.disconnect(handler)
-    if pending[0]:
-        GLib.source_remove(pending[0])
+    preview.close()
     dialog.destroy()
-    small.delete()
     return accepted
 
 

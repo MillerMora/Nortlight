@@ -651,3 +651,12 @@ msgstr "Копирует цветовое настроение другого ф
 
 msgid "Brightness of each color"
 msgstr "Светлота каждого цвета"
+
+msgid "Click to choose the area"
+msgstr "Щёлкните, чтобы выбрать участок"
+
+msgid "Tone and color"
+msgstr "Тон и цвет"
+
+msgid "Raise the radius until pores and spots move from Tone and color to Texture."
+msgstr "Увеличивайте радиус, пока поры и пятна не перейдут из «Тон и цвет» в «Текстура»."

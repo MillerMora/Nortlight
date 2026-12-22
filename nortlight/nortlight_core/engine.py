@@ -99,7 +99,7 @@ def stamp_visible(image, name):
     return layer
 
 
-def grain_layer(image, amount, size):
+def grain_layer(image, amount, size, seed=None):
     """Film grain: noise over 50 % gray in Overlay mode (50 % gray changes nothing).
 
     It is generated small and scaled up, so each grain covers several pixels, as on film.
@@ -118,7 +118,7 @@ def grain_layer(image, amount, size):
     layer.fill(Gimp.FillType.FOREGROUND)
     add_filter(layer, "gegl:noise-hsv", "Noise", bake=True, holdness=1, hue_distance=0.0,
                saturation_distance=0.0, value_distance=min(1.0, amount / 100.0 * 0.42),
-               seed=random.randrange(1 << 30))
+               seed=random.randrange(1 << 30) if seed is None else seed)
     if k > 1.0:
         Gimp.context_set_interpolation(Gimp.InterpolationType.CUBIC)
         layer.scale(w, h, False)
@@ -129,13 +129,13 @@ def grain_layer(image, amount, size):
     return layer
 
 
-def apply_look(image, recipe, name="Look", intensity=100, mask_type=None):
-    """Apply a recipe and return the layers it added."""
+def apply_look(image, recipe, name="Look", intensity=100, mask_type=None, seed=None):
+    """Apply a recipe and return the layers it added. A fixed seed keeps the same grain."""
     p = normalize(recipe)
     s = scale_of(image)
     # Grain goes first: once the filters exist, GIMP would recompute them tile by tile
     # while the grain is made, and a 24 MP photo would take minutes.
-    grain = grain_layer(image, p["grain"], p["grain_size"]) if p["grain"] else None
+    grain = grain_layer(image, p["grain"], p["grain_size"], seed) if p["grain"] else None
     group = adjustment_group(image, name, with_mask=False)
 
     # Order matters: light, color, texture, vignette.

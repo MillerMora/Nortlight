@@ -651,3 +651,12 @@ msgstr ""
 
 msgid "Brightness of each color"
 msgstr ""
+
+msgid "Click to choose the area"
+msgstr ""
+
+msgid "Tone and color"
+msgstr ""
+
+msgid "Raise the radius until pores and spots move from Tone and color to Texture."
+msgstr ""

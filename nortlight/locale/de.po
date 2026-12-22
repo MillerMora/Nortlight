@@ -651,3 +651,12 @@ msgstr "Übernimmt die Farbstimmung eines anderen Fotos"
 
 msgid "Brightness of each color"
 msgstr "Helligkeit jeder Farbe"
+
+msgid "Click to choose the area"
+msgstr "Klicken, um den Bereich zu wählen"
+
+msgid "Tone and color"
+msgstr "Ton und Farbe"
+
+msgid "Raise the radius until pores and spots move from Tone and color to Texture."
+msgstr "Radius erhöhen, bis Poren und Flecken von Ton und Farbe zu Textur wechseln."

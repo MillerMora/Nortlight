@@ -651,3 +651,12 @@ msgstr "Copia l'atmosfera cromatica di un'altra foto"
 
 msgid "Brightness of each color"
 msgstr "Luminosità di ogni colore"
+
+msgid "Click to choose the area"
+msgstr "Fai clic per scegliere l'area"
+
+msgid "Tone and color"
+msgstr "Tono e colore"
+
+msgid "Raise the radius until pores and spots move from Tone and color to Texture."
+msgstr "Aumenta il raggio finché pori e macchie passano da Tono e colore a Texture."

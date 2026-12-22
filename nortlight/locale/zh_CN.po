@@ -651,3 +651,12 @@ msgstr "复制另一张照片的色彩氛围"
 
 msgid "Brightness of each color"
 msgstr "每种颜色的亮度"
+
+msgid "Click to choose the area"
+msgstr "点击选择区域"
+
+msgid "Tone and color"
+msgstr "色调与颜色"
+
+msgid "Raise the radius until pores and spots move from Tone and color to Texture."
+msgstr "增大半径，直到毛孔和斑点从“色调与颜色”转移到“质感”。"

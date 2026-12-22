@@ -651,3 +651,12 @@ msgstr "別の写真の色の雰囲気をコピー"
 
 msgid "Brightness of each color"
 msgstr "各色の明るさ"
+
+msgid "Click to choose the area"
+msgstr "クリックして範囲を選択"
+
+msgid "Tone and color"
+msgstr "トーンと色"
+
+msgid "Raise the radius until pores and spots move from Tone and color to Texture."
+msgstr "毛穴やしみが「トーンと色」から「質感」に移るまで半径を上げてください。"
