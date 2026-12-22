@@ -65,11 +65,41 @@ def source_texts():
                         and isinstance(node.args[0], ast.Constant)):
                     texts.add(node.args[0].value)
                 # The TOOLS and FORMATS tables are translated when they are used.
-                if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("TOOLS", "FORMATS"):
+                if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in ("TOOLS", "FORMATS", "TINTS", "ADJUSTMENTS"):
                     for entry in node.value.values:
                         texts.update(e.value for e in entry.elts
-                                     if isinstance(e, ast.Constant) and isinstance(e.value, str))
-    return texts
+                                     if isinstance(e, ast.Constant) and isinstance(e.value, str)
+                                     and not e.value.startswith("#"))
+                # Labels of the dialogs: ("scale", "amount", "Amount", ...)
+                if isinstance(node, ast.Tuple) and len(node.elts) > 2 and all(
+                        isinstance(e, ast.Constant) and isinstance(e.value, str) for e in node.elts[:3]):
+                    if node.elts[0].value in ("scale", "choice", "color", "file", "gradient", "switch"):
+                        texts.add(node.elts[2].value)
+    return texts | {"Reds", "Yellows", "Greens", "Cyans", "Blues", "Magentas"}
+
+
+class Adjustments(unittest.TestCase):
+    ZERO = dict.fromkeys(("contrast", "highlights", "shadows", "whites", "blacks"), 0)
+
+    def test_light_at_zero_changes_nothing(self):
+        self.assertTrue(looks.is_identity(looks.light_curve(self.ZERO)))
+
+    def test_light_moves_the_right_tones(self):
+        lifted = looks.light_curve(dict(self.ZERO, shadows=100))
+        self.assertGreater(lifted(0.25) - 0.25, 3 * abs(lifted(0.85) - 0.85))
+        self.assertGreater(looks.light_curve(dict(self.ZERO, whites=50))(0.9), 0.9)
+        self.assertLess(looks.light_curve(dict(self.ZERO, blacks=-50))(0.1), 0.1)
+
+    def test_photo_filter_keeps_brightness(self):
+        r, g, b = looks.filter_gains((0.9, 0.5, 0.0), 0.4)
+        self.assertAlmostEqual(0.2126 * r + 0.7152 * g + 0.0722 * b, 1.0)
+        self.assertEqual(looks.filter_gains((0.9, 0.5, 0.0), 0.0), [1.0, 1.0, 1.0])
+
+    def test_match_color(self):
+        fn = looks.match_curve((0.5, 0.2), (0.6, 0.1))
+        self.assertAlmostEqual(fn(0.5), 0.6)
+        self.assertAlmostEqual(fn(0.7), 0.7)
+        self.assertTrue(looks.is_identity(looks.match_curve((0.5, 0.2), (0.6, 0.1), 0.0)))
 
 
 class Translations(unittest.TestCase):

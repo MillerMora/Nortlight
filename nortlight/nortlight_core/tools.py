@@ -5,8 +5,9 @@ import random
 
 from gi.repository import Gimp
 
+from .adjustments import ADJUSTMENTS, ARGUMENTS
 from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve,
-                     new_layer, scale_of, stamp_visible)
+                     new_layer, scale_of, stamp_visible, to_srgb)
 from .i18n import _
 
 NONINTERACTIVE = Gimp.RunMode.NONINTERACTIVE
@@ -26,14 +27,6 @@ def adjustment(name, operation, **props):
 
 def identity_curve():
     return make_curve(lambda x: x, 3)
-
-
-def to_srgb(value, default):
-    """GEGL color (linear) to sRGB values 0-1, the space curves work in."""
-    rgba = value.get_rgba() if value else None
-    if rgba is None or rgba[3] == 0:     # GIMP hands over transparent if nobody has picked one yet
-        rgba = color(default).get_rgba()
-    return [12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in list(rgba)[:3]]
 
 
 def duotone(image, config):
@@ -209,4 +202,11 @@ TOOLS = {
     "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
-WITH_DIALOG = {"duotone", "frequencies", "cinema-bars", "double-exposure"}
+TOOLS.update(ADJUSTMENTS)
+
+ARGUMENTS.update({
+    "duotone": [("color", "shadows", "Shadow color", DUOTONE[0]), ("color", "highlights", "Highlight color", DUOTONE[1])],
+    "frequencies": [("scale", "radius", "Blur radius (px)", 1, 200, 10)],
+    "cinema-bars": [("choice", "format", "Format", {k: v[0] for k, v in FORMATS.items()}, "239")],
+    "double-exposure": [("file", "photo", "Second photo")],
+})

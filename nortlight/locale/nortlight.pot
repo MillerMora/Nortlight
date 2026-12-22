@@ -455,24 +455,6 @@ msgstr ""
 msgid "Apply a look to every photo of a folder"
 msgstr ""
 
-msgid "_Shadow color"
-msgstr ""
-
-msgid "Highlight _color"
-msgstr ""
-
-msgid "Blur _radius (px)"
-msgstr ""
-
-msgid "Raise it until the pores disappear"
-msgstr ""
-
-msgid "_Format"
-msgstr ""
-
-msgid "Second _photo"
-msgstr ""
-
 msgid "Choose the second photo."
 msgstr ""
 
@@ -524,4 +506,148 @@ msgid "There is no look called \"%s\""
 msgstr ""
 
 msgid "Pastel"
+msgstr ""
+
+msgid "Light..."
+msgstr ""
+
+msgid "Clarity..."
+msgstr ""
+
+msgid "Dehaze..."
+msgstr ""
+
+msgid "Photo filter..."
+msgstr ""
+
+msgid "Black and white by color..."
+msgstr ""
+
+msgid "Gradient map..."
+msgstr ""
+
+msgid "Match color..."
+msgstr ""
+
+msgid "Dehaze"
+msgstr ""
+
+msgid "Photo filter"
+msgstr ""
+
+msgid "Black and white by color"
+msgstr ""
+
+msgid "Gradient map"
+msgstr ""
+
+msgid "Match color"
+msgstr ""
+
+msgid "Whites"
+msgstr ""
+
+msgid "Blacks"
+msgstr ""
+
+msgid "Amount"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "Density"
+msgstr ""
+
+msgid "Custom color"
+msgstr ""
+
+msgid "Gradient"
+msgstr ""
+
+msgid "Reverse"
+msgstr ""
+
+msgid "Reference photo"
+msgstr ""
+
+msgid "Strength"
+msgstr ""
+
+msgid "Reds"
+msgstr ""
+
+msgid "Yellows"
+msgstr ""
+
+msgid "Greens"
+msgstr ""
+
+msgid "Cyans"
+msgstr ""
+
+msgid "Blues"
+msgstr ""
+
+msgid "Magentas"
+msgstr ""
+
+msgid "Warm"
+msgstr ""
+
+msgid "Cool"
+msgstr ""
+
+msgid "Sepia"
+msgstr ""
+
+msgid "Underwater"
+msgstr ""
+
+msgid "Green"
+msgstr ""
+
+msgid "Magenta"
+msgstr ""
+
+msgid "Shadow color"
+msgstr ""
+
+msgid "Highlight color"
+msgstr ""
+
+msgid "Blur radius (px)"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "Second photo"
+msgstr ""
+
+msgid "Choose the reference photo."
+msgstr ""
+
+msgid "Exposure, contrast, highlights, shadows, whites and blacks"
+msgstr ""
+
+msgid "Local contrast in the midtones"
+msgstr ""
+
+msgid "Remove haze, mist or smoke"
+msgstr ""
+
+msgid "Colored glass filter in front of the lens"
+msgstr ""
+
+msgid "Choose how light each color turns out"
+msgstr ""
+
+msgid "Map brightness to a gradient"
+msgstr ""
+
+msgid "Copy the color mood of another photo"
+msgstr ""
+
+msgid "Brightness of each color"
 msgstr ""

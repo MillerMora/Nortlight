@@ -9,17 +9,17 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 ## Phase 1: photography
 
 - [ ] Color lookup (`.cube` LUTs)
-- [ ] Dehaze
+- [x] Dehaze
 - [ ] Selective color
-- [ ] Photo filter
-- [ ] Match color between photos
+- [x] Photo filter
+- [x] Match color between photos
 - [ ] Blend If
 - [ ] Fill layers (color, gradient, pattern)
 - [ ] Clipping mask in one click
-- [ ] Light (highlights, shadows, whites, blacks)
-- [ ] Clarity as its own adjustment
-- [ ] Black and white by color
-- [ ] Editable gradient map
+- [x] Light (highlights, shadows, whites, blacks)
+- [x] Clarity as its own adjustment
+- [x] Black and white by color
+- [x] Editable gradient map
 
 ## Phase 2: design and workflow
 

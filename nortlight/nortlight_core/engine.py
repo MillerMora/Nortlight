@@ -29,12 +29,23 @@ def color(css):
     return Gegl.Color.new(css)
 
 
+def to_srgb(value, default):
+    """GEGL color (linear) to sRGB values 0-1, the space curves work in."""
+    rgba = value.get_rgba() if value else None
+    if rgba is None or rgba[3] == 0:     # GIMP hands over transparent if nobody has picked one yet
+        rgba = color(default).get_rgba()
+    return [12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in list(rgba)[:3]]
+
+
 def add_filter(layer, operation, name, opacity=1.0, bake=False, **props):
     """Add a non-destructive filter on top of the layer's stack (bake=True applies it to the pixels)."""
     f = Gimp.DrawableFilter.new(layer, operation, name)
     config = f.get_config()
     for key, value in props.items():
         config.set_property(key.replace("_", "-"), value)
+        # GIMP silently keeps the old value when a choice does not exist.
+        if isinstance(value, str) and config.get_property(key.replace("_", "-")) != value:
+            raise ValueError("%s: %s has no option %s" % (operation, key, value))
     f.set_opacity(opacity)
     f.update()
     if bake:

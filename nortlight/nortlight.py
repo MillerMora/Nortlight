@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nortlight_core.batch import process_folder  # noqa: E402
 from nortlight_core.engine import all_looks, apply_look, color  # noqa: E402
 from nortlight_core.i18n import _  # noqa: E402
-from nortlight_core.tools import DUOTONE, FORMATS, TOOLS, WITH_DIALOG  # noqa: E402
+from nortlight_core.tools import ARGUMENTS, TOOLS  # noqa: E402
 
 PREFIX = "nortlight-"
 FLAGS = GObject.ParamFlags.READWRITE
@@ -72,37 +72,37 @@ class Nortlight(Gimp.PlugIn):
 
     @staticmethod
     def add_tool_arguments(proc, key):
-        if key == "duotone":
-            proc.add_color_argument("shadows", _("_Shadow color"), "", False, color(DUOTONE[0]), FLAGS)
-            proc.add_color_argument("highlights", _("Highlight _color"), "", False, color(DUOTONE[1]), FLAGS)
-        elif key == "frequencies":
-            proc.add_double_argument("radius", _("Blur _radius (px)"), _("Raise it until the pores disappear"),
-                                     1, 200, 10, FLAGS)
-        elif key == "cinema-bars":
-            choice = Gimp.Choice.new()
-            for i, (nick, (label, _ratio)) in enumerate(FORMATS.items()):
-                choice.add(nick, i, _(label), "")
-            proc.add_choice_argument("format", _("_Format"), "", choice, "239", FLAGS)
-        elif key == "double-exposure":
-            proc.add_file_argument("photo", _("Second _photo"), "", Gimp.FileChooserAction.OPEN, False, None, FLAGS)
+        for kind, name, label, *rest in ARGUMENTS.get(key, ()):
+            text = _(label)
+            if kind == "scale":
+                proc.add_double_argument(name, text, "", *rest, FLAGS)
+            elif kind == "switch":
+                proc.add_boolean_argument(name, text, "", *rest, FLAGS)
+            elif kind == "color":
+                proc.add_color_argument(name, text, "", False, color(rest[0]), FLAGS)
+            elif kind == "gradient":
+                proc.add_gradient_argument(name, text, "", True, None, True, FLAGS)
+            elif kind == "file":
+                proc.add_file_argument(name, text, "", Gimp.FileChooserAction.OPEN, False, None, FLAGS)
+            elif kind == "choice":
+                choice = Gimp.Choice.new()
+                for i, (nick, option) in enumerate(rest[0].items()):
+                    choice.add(nick, i, _(option), "")
+                proc.add_choice_argument(name, text, "", choice, rest[1], FLAGS)
 
     @staticmethod
-    def ask_tool_options(proc, config, key):
-        from gi.repository import GimpUi
-        if key == "duotone":
-            for name, css in zip(("shadows", "highlights"), DUOTONE):
+    def ask_tool_options(ui, proc, config, image, key):
+        for kind, name, _label, *rest in ARGUMENTS[key]:
+            if kind == "color":              # GIMP hands over transparent if nobody has picked one yet
                 value = config.get_property(name)
                 if value is None or value.get_rgba()[3] == 0:
-                    config.set_property(name, color(css))
-        dialog = GimpUi.ProcedureDialog.new(proc, config, _(TOOLS[key][1]).rstrip("."))
-        dialog.fill(None)
-        accepted = dialog.run()
-        dialog.destroy()
-        return accepted
+                    config.set_property(name, color(rest[0]))
+        return ui.tool_dialog(proc, config, image, _(TOOLS[key][1]).rstrip("."), TOOLS[key][2],
+                              ARGUMENTS[key], with_preview=key != "frequencies")
 
     def run_image(self, proc, mode, image, drawables, config, key):
         try:
-            if mode == INTERACTIVE and (key == "looks" or key in WITH_DIALOG):
+            if mode == INTERACTIVE and (key == "looks" or key in ARGUMENTS):
                 from nortlight_core import ui
                 ui.GimpUi.init("nortlight")
             if key == "looks":
@@ -117,8 +117,8 @@ class Nortlight(Gimp.PlugIn):
                     if name not in looks:
                         raise ValueError(_("There is no look called \"%s\"") % name)
                     recipe = looks[name][1]
-            elif mode == INTERACTIVE and key in WITH_DIALOG:
-                if not self.ask_tool_options(proc, config, key):
+            elif mode == INTERACTIVE and key in ARGUMENTS:
+                if not self.ask_tool_options(ui, proc, config, image, key):
                     return proc.new_return_values(STATUS.CANCEL, None)
             image.undo_group_start()
             try:

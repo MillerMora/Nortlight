@@ -455,24 +455,6 @@ msgstr "ライブプレビュー付きのSNS・シネマ・フィルム風ルッ
 msgid "Apply a look to every photo of a folder"
 msgstr "フォルダー内のすべての写真にルックを適用"
 
-msgid "_Shadow color"
-msgstr "シャドウの色(_S)"
-
-msgid "Highlight _color"
-msgstr "ハイライトの色(_C)"
-
-msgid "Blur _radius (px)"
-msgstr "ぼかし半径 (px)(_R)"
-
-msgid "Raise it until the pores disappear"
-msgstr "毛穴が消えるまで上げてください"
-
-msgid "_Format"
-msgstr "形式(_F)"
-
-msgid "Second _photo"
-msgstr "2枚目の写真(_P)"
-
 msgid "Choose the second photo."
 msgstr "2枚目の写真を選んでください。"
 
@@ -525,3 +507,147 @@ msgstr "「%s」というルックはありません"
 
 msgid "Pastel"
 msgstr "パステル"
+
+msgid "Light..."
+msgstr "ライト..."
+
+msgid "Clarity..."
+msgstr "明瞭度..."
+
+msgid "Dehaze..."
+msgstr "かすみの除去..."
+
+msgid "Photo filter..."
+msgstr "レンズフィルター..."
+
+msgid "Black and white by color..."
+msgstr "色別の白黒..."
+
+msgid "Gradient map..."
+msgstr "グラデーションマップ..."
+
+msgid "Match color..."
+msgstr "カラーの適用..."
+
+msgid "Dehaze"
+msgstr "かすみの除去"
+
+msgid "Photo filter"
+msgstr "レンズフィルター"
+
+msgid "Black and white by color"
+msgstr "色別の白黒"
+
+msgid "Gradient map"
+msgstr "グラデーションマップ"
+
+msgid "Match color"
+msgstr "カラーの適用"
+
+msgid "Whites"
+msgstr "白レベル"
+
+msgid "Blacks"
+msgstr "黒レベル"
+
+msgid "Amount"
+msgstr "適用量"
+
+msgid "Filter"
+msgstr "フィルター"
+
+msgid "Density"
+msgstr "濃度"
+
+msgid "Custom color"
+msgstr "カスタムカラー"
+
+msgid "Gradient"
+msgstr "グラデーション"
+
+msgid "Reverse"
+msgstr "反転"
+
+msgid "Reference photo"
+msgstr "参照写真"
+
+msgid "Strength"
+msgstr "強さ"
+
+msgid "Reds"
+msgstr "レッド系"
+
+msgid "Yellows"
+msgstr "イエロー系"
+
+msgid "Greens"
+msgstr "グリーン系"
+
+msgid "Cyans"
+msgstr "シアン系"
+
+msgid "Blues"
+msgstr "ブルー系"
+
+msgid "Magentas"
+msgstr "マゼンタ系"
+
+msgid "Warm"
+msgstr "暖色"
+
+msgid "Cool"
+msgstr "寒色"
+
+msgid "Sepia"
+msgstr "セピア"
+
+msgid "Underwater"
+msgstr "水中"
+
+msgid "Green"
+msgstr "グリーン"
+
+msgid "Magenta"
+msgstr "マゼンタ"
+
+msgid "Shadow color"
+msgstr "シャドウの色"
+
+msgid "Highlight color"
+msgstr "ハイライトの色"
+
+msgid "Blur radius (px)"
+msgstr "ぼかし半径 (px)"
+
+msgid "Format"
+msgstr "形式"
+
+msgid "Second photo"
+msgstr "2枚目の写真"
+
+msgid "Choose the reference photo."
+msgstr "参照写真を選んでください。"
+
+msgid "Exposure, contrast, highlights, shadows, whites and blacks"
+msgstr "露出、コントラスト、ハイライト、シャドウ、白、黒"
+
+msgid "Local contrast in the midtones"
+msgstr "中間調の局所コントラスト"
+
+msgid "Remove haze, mist or smoke"
+msgstr "かすみ、もや、煙を除去"
+
+msgid "Colored glass filter in front of the lens"
+msgstr "レンズ前の色付きガラスフィルター"
+
+msgid "Choose how light each color turns out"
+msgstr "色ごとの明るさを選択"
+
+msgid "Map brightness to a gradient"
+msgstr "明るさをグラデーションに割り当て"
+
+msgid "Copy the color mood of another photo"
+msgstr "別の写真の色の雰囲気をコピー"
+
+msgid "Brightness of each color"
+msgstr "各色の明るさ"

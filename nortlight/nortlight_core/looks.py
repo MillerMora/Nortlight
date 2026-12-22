@@ -169,3 +169,34 @@ def tone_curves(params):
 
 def is_identity(fn):
     return all(abs(fn(i / 8.0) - i / 8.0) <= 0.002 for i in range(9))
+
+
+def light_curve(values):
+    """One tone curve from contrast, highlights, shadows, whites and blacks (-100 to 100)."""
+    n = {k: v / 100.0 for k, v in values.items()}
+
+    def fn(x):
+        y = x - 0.85 * n["contrast"] * math.sin(2 * math.pi * x) / (2 * math.pi)
+        y += 0.9 * n["shadows"] * x * (1 - x) ** 3
+        y += 0.9 * n["highlights"] * x ** 3 * (1 - x)
+        y += 0.22 * n["whites"] * x ** 4
+        y += 0.22 * n["blacks"] * (1 - x) ** 4
+        return min(1.0, max(0.0, y))
+    return fn
+
+
+def filter_gains(rgb, density):
+    """Channel gains of a colored glass, scaled so that grays keep their brightness."""
+    gains = [1.0 - density * (1.0 - c) for c in rgb]
+    brightness = 0.2126 * gains[0] + 0.7152 * gains[1] + 0.0722 * gains[2]
+    return [g / brightness for g in gains]
+
+
+def match_curve(source, target, strength=1.0):
+    """Move a channel's mean and spread, each as (mean, deviation), towards another photo's."""
+    ratio = min(2.0, max(0.5, target[1] / max(source[1], 0.01)))
+
+    def fn(x):
+        matched = (x - source[0]) * ratio + target[0]
+        return min(1.0, max(0.0, x + (matched - x) * strength))
+    return fn

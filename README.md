@@ -11,7 +11,7 @@ Everything lives in the **Nortlight** menu.
 | Menu | What you get |
 | --- | --- |
 | **Looks lab** | 32 looks (social, cinema, film, black and white, creative) previewed on your own photo, 19 sliders, a random look generator, and your own saved looks |
-| **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone |
+| **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map and match color, with a live preview |
 | **Retouch** | Frequency separation, dodge and burn, high pass sharpening, stamp visible |
 | **Effects** | Halation, Orton effect, background blur, light leak, cinema bars, double exposure |
 | **Apply look to a folder** | Exports JPG copies to a subfolder; your originals are never touched |

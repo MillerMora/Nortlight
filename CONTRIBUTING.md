@@ -14,12 +14,13 @@ Include your GIMP version, your system (and whether GIMP is a Flatpak), the tool
 | `nortlight/nortlight_core/looks.py` | Look recipes and the tone curve maths (no GIMP needed) |
 | `nortlight/nortlight_core/engine.py` | Adjustment groups, filters, grain |
 | `nortlight/nortlight_core/tools.py` | One function per tool |
+| `nortlight/nortlight_core/adjustments.py` | Adjustments that open a dialog |
 | `nortlight/nortlight_core/batch.py` | Folder processing |
 | `nortlight/nortlight_core/ui.py` | Windows |
 | `nortlight/nortlight_core/i18n.py` | Translations |
 
 - **Add a look:** add a line to `LOOKS` in `looks.py`.
-- **Add a tool:** write a function in `tools.py` and list it in `TOOLS`.
+- **Add a tool:** write a function in `tools.py` and list it in `TOOLS`. If it has options, describe them in `ARGUMENTS` and the dialog, with its preview, is built for you.
 - **New text:** wrap it in `_()` and add it to `locale/nortlight.pot` and `locale/es.po`. The tests fail if you forget.
 
 Run the tests, which do not need GIMP:

@@ -455,24 +455,6 @@ msgstr "Looks de redes sociais, cinema e filme com prévia ao vivo"
 msgid "Apply a look to every photo of a folder"
 msgstr "Aplica um look a todas as fotos de uma pasta"
 
-msgid "_Shadow color"
-msgstr "Cor das _sombras"
-
-msgid "Highlight _color"
-msgstr "Cor dos _realces"
-
-msgid "Blur _radius (px)"
-msgstr "_Raio do desfoque (px)"
-
-msgid "Raise it until the pores disappear"
-msgstr "Aumente até os poros desaparecerem"
-
-msgid "_Format"
-msgstr "_Formato"
-
-msgid "Second _photo"
-msgstr "Segunda _foto"
-
 msgid "Choose the second photo."
 msgstr "Escolha a segunda foto."
 
@@ -525,3 +507,147 @@ msgstr "Não existe o look \"%s\""
 
 msgid "Pastel"
 msgstr "Pastel"
+
+msgid "Light..."
+msgstr "Luz..."
+
+msgid "Clarity..."
+msgstr "Claridade..."
+
+msgid "Dehaze..."
+msgstr "Remover névoa..."
+
+msgid "Photo filter..."
+msgstr "Filtro de fotografia..."
+
+msgid "Black and white by color..."
+msgstr "Preto e branco por cor..."
+
+msgid "Gradient map..."
+msgstr "Mapa de degradê..."
+
+msgid "Match color..."
+msgstr "Corresponder cor..."
+
+msgid "Dehaze"
+msgstr "Remover névoa"
+
+msgid "Photo filter"
+msgstr "Filtro de fotografia"
+
+msgid "Black and white by color"
+msgstr "Preto e branco por cor"
+
+msgid "Gradient map"
+msgstr "Mapa de degradê"
+
+msgid "Match color"
+msgstr "Corresponder cor"
+
+msgid "Whites"
+msgstr "Brancos"
+
+msgid "Blacks"
+msgstr "Pretos"
+
+msgid "Amount"
+msgstr "Quantidade"
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "Density"
+msgstr "Densidade"
+
+msgid "Custom color"
+msgstr "Cor personalizada"
+
+msgid "Gradient"
+msgstr "Degradê"
+
+msgid "Reverse"
+msgstr "Inverter"
+
+msgid "Reference photo"
+msgstr "Foto de referência"
+
+msgid "Strength"
+msgstr "Força"
+
+msgid "Reds"
+msgstr "Vermelhos"
+
+msgid "Yellows"
+msgstr "Amarelos"
+
+msgid "Greens"
+msgstr "Verdes"
+
+msgid "Cyans"
+msgstr "Cianos"
+
+msgid "Blues"
+msgstr "Azuis"
+
+msgid "Magentas"
+msgstr "Magentas"
+
+msgid "Warm"
+msgstr "Quente"
+
+msgid "Cool"
+msgstr "Frio"
+
+msgid "Sepia"
+msgstr "Sépia"
+
+msgid "Underwater"
+msgstr "Subaquático"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Magenta"
+msgstr "Magenta"
+
+msgid "Shadow color"
+msgstr "Cor das sombras"
+
+msgid "Highlight color"
+msgstr "Cor dos realces"
+
+msgid "Blur radius (px)"
+msgstr "Raio do desfoque (px)"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Second photo"
+msgstr "Segunda foto"
+
+msgid "Choose the reference photo."
+msgstr "Escolha a foto de referência."
+
+msgid "Exposure, contrast, highlights, shadows, whites and blacks"
+msgstr "Exposição, contraste, realces, sombras, brancos e pretos"
+
+msgid "Local contrast in the midtones"
+msgstr "Contraste local nos meios-tons"
+
+msgid "Remove haze, mist or smoke"
+msgstr "Remove névoa, neblina ou fumaça"
+
+msgid "Colored glass filter in front of the lens"
+msgstr "Filtro de vidro colorido na frente da lente"
+
+msgid "Choose how light each color turns out"
+msgstr "Escolha o quão clara fica cada cor"
+
+msgid "Map brightness to a gradient"
+msgstr "Mapeia o brilho para um degradê"
+
+msgid "Copy the color mood of another photo"
+msgstr "Copia o clima de cor de outra foto"
+
+msgid "Brightness of each color"
+msgstr "Brilho de cada cor"

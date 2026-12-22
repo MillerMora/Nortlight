@@ -273,6 +273,58 @@ def ask_look(image):
     return result if accepted else None
 
 
+def tool_dialog(proc, config, image, title, run, arguments, with_preview=True):
+    """GIMP's standard dialog plus a preview made by running the tool on a small copy."""
+    dialog = GimpUi.ProcedureDialog.new(proc, config, title)
+    for kind, name, *_rest in arguments:
+        if kind == "scale":
+            dialog.get_scale_entry(name, 1.0)
+    dialog.fill(None)
+    if not with_preview:
+        accepted = dialog.run()
+        dialog.destroy()
+        return accepted
+
+    width, height = screen_size()
+    small = small_copy(image, max(260, min(520, width - 200, height - 460)))
+    before = render(small, None)
+    picture = Gtk.Image.new_from_pixbuf(before)
+    area = dialog.get_content_area()
+    area.pack_start(picture, False, False, 6)
+    area.reorder_child(picture, 0)
+    picture.show()
+    pending = [0]
+
+    def update():
+        pending[0] = 0
+        trial = small.duplicate()
+        trial.undo_disable()
+        try:
+            run(trial, config)
+            picture.set_from_pixbuf(trial.get_thumbnail(trial.get_width(), trial.get_height(),
+                                                        Gimp.PixbufTransparency.KEEP_ALPHA))
+        except Exception:                    # e.g. no photo chosen yet
+            picture.set_from_pixbuf(before)
+        finally:
+            trial.delete()
+        return False
+
+    def schedule(*_args):
+        if pending[0]:
+            GLib.source_remove(pending[0])
+        pending[0] = GLib.timeout_add(150, update)
+
+    handler = config.connect("notify", schedule)
+    schedule()
+    accepted = dialog.run()
+    config.disconnect(handler)
+    if pending[0]:
+        GLib.source_remove(pending[0])
+    dialog.destroy()
+    small.delete()
+    return accepted
+
+
 def folder_dialog():
     dialog = GimpUi.Dialog(title=_("Apply look to a folder"), role="nortlight-batch", use_header_bar=False)
     dialog.add_button(_("_Close"), CANCEL)

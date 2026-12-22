@@ -455,24 +455,6 @@ msgstr "Стили для соцсетей, кино и плёнки с живы
 msgid "Apply a look to every photo of a folder"
 msgstr "Применяет стиль ко всем фото в папке"
 
-msgid "_Shadow color"
-msgstr "Цвет _теней"
-
-msgid "Highlight _color"
-msgstr "Цвет _светов"
-
-msgid "Blur _radius (px)"
-msgstr "_Радиус размытия (px)"
-
-msgid "Raise it until the pores disappear"
-msgstr "Увеличивайте, пока не исчезнут поры"
-
-msgid "_Format"
-msgstr "_Формат"
-
-msgid "Second _photo"
-msgstr "Второе _фото"
-
 msgid "Choose the second photo."
 msgstr "Выберите второе фото."
 
@@ -525,3 +507,147 @@ msgstr "Нет стиля с именем «%s»"
 
 msgid "Pastel"
 msgstr "Пастель"
+
+msgid "Light..."
+msgstr "Свет..."
+
+msgid "Clarity..."
+msgstr "Чёткость..."
+
+msgid "Dehaze..."
+msgstr "Убрать дымку..."
+
+msgid "Photo filter..."
+msgstr "Фотофильтр..."
+
+msgid "Black and white by color..."
+msgstr "Чёрно-белое по цветам..."
+
+msgid "Gradient map..."
+msgstr "Карта градиента..."
+
+msgid "Match color..."
+msgstr "Подобрать цвет..."
+
+msgid "Dehaze"
+msgstr "Убрать дымку"
+
+msgid "Photo filter"
+msgstr "Фотофильтр"
+
+msgid "Black and white by color"
+msgstr "Чёрно-белое по цветам"
+
+msgid "Gradient map"
+msgstr "Карта градиента"
+
+msgid "Match color"
+msgstr "Подобрать цвет"
+
+msgid "Whites"
+msgstr "Белые"
+
+msgid "Blacks"
+msgstr "Чёрные"
+
+msgid "Amount"
+msgstr "Количество"
+
+msgid "Filter"
+msgstr "Фильтр"
+
+msgid "Density"
+msgstr "Плотность"
+
+msgid "Custom color"
+msgstr "Свой цвет"
+
+msgid "Gradient"
+msgstr "Градиент"
+
+msgid "Reverse"
+msgstr "Обратить"
+
+msgid "Reference photo"
+msgstr "Образец"
+
+msgid "Strength"
+msgstr "Сила"
+
+msgid "Reds"
+msgstr "Красные"
+
+msgid "Yellows"
+msgstr "Жёлтые"
+
+msgid "Greens"
+msgstr "Зелёные"
+
+msgid "Cyans"
+msgstr "Голубые"
+
+msgid "Blues"
+msgstr "Синие"
+
+msgid "Magentas"
+msgstr "Пурпурные"
+
+msgid "Warm"
+msgstr "Тёплый"
+
+msgid "Cool"
+msgstr "Холодный"
+
+msgid "Sepia"
+msgstr "Сепия"
+
+msgid "Underwater"
+msgstr "Подводный"
+
+msgid "Green"
+msgstr "Зелёный"
+
+msgid "Magenta"
+msgstr "Пурпурный"
+
+msgid "Shadow color"
+msgstr "Цвет теней"
+
+msgid "Highlight color"
+msgstr "Цвет светов"
+
+msgid "Blur radius (px)"
+msgstr "Радиус размытия (px)"
+
+msgid "Format"
+msgstr "Формат"
+
+msgid "Second photo"
+msgstr "Второе фото"
+
+msgid "Choose the reference photo."
+msgstr "Выберите фото-образец."
+
+msgid "Exposure, contrast, highlights, shadows, whites and blacks"
+msgstr "Экспозиция, контраст, света, тени, белые и чёрные"
+
+msgid "Local contrast in the midtones"
+msgstr "Локальный контраст в средних тонах"
+
+msgid "Remove haze, mist or smoke"
+msgstr "Убирает дымку, туман или дым"
+
+msgid "Colored glass filter in front of the lens"
+msgstr "Цветной светофильтр перед объективом"
+
+msgid "Choose how light each color turns out"
+msgstr "Задайте светлоту каждого цвета"
+
+msgid "Map brightness to a gradient"
+msgstr "Преобразует яркость в градиент"
+
+msgid "Copy the color mood of another photo"
+msgstr "Копирует цветовое настроение другого фото"
+
+msgid "Brightness of each color"
+msgstr "Светлота каждого цвета"

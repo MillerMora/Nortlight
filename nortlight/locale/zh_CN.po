@@ -455,24 +455,6 @@ msgstr "带实时预览的社交、电影和胶片风格"
 msgid "Apply a look to every photo of a folder"
 msgstr "将风格应用到文件夹中的所有照片"
 
-msgid "_Shadow color"
-msgstr "阴影颜色(_S)"
-
-msgid "Highlight _color"
-msgstr "高光颜色(_C)"
-
-msgid "Blur _radius (px)"
-msgstr "模糊半径（像素）(_R)"
-
-msgid "Raise it until the pores disappear"
-msgstr "增大直到毛孔消失"
-
-msgid "_Format"
-msgstr "格式(_F)"
-
-msgid "Second _photo"
-msgstr "第二张照片(_P)"
-
 msgid "Choose the second photo."
 msgstr "请选择第二张照片。"
 
@@ -525,3 +507,147 @@ msgstr "没有名为“%s”的风格"
 
 msgid "Pastel"
 msgstr "粉彩"
+
+msgid "Light..."
+msgstr "光线..."
+
+msgid "Clarity..."
+msgstr "清晰度..."
+
+msgid "Dehaze..."
+msgstr "去雾..."
+
+msgid "Photo filter..."
+msgstr "照片滤镜..."
+
+msgid "Black and white by color..."
+msgstr "按颜色转黑白..."
+
+msgid "Gradient map..."
+msgstr "渐变映射..."
+
+msgid "Match color..."
+msgstr "匹配颜色..."
+
+msgid "Dehaze"
+msgstr "去雾"
+
+msgid "Photo filter"
+msgstr "照片滤镜"
+
+msgid "Black and white by color"
+msgstr "按颜色转黑白"
+
+msgid "Gradient map"
+msgstr "渐变映射"
+
+msgid "Match color"
+msgstr "匹配颜色"
+
+msgid "Whites"
+msgstr "白色"
+
+msgid "Blacks"
+msgstr "黑色"
+
+msgid "Amount"
+msgstr "数量"
+
+msgid "Filter"
+msgstr "滤镜"
+
+msgid "Density"
+msgstr "密度"
+
+msgid "Custom color"
+msgstr "自定义颜色"
+
+msgid "Gradient"
+msgstr "渐变"
+
+msgid "Reverse"
+msgstr "反向"
+
+msgid "Reference photo"
+msgstr "参考照片"
+
+msgid "Strength"
+msgstr "强度"
+
+msgid "Reds"
+msgstr "红色"
+
+msgid "Yellows"
+msgstr "黄色"
+
+msgid "Greens"
+msgstr "绿色"
+
+msgid "Cyans"
+msgstr "青色"
+
+msgid "Blues"
+msgstr "蓝色"
+
+msgid "Magentas"
+msgstr "品红色"
+
+msgid "Warm"
+msgstr "暖色"
+
+msgid "Cool"
+msgstr "冷色"
+
+msgid "Sepia"
+msgstr "棕褐色"
+
+msgid "Underwater"
+msgstr "水下"
+
+msgid "Green"
+msgstr "绿"
+
+msgid "Magenta"
+msgstr "品红"
+
+msgid "Shadow color"
+msgstr "阴影颜色"
+
+msgid "Highlight color"
+msgstr "高光颜色"
+
+msgid "Blur radius (px)"
+msgstr "模糊半径（像素）"
+
+msgid "Format"
+msgstr "格式"
+
+msgid "Second photo"
+msgstr "第二张照片"
+
+msgid "Choose the reference photo."
+msgstr "请选择参考照片。"
+
+msgid "Exposure, contrast, highlights, shadows, whites and blacks"
+msgstr "曝光、对比度、高光、阴影、白色和黑色"
+
+msgid "Local contrast in the midtones"
+msgstr "中间调的局部对比度"
+
+msgid "Remove haze, mist or smoke"
+msgstr "去除雾霾、薄雾或烟雾"
+
+msgid "Colored glass filter in front of the lens"
+msgstr "镜头前的彩色玻璃滤镜"
+
+msgid "Choose how light each color turns out"
+msgstr "选择每种颜色的明暗"
+
+msgid "Map brightness to a gradient"
+msgstr "将亮度映射为渐变"
+
+msgid "Copy the color mood of another photo"
+msgstr "复制另一张照片的色彩氛围"
+
+msgid "Brightness of each color"
+msgstr "每种颜色的亮度"
