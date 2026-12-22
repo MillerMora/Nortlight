@@ -80,7 +80,7 @@ class Live:
     def __init__(self, draw_draft, draw_final):
         self.draw_draft, self.draw_final = draw_draft, draw_final
         self.idle = self.timer = 0
-        self.took = 0.0
+        self.took, self.warm = 0.0, False
 
     @property
     def busy(self):
@@ -99,7 +99,8 @@ class Live:
         self.idle = 0
         start = time.monotonic()
         self.draw_draft()
-        self.took = time.monotonic() - start
+        # The first draft is slow only because nothing was loaded yet: it must not turn the others off.
+        self.took, self.warm = time.monotonic() - start if self.warm else 0.0, True
         return False
 
     def on_rest(self):
@@ -107,7 +108,9 @@ class Live:
         if self.idle:
             GLib.source_remove(self.idle)
             self.idle = 0
+        start = time.monotonic()
         self.draw_final()
+        self.took = min(self.took, time.monotonic() - start)
         return False
 
     def stop(self):
@@ -1117,7 +1120,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
         return accepted
     ToolPreview.ROWS = len(arguments)
     preview = PREVIEWS.get(key, ToolPreview)(image, run, config)
-    preview.widget.set_size_request(420, -1)
+    preview.widget.set_size_request(560, -1)          # room for sliders that can be aimed at
     area.pack_start(preview.widget, False, False, 6)
     area.reorder_child(preview.widget, 0)
     preview.widget.show_all()

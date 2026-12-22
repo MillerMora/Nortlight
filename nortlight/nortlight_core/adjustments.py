@@ -8,7 +8,7 @@ import os
 from gi.repository import Gimp, Gio
 
 from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve, make_free_curve,
-                     mask_value, restrict_to_selection, scale_of, stack, stamp_visible, to_srgb, visible_copy)
+                     mask_value, restrict_to_selection, save_selection, scale_of, stack, stamp_visible, to_srgb, visible_copy)
 from .i18n import _
 from .looks import filter_gains, is_identity, light_curve, match_curve
 from .lut import make_profile, parse_cube
@@ -48,7 +48,7 @@ def dehaze(image, config):
     holding 1 - h does in Burn mode. The amount is the "Low output" of its Levels filter.
     """
     w, h = image.get_width(), image.get_height()
-    selection = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    selection = None if Gimp.Selection.is_empty(image) else save_selection(image)
     Gimp.Selection.none(image)                   # the map needs the whole photo
     layer = stamp_visible(image, _("Dehaze"))
     k = min(1.0, 700.0 / max(w, h))              # the map is smooth: small is enough, and fast
@@ -85,7 +85,7 @@ def photo_filter(image, config):
 
 def colorfulness_mask(image):
     """A mask that is white where there is real color and black on neutral tones."""
-    selection = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    selection = None if Gimp.Selection.is_empty(image) else save_selection(image)
     Gimp.Selection.none(image)
     layer = stamp_visible(image, "Chroma")
     add_filter(layer, "gegl:component-extract", "Chroma", bake=True, component="lch-c", linear=False)

@@ -1917,3 +1917,6 @@ msgstr ""
 
 msgid "Hide the inside"
 msgstr ""
+
+msgid "GIMP did not take the new selection. Try again."
+msgstr ""

@@ -6,7 +6,7 @@ import math
 from gi.repository import Gimp
 
 from . import engine
-from .engine import (MARK_FLAGS, add_filter, add_mask, make_free_curve, mask_value, new_layer, picked_color, stack,
+from .engine import (MARK_FLAGS, add_filter, add_mask, make_free_curve, mask_value, new_layer, picked_color, select_layers, stack,
                      without_selection)
 from .i18n import _
 from .looks import blend_if_curve
@@ -111,7 +111,7 @@ def clipping_mask(image, config):
         image.reorder_item(layer, group, 0)
         if layer.get_mode() != Gimp.LayerMode.PASS_THROUGH:      # those already stay inside the group
             layer.set_composite_mode(Gimp.LayerCompositeMode.CLIP_TO_BACKDROP)
-    image.set_selected_layers(selected)
+    select_layers(image, selected)
 
 
 def release(image, group, layers):
@@ -129,7 +129,7 @@ def release(image, group, layers):
         base.set_opacity(group.get_opacity())
         image.reorder_item(base, parent, image.get_item_position(group))
         image.remove_layer(group)
-    image.set_selected_layers(layers)
+    select_layers(image, layers)
 
 
 def same_layer(image, layer, copy):

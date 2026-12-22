@@ -1917,3 +1917,6 @@ msgstr "Bordes suaves (px)"
 
 msgid "Hide the inside"
 msgstr "Ocultar el interior"
+
+msgid "GIMP did not take the new selection. Try again."
+msgstr "GIMP no aplicó la selección nueva. Inténtalo otra vez."

@@ -1917,3 +1917,6 @@ msgstr "Мягкие края (px)"
 
 msgid "Hide the inside"
 msgstr "Скрыть внутреннюю часть"
+
+msgid "GIMP did not take the new selection. Try again."
+msgstr "GIMP не применил новое выделение. Попробуйте ещё раз."

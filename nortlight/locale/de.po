@@ -1917,3 +1917,6 @@ msgstr "Weiche Kanten (px)"
 
 msgid "Hide the inside"
 msgstr "Inneres verbergen"
+
+msgid "GIMP did not take the new selection. Try again."
+msgstr "GIMP hat die neue Auswahl nicht übernommen. Versuchen Sie es erneut."

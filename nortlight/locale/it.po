@@ -1917,3 +1917,6 @@ msgstr "Bordi morbidi (px)"
 
 msgid "Hide the inside"
 msgstr "Nascondi l'interno"
+
+msgid "GIMP did not take the new selection. Try again."
+msgstr "GIMP non ha applicato la nuova selezione. Riprova."

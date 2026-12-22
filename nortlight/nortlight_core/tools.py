@@ -7,7 +7,7 @@ from gi.repository import Gimp
 
 from .adjustments import ADJUSTMENTS, ARGUMENTS
 from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve,
-                     new_layer, scale_of, stamp_visible, to_srgb)
+                     new_layer, save_selection, scale_of, stamp_visible, to_srgb)
 from .i18n import _
 from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
 from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS
@@ -143,7 +143,7 @@ def cinema_bars(image, config):
     ratio = FORMATS[config.get_property("format")][1]
     w, h = image.get_width(), image.get_height()
     layer = new_layer(image, _("Cinema bars"))
-    saved = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    saved = None if Gimp.Selection.is_empty(image) else save_selection(image)
     replace, add = Gimp.ChannelOps.REPLACE, Gimp.ChannelOps.ADD
     Gimp.Selection.none(image)
     Gimp.context_push()

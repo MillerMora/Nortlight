@@ -1917,3 +1917,6 @@ msgstr "Bords doux (px)"
 
 msgid "Hide the inside"
 msgstr "Masquer l'intérieur"
+
+msgid "GIMP did not take the new selection. Try again."
+msgstr "GIMP n'a pas appliqué la nouvelle sélection. Réessayez."

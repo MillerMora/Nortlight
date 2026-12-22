@@ -7,7 +7,7 @@ from gi.repository import Gegl, Gimp
 
 from . import engine
 from .engine import (add_filter, add_mask, adjustment_group, color, empty_copy, make_free_curve, mask_value, picked_color,
-                     scale_of, stack, stamp_visible, stretch, visible_copy, without_selection)
+                     save_selection, scale_of, stack, stamp_visible, stretch, visible_copy, without_selection)
 from .i18n import _
 from .looks import smooth_band
 from .matching import (Gray, align, apply_similarity, best_source, convex, homography, percentiles, refine_fit)
@@ -475,7 +475,7 @@ def erase_color(image, config):
     if len(selected) != 1:
         raise ValueError(_("Select one layer."))
     layer = selected[0]
-    saved = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    saved = None if Gimp.Selection.is_empty(image) else save_selection(image)
     Gimp.context_push()
     Gimp.context_set_defaults()
     Gimp.context_set_antialias(True)

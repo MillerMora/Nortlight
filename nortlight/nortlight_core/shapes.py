@@ -7,7 +7,7 @@ import math
 from gi.repository import Gimp
 
 from . import engine
-from .engine import MARK_FLAGS, color, every_layer, give_id, layer_id, picked_color, without_selection
+from .engine import MARK_FLAGS, color, every_layer, give_id, layer_id, picked_color, select_layers, without_selection
 from .geometry import SHAPES, affine_between, from_flat, regular, round_corners, to_flat, transform
 from .i18n import _
 from .vectors import drawn_path, vector_layer
@@ -47,7 +47,8 @@ def paint(layer, config):
     layer.set_enable_fill(fill)
     layer.set_fill_color(picked_color(config.get_property("color"), "#c0392b"))
     if line:
-        layer.set_enable_stroke(True)
+        if not layer.get_enable_stroke():
+            layer.set_enable_stroke(True)
         layer.set_stroke_color(picked_color(config.get_property("line-color"), "#ffffff"))
     layer.set_stroke_width(line)             # GIMP 3.2 ignores set_enable_stroke(False)
 
@@ -175,7 +176,7 @@ def update_masks(image, _config):
             count += 1
     if not count:
         raise ValueError(_("No layer has a vector mask."))
-    image.set_selected_layers(selected)
+    select_layers(image, selected)
 
 
 LOOK = [("scale", "points", "Points or sides", 3, 30, 5), ("scale", "inner", "Inner size of the star (%)", 5, 95, 45),

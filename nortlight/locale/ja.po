@@ -1917,3 +1917,6 @@ msgstr "ぼかし (px)"
 
 msgid "Hide the inside"
 msgstr "内側を隠す"
+
+msgid "GIMP did not take the new selection. Try again."
+msgstr "GIMP が新しい選択範囲を適用できませんでした。もう一度お試しください。"

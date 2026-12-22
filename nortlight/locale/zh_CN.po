@@ -1917,3 +1917,6 @@ msgstr "柔和边缘 (px)"
 
 msgid "Hide the inside"
 msgstr "隐藏内部"
+
+msgid "GIMP did not take the new selection. Try again."
+msgstr "GIMP 未应用新选区。请重试。"

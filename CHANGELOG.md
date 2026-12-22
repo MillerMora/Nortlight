@@ -11,6 +11,8 @@ First part of phase 4: things that GIMP does not have yet.
 - Vector mask: a mask with the shape of a path that can still be edited; "Update vector masks" makes it again
 - Auto-save and recover: copies of the images with unsaved changes every few minutes, without touching your files. It is off until you turn it on
 - Focus area opens faster with large photos
+- Previews no longer stop following the slider when the first one was slow to load, and the windows of the tools are wider
+- Fixed: an error about `gimp-image-set-selected-layers` when no layer was selected, and tools that left no layer selected
 
 ## 1.2.1 - 2026-12-22
 

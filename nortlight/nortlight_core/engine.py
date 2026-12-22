@@ -86,10 +86,24 @@ def make_free_curve(fn):
     return curve
 
 
+def select_layers(image, layers):
+    """Select these layers again. With none of them GIMP would show an error."""
+    if layers:
+        image.set_selected_layers(layers)
+
+
+def save_selection(image):
+    """The selection as a channel. GIMP selects the new channel, and with that no layer: bring the layers back."""
+    layers = image.get_selected_layers()
+    channel = Gimp.Selection.save(image)
+    select_layers(image, layers)
+    return channel
+
+
 @contextlib.contextmanager
 def without_selection(image):
     """Set the selection aside: filling and filtering would only touch the selected area."""
-    saved = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    saved = None if Gimp.Selection.is_empty(image) else save_selection(image)
     Gimp.Selection.none(image)
     try:
         yield
@@ -103,7 +117,7 @@ def restrict_to_selection(image, mask):
     """Paint a mask black outside the active selection."""
     if Gimp.Selection.is_empty(image):
         return
-    saved = Gimp.Selection.save(image)
+    saved = save_selection(image)
     Gimp.Selection.invert(image)
     if not Gimp.Selection.is_empty(image):
         Gimp.context_push()
@@ -248,7 +262,7 @@ def grain_layer(image, amount, size, seed=None):
     layer.set_visible(False)
     image.insert_layer(layer, None, 0)
     # Filling and filtering respect the selection: set it aside and restore it afterwards.
-    saved = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+    saved = None if Gimp.Selection.is_empty(image) else save_selection(image)
     Gimp.Selection.none(image)
     Gimp.context_push()
     Gimp.context_set_foreground(color("#808080"))

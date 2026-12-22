@@ -7,7 +7,8 @@ from gi.repository import Gegl, Gimp
 
 from .adjustments import COLORS, color_range_layer
 from .edges import Edge
-from .engine import (add_filter, color, empty_copy, make_free_curve, shrink, stack, stretch, visible_copy)
+from .engine import (add_filter, color, empty_copy, make_free_curve, save_selection, select_layers, shrink, stack, stretch,
+                     visible_copy)
 from .focus import Matte, focus_map, is_noisy, resample, sharpness as sharp_parts
 from .i18n import _
 from .looks import smooth_band
@@ -60,12 +61,12 @@ def put_mask(image, values, form, area, target, result, name):
     layers = image.get_selected_layers()
     image.insert_channel(channel, None, 0)
     if result == "channel":
-        image.set_selected_layers(layers)
+        select_layers(image, layers)
         return
     if not target:
-        image.select_item(Gimp.ChannelOps.REPLACE, channel)
+        use_selection(image, channel, values)
     else:
-        previous = None if Gimp.Selection.is_empty(image) else Gimp.Selection.save(image)
+        previous = None if Gimp.Selection.is_empty(image) else save_selection(image)
         image.select_item(Gimp.ChannelOps.REPLACE, channel)
         mask = target.create_mask(Gimp.AddMaskType.SELECTION)
         Gimp.Selection.none(image)
@@ -76,7 +77,18 @@ def put_mask(image, values, form, area, target, result, name):
             target.remove_mask(Gimp.MaskApplyMode.DISCARD)
         target.add_mask(mask)
     image.remove_channel(channel)
-    image.set_selected_layers(layers)
+    select_layers(image, layers)
+
+
+def use_selection(image, channel, values):
+    """Make a channel the selection, and see that it really is: a lost selection means doing the work again."""
+    something = values.count(0) < len(values)
+    for how in (Gimp.ChannelOps.REPLACE, Gimp.ChannelOps.ADD):
+        Gimp.Selection.none(image)
+        image.select_item(how, channel)
+        if not something or not Gimp.Selection.is_empty(image):
+            return
+    raise ValueError(_("GIMP did not take the new selection. Try again."))
 
 
 def color_range(image, config):
@@ -258,7 +270,7 @@ def focus_area(image, config):
         return layer
     before = None
     if config.find_property("add") and config.get_property("add") and not Gimp.Selection.is_empty(image):
-        before = Gimp.Selection.save(image)
+        before = save_selection(image)
     output_gray(image, build)
     if before:
         image.select_item(Gimp.ChannelOps.ADD, before)

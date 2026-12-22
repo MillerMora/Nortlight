@@ -20,7 +20,7 @@ Everything lives in the **Nortlight** menu.
 | **Combine photos** | Auto-align layers, focus stacking, image stacks (median, mean, lightest, darkest) |
 | **Effects** | Halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
 | **Workflow** | Actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, guide layouts, compare with the original |
-| **Auto-save and recover** | Copies of the images with unsaved changes every few minutes. Off until you turn it on; your own files are never touched |
+| **Auto-save and recover** | Copies of the images with unsaved changes every few minutes. Off until you tick the box in *Nortlight > Auto-save and recover*; your own files are never touched |
 | **Apply look to a folder** | Exports JPG copies to a subfolder; your originals are never touched |
 
 ![The 32 looks](docs/looks.jpg)
