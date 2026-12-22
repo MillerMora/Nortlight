@@ -2070,3 +2070,9 @@ msgstr "GIMP oublie ces options quand vous modifiez le texte. Dans ce cas, rouvr
 
 msgid "This layer is empty."
 msgstr "Ce calque est vide."
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight a besoin d'une image RVB. Utilisez Image > Mode > RVB."
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "Ce masque est d'une seule couleur : il n'a pas encore de bords à modifier. Peignez d'abord dessus : le noir masque et le blanc montre."

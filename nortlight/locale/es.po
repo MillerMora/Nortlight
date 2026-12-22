@@ -2070,3 +2070,9 @@ msgstr "GIMP olvida estas opciones al editar el texto. Si pasa, abre otra vez es
 
 msgid "This layer is empty."
 msgstr "Esta capa está vacía."
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight necesita una imagen RGB. Usa Imagen > Modo > RGB."
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "Esta máscara es de un solo color, así que aún no tiene bordes que cambiar. Pinta antes sobre ella: el negro oculta y el blanco muestra."

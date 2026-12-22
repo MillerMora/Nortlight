@@ -9,6 +9,7 @@ Second part of phase 4.
 - OpenType features: ligatures, small capitals, fractions, superscript, old-style figures, swashes, alternative styles and more. The window says which ones change your text with its font
 - Separate inks (CMYK): one layer for each print ink, made with a print profile, and the highest total of ink
 - Save for print (CMYK): a TIFF or JPEG file with its print profile inside
+- Fixed: every tool was grayed out in the menu while the mask of a layer was active, for example right after adding one
 - The roadmap now says why a mixer brush and stronger stroke smoothing are not possible for a plug-in
 
 ## 1.3.1 - 2026-12-22

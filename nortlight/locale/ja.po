@@ -2070,3 +2070,9 @@ msgstr "テキストを編集すると GIMP はこの設定を忘れます。そ
 
 msgid "This layer is empty."
 msgstr "このレイヤーは空です。"
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight には RGB 画像が必要です。「画像 > モード > RGB」を使ってください。"
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "このマスクは 1 色なので、変更できる境界がまだありません。先にマスクへ描いてください。黒で隠れ、白で表示されます。"

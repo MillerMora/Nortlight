@@ -2070,3 +2070,9 @@ msgstr "编辑文本后 GIMP 会丢失这些选项。遇到这种情况时，请
 
 msgid "This layer is empty."
 msgstr "此图层为空。"
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight 需要 RGB 图像。请使用“图像 > 模式 > RGB”。"
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "此蒙版只有一种颜色，还没有可更改的边缘。请先在上面绘画：黑色隐藏，白色显示。"

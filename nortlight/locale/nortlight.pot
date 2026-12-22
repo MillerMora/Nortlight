@@ -2070,3 +2070,9 @@ msgstr ""
 
 msgid "This layer is empty."
 msgstr ""
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr ""
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr ""

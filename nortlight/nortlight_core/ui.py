@@ -13,7 +13,7 @@ from .batch import process_folder
 from .engine import all_looks, apply_look, color, every_layer, layer_id, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
 from .i18n import _
-from .masks import as_painted
+from .masks import as_painted, read_mask
 from .puppet import follow_pins
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
 from .selections import Study, photo_bytes
@@ -521,6 +521,13 @@ class MaskPreview(LayeredPreview):
         finally:
             if start:
                 start.delete()
+
+    def __init__(self, image, run, config):
+        super().__init__(image, run, config)
+        mask = self.image.get_selected_layers()[0].get_mask()
+        if len(set(read_mask(mask, "Y u8"))) == 1:
+            text = _("This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows.")
+            self.widget.pack_start(Gtk.Label(label=text, wrap=True, max_width_chars=60), False, False, 0)
 
 
 class FontPreview(LayeredPreview):

@@ -2070,3 +2070,9 @@ msgstr "GIMP vergisst diese Optionen, wenn Sie den Text bearbeiten. Öffnen Sie 
 
 msgid "This layer is empty."
 msgstr "Diese Ebene ist leer."
+
+msgid "Nortlight needs an RGB image. Use Image > Mode > RGB."
+msgstr "Nortlight braucht ein RGB-Bild. Verwenden Sie Bild > Modus > RGB."
+
+msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
+msgstr "Diese Maske ist einfarbig und hat noch keine Kanten zum Ändern. Malen Sie zuerst darauf: Schwarz verbirgt, Weiß zeigt."
