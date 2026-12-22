@@ -25,11 +25,13 @@ def _mix(a, b, t):
     return a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
 
 
-def subdivide(stroke, parts):
-    """Same outline with every segment cut in equal parts, so that it can bend smoothly."""
+def subdivide(stroke, parts, handles=False):
+    """Same outline with every segment cut in equal parts, so that it can bend smoothly.
+
+    With handles, straight lines get theirs also when they are left in one part."""
     anchors, closed = stroke
     count = len(anchors) if closed else len(anchors) - 1
-    if parts < 2 or count < 1:
+    if (parts < 2 and not handles) or count < 1:
         return stroke
     result = [list(anchors[0])]
     for i in range(count):
@@ -53,6 +55,43 @@ def subdivide(stroke, parts):
 
 def transform(strokes, fn):
     return [([tuple(fn(*p) for p in anchor) for anchor in anchors], closed) for anchors, closed in strokes]
+
+
+def bend(strokes, fn, tolerance=0.05):
+    """The outlines moved by fn, which may bend them. Every segment gets only the anchors that it needs to stay
+    within the tolerance, in pixels: painting a vector layer gets much slower with every anchor."""
+    def at(p0, p1, p2, p3, t):
+        u = 1 - t
+        a, b, c, d = u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t
+        return a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]
+
+    def off(piece):
+        moved = [fn(*p) for p in piece]
+        return max(math.dist(at(*moved, t), fn(*at(*piece, t))) for t in (0.25, 0.5, 0.75))
+
+    result = []
+    for anchors, closed in strokes:
+        out = []
+        for i in range(len(anchors) if closed else len(anchors) - 1):
+            pair = [anchors[i], anchors[(i + 1) % len(anchors)]]
+            for parts in (1, 2, 3, 4, 6, 8):
+                cut = subdivide((pair, False), max(parts, 1), True)[0]
+                if all(off((a[1], a[2], b[0], b[1])) <= tolerance for a, b in zip(cut, cut[1:])):
+                    break
+            if out:
+                out[-1][2] = cut[0][2]
+                cut = cut[1:]
+            out += [list(a) for a in cut]
+        if not out:
+            out = [list(a) for a in anchors]
+        elif closed:                         # the last anchor is the first one again
+            last = out.pop()
+            if out:
+                out[0][0] = last[0]
+            else:
+                out = [last]
+        result.append((out, closed))
+    return transform(result, fn)
 
 
 def bounds(strokes):

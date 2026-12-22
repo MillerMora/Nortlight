@@ -3,13 +3,14 @@
 """Windows: the looks lab, the dialogs of the tools with their previews, and a few of their own."""
 import json
 import os
+import time
 import unicodedata
 
 from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 
 from . import engine
 from .batch import process_folder
-from .engine import all_looks, apply_look, color, every_layer, user_looks, user_looks_path
+from .engine import all_looks, apply_look, color, every_layer, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
 from .i18n import _
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
@@ -21,15 +22,17 @@ OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
 
 def small_copy(image, side, flat=True, keep_selection=False):
     """A small copy, to preview without touching the original."""
-    copy = image.duplicate()
-    copy.undo_disable()
-    if not keep_selection:
-        Gimp.Selection.none(copy)
-    if flat:
-        copy.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE) if keep_selection else copy.flatten()
-    k = min(1.0, side / max(copy.get_width(), copy.get_height()))
+    if flat and not keep_selection:
+        copy, _layer = visible_copy(image)
+    else:
+        copy = image.duplicate()
+        copy.undo_disable()
+        if not keep_selection:
+            Gimp.Selection.none(copy)
+        if flat:
+            copy.merge_visible_layers(Gimp.MergeType.CLIP_TO_IMAGE)
+    k = shrink(copy, side)
     if k < 1.0:
-        copy.scale(max(1, round(copy.get_width() * k)), max(1, round(copy.get_height() * k)))
         if not flat:
             # GIMP turns texts and shapes into pixels when it scales them: bring them back, smaller.
             for original, layer in zip(every_layer(image.get_layers()), every_layer(copy.get_layers())):
@@ -67,12 +70,17 @@ def enlarge(pixbuf, like):
 
 
 class Live:
-    """Redraws while a slider moves: a quick draft on every step, the sharp version once it rests."""
+    """Redraws while a slider moves: a quick draft on every step, the sharp version once it rests.
+
+    If even the draft is slow, there is none: the window would freeze over and over, always one step behind.
+    """
     DRAFT = 300                               # long side of the draft, in pixels
+    SLOW = 0.35                               # seconds
 
     def __init__(self, draw_draft, draw_final):
         self.draw_draft, self.draw_final = draw_draft, draw_final
         self.idle = self.timer = 0
+        self.took = 0.0
 
     @property
     def busy(self):
@@ -80,15 +88,18 @@ class Live:
 
     def request(self, *_args):
         # Idle, not a timer: the slider and the window are always served first.
-        if not self.idle:
+        slow = self.took > self.SLOW
+        if not self.idle and not slow:
             self.idle = GLib.idle_add(self.on_idle)
         if self.timer:
             GLib.source_remove(self.timer)
-        self.timer = GLib.timeout_add(180, self.on_rest)
+        self.timer = GLib.timeout_add(350 if slow else 180, self.on_rest)
 
     def on_idle(self):
         self.idle = 0
+        start = time.monotonic()
         self.draw_draft()
+        self.took = time.monotonic() - start
         return False
 
     def on_rest(self):
@@ -465,7 +476,7 @@ class FocusPreview:
         self.w, self.h = layer.get_width(), layer.get_height()
         self.pixels = photo_bytes(layer)
         small.delete()
-        self.shade = None
+        self.shade = self.last = None
         self.live = Live(self.draft, self.final)
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -509,11 +520,18 @@ class FocusPreview:
         self.canvas.queue_draw()
 
     def draft(self):
+        if self.shown() == self.last:          # an option that does not change the picture, such as soft edges
+            return
         cells, width, height, _exact = self.study.choose(self.config)
         self.show(bytes(255 if c else 0 for c in resample(cells, width, height, self.w, self.h)))
 
     def final(self):
-        self.show(self.study.alpha(self.config, self.pixels, self.w, self.h))
+        if self.shown() != self.last:
+            self.show(self.study.alpha(self.config, self.pixels, self.w, self.h))
+            self.last = self.shown()
+
+    def shown(self):
+        return self.study.options(self.config), self.config.get_property("no-sky")
 
     def on_draw(self, _widget, cr):
         Gdk.cairo_set_source_pixbuf(cr, self.picture, 0, 0)

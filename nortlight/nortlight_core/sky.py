@@ -60,8 +60,8 @@ class Sky:
         for _again in range(3):              # each time the surface reaches farther
             self.surface = fit(colors, seeds, width, height)
             self.lowest = max(seeds) // width / height + 0.12
-            like = [likeness(r, g, b, *self.color(i % width / width, i // width / height))
-                    for i, (r, g, b) in enumerate(zip(red, green, blue))]
+            shades = [shade for y in range(height) for shade in self.row_colors(y / height)]
+            like = [likeness(r, g, b, *shade) for r, g, b, shade in zip(red, green, blue, shades)]
             marked = set(seeds)
             zone, seeds = [False] * (width * height), []
             for group in components([v > 0.35 for v in like], width, height):
@@ -79,6 +79,13 @@ class Sky:
         t = terms(x, min(y, self.lowest))
         return [min(1.0, max(0.0, sum(a * b for a, b in zip(row, t)))) for row in self.surface]
 
+    def row_colors(self, y):
+        """The color of the sky along a row of cells: the same as color(), many times faster."""
+        width, y = self.width, min(y, self.lowest)
+        rows = [(a + c * y + e * y * y, b / width, d / width / width) for a, b, c, d, e in self.surface]
+        return list(zip(*([min(1.0, max(0.0, base + slope * i + curve * i * i)) for i in range(width)]
+                          for base, slope, curve in rows)))
+
     def remove(self, alpha, pixels, columns, rows):
         """The mask without the sky. Works pixel by pixel, so it also goes through a fence."""
         result, width, height = bytearray(alpha), self.width, self.height
@@ -90,7 +97,7 @@ class Sky:
                 if not result[line + x] or not self.zone[base + n]:
                     continue
                 if shades is None:
-                    shades = [self.color(i / width, y / rows) for i in range(width)]
+                    shades = self.row_colors(y / rows)
                 at = (line + x) * 3
                 like = likeness(pixels[at] / 255, pixels[at + 1] / 255, pixels[at + 2] / 255, *shades[n])
                 if like:

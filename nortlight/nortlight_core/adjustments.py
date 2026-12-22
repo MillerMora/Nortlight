@@ -8,7 +8,7 @@ import os
 from gi.repository import Gimp, Gio
 
 from .engine import (BW_MIX, add_filter, add_mask, adjustment_group, color, make_curve, make_free_curve,
-                     mask_value, restrict_to_selection, scale_of, stack, stamp_visible, to_srgb)
+                     mask_value, restrict_to_selection, scale_of, stack, stamp_visible, to_srgb, visible_copy)
 from .i18n import _
 from .looks import filter_gains, is_identity, light_curve, match_curve
 from .lut import make_profile, parse_cube
@@ -159,10 +159,9 @@ def match_color(image, config):
         raise ValueError(_("Choose the reference photo."))
     path = file.get_path()
     target = reference_statistics(file.get_uri(), os.path.getmtime(path) if path and os.path.exists(path) else 0)
-    copy = image.duplicate()
+    copy, flat = visible_copy(image)
     try:
-        Gimp.Selection.none(copy)
-        source = color_statistics(copy.flatten())
+        source = color_statistics(flat)
     finally:
         copy.delete()
     strength = config.get_property("strength") / 100.0
@@ -218,11 +217,9 @@ def color_range_layer(copy, flat, name):
 
 
 def color_range_mask(image, name):
-    copy = image.duplicate()
+    copy, flat = visible_copy(image)
     try:
-        copy.undo_disable()
-        Gimp.Selection.none(copy)
-        weight = color_range_layer(copy, copy.flatten(), name)
+        weight = color_range_layer(copy, flat, name)
         add_filter(weight, "gimp:curves", "To mask", bake=True, curve=make_free_curve(mask_value))
         layer = Gimp.Layer.new_from_drawable(weight, image)
         image.insert_layer(layer, None, 0)

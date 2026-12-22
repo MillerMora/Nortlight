@@ -168,6 +168,27 @@ class Geometry(unittest.TestCase):
         self.assertEqual(geometry.bounds([cut]), (0, 0, 100, 40))
         self.assertIn((25, 0), [tuple(round(v, 6) for v in a[1]) for a in cut[0]])
 
+    def test_bending_adds_only_the_anchors_it_needs(self):
+        same, = geometry.bend([self.SQUARE], lambda x, y: (x, y))
+        self.assertEqual((len(same[0]), same[1]), (4, True))
+        self.assertEqual(geometry.bounds([same]), (0, 0, 100, 40))
+        for style in geometry.WARPS:
+            fn = geometry.warp_function(style, 0.6, 100, 40)
+
+            def move(x, y):
+                return fn(x - 50, y - 20)
+            bent, = geometry.bend([self.SQUARE], move)
+            exact, = geometry.transform([geometry.subdivide(self.SQUARE, 24)], move)
+            self.assertLessEqual(len(bent[0]), 32, style)
+            for got, wanted in zip(geometry.bounds([geometry.subdivide(bent, 12)]), geometry.bounds([exact])):
+                self.assertAlmostEqual(got, wanted, delta=0.4, msg=style)
+
+    def test_bending_keeps_open_lines_and_dots(self):
+        line, dot = geometry.polyline([(0, 0), (50, 0), (100, 0)], False), geometry.polyline([(3, 4)])
+        bent = geometry.bend([line, dot], lambda x, y: (x + 1, y))
+        self.assertEqual([(len(a), closed) for a, closed in bent], [(3, False), (1, True)])
+        self.assertEqual(geometry.bounds(bent[:1]), (1, 0, 101, 0))
+
     def test_flat_round_trip(self):
         self.assertEqual(geometry.from_flat(geometry.to_flat(self.SQUARE), True), self.SQUARE)
 

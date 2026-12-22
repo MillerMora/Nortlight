@@ -6,8 +6,8 @@ import math
 from gi.repository import Gegl, Gimp
 
 from . import engine
-from .engine import (add_filter, add_mask, adjustment_group, color, make_free_curve, mask_value, picked_color,
-                     scale_of, stack, stamp_visible, without_selection)
+from .engine import (add_filter, add_mask, adjustment_group, color, empty_copy, make_free_curve, mask_value, picked_color,
+                     scale_of, stack, stamp_visible, stretch, visible_copy, without_selection)
 from .i18n import _
 from .looks import smooth_band
 from .matching import (Gray, align, apply_similarity, best_source, convex, homography, percentiles, refine_fit)
@@ -231,10 +231,8 @@ def full_gray(layer):
 def auto_align(image, config):
     """Move, rotate and scale the selected layers to match the lowest one."""
     layers = chosen_layers(image)
-    copy, failed = image.duplicate(), []
+    copy, failed = empty_copy(image), []
     try:
-        copy.undo_disable()
-        Gimp.Selection.none(copy)
 
         def full_size(layer):
             frame = Gimp.Layer.new_from_drawable(layer, copy)
@@ -326,12 +324,12 @@ def smart_sharpen(image, config):
         if edges:                            # leave skin, sky and out-of-focus areas alone
             image.insert_layer(mask_source, None, 0)
             k = min(1.0, 2000.0 / max(image.get_width(), image.get_height()))
-            mask_source.scale(max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k)), False)
+            stretch(mask_source, max(1, round(image.get_width() * k)), max(1, round(image.get_height() * k)))
             sharpness(mask_source, max(2.0, 6.0 * scale_of(image) * k))
             limit = 0.02 + 0.16 * edges
             add_filter(mask_source, "gimp:curves", "Edges", bake=True,
                        curve=make_free_curve(lambda x: mask_value(smooth_band(limit * 0.3, limit, 2, 3)(x))))
-            mask_source.scale(image.get_width(), image.get_height(), False)
+            stretch(mask_source, image.get_width(), image.get_height())
             mask = mask_source.create_mask(Gimp.AddMaskType.COPY)
             image.remove_layer(mask_source)
     if mask:
@@ -359,11 +357,8 @@ def path_blur(image, config):
         places.append((points[i][0] + (points[i + 1][0] - points[i][0]) * t,
                        points[i][1] + (points[i + 1][1] - points[i][1]) * t))
     middle = places[len(places) // 2]
-    copy = image.duplicate()
+    copy, flat = visible_copy(image)
     try:
-        copy.undo_disable()
-        Gimp.Selection.none(copy)
-        flat = copy.flatten()
         if copy.get_precision() != Gimp.Precision.FLOAT_LINEAR:
             copy.convert_precision(Gimp.Precision.FLOAT_LINEAR)
         gap = total * strength / (steps - 1)
