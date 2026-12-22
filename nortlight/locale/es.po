@@ -2076,3 +2076,243 @@ msgstr "Nortlight necesita una imagen RGB. Usa Imagen > Modo > RGB."
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr "Esta máscara es de un solo color, así que aún no tiene bordes que cambiar. Pinta antes sobre ella: el negro oculta y el blanco muestra."
+
+msgid "A new frame with the layers as they are now"
+msgstr "Un fotograma nuevo con las capas como están ahora"
+
+msgid "Add frame"
+msgstr "Añadir fotograma"
+
+msgid "Add in-between frames"
+msgstr "Añadir intermedios"
+
+msgid "After painting or changing the contents of a layer"
+msgstr "Después de pintar o cambiar el contenido de una capa"
+
+msgid "Animation"
+msgstr "Animación"
+
+msgid "Another canvas in the same image, next to the others"
+msgstr "Otro lienzo en la misma imagen, junto a los demás"
+
+msgid "Arrange artboards..."
+msgstr "Ordenar mesas de trabajo..."
+
+msgid "Artboard %d"
+msgstr "Mesa de trabajo %d"
+
+msgid "Artboard size..."
+msgstr "Tamaño de la mesa de trabajo..."
+
+msgid "Artboard"
+msgstr "Mesa de trabajo"
+
+msgid "Artboards exported: %d"
+msgstr "Mesas de trabajo exportadas: %d"
+
+msgid "Artboards in each row (0: all)"
+msgstr "Mesas en cada fila (0: todas)"
+
+msgid "Artboards"
+msgstr "Mesas de trabajo"
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr "Cambia el tamaño de la mesa seleccionada. Su contenido no cambia"
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr "Elige un fotograma para verlo en la imagen. Muestra, oculta, mueve o desvanece capas en GIMP y luego actualízalo o añade otro."
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Duration (ms)"
+msgstr "Duración (ms)"
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr "Cada capa pasa a ser un fotograma. Las seleccionadas se ven en todos"
+
+msgid "Editable text from PSD..."
+msgstr "Texto editable desde PSD..."
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr "Textos editables: %d. Su imagen original queda debajo, oculta."
+
+msgid "Export artboards..."
+msgstr "Exportar mesas de trabajo..."
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr "Fuentes que no tienes, y cuál se usa en su lugar:"
+
+msgid "Frames: %d · %s s"
+msgstr "Fotogramas: %d · %s s"
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr "Del fotograma elegido al siguiente: la posición y la opacidad cambian poco a poco"
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr "GIF, WebP o una serie de archivos PNG"
+
+msgid "Long side (px)"
+msgstr "Lado largo (px)"
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr "Haz una animación con las capas y guárdala como GIF, WebP o una serie de PNG"
+
+msgid "Move back"
+msgstr "Mover hacia atrás"
+
+msgid "Move forward"
+msgstr "Mover hacia delante"
+
+msgid "Move the other artboards to make room"
+msgstr "Mover las demás mesas para hacer sitio"
+
+msgid "New artboard..."
+msgstr "Nueva mesa de trabajo..."
+
+msgid "No layer of this image matches the texts of the file."
+msgstr "Ninguna capa de esta imagen coincide con los textos del archivo."
+
+msgid "One frame per layer"
+msgstr "Un fotograma por capa"
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr "Abre antes un archivo .psd, o elige aquel del que viene esta imagen."
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG files, one per frame"
+msgstr "Archivos PNG, uno por fotograma"
+
+msgid "Paper color"
+msgstr "Color del papel"
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr "Archivo de Photoshop (solo si esta imagen ya no es el .psd)"
+
+msgid "Play or pause"
+msgstr "Reproducir o pausar"
+
+msgid "Put loose layers into the artboard they are on"
+msgstr "Meter las capas sueltas en la mesa sobre la que están"
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr "Pone las mesas en filas, también después de duplicarlas"
+
+msgid "Reload pictures"
+msgstr "Recargar imágenes"
+
+msgid "Repeat forever"
+msgstr "Repetir siempre"
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr "Textos girados o deformados, que quedan ocultos porque GIMP los escribe rectos: %d"
+
+msgid "Save animation"
+msgstr "Guardar animación"
+
+msgid "Save animation..."
+msgstr "Guardar animación..."
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr "Guarda cada mesa como un archivo, o todas en un PDF"
+
+msgid "Saving..."
+msgstr "Guardando..."
+
+msgid "Select an artboard, or a layer inside it."
+msgstr "Selecciona una mesa de trabajo, o una capa que esté dentro."
+
+msgid "Select one or more layers."
+msgstr "Selecciona una o varias capas."
+
+msgid "Selected layers in every frame"
+msgstr "Capas elegidas en todos"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Soft start and end"
+msgstr "Inicio y final suaves"
+
+msgid "Space between them (px)"
+msgstr "Espacio entre ellas (px)"
+
+msgid "Texts in the file: %d"
+msgstr "Textos en el archivo: %d"
+
+msgid "Texts without a layer in this image: %d"
+msgstr "Textos sin capa en esta imagen: %d"
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr "El fotograma elegido toma las capas como están ahora"
+
+msgid "The image has been closed."
+msgstr "La imagen se ha cerrado."
+
+msgid "There are no frames yet."
+msgstr "Todavía no hay fotogramas."
+
+msgid "They look the same in all the frames as they do now"
+msgstr "Se verán en todos los fotogramas igual que ahora"
+
+msgid "This Photoshop file could not be read."
+msgstr "No se pudo leer este archivo de Photoshop."
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr "Este archivo no tiene textos editables. Otros programas suelen guardarlos como píxeles."
+
+msgid "This image has no artboards yet."
+msgstr "Esta imagen aún no tiene mesas de trabajo."
+
+msgid "This replaces the frames that you have now."
+msgstr "Esto sustituye los fotogramas que tienes ahora."
+
+msgid "Timeline"
+msgstr "Línea de tiempo"
+
+msgid "Timeline..."
+msgstr "Línea de tiempo..."
+
+msgid "Turn what is already here into the first artboard"
+msgstr "Convertir lo que ya hay en la primera mesa"
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr "Convierte los textos de un archivo de Photoshop en capas de texto"
+
+msgid "Two frames are needed."
+msgstr "Hacen falta dos fotogramas."
+
+msgid "Update frame"
+msgstr "Actualizar fotograma"
+
+msgid "Other size"
+msgstr "Otro tamaño"
+
+msgid "Square post, 1080 × 1080"
+msgstr "Publicación cuadrada, 1080 × 1080"
+
+msgid "Portrait post, 1080 × 1350"
+msgstr "Publicación vertical, 1080 × 1350"
+
+msgid "Story or reel, 1080 × 1920"
+msgstr "Historia o reel, 1080 × 1920"
+
+msgid "Full HD, 1920 × 1080"
+msgstr "Full HD, 1920 × 1080"
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr "Miniatura de vídeo, 1280 × 720"
+
+msgid "Profile header, 1500 × 500"
+msgstr "Cabecera de perfil, 1500 × 500"
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr "A4 a 300 ppp, 2480 × 3508"
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr "Carta a 300 ppp, 2550 × 3300"
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr "Estos textos ya son editables. Para rehacer uno, borra antes su capa de texto."

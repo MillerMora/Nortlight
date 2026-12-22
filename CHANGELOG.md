@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 - 2026-12-22
+
+Last part of phase 4.
+
+- Artboards: several canvases in one image, with common sizes for social media, video and paper. What you already have can become the first one. Resize them, arrange them in rows, and export each one as a file or all of them as a PDF
+- Timeline: frames that remember which layers show, how opaque they are and where they are. Add in-between frames, set how long each one lasts, play them, and save the animation as GIF, WebP or a series of PNG files. The window stays open while you work in GIMP
+- Editable text from PSD: turns the texts of a Photoshop file into text layers with their font, size, color, spacing and place. The original pictures stay below, hidden. It tells you which fonts are missing and what it uses instead
+- Previews of images with many filters open faster
+
 ## 1.4.0 - 2026-12-22
 
 Second part of phase 4.

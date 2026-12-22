@@ -2076,3 +2076,243 @@ msgstr "Nortlight 需要 RGB 图像。请使用“图像 > 模式 > RGB”。"
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr "此蒙版只有一种颜色，还没有可更改的边缘。请先在上面绘画：黑色隐藏，白色显示。"
+
+msgid "A new frame with the layers as they are now"
+msgstr "用图层当前的状态新建一帧"
+
+msgid "Add frame"
+msgstr "添加帧"
+
+msgid "Add in-between frames"
+msgstr "添加过渡帧"
+
+msgid "After painting or changing the contents of a layer"
+msgstr "在图层上绘画或更改其内容之后使用"
+
+msgid "Animation"
+msgstr "动画"
+
+msgid "Another canvas in the same image, next to the others"
+msgstr "在同一图像中再加一块画布，与其他画布并排"
+
+msgid "Arrange artboards..."
+msgstr "排列画板..."
+
+msgid "Artboard %d"
+msgstr "画板 %d"
+
+msgid "Artboard size..."
+msgstr "画板大小..."
+
+msgid "Artboard"
+msgstr "画板"
+
+msgid "Artboards exported: %d"
+msgstr "已导出画板：%d"
+
+msgid "Artboards in each row (0: all)"
+msgstr "每行画板数（0：全部）"
+
+msgid "Artboards"
+msgstr "画板"
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr "更改所选画板的大小，内容保持不变"
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr "选择一帧即可在图像中查看。在 GIMP 中显示、隐藏、移动图层或调整不透明度，然后更新该帧或添加新帧。"
+
+msgid "Duplicate"
+msgstr "复制"
+
+msgid "Duration (ms)"
+msgstr "时长（毫秒）"
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr "每个图层成为一帧，选中的图层在所有帧中显示"
+
+msgid "Editable text from PSD..."
+msgstr "从 PSD 获取可编辑文本..."
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr "可编辑文本：%d。其原始图像保留在下方并已隐藏。"
+
+msgid "Export artboards..."
+msgstr "导出画板..."
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr "缺少的字体及其替代字体："
+
+msgid "Frames: %d · %s s"
+msgstr "帧数：%d · %s 秒"
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr "从所选帧到下一帧：位置和不透明度逐渐变化"
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr "GIF、WebP 或一系列 PNG 文件"
+
+msgid "Long side (px)"
+msgstr "长边 (px)"
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr "用图层制作动画，并存储为 GIF、WebP 或一系列 PNG"
+
+msgid "Move back"
+msgstr "向前移动"
+
+msgid "Move forward"
+msgstr "向后移动"
+
+msgid "Move the other artboards to make room"
+msgstr "移动其他画板以腾出空间"
+
+msgid "New artboard..."
+msgstr "新建画板..."
+
+msgid "No layer of this image matches the texts of the file."
+msgstr "此图像中没有与文件文本匹配的图层。"
+
+msgid "One frame per layer"
+msgstr "每个图层一帧"
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr "请先打开一个 .psd 文件，或选择此图像的来源文件。"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG files, one per frame"
+msgstr "PNG 文件，每帧一个"
+
+msgid "Paper color"
+msgstr "纸张颜色"
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr "Photoshop 文件（仅当此图像不再是该 .psd 时）"
+
+msgid "Play or pause"
+msgstr "播放或暂停"
+
+msgid "Put loose layers into the artboard they are on"
+msgstr "将零散图层放入其所在的画板"
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr "将画板排成行，复制画板后也可使用"
+
+msgid "Reload pictures"
+msgstr "重新加载图像"
+
+msgid "Repeat forever"
+msgstr "永远循环"
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr "旋转或变形的文本（GIMP 只能写成直排，因此保持隐藏）：%d"
+
+msgid "Save animation"
+msgstr "存储动画"
+
+msgid "Save animation..."
+msgstr "存储动画..."
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr "将每个画板存储为文件，或全部存储为一个 PDF"
+
+msgid "Saving..."
+msgstr "正在存储..."
+
+msgid "Select an artboard, or a layer inside it."
+msgstr "请选择一个画板或其中的图层。"
+
+msgid "Select one or more layers."
+msgstr "请选择一个或多个图层。"
+
+msgid "Selected layers in every frame"
+msgstr "所选图层应用到所有帧"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Soft start and end"
+msgstr "缓入缓出"
+
+msgid "Space between them (px)"
+msgstr "画板间距 (px)"
+
+msgid "Texts in the file: %d"
+msgstr "文件中的文本：%d"
+
+msgid "Texts without a layer in this image: %d"
+msgstr "此图像中没有对应图层的文本：%d"
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr "所选帧采用图层当前的状态"
+
+msgid "The image has been closed."
+msgstr "图像已关闭。"
+
+msgid "There are no frames yet."
+msgstr "还没有帧。"
+
+msgid "They look the same in all the frames as they do now"
+msgstr "它们在所有帧中都与现在相同"
+
+msgid "This Photoshop file could not be read."
+msgstr "无法读取此 Photoshop 文件。"
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr "此文件没有可编辑文本。Photoshop 以外的程序通常将文本存为像素。"
+
+msgid "This image has no artboards yet."
+msgstr "此图像还没有画板。"
+
+msgid "This replaces the frames that you have now."
+msgstr "这将替换现有的帧。"
+
+msgid "Timeline"
+msgstr "时间轴"
+
+msgid "Timeline..."
+msgstr "时间轴..."
+
+msgid "Turn what is already here into the first artboard"
+msgstr "将现有内容变为第一个画板"
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr "将 Photoshop 文件中的文本变为文本图层"
+
+msgid "Two frames are needed."
+msgstr "需要两帧。"
+
+msgid "Update frame"
+msgstr "更新帧"
+
+msgid "Other size"
+msgstr "其他尺寸"
+
+msgid "Square post, 1080 × 1080"
+msgstr "方形帖子，1080 × 1080"
+
+msgid "Portrait post, 1080 × 1350"
+msgstr "竖版帖子，1080 × 1350"
+
+msgid "Story or reel, 1080 × 1920"
+msgstr "快拍或短视频，1080 × 1920"
+
+msgid "Full HD, 1920 × 1080"
+msgstr "全高清，1920 × 1080"
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr "视频缩略图，1280 × 720"
+
+msgid "Profile header, 1500 × 500"
+msgstr "个人资料横幅，1500 × 500"
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr "A4，300 ppi，2480 × 3508"
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr "Letter，300 ppi，2550 × 3300"
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr "这些文本已可编辑。若要重新生成某个文本，请先删除其文本图层。"

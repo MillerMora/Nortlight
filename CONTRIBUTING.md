@@ -22,6 +22,9 @@ Include your GIMP version, your system (and whether GIMP is a Flatpak), the tool
 | `nortlight/nortlight_core/shapes.py` | Shapes that can be edited later, and vector masks |
 | `nortlight/nortlight_core/masks.py`, `puppet.py` | Mask properties and puppet warp, and the math of the pins |
 | `nortlight/nortlight_core/printing.py` | Print inks and CMYK files |
+| `nortlight/nortlight_core/psd.py`, `psdtext.py` | Reads the texts of a Photoshop file, and makes text layers with them |
+| `nortlight/nortlight_core/artboards.py` | Artboards |
+| `nortlight/nortlight_core/frames.py`, `timeline.py`, `timeline_ui.py` | Animation: the frames, their pictures and files, and the window |
 | `nortlight/nortlight_core/autosave.py` | The background process that keeps copies |
 | `nortlight/nortlight_core/markup.py` | Texts with their own colors and sizes |
 | `nortlight/nortlight_core/retouch.py`, `matching.py` | Patch, align, sharpen, levels and perspective, and the math behind them |

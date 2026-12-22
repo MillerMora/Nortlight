@@ -130,7 +130,7 @@ class Nortlight(Gimp.PlugIn):
         try:
             if image.get_base_type() != Gimp.ImageBaseType.RGB:
                 raise ValueError(_("Nortlight needs an RGB image. Use Image > Mode > RGB."))
-            if mode == INTERACTIVE and (key in ("looks", "compare") or key in ARGUMENTS):
+            if mode == INTERACTIVE and (key in ("looks", "compare", "timeline") or key in ARGUMENTS):
                 from nortlight_core import ui
                 ui.GimpUi.init("nortlight")
             if key == "looks":
@@ -145,6 +145,10 @@ class Nortlight(Gimp.PlugIn):
                     if name not in looks:
                         raise ValueError(_("There is no look called \"%s\"") % name)
                     recipe = looks[name][1]
+            elif mode == INTERACTIVE and key == "timeline":
+                from nortlight_core.timeline_ui import timeline_window
+                timeline_window(image)
+                return proc.new_return_values(STATUS.SUCCESS, None)
             elif mode == INTERACTIVE and key == "compare":
                 ui.compare_window(image)
                 return proc.new_return_values(STATUS.SUCCESS, None)

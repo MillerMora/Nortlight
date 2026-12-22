@@ -13,13 +13,14 @@ Everything lives in the **Nortlight** menu.
 | **Looks lab** | 32 looks (social, cinema, film, black and white, creative) previewed on your own photo, 19 sliders, a random look generator, and your own saved looks |
 | **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map, match color, selective color, automatic tone, contrast and color, and `.cube` LUTs, with a live preview |
 | **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, vector masks, mask properties, photo frames, Apply Image, Blend If |
-| **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs, OpenType features |
+| **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs, OpenType features, editable text from PSD files |
 | **Shapes** | 13 vector shapes that can be edited later, and unite, subtract, intersect or exclude |
 | **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, quick selection, refine edge for hair, calculations, single row or column |
 | **Retouch** | Puppet warp, patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible |
 | **Combine photos** | Auto-align layers, focus stacking, image stacks (median, mean, lightest, darkest) |
 | **Effects** | Halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
-| **Workflow** | Actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, print inks and CMYK files, guide layouts, compare with the original |
+| **Artboards** | Several canvases in one image, with common sizes for social media, video and paper. Resize, arrange, and export each one as PNG, JPG or WebP, or all of them as a PDF |
+| **Workflow** | Timeline (animations as GIF, WebP or PNG files), actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, print inks and CMYK files, guide layouts, compare with the original |
 | **Auto-save and recover** | Copies of the images with unsaved changes every few minutes. Off until you tick the box in *Nortlight > Auto-save and recover*; your own files are never touched |
 | **Apply look to a folder** | Exports JPG copies to a subfolder; your originals are never touched |
 
@@ -75,6 +76,9 @@ Save your work as `.xcf` to keep everything editable.
 - GIMP's text tool forgets the OpenType options when you edit the text. Open *OpenType features* again and accept: Nortlight remembers them.
 - GIMP works in RGB, so CMYK is a last step: *Separate inks* shows what each ink prints, and *Save for print* writes a TIFF or JPEG file with a print profile. You cannot paint on the inks. Ask your print shop for its profile.
 - A plug-in cannot act while you paint, so a mixer brush and stronger stroke smoothing are not possible.
+- Text from a PSD needs a file saved by Photoshop: other programs save texts as pixels. Fonts that you do not have are replaced, and the window tells you which ones. Rotated and warped texts are written straight, so they stay hidden next to their original picture. Adjustment layers of a PSD are not read yet.
+- An artboard is a group with a mask and a layer of paper that says where it is. Do not delete the paper. The canvas of GIMP covers all of them, so export them with *Export artboards*.
+- The timeline changes the visibility, opacity and place of layers, not their contents. After painting, press *Reload pictures*. GIF files have 256 colors; WebP looks better and takes less space. With about 50 layers the window takes some seconds to open.
 - Auto-save stops GIMP for a moment while it writes: 0.7 seconds for a 24 MP image with 4 layers. With heavy images it saves less often.
 - In a document with more than 8 layers, previews leave out what is above the selected layer.
 - Spell check is not included: the Flatpak version of GIMP has no dictionaries that a plug-in could use.

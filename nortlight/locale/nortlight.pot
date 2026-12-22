@@ -2076,3 +2076,243 @@ msgstr ""
 
 msgid "This mask is a single color, so it has no edges to change yet. Paint on it first: black hides and white shows."
 msgstr ""
+
+msgid "A new frame with the layers as they are now"
+msgstr ""
+
+msgid "Add frame"
+msgstr ""
+
+msgid "Add in-between frames"
+msgstr ""
+
+msgid "After painting or changing the contents of a layer"
+msgstr ""
+
+msgid "Animation"
+msgstr ""
+
+msgid "Another canvas in the same image, next to the others"
+msgstr ""
+
+msgid "Arrange artboards..."
+msgstr ""
+
+msgid "Artboard %d"
+msgstr ""
+
+msgid "Artboard size..."
+msgstr ""
+
+msgid "Artboard"
+msgstr ""
+
+msgid "Artboards exported: %d"
+msgstr ""
+
+msgid "Artboards in each row (0: all)"
+msgstr ""
+
+msgid "Artboards"
+msgstr ""
+
+msgid "Changes the size of the selected artboard. Its contents stay the same"
+msgstr ""
+
+msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Duration (ms)"
+msgstr ""
+
+msgid "Each layer becomes a frame. The ones that are selected show in all of them"
+msgstr ""
+
+msgid "Editable text from PSD..."
+msgstr ""
+
+msgid "Editable texts: %d. Their original pictures stay below, hidden."
+msgstr ""
+
+msgid "Export artboards..."
+msgstr ""
+
+msgid "Fonts you do not have, and what was used instead:"
+msgstr ""
+
+msgid "Frames: %d · %s s"
+msgstr ""
+
+msgid "From the chosen frame to the next: place and opacity change little by little"
+msgstr ""
+
+msgid "GIF, WebP or a series of PNG files"
+msgstr ""
+
+msgid "Long side (px)"
+msgstr ""
+
+msgid "Make an animation with the layers, and save it as GIF, WebP or a series of PNG files"
+msgstr ""
+
+msgid "Move back"
+msgstr ""
+
+msgid "Move forward"
+msgstr ""
+
+msgid "Move the other artboards to make room"
+msgstr ""
+
+msgid "New artboard..."
+msgstr ""
+
+msgid "No layer of this image matches the texts of the file."
+msgstr ""
+
+msgid "One frame per layer"
+msgstr ""
+
+msgid "Open a .psd file first, or choose the one that this image comes from."
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
+msgid "PNG files, one per frame"
+msgstr ""
+
+msgid "Paper color"
+msgstr ""
+
+msgid "Photoshop file (only if this image is no longer the .psd)"
+msgstr ""
+
+msgid "Play or pause"
+msgstr ""
+
+msgid "Put loose layers into the artboard they are on"
+msgstr ""
+
+msgid "Puts the artboards in rows, also after duplicating them"
+msgstr ""
+
+msgid "Reload pictures"
+msgstr ""
+
+msgid "Repeat forever"
+msgstr ""
+
+msgid "Rotated or warped texts, left hidden because GIMP writes them straight: %d"
+msgstr ""
+
+msgid "Save animation"
+msgstr ""
+
+msgid "Save animation..."
+msgstr ""
+
+msgid "Saves each artboard as a file, or all of them as a PDF"
+msgstr ""
+
+msgid "Saving..."
+msgstr ""
+
+msgid "Select an artboard, or a layer inside it."
+msgstr ""
+
+msgid "Select one or more layers."
+msgstr ""
+
+msgid "Selected layers in every frame"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Soft start and end"
+msgstr ""
+
+msgid "Space between them (px)"
+msgstr ""
+
+msgid "Texts in the file: %d"
+msgstr ""
+
+msgid "Texts without a layer in this image: %d"
+msgstr ""
+
+msgid "The chosen frame takes the layers as they are now"
+msgstr ""
+
+msgid "The image has been closed."
+msgstr ""
+
+msgid "There are no frames yet."
+msgstr ""
+
+msgid "They look the same in all the frames as they do now"
+msgstr ""
+
+msgid "This Photoshop file could not be read."
+msgstr ""
+
+msgid "This file has no editable texts. Programs other than Photoshop often save them as pixels."
+msgstr ""
+
+msgid "This image has no artboards yet."
+msgstr ""
+
+msgid "This replaces the frames that you have now."
+msgstr ""
+
+msgid "Timeline"
+msgstr ""
+
+msgid "Timeline..."
+msgstr ""
+
+msgid "Turn what is already here into the first artboard"
+msgstr ""
+
+msgid "Turns the texts of a Photoshop file into text layers"
+msgstr ""
+
+msgid "Two frames are needed."
+msgstr ""
+
+msgid "Update frame"
+msgstr ""
+
+msgid "Other size"
+msgstr ""
+
+msgid "Square post, 1080 × 1080"
+msgstr ""
+
+msgid "Portrait post, 1080 × 1350"
+msgstr ""
+
+msgid "Story or reel, 1080 × 1920"
+msgstr ""
+
+msgid "Full HD, 1920 × 1080"
+msgstr ""
+
+msgid "Video thumbnail, 1280 × 720"
+msgstr ""
+
+msgid "Profile header, 1500 × 500"
+msgstr ""
+
+msgid "A4 at 300 ppi, 2480 × 3508"
+msgstr ""
+
+msgid "Letter at 300 ppi, 2550 × 3300"
+msgstr ""
+
+msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr ""
