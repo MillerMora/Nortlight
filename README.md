@@ -78,7 +78,7 @@ Save your work as `.xcf` to keep everything editable.
 - A plug-in cannot act while you paint, so a mixer brush and stronger stroke smoothing are not possible.
 - Text from a PSD needs a file saved by Photoshop: other programs save texts as pixels. Fonts that you do not have are replaced, and the window tells you which ones. Rotated and warped texts are written straight, so they stay hidden next to their original picture. Adjustment layers of a PSD are not read yet.
 - An artboard is a group with a mask and a layer of paper that says where it is. Do not delete the paper. The canvas of GIMP covers all of them, so export them with *Export artboards*.
-- The timeline changes the visibility, opacity and place of layers, not their contents. After painting, press *Reload pictures*. GIF files have 256 colors; WebP looks better and takes less space. With about 50 layers the window takes some seconds to open.
+- When a text, a shape or a drawing changes between frames, the timeline keeps its old version as one more layer, hidden, called *(earlier frames)*. Do not delete it: the frames that show it need it. To correct something in all the frames, change it and press *Use changes in every frame*. GIF files have 256 colors; WebP looks better and takes less space. With about 50 layers the window takes about 10 seconds to open.
 - Auto-save stops GIMP for a moment while it writes: 0.7 seconds for a 24 MP image with 4 layers. With heavy images it saves less often.
 - In a document with more than 8 layers, previews leave out what is above the selected layer.
 - Spell check is not included: the Flatpak version of GIMP has no dictionaries that a plug-in could use.

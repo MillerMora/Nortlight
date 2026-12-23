@@ -5,13 +5,16 @@ import json
 import os
 import time
 
-from gi.repository import GdkPixbuf, Gimp, GimpUi, GLib, Gtk
+from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk
 
-from .frames import LONGEST, SHORTEST, moved, one_per_layer, tween
+from .engine import empty_copy
+from .frames import LONGEST, SHORTEST, dropped, moved, one_per_layer, tween
 from .i18n import _
-from .timeline import capture_state, export_animation, layer_id, read_timeline, show_state, write_timeline
+from .timeline import (by_name, capture_state, changes, discard_changes, export_animation, family_of, find_keeper, keep_versions, layer_id,
+                       looks_like, new_keeper, outermost, read_timeline, show_state, summaries, write_timeline)
 from .ui import CANCEL, OK, screen_size, small_copy, thumbnail
 
+DRAGGED = "nortlight-frames"
 STRIP = 96                                   # pixels of the small pictures
 
 
@@ -26,10 +29,19 @@ class Timeline(GimpUi.Dialog):
         self.at, self.filling = 0, False
         width, height = screen_size()
         self.side = max(240, min(520, width - 200, height - 470))
+        self.before, self.size = {}, None
+        self.shown = None                    # the state of the image when a frame was last taken or shown
         self.build()
-        self.new_stage()
+        capture_state(image)                 # gives a name to the layers, so that they are found in the copies
+        self.keeper = find_keeper(image)     # what the layers contained the last time, also if the window was closed
+        if self.keeper and self.frames:
+            self.before = summaries(self.keeper)
+            self.new_stage()
+        else:
+            self.renew()
         self.fill([0] if self.frames else [])
         self.connect("destroy", lambda _w: self.close_all())
+        self.look_for_changes()
 
     # The window
 
@@ -53,6 +65,7 @@ class Timeline(GimpUi.Dialog):
         self.strip = Gtk.IconView(model=self.store, pixbuf_column=0, text_column=1, item_width=STRIP, item_padding=4, column_spacing=2,
                                   selection_mode=Gtk.SelectionMode.MULTIPLE)
         self.strip.connect("selection-changed", self.on_choose)
+        self.accept_drags()
         self.scroll = Gtk.ScrolledWindow(shadow_type=Gtk.ShadowType.IN, vscrollbar_policy=Gtk.PolicyType.NEVER,
                                          min_content_width=720, min_content_height=STRIP + 60)
         tall = STRIP * min(1.0, self.image.get_height() / self.image.get_width())
@@ -83,8 +96,17 @@ class Timeline(GimpUi.Dialog):
         self.row(area, (
             (_("One frame per layer"), _("Each layer becomes a frame. The ones that are selected show in all of them"), self.from_layers, self.always),
             (_("Selected layers in every frame"), _("They look the same in all the frames as they do now"), self.match, self.needs_frames),
-            (_("Reload pictures"), _("After painting or changing the contents of a layer"), self.reload, self.always)))
-        self.hint = Gtk.Label(label=_("Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."),
+            (_("Use changes in every frame"), _("After correcting a text or a drawing: every frame that has it takes the new version"),
+             self.spread, self.needs_frames)))
+        self.warning = Gtk.Box(spacing=8)
+        self.warning.pack_start(Gtk.Label(label=_("The image has changes that are in no frame yet: add a frame, update the chosen one, or discard them."),
+                                          wrap=True, max_width_chars=70, xalign=0), True, True, 0)
+        self.warning.pack_start(self.button(_("Discard changes"), "", self.discard, self.always), False, False, 0)
+        self.warning.set_no_show_all(True)
+        for child in self.warning.get_children():
+            child.show()
+        area.pack_start(self.warning, False, False, 0)
+        self.hint = Gtk.Label(label=_("Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."),
                               wrap=True, max_width_chars=90, xalign=0)
         area.pack_start(self.hint, False, False, 0)
 
@@ -118,12 +140,46 @@ class Timeline(GimpUi.Dialog):
 
     # Pictures
 
+    def renew(self):
+        """From now on, the layers contain what they have in the image."""
+        old = self.before
+        self.keeper = new_keeper(self.image, self.keeper)
+        self.before = summaries(self.keeper)
+        different = {key for key, summary in self.before.items() if old.get(key) != summary}
+        if not self.stage or not self.patch_stage(different):
+            self.new_stage()
+        self.pictures = {}
+
+    def patch_stage(self, different):
+        """Change in the small copy only the layers that are not the same. Returns False if it has to be made again."""
+        if len(different) > max(2, len(self.before) // 3) or self.size != (self.keeper.get_width(), self.keeper.get_height()):
+            return False
+        here, there = by_name(self.stage), by_name(self.keeper)
+        for key in outermost(self.stage, (set(here) - set(there)) | (different & set(here))):
+            self.stage.remove_layer(here[key])
+        for key in outermost(self.keeper, different):        # from top to bottom, so that the positions fit
+            alone = empty_copy(self.keeper)
+            try:
+                alone.insert_layer(Gimp.Layer.new_from_drawable(there[key], alone), None, 0)
+                small = small_copy(alone, self.side, False, whole=True)
+                try:
+                    copy = Gimp.Layer.new_from_drawable(small.get_layers()[0], self.stage)
+                finally:
+                    small.delete()
+            finally:
+                alone.delete()
+            parent = there[key].get_parent()
+            parent = by_name(self.stage).get(layer_id(parent)) if parent else None
+            siblings = parent.get_children() if parent else self.stage.get_layers()
+            self.stage.insert_layer(copy, parent, min(self.keeper.get_item_position(there[key]), len(siblings)))
+        return list(by_name(self.stage)) == list(there)
+
     def new_stage(self):
-        """A small copy of the image, where the frames are drawn."""
+        """A small copy of the image, where the frames are drawn. It does not have the changes that are in no frame yet."""
         if self.stage:
             self.stage.delete()
-        capture_state(self.image)            # gives a name to the layers, so that they are found in the copy
-        self.stage = small_copy(self.image, self.side, False, whole=True)
+        self.stage = small_copy(self.keeper, self.side, False, whole=True)
+        self.size = (self.keeper.get_width(), self.keeper.get_height())
         self.k = self.stage.get_width() / self.image.get_width()
         self.pictures = {}
 
@@ -210,7 +266,7 @@ class Timeline(GimpUi.Dialog):
             self.at, self.filling = chosen[0], True
             self.duration.set_value(self.frames[self.at]["ms"])
             self.filling = False
-            if self.image.is_valid():
+            if self.image.is_valid() and not self.look_for_changes():
                 self.show_in_image(self.frames[self.at]["state"])
         self.refresh()
 
@@ -220,33 +276,61 @@ class Timeline(GimpUi.Dialog):
             show_state(self.image, state)
         finally:
             self.image.undo_group_end()
+        self.shown = state
         Gimp.displays_flush()
 
-    def with_layers_now(self):
-        """The state of the image. If there are new layers, the small copy is made again."""
-        state = capture_state(self.image)
-        known = {layer_id(layer) for layer in self.everything(self.stage)}
-        if set(state) - known or not self.same_order():
-            self.new_stage()
-        return state
+    def look_for_changes(self):
+        """Work that is in no frame yet must not be lost by looking at another one: then the image is left alone."""
+        changed, gone = changes(self.image, self.before)
+        found = bool(self.frames) and bool(changed or gone or (self.shown is not None and not looks_like(self.image, self.shown)))
+        self.warning.set_visible(found)
+        return found
 
-    @staticmethod
-    def everything(image):
-        from .engine import every_layer
-        return list(every_layer(image.get_layers()))
+    def take(self, others, but=()):
+        """The state of the image, and the other frames: they keep the layers as they were. but: layers that change in all of them."""
+        self.image.undo_group_start()
+        try:
+            others, changed = keep_versions(self.image, self.keeper, {k: v for k, v in self.before.items() if k not in but}, others)
+            state = capture_state(self.image)
+        finally:
+            self.image.undo_group_end()
+        if changed or but:
+            self.renew()
+        self.shown = state
+        self.warning.hide()
+        Gimp.displays_flush()
+        return state, others
 
-    def same_order(self):
-        return [layer_id(a) for a in self.everything(self.image)] == [layer_id(b) for b in self.everything(self.stage)]
+    def discard(self):
+        self.image.undo_group_start()
+        try:
+            discard_changes(self.image, self.keeper, self.before)
+        finally:
+            self.image.undo_group_end()
+        self.warning.hide()
+        self.shown = None
+        self.renew()
+        if self.frames:
+            self.show_in_image(self.frames[self.at]["state"])
+        self.fill(self.chosen())
+
+    def spread(self):
+        self.renew()
+        self.fill(self.chosen())
+        self.look_for_changes()
 
     def add_frame(self):
-        state, chosen = self.with_layers_now(), self.chosen()
+        chosen = self.chosen()
+        state, self.frames = self.take(self.frames)
         at = chosen[-1] + 1 if chosen else len(self.frames)
         self.frames.insert(at, {"ms": self.frames[at - 1]["ms"] if at else int(self.duration.get_value()), "state": state})
         self.keep([at])
 
     def update_frame(self):
         chosen = self.chosen()
-        self.frames[chosen[0]] = {**self.frames[chosen[0]], "state": self.with_layers_now()}
+        at, mine = chosen[0], self.frames[chosen[0]]
+        state, others = self.take(self.frames[:at] + self.frames[at + 1:])
+        self.frames = others[:at] + [{**mine, "state": state}] + others[at:]
         self.keep(chosen[:1])
 
     def duplicate(self):
@@ -279,7 +363,8 @@ class Timeline(GimpUi.Dialog):
             box.destroy()
             if answer != OK:
                 return
-        state = self.with_layers_now()
+        state = self.take([])[0]
+        self.renew()
         top = self.image.get_layers()
         chosen = {layer.get_id() for layer in self.image.get_selected_layers()}
         keep = {layer_id(layer) for layer in top if layer.get_id() in chosen} if len(top) > len(chosen) + 1 else set()
@@ -287,16 +372,17 @@ class Timeline(GimpUi.Dialog):
         self.keep([0])
 
     def match(self):
-        state = self.with_layers_now()
-        keys = [layer_id(layer) for layer in self.image.get_selected_layers()]
-        if not keys:
+        layers = self.image.get_selected_layers()
+        if not layers:
             raise ValueError(_("Select one or more layers."))
-        self.frames = [{**frame, "state": {**frame["state"], **{key: state[key] for key in keys}}} for frame in self.frames]
+        capture_state(self.image)
+        keys = [layer_id(layer) for layer in layers]
+        state, self.frames = self.take(self.frames, keys)
+        for layer, key in zip(layers, keys):
+            family = family_of(self.image, layer) - {key}
+            self.frames = [{**frame, "state": {**{k: [False, *v[1:]] if k in family else v for k, v in frame["state"].items()}, key: state[key]}}
+                           for frame in self.frames]
         self.keep(self.chosen())
-
-    def reload(self):
-        self.new_stage()
-        self.fill(self.chosen())
 
     def on_duration(self, spin):
         chosen = self.chosen()
@@ -311,6 +397,40 @@ class Timeline(GimpUi.Dialog):
     def on_loop(self, button):
         self.loop = 0 if button.get_active() else 1
         write_timeline(self.image, self.frames, self.loop)
+
+    # Dragging frames
+
+    def accept_drags(self):
+        target = [Gtk.TargetEntry.new(DRAGGED, Gtk.TargetFlags.SAME_WIDGET, 0)]
+        self.strip.enable_model_drag_source(Gdk.ModifierType.BUTTON1_MASK, target, Gdk.DragAction.MOVE)
+        self.strip.enable_model_drag_dest(target, Gdk.DragAction.MOVE)
+        self.strip.connect("drag-begin", lambda *_args: self.pause())
+        self.strip.connect("drag-data-get", self.on_drag_get)
+        self.strip.connect("drag-data-received", self.on_drop)
+
+    def on_drag_get(self, strip, _context, data, *_args):
+        data.set(data.get_target(), 8, b"frames")
+        strip.stop_emission_by_name("drag-data-get")
+
+    def on_drop(self, strip, context, x, y, _data, _info, when):
+        strip.stop_emission_by_name("drag-data-received")
+        found, chosen = strip.get_dest_item_at_pos(x, y), self.chosen()
+        to = len(self.frames)                # in the empty part, after the last one
+        if found:
+            to = found[0].get_indices()[0] + (found[1] not in (Gtk.IconViewDropPosition.DROP_LEFT, Gtk.IconViewDropPosition.DROP_ABOVE)
+                                              and not self.before_middle(found[0], x))
+        Gtk.drag_finish(context, bool(chosen), False, when)
+        if chosen:
+            GLib.idle_add(self.finish_drop, chosen, to)
+
+    def before_middle(self, path, x):
+        found, box = self.strip.get_cell_rect(path, None)
+        return found and x < box.x + box.width / 2
+
+    def finish_drop(self, chosen, to):
+        self.frames, chosen = dropped(self.frames, chosen, to)
+        self.keep(chosen)
+        return False
 
     # Playing
 
@@ -385,7 +505,7 @@ class Timeline(GimpUi.Dialog):
         stage = None
         try:
             progress(0)
-            stage = small_copy(self.image, side, False, whole=True)
+            stage = small_copy(self.keeper, side, False, whole=True)
             export_animation(stage, stage.get_width() / self.image.get_width(), self.frames, self.loop, path, progress)
         finally:
             if stage:
@@ -405,6 +525,8 @@ class Timeline(GimpUi.Dialog):
         if self.stage:
             self.stage.delete()
             self.stage = None
+        if self.keeper and not self.frames:  # with frames, it waits hidden for the next time that the window opens
+            self.keeper.delete()
 
 
 def timeline_window(image):

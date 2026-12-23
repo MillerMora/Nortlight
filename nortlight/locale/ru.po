@@ -2086,9 +2086,6 @@ msgstr "Добавить кадр"
 msgid "Add in-between frames"
 msgstr "Добавить промежуточные"
 
-msgid "After painting or changing the contents of a layer"
-msgstr "После рисования или изменения содержимого слоя"
-
 msgid "Animation"
 msgstr "Анимация"
 
@@ -2118,9 +2115,6 @@ msgstr "Монтажные области"
 
 msgid "Changes the size of the selected artboard. Its contents stay the same"
 msgstr "Меняет размер выбранной монтажной области. Содержимое не меняется"
-
-msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
-msgstr "Выберите кадр, чтобы увидеть его в изображении. Показывайте, скрывайте, двигайте слои или меняйте их непрозрачность в GIMP, затем обновите кадр или добавьте новый."
 
 msgid "Duplicate"
 msgstr "Дублировать"
@@ -2199,9 +2193,6 @@ msgstr "Поместить свободные слои в область, на �
 
 msgid "Puts the artboards in rows, also after duplicating them"
 msgstr "Расставляет области рядами, в том числе после дублирования"
-
-msgid "Reload pictures"
-msgstr "Обновить изображения"
 
 msgid "Repeat forever"
 msgstr "Повторять бесконечно"
@@ -2316,3 +2307,21 @@ msgstr "Letter, 300 ppi, 2550 × 3300"
 
 msgid "These texts are already editable. To make one again, delete its text layer first."
 msgstr "Эти тексты уже редактируемые. Чтобы создать текст заново, сначала удалите его текстовый слой."
+
+msgid "earlier frames"
+msgstr "предыдущие кадры"
+
+msgid "Use changes in every frame"
+msgstr "Применить изменения ко всем"
+
+msgid "After correcting a text or a drawing: every frame that has it takes the new version"
+msgstr "После исправления текста или рисунка: все кадры, где он есть, получают новую версию"
+
+msgid "The image has changes that are in no frame yet: add a frame, update the chosen one, or discard them."
+msgstr "В изображении есть изменения, которых нет ни в одном кадре: добавьте кадр, обновите выбранный или отмените их."
+
+msgid "Discard changes"
+msgstr "Отменить изменения"
+
+msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
+msgstr "Выберите кадр, чтобы увидеть его в изображении, и перетащите его на другое место. Измените слои в GIMP и добавьте кадр: остальные останутся прежними."

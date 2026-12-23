@@ -2086,9 +2086,6 @@ msgstr "Adicionar quadro"
 msgid "Add in-between frames"
 msgstr "Adicionar intermediários"
 
-msgid "After painting or changing the contents of a layer"
-msgstr "Depois de pintar ou alterar o conteúdo de uma camada"
-
 msgid "Animation"
 msgstr "Animação"
 
@@ -2118,9 +2115,6 @@ msgstr "Pranchetas"
 
 msgid "Changes the size of the selected artboard. Its contents stay the same"
 msgstr "Altera o tamanho da prancheta selecionada. O conteúdo não muda"
-
-msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
-msgstr "Escolha um quadro para vê-lo na imagem. Mostre, oculte, mova ou esmaeça camadas no GIMP e depois atualize-o ou adicione outro."
 
 msgid "Duplicate"
 msgstr "Duplicar"
@@ -2199,9 +2193,6 @@ msgstr "Colocar camadas soltas na prancheta em que estão"
 
 msgid "Puts the artboards in rows, also after duplicating them"
 msgstr "Coloca as pranchetas em linhas, também depois de duplicá-las"
-
-msgid "Reload pictures"
-msgstr "Recarregar imagens"
 
 msgid "Repeat forever"
 msgstr "Repetir sempre"
@@ -2316,3 +2307,21 @@ msgstr "Carta a 300 ppi, 2550 × 3300"
 
 msgid "These texts are already editable. To make one again, delete its text layer first."
 msgstr "Estes textos já são editáveis. Para refazer um, exclua antes a camada de texto dele."
+
+msgid "earlier frames"
+msgstr "quadros anteriores"
+
+msgid "Use changes in every frame"
+msgstr "Usar as alterações em todos"
+
+msgid "After correcting a text or a drawing: every frame that has it takes the new version"
+msgstr "Depois de corrigir um texto ou desenho: todos os quadros que o têm assumem a nova versão"
+
+msgid "The image has changes that are in no frame yet: add a frame, update the chosen one, or discard them."
+msgstr "A imagem tem alterações que ainda não estão em nenhum quadro: adicione um, atualize o escolhido ou descarte-as."
+
+msgid "Discard changes"
+msgstr "Descartar alterações"
+
+msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
+msgstr "Escolha um quadro para vê-lo na imagem e arraste-o para outro lugar. Altere as camadas no GIMP e adicione um quadro: os outros ficam como estavam."

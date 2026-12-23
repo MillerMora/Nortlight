@@ -58,6 +58,32 @@ def moved(frames, chosen, step):
     return frames, [i + step for i in chosen]
 
 
+def dropped(frames, chosen, to):
+    """Take the chosen positions and put them before the one at "to". Returns (frames, where they are now)."""
+    chosen = sorted(set(chosen))
+    start = to - sum(i < to for i in chosen)
+    rest = [frame for i, frame in enumerate(frames) if i not in chosen]
+    return rest[:start] + [frames[i] for i in chosen] + rest[start:], list(range(start, start + len(chosen)))
+
+
+def seen(frames, key):
+    """Whether some frame shows this layer."""
+    return any(frame["state"].get(key, [False])[0] for frame in frames)
+
+
+def use_copy(frames, names):
+    """The frames show the copies of some layers instead of the layers. names: {layer: its copy}."""
+    result = []
+    for frame in frames:
+        state = dict(frame["state"])
+        for old, new in names.items():
+            if old in state:
+                state[new] = state[old]
+                state[old] = [False, *state[old][1:]]
+        result.append({**frame, "state": state})
+    return result
+
+
 def one_per_layer(state, top_layers, ms, keep=()):
     """A frame for each top layer, from the lowest to the highest. The ones to keep show in all of them."""
     shown = [key for key in reversed(top_layers) if key not in keep]

@@ -512,6 +512,21 @@ class Frames(unittest.TestCase):
         self.assertEqual(frames.moved(list("abcd"), [1, 2], -1), (list("bcad"), [0, 1]))
         self.assertEqual(frames.moved(list("ab"), [0], -1), (list("ab"), [0]))
 
+    def test_drag(self):
+        self.assertEqual(frames.dropped(list("abcd"), [0], 4), (list("bcda"), [3]))
+        self.assertEqual(frames.dropped(list("abcd"), [3], 0), (list("dabc"), [0]))
+        self.assertEqual(frames.dropped(list("abcde"), [0, 3], 2), (list("badce"), [1, 2]))
+        self.assertEqual(frames.dropped(list("abc"), [1], 1), (list("abc"), [1]))
+
+    def test_other_frames_keep_the_old_version(self):
+        film = self.film()
+        self.assertTrue(frames.seen(film, "b"))
+        self.assertFalse(frames.seen(film[:1], "b"))
+        new = frames.use_copy(film, {"a": "a2"})
+        self.assertEqual([f["state"]["a2"] for f in new], [f["state"]["a"] for f in film])
+        self.assertFalse(frames.seen(new, "a"))
+        self.assertEqual(film, self.film())
+
     def test_one_frame_per_layer(self):
         film = frames.one_per_layer(self.B, ["a", "b"], 80, {"b"})
         self.assertEqual([[k for k, v in f["state"].items() if v[0]] for f in film], [["a", "b", "g"]])

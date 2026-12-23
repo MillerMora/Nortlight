@@ -2086,9 +2086,6 @@ msgstr "Einzelbild hinzufügen"
 msgid "Add in-between frames"
 msgstr "Zwischenbilder hinzufügen"
 
-msgid "After painting or changing the contents of a layer"
-msgstr "Nach dem Malen oder Ändern des Inhalts einer Ebene"
-
 msgid "Animation"
 msgstr "Animation"
 
@@ -2118,9 +2115,6 @@ msgstr "Zeichenflächen"
 
 msgid "Changes the size of the selected artboard. Its contents stay the same"
 msgstr "Ändert die Größe der ausgewählten Zeichenfläche. Der Inhalt bleibt gleich"
-
-msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
-msgstr "Wählen Sie ein Einzelbild, um es im Bild zu sehen. Ebenen in GIMP ein- und ausblenden, verschieben oder abschwächen, dann aktualisieren oder ein neues hinzufügen."
 
 msgid "Duplicate"
 msgstr "Duplizieren"
@@ -2199,9 +2193,6 @@ msgstr "Lose Ebenen in die Zeichenfläche legen, auf der sie liegen"
 
 msgid "Puts the artboards in rows, also after duplicating them"
 msgstr "Ordnet die Zeichenflächen in Reihen, auch nach dem Duplizieren"
-
-msgid "Reload pictures"
-msgstr "Bilder neu laden"
 
 msgid "Repeat forever"
 msgstr "Endlos wiederholen"
@@ -2316,3 +2307,21 @@ msgstr "US-Letter mit 300 ppi, 2550 × 3300"
 
 msgid "These texts are already editable. To make one again, delete its text layer first."
 msgstr "Diese Texte sind schon bearbeitbar. Um einen neu zu erstellen, löschen Sie zuerst seine Textebene."
+
+msgid "earlier frames"
+msgstr "frühere Einzelbilder"
+
+msgid "Use changes in every frame"
+msgstr "Änderungen überall übernehmen"
+
+msgid "After correcting a text or a drawing: every frame that has it takes the new version"
+msgstr "Nach dem Korrigieren eines Textes oder einer Zeichnung: alle Einzelbilder damit übernehmen die neue Fassung"
+
+msgid "The image has changes that are in no frame yet: add a frame, update the chosen one, or discard them."
+msgstr "Das Bild hat Änderungen, die noch in keinem Einzelbild sind: eines hinzufügen, das gewählte aktualisieren oder verwerfen."
+
+msgid "Discard changes"
+msgstr "Änderungen verwerfen"
+
+msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
+msgstr "Wählen Sie ein Einzelbild, um es zu sehen, und ziehen Sie es an eine andere Stelle. Ändern Sie die Ebenen in GIMP und fügen Sie ein Einzelbild hinzu: Die anderen bleiben, wie sie waren."
