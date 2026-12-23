@@ -2409,3 +2409,30 @@ msgstr "このツールには小さなニューラルネットワークが必要
 
 msgid "No subject was found. Paint over what should stay."
 msgstr "被写体が見つかりませんでした。残したい部分を塗ってください。"
+
+msgid "Downloaded files..."
+msgstr "ダウンロードしたファイル..."
+
+msgid "Downloaded files"
+msgstr "ダウンロードしたファイル"
+
+msgid "See how much space the downloaded files take, and delete them"
+msgstr "ダウンロードしたファイルの容量を確認し、削除します"
+
+msgid "Delete from the disk"
+msgstr "ディスクから削除"
+
+msgid "Neural network that finds the subject: %s"
+msgstr "被写体を見つけるニューラルネットワーク：%s"
+
+msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
+msgstr "「背景を削除」と「被写体を選択」が使用します。削除しても、次に開いたときに再度ダウンロードできます。画像は変わりません。"
+
+msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
+msgstr "ダウンロードしたものはありません。Nortlight が使うのはプラグイン本体の容量だけです。"
+
+msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and try again."
+msgstr "削除できませんでした。Nortlight のウィンドウを閉じ、GIMP を再起動してもう一度お試しください。"
+
+msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr "Nortlight > ダウンロードしたファイル からいつでも削除できます。"

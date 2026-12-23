@@ -974,7 +974,8 @@ def bring_files():
     text, bar, state = Gtk.Label(xalign=0, wrap=True, max_width_chars=56), Gtk.ProgressBar(no_show_all=True), {"stop": False}
     try:
         text.set_text(_("This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB).") % round(subject.megabytes())
-                      + "\n\n" + _("It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."))
+                      + "\n\n" + _("It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images.")
+                      + "\n\n" + _("You can delete it whenever you want in Nortlight > Downloaded files."))
     except subject.Problem as e:
         text.set_text(explain(e))
         start.set_sensitive(False)
@@ -1566,6 +1567,33 @@ def autosave_dialog():
     fill()
     dialog.show_all()
     dialog.run()
+    dialog.destroy()
+
+
+def files_dialog():
+    """What was downloaded, how much it takes, and a button to delete it."""
+    dialog = GimpUi.Dialog(title=_("Downloaded files"), role="nortlight-files", use_header_bar=False)
+    delete = dialog.add_button(_("Delete from the disk"), OK)
+    dialog.add_button(_("_Close"), CANCEL)
+    dialog.set_default_response(CANCEL)
+    text = Gtk.Label(xalign=0, wrap=True, max_width_chars=56, margin=14, selectable=True, can_focus=False)
+    dialog.get_content_area().pack_start(text, True, True, 0)
+
+    def fill(error=""):
+        size = subject.stored(files_folder())
+        delete.set_sensitive(size > 0)
+        about = [_("Neural network that finds the subject: %s") % GLib.format_size(size), files_folder(),
+                 _("Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. "
+                   "Your images do not change.")] if size else [_("Nothing downloaded. Nortlight takes no more space than the plug-in itself.")]
+        text.set_text("\n\n".join(about + ([error] if error else [])))
+    fill()
+    dialog.show_all()
+    while dialog.run() == OK:
+        try:
+            subject.forget(files_folder())
+            fill()
+        except OSError as e:
+            fill(_("It could not be deleted. Close the windows of Nortlight, restart GIMP and try again.") + "\n(%s)" % e)
     dialog.destroy()
 
 

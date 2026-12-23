@@ -2409,3 +2409,30 @@ msgstr ""
 
 msgid "No subject was found. Paint over what should stay."
 msgstr ""
+
+msgid "Downloaded files..."
+msgstr ""
+
+msgid "Downloaded files"
+msgstr ""
+
+msgid "See how much space the downloaded files take, and delete them"
+msgstr ""
+
+msgid "Delete from the disk"
+msgstr ""
+
+msgid "Neural network that finds the subject: %s"
+msgstr ""
+
+msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
+msgstr ""
+
+msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
+msgstr ""
+
+msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and try again."
+msgstr ""
+
+msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr ""

@@ -639,6 +639,18 @@ class Subjects(unittest.TestCase):
         finally:
             subject.fetch = fetch
 
+    def test_forget(self):
+        with tempfile.TemporaryDirectory() as folder:
+            files = os.path.join(folder, "files")
+            subject.forget(files)
+            self.assertEqual(subject.stored(files), 0)
+            os.mkdir(files)
+            with open(os.path.join(files, "a"), "wb") as f:
+                f.write(b"12345")
+            self.assertEqual(subject.stored(files), 5)
+            subject.forget(files)
+            self.assertFalse(os.path.exists(files))
+
     def test_spread(self):
         self.assertEqual(subject.spread([0.5] * 6, 3, 2, 7, 5), [0.5] * 35)
         row = subject.spread([0.0, 1.0], 2, 1, 4, 1)

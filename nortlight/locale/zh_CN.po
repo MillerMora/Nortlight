@@ -2409,3 +2409,30 @@ msgstr "此工具需要一个小型神经网络。请从菜单打开该工具进
 
 msgid "No subject was found. Paint over what should stay."
 msgstr "未找到主体。请涂抹应保留的部分。"
+
+msgid "Downloaded files..."
+msgstr "已下载的文件..."
+
+msgid "Downloaded files"
+msgstr "已下载的文件"
+
+msgid "See how much space the downloaded files take, and delete them"
+msgstr "查看已下载文件占用的空间并将其删除"
+
+msgid "Delete from the disk"
+msgstr "从磁盘删除"
+
+msgid "Neural network that finds the subject: %s"
+msgstr "用于查找主体的神经网络：%s"
+
+msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
+msgstr "“移除背景”和“选择主体”会使用它。如果删除，下次打开这些工具时会提示重新下载。您的图像不会改变。"
+
+msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
+msgstr "没有下载任何内容。Nortlight 只占用插件本身的空间。"
+
+msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and try again."
+msgstr "无法删除。请关闭 Nortlight 的窗口，重新启动 GIMP 后重试。"
+
+msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr "您可以随时在 Nortlight > 已下载的文件 中将其删除。"

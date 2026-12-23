@@ -2409,3 +2409,30 @@ msgstr "Этому инструменту нужна небольшая нейр
 
 msgid "No subject was found. Paint over what should stay."
 msgstr "Объект не найден. Закрасьте то, что должно остаться."
+
+msgid "Downloaded files..."
+msgstr "Загруженные файлы..."
+
+msgid "Downloaded files"
+msgstr "Загруженные файлы"
+
+msgid "See how much space the downloaded files take, and delete them"
+msgstr "Показывает, сколько места занимают загруженные файлы, и удаляет их"
+
+msgid "Delete from the disk"
+msgstr "Удалить с диска"
+
+msgid "Neural network that finds the subject: %s"
+msgstr "Нейросеть, которая находит объект: %s"
+
+msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
+msgstr "Её используют «Удалить фон» и «Выделить объект». Если удалить её, они предложат скачать её снова при открытии. Ваши изображения не изменятся."
+
+msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
+msgstr "Ничего не загружено. Nortlight занимает место только самого плагина."
+
+msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and try again."
+msgstr "Не удалось удалить. Закройте окна Nortlight, перезапустите GIMP и попробуйте снова."
+
+msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr "Её можно удалить в любой момент: Nortlight > Загруженные файлы."

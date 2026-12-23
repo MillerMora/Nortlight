@@ -2409,3 +2409,30 @@ msgstr "Esta ferramenta precisa de uma pequena rede neural. Abra a ferramenta pe
 
 msgid "No subject was found. Paint over what should stay."
 msgstr "Nenhum assunto foi encontrado. Pinte sobre o que deve ficar."
+
+msgid "Downloaded files..."
+msgstr "Arquivos baixados..."
+
+msgid "Downloaded files"
+msgstr "Arquivos baixados"
+
+msgid "See how much space the downloaded files take, and delete them"
+msgstr "Veja quanto espaço os arquivos baixados ocupam e exclua-os"
+
+msgid "Delete from the disk"
+msgstr "Excluir do disco"
+
+msgid "Neural network that finds the subject: %s"
+msgstr "Rede neural que encontra o assunto: %s"
+
+msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
+msgstr "Ela é usada por \"Remover fundo\" e \"Selecionar assunto\". Se você a excluir, eles oferecerão baixá-la novamente quando forem abertos. Suas imagens não mudam."
+
+msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
+msgstr "Nada foi baixado. O Nortlight ocupa apenas o espaço do próprio plug-in."
+
+msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and try again."
+msgstr "Não foi possível excluir. Feche as janelas do Nortlight, reinicie o GIMP e tente novamente."
+
+msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr "Você pode excluí-la quando quiser em Nortlight > Arquivos baixados."

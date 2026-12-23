@@ -79,6 +79,20 @@ def place(folder, part):
     return os.path.join(folder, part[4][:8] + "-" + part[0])
 
 
+def stored(folder):
+    """How many bytes the downloaded files take."""
+    try:
+        return sum(entry.stat().st_size for entry in os.scandir(folder) if entry.is_file())
+    except OSError:
+        return 0
+
+
+def forget(folder):
+    """Delete what was downloaded, also what an older version left. Raises OSError if a file is in use."""
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+
+
 def fetch(url, start, size, progress):
     """Some bytes of a file on the internet."""
     span = "%d-%d" % (start, start + size - 1)

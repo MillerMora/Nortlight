@@ -7,6 +7,7 @@ Remove the background with one click.
 - Remove background: finds the subject of the selected layer and puts it in a layer of its own, with a mask. The background can be transparent or of one color. If something is missing or left over, a brush stroke in the same window corrects it. The original stays below, hidden
 - Select subject: the same, as a selection
 - Both use a small neural network that works on your computer, without an account and without sending your photos. Nortlight asks before downloading it, only once (10 to 13 MB). It creates no images
+- Downloaded files: shows how much space they take, and deletes them
 
 ## 1.7.0 - 2026-12-22
 

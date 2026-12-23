@@ -2409,3 +2409,30 @@ msgstr "Cet outil a besoin d'un petit réseau de neurones. Ouvrez l'outil depuis
 
 msgid "No subject was found. Paint over what should stay."
 msgstr "Aucun sujet n'a été trouvé. Peignez sur ce qui doit rester."
+
+msgid "Downloaded files..."
+msgstr "Fichiers téléchargés..."
+
+msgid "Downloaded files"
+msgstr "Fichiers téléchargés"
+
+msgid "See how much space the downloaded files take, and delete them"
+msgstr "Voir la place que prennent les fichiers téléchargés, et les supprimer"
+
+msgid "Delete from the disk"
+msgstr "Supprimer du disque"
+
+msgid "Neural network that finds the subject: %s"
+msgstr "Réseau de neurones qui trouve le sujet : %s"
+
+msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
+msgstr "« Supprimer l'arrière-plan » et « Sélectionner le sujet » l'utilisent. Si vous le supprimez, ils proposeront de le télécharger à nouveau à leur ouverture. Vos images ne changent pas."
+
+msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
+msgstr "Rien n'a été téléchargé. Nortlight ne prend que la place du greffon lui-même."
+
+msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and try again."
+msgstr "La suppression a échoué. Fermez les fenêtres de Nortlight, redémarrez GIMP et réessayez."
+
+msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr "Vous pouvez le supprimer quand vous voulez dans Nortlight > Fichiers téléchargés."
