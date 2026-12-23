@@ -19,7 +19,9 @@ GROWTH = 0.2                                 # how far a stroke goes on by itsel
 
 
 def files_folder():
-    return os.path.join(Gimp.directory(), "nortlight-subject")
+    # Snap does not let GIMP run a library that is in its settings folder, but it does in the folder that Snap gives it.
+    own = os.environ.get("SNAP_USER_COMMON") if os.environ.get("SNAP_NAME") == "gimp" else None
+    return os.path.join(own or Gimp.directory(), "nortlight-subject")
 
 
 def need(name):

@@ -106,6 +106,7 @@ jobs:
           - name: opensuse (zypper)
             image: opensuse/tumbleweed
             gimp: zypper -nq install gimp curl tar gzip
+            python: zypper -nq install gimp-plugin-python3
             tools: zypper -nq install python3 xorg-x11-server-Xvfb dbus-1-daemon
     env:
       NORTLIGHT_WINDOWS: "1"
@@ -121,7 +122,7 @@ jobs:
           { ${{ matrix.gimp }}; } > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; exit 1; }
           gimp-console --version
           cat install.sh | NORTLIGHT_ARCHIVE=/work/dist/nortlight.tar.gz sh
-          python3 -c "import gi; print('PyGObject comes with GIMP')" || echo "::warning title=${{ matrix.name }}::PyGObject does not come with GIMP"
+          { ${{ matrix.python || 'true' }}; } > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; exit 1; }
           { ${{ matrix.tools }}; } > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; exit 1; }
           Xvfb :9 -screen 0 1280x1024x24 > /dev/null 2>&1 &
           sleep 2

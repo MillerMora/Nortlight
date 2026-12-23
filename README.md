@@ -44,7 +44,7 @@ irm https://raw.githubusercontent.com/MillerMora/Nortlight/main/install.ps1 | ie
 
 **macOS and Linux**
 
-Paste this line in a terminal. It works with GIMP from Flatpak, from your distribution, and the one for macOS:
+Paste this line in a terminal. It works with GIMP from Flatpak, Snap, AppImage or your distribution, and with the one for macOS. All of them on Linux use the same folder, `~/.config/GIMP/3.2/plug-ins`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/MillerMora/Nortlight/main/install.sh | sh
@@ -58,7 +58,7 @@ Download `nortlight.zip` from the [latest release](https://github.com/MillerMora
 
 **Update**: do the same again. Your saved looks, styles and actions are kept.
 
-Each version is tested by installing it and using its tools in GIMP on Windows, macOS and Linux (Flatpak). GIMP from the Microsoft Store and from Snap has not been tested.
+Each version is tested by installing it and using its tools in GIMP on Windows, macOS and Linux: Flatpak, Snap, AppImage, and the packages of Arch, Debian, Ubuntu, Fedora and openSUSE. GIMP from the Microsoft Store has not been tested. On openSUSE, also install `gimp-plugin-python3`: GIMP leaves it out there, and the installer tells you.
 
 ## How it works
 
