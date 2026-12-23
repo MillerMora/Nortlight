@@ -90,30 +90,59 @@ def look(folder, pixels, width, height):
     return floats(network(folder, "object").run({"photo": ((1, height, width, 3), photo)}, {"image_embeddings": FEATURES})[0])
 
 
-def object_at(folder, seen, marks, width, height):
-    """The object that some marks point at: (how sure the network is, a number per cell, above 0 inside).
+def objects_at(folder, seen, marks, width, height):
+    """The three objects that some marks can point at, from the surest: (how sure the network is, a grid from 0 to 1).
 
-    marks: [(x, y, kind)], from 0 to 1. kind: 1 this is part of it, 0 this is not, 2 and 3 the corners of a box around it.
+    marks: [(x, y, kind)], from 0 to 1. kind: 1 this is part of it, 2 and 3 the corners of a box around it.
     """
-    points = array("f", [v for x, y, _kind in marks for v in (x * width, y * height)])
+    size, points = width * height, array("f", [v for x, y, _kind in marks for v in (x * width, y * height)])
     answer = network(folder, "object", 1).run(
         {"image_embeddings": ((1, 256, 64, 64), seen), "batched_point_coords": ((1, 1, len(marks), 2), points),
          "batched_point_labels": ((1, 1, len(marks)), array("f", [kind for _x, _y, kind in marks])), "orig_im_size": ((2,), array("q", [height, width]))},
-        {"output_masks": 3 * width * height, "iou_predictions": 3})
+        {"output_masks": 3 * size, "iou_predictions": 3})
     masks, sure = floats(answer[0]), floats(answer[1])
-    best = max(range(3), key=lambda i: sure[i])
-    return sure[best], masks[best * width * height:(best + 1) * width * height].tolist()
+    return [(sure[i], [min(1.0, max(0.0, 0.5 + v / 4)) for v in masks[i * size:(i + 1) * size]]) for i in sorted(range(3), key=lambda i: -sure[i])]
 
 
-def find_object(folder, seen, area, points, width, height):
-    """area: two corners or nothing. points: [(x, y, whether it is part of the object)]. Returns the grid, from 0 to 1."""
-    corners = [(min(area[0], area[2]), min(area[1], area[3]), 2), (max(area[0], area[2]), max(area[1], area[3]), 3)] if area else []
-    marks = corners + [(x, y, int(keep)) for x, y, keep in points]
-    found = object_at(folder, seen, marks, width, height)
-    if area and not points:                  # often the middle of the box helps, but not when there is a hole there
-        middle = (area[0] + area[2]) / 2, (area[1] + area[3]) / 2, 1
-        found = max(found, object_at(folder, seen, corners + [middle], width, height), key=lambda answer: answer[0])
-    return fill([min(1.0, max(0.0, 0.5 + v / 4)) for v in found[1]], width, height)
+def in_box(folder, seen, box, width, height):
+    left, right, top, bottom = min(box[0], box[2]), max(box[0], box[2]), min(box[1], box[3]), max(box[1], box[3])
+    corners = [(left, top, 2), (right, bottom, 3)]
+    # Often the middle of the box helps, but not when there is a hole there.
+    answers = [objects_at(folder, seen, corners + more, width, height)[0] for more in ([], [((left + right) / 2, (top + bottom) / 2, 1)])]
+    return fill(max(answers, key=lambda answer: answer[0])[1], width, height)
+
+
+def under_click(folder, seen, x, y, now, keep, width, height):
+    """What a click points at, in one piece. A click that takes away never takes nearly all: for that there is a button."""
+    spot = min(height - 1, int(y * height)) * width + min(width - 1, int(x * width))
+    before = sum(v > 0.5 for v in now)
+    for sure, found in objects_at(folder, seen, [(x, y, 1)], width, height):
+        if not keep:
+            found = [min(v, n) for v, n in zip(found, now)]
+        if sure < 0.4 or found[spot] <= 0.5:
+            continue
+        piece = next(group for group in components([v > 0.5 for v in found], width, height) if spot in group)
+        if keep or len(piece) < 0.95 * before:
+            result = [0.0] * len(found)
+            for i in piece:
+                result[i] = found[i]
+            return fill(result, width, height)
+    reach = 0.025 * max(width, height)       # the network sees nothing there: a round spot, as with a brush
+    return [1.0 if (i % width - x * width) ** 2 + (i // width - y * height) ** 2 <= reach * reach else 0.0 for i in range(width * height)]
+
+
+def follow(folder, seen, marks, width, height, now=None):
+    """The selection after some marks, one after another: [(whether it stays, a box or a point)].
+
+    What stays only adds and what goes only takes away, so nothing else changes.
+    """
+    now = now or [0.0] * (width * height)
+    for keep, place in marks:
+        if not keep and max(now) <= 0.5:
+            continue
+        found = in_box(folder, seen, place, width, height) if len(place) == 4 else under_click(folder, seen, *place, now, keep, width, height)
+        now = [max(n, v) for n, v in zip(now, found)] if keep else [min(n, 1.0 - v) for n, v in zip(now, found)]
+    return now
 
 
 def fill(values, width, height):

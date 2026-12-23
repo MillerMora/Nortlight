@@ -2431,9 +2431,6 @@ msgstr "选择您绘制的方框内的内容"
 msgid "Draw a box around an object, or click on it."
 msgstr "在对象周围绘制方框，或单击它。"
 
-msgid "Drag a box around the object. Then, click on what is missing, or right click on what is left over."
-msgstr "拖动方框围住对象。然后单击缺少的部分，或右键单击多余的部分。"
-
 msgid "Boxes and clicks"
 msgstr "方框和点击"
 
@@ -2553,3 +2550,6 @@ msgstr "全部删除"
 
 msgid "Detail"
 msgstr "细节"
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
+msgstr "拖动方框围住对象，或单击它。选择“去除”或使用右键时，方框或单击会去除那里的内容。"

@@ -2431,9 +2431,6 @@ msgstr "Выделяет то, что внутри нарисованной ва
 msgid "Draw a box around an object, or click on it."
 msgstr "Нарисуйте рамку вокруг предмета или щёлкните по нему."
 
-msgid "Drag a box around the object. Then, click on what is missing, or right click on what is left over."
-msgstr "Обведите предмет рамкой. Затем щёлкните по тому, чего не хватает, или правой кнопкой по лишнему."
-
 msgid "Boxes and clicks"
 msgstr "Рамки и щелчки"
 
@@ -2553,3 +2550,6 @@ msgstr "Удалить всё"
 
 msgid "Detail"
 msgstr "Детали"
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
+msgstr "Обведите предмет рамкой или щёлкните по нему. В режиме «Убрать» или правой кнопкой рамка или щелчок убирает то, что там есть."

@@ -146,7 +146,7 @@ class Objects:
     def __init__(self, image):
         photo = image.get_layers()[0]
         self.grid, self.colors = grid_of(image, 420.0), color_values(photo, *grid_of(image, 420.0))
-        self.values, self.edge = (None, None), (None, None)
+        self.steps, self.values, self.edge = ([], None), (None, None), (None, None)
         copy = image.duplicate()
         try:
             copy.undo_disable()
@@ -164,14 +164,14 @@ class Objects:
     def corrected(self, config):
         options = self.options(config)
         if self.values[0] != options:
-            area, points = read_marks(options)
-            if area or any(keep for _x, _y, keep in points):
-                try:
-                    values = subject.find_object(files_folder(), self.seen, area, points, *self.grid)
-                except networks.Problem as e:
-                    raise ValueError(explain(e)) from None
-            else:
-                values = [0.0] * (self.grid[0] * self.grid[1])
+            marks = read_marks(options)
+            done = self.steps[0]             # usually there is only one mark more than before
+            fresh = marks[:len(done)] != done
+            try:
+                values = subject.follow(files_folder(), self.seen, marks if fresh else marks[len(done):], *self.grid, None if fresh else self.steps[1])
+            except networks.Problem as e:
+                raise ValueError(explain(e)) from None
+            self.steps = marks, values
             self.values = options, values
         return self.values[1]
 
@@ -179,17 +179,16 @@ class Objects:
 
 
 def read_marks(text):
-    """(the last box that was drawn, the clicks after it)."""
-    area, points = None, []
+    """[(whether it stays, a box with four numbers or a point with two)]"""
+    marks = []
     try:
         for mark in json.loads(text or "[]"):
-            if "box" in mark:
-                area, points = [float(v) for v in mark["box"]][:4], []
-            else:
-                points.append((float(mark["x"]), float(mark["y"]), bool(mark["keep"])))
-    except (ValueError, KeyError, TypeError):
-        return None, []
-    return area if area and len(area) == 4 else None, points
+            place = tuple(float(v) for v in (mark["box"] if "box" in mark else (mark["x"], mark["y"])))
+            if len(place) == (4 if "box" in mark else 2):
+                marks.append((bool(mark.get("keep", True)), place))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return []
+    return marks
 
 
 def select(image, config, whole, kind=Subject):

@@ -2431,9 +2431,6 @@ msgstr "Wählt aus, was in einem gezeichneten Rahmen liegt"
 msgid "Draw a box around an object, or click on it."
 msgstr "Zeichnen Sie einen Rahmen um ein Objekt, oder klicken Sie darauf."
 
-msgid "Drag a box around the object. Then, click on what is missing, or right click on what is left over."
-msgstr "Ziehen Sie einen Rahmen um das Objekt. Klicken Sie dann auf das, was fehlt, oder rechts auf das, was zu viel ist."
-
 msgid "Boxes and clicks"
 msgstr "Rahmen und Klicks"
 
@@ -2553,3 +2550,6 @@ msgstr "Alle löschen"
 
 msgid "Detail"
 msgstr "Details"
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
+msgstr "Ziehen Sie einen Rahmen um das Objekt, oder klicken Sie darauf. Mit „Das kommt weg“ oder der rechten Taste entfernt ein Rahmen oder Klick, was dort ist."

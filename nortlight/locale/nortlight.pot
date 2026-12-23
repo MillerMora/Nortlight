@@ -2431,9 +2431,6 @@ msgstr ""
 msgid "Draw a box around an object, or click on it."
 msgstr ""
 
-msgid "Drag a box around the object. Then, click on what is missing, or right click on what is left over."
-msgstr ""
-
 msgid "Boxes and clicks"
 msgstr ""
 
@@ -2552,4 +2549,7 @@ msgid "Delete all"
 msgstr ""
 
 msgid "Detail"
+msgstr ""
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
 msgstr ""

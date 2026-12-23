@@ -1062,8 +1062,8 @@ class SubjectBlurPreview(SubjectPreview):
 
 
 class ObjectPreview(FocusPreview):
-    """A box around an object, and clicks to add or take away parts of it."""
-    HELP = "Drag a box around the object. Then, click on what is missing, or right click on what is left over."
+    """Boxes and clicks that add objects, or take them away."""
+    HELP = "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
 
     def base(self, image):
         base = photo_of(image, True)[0]
@@ -1084,6 +1084,9 @@ class ObjectPreview(FocusPreview):
     def shown(self):
         return self.study.options(self.config)
 
+    def stays(self, button):
+        return button == 1 and self.keep.get_active()
+
     def on_press(self, _widget, event):
         if event.type == Gdk.EventType.BUTTON_PRESS and event.button in (1, 3):
             self.drawing, self.start, self.end = event.button, self.place(event), self.place(event)
@@ -1099,10 +1102,11 @@ class ObjectPreview(FocusPreview):
         button, self.drawing = self.drawing, False
         if button:
             (x0, y0), (x1, y1) = self.start, self.end
-            if button == 1 and abs(x1 - x0) * self.w > 6 and abs(y1 - y0) * self.h > 6:
-                self.change(self.strokes + [{"box": [x0, y0, x1, y1]}])
+            keep = self.stays(button)
+            if abs(x1 - x0) * self.w > 8 and abs(y1 - y0) * self.h > 8:
+                self.change(self.strokes + [{"box": [x0, y0, x1, y1], "keep": keep}])
             else:
-                self.change(self.strokes + [{"x": x1, "y": y1, "keep": button == 1 and self.keep.get_active()}])
+                self.change(self.strokes + [{"x": x0, "y": y0, "keep": keep}])
         return True
 
     def on_draw(self, _widget, cr):
@@ -1111,22 +1115,19 @@ class ObjectPreview(FocusPreview):
         else:
             Gdk.cairo_set_source_pixbuf(cr, self.picture, 0, 0)
             cr.paint()
-        area, points = read_marks(self.config.get_property("marks"))
-        if self.drawing == 1:
-            area = [*self.start, *self.end]
-        if area:
-            for width, shade in ((3, 0), (1.5, 1)):
-                cr.set_source_rgb(shade, shade, shade)
+        marks = read_marks(self.config.get_property("marks"))
+        if self.drawing:
+            marks.append((self.stays(self.drawing), (*self.start, *self.end)))
+        for keep, place in marks:
+            for width, tone in ((3, (0, 0, 0)), (1.5, self.BRUSHES[keep])):
                 cr.set_line_width(width)
-                cr.rectangle(area[0] * self.w, area[1] * self.h, (area[2] - area[0]) * self.w, (area[3] - area[1]) * self.h)
-                cr.stroke()
-        for x, y, keep in points:
-            cr.arc(x * self.w, y * self.h, 5, 0, 6.3)
-            cr.set_source_rgb(*self.BRUSHES[keep])
-            cr.fill_preserve()
-            cr.set_source_rgb(1, 1, 1)
-            cr.set_line_width(1.5)
-            cr.stroke()
+                cr.set_source_rgb(*tone)
+                if len(place) == 4:
+                    cr.rectangle(place[0] * self.w, place[1] * self.h, (place[2] - place[0]) * self.w, (place[3] - place[1]) * self.h)
+                    cr.stroke()
+                else:
+                    cr.arc(place[0] * self.w, place[1] * self.h, 5, 0, 6.3)
+                    cr.fill() if width < 3 else cr.stroke()
 
 
 class DepthPreview(ToolPreview):

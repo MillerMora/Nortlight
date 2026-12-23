@@ -2431,9 +2431,6 @@ msgstr "描いた枠の中のものを選択します"
 msgid "Draw a box around an object, or click on it."
 msgstr "オブジェクトを枠で囲むか、クリックしてください。"
 
-msgid "Drag a box around the object. Then, click on what is missing, or right click on what is left over."
-msgstr "オブジェクトを枠で囲みます。足りない部分はクリック、余分な部分は右クリックします。"
-
 msgid "Boxes and clicks"
 msgstr "枠とクリック"
 
@@ -2553,3 +2550,6 @@ msgstr "すべて削除"
 
 msgid "Detail"
 msgstr "ディテール"
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
+msgstr "オブジェクトを枠で囲むか、クリックします。「消す」を選ぶか右ボタンを使うと、枠やクリックでそこにあるものを取り除きます。"

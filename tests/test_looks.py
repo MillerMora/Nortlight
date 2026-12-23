@@ -660,6 +660,29 @@ class Networks(unittest.TestCase):
 
 
 class Subjects(unittest.TestCase):
+    def test_what_goes_only_takes_away(self):
+        """The network answers with a square around the place, and with everything: a click must not add or remove the rest."""
+        side = 40
+
+        def fake(_folder, _seen, marks, width, height):
+            xs, ys = [m[0] * width for m in marks if m[2] != 1] or [marks[0][0] * width], [m[1] * height for m in marks if m[2] != 1] or [marks[0][1] * height]
+            more = 0 if len(xs) > 1 else 4
+            near = [float(min(xs) - more <= i % width <= max(xs) + more and min(ys) - more <= i // width <= max(ys) + more) for i in range(width * height)]
+            return [(0.9, [1.0] * (width * height)), (0.8, near), (0.1, near)] if len(marks) == 1 else [(0.9, near)]
+        real, subject.objects_at = subject.objects_at, fake
+        try:
+            first = subject.follow("", None, [(True, (0.1, 0.1, 0.8, 0.8))], side, side)
+            for place in ((0.4, 0.4), (0.3, 0.3, 0.95, 0.6)):
+                after = subject.follow("", None, [(False, place)], side, side, first)
+                self.assertTrue(all(a <= b for a, b in zip(after, first)))
+                self.assertTrue(0.3 * sum(first) < sum(after) < sum(first))
+                self.assertEqual(after[int(0.4 * side) * side + int(0.4 * side)], 0.0)
+            more = subject.follow("", None, [(True, (0.92, 0.92))], side, side, first)
+            self.assertTrue(all(a >= b for a, b in zip(more, first)))
+            self.assertEqual(sum(subject.follow("", None, [(False, (0.4, 0.4))], side, side)), 0)
+        finally:
+            subject.objects_at = real
+
     def test_objects_without_specks_or_holes(self):
         values = [0.9 if 5 <= x < 35 and 5 <= y < 35 and (x, y) != (20, 20) or (x, y) == (0, 0) else 0.0 for y in range(40) for x in range(40)]
         clean = subject.fill(values, 40, 40)

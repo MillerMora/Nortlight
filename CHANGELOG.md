@@ -4,7 +4,7 @@
 
 Five more tools that recognize things, without prompts and without creating images.
 
-- Select object: draw a box around something and it finds its outline. A click adds what is missing, and a right click takes away what is left over
+- Select object: draw a box around something, or click on it, and it finds its outline. Boxes and clicks add up, and with the right button they take away
 - Blur behind the subject: the subject stays sharp and the background is out of focus, like with a bright lens
 - Depth blur: click on what should be in focus. The farther something is from that point, the more it is blurred
 - Reduce noise: cleans the grain of photos taken with little light. It measures the noise of the photo to suggest a strength, and can clean only the spots of color

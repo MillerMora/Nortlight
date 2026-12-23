@@ -2431,9 +2431,6 @@ msgstr "Seleziona ciò che sta dentro un riquadro disegnato da te"
 msgid "Draw a box around an object, or click on it."
 msgstr "Disegna un riquadro attorno a un oggetto, o fai clic su di esso."
 
-msgid "Drag a box around the object. Then, click on what is missing, or right click on what is left over."
-msgstr "Traccia un riquadro attorno all'oggetto. Poi fai clic su ciò che manca, o clic destro su ciò che è di troppo."
-
 msgid "Boxes and clicks"
 msgstr "Riquadri e clic"
 
@@ -2553,3 +2550,6 @@ msgstr "Elimina tutto"
 
 msgid "Detail"
 msgstr "Dettaglio"
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
+msgstr "Traccia un riquadro attorno all'oggetto, o fai clic su di esso. Con \"Questo va via\" o il tasto destro, un riquadro o un clic toglie ciò che c'è lì."
