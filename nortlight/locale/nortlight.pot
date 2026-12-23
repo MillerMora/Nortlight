@@ -2355,3 +2355,84 @@ msgstr ""
 
 msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
 msgstr ""
+
+msgid "Remove background..."
+msgstr ""
+
+msgid "Leaves only the subject, over transparency or a color"
+msgstr ""
+
+msgid "Select subject..."
+msgstr ""
+
+msgid "Selects the subject of the photo"
+msgstr ""
+
+msgid "Transparent"
+msgstr ""
+
+msgid "Of one color"
+msgstr ""
+
+msgid "Background color"
+msgstr ""
+
+msgid "Find the subject"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
+msgstr ""
+
+msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
+msgstr ""
+
+msgid "The neural network is not available for this computer."
+msgstr ""
+
+msgid "The download did not finish. Check the internet connection and try again."
+msgstr ""
+
+msgid "What was downloaded is not what was expected, so it was not used. Try again later."
+msgstr ""
+
+msgid "The neural network does not start on this computer. On Windows, install this free package of Microsoft and try again: %s"
+msgstr ""
+
+msgid "The neural network could not work."
+msgstr ""
+
+msgid "This tool needs a small neural network. Open the tool from the menu to download it."
+msgstr ""
+
+msgid "No subject was found. Paint over what should stay."
+msgstr ""
+
+msgid "Downloaded files..."
+msgstr ""
+
+msgid "Downloaded files"
+msgstr ""
+
+msgid "See how much space the downloaded files take, and delete them"
+msgstr ""
+
+msgid "Delete from the disk"
+msgstr ""
+
+msgid "Neural network that finds the subject: %s"
+msgstr ""
+
+msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
+msgstr ""
+
+msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
+msgstr ""
+
+msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and try again."
+msgstr ""
+
+msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr ""

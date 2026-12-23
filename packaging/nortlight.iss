@@ -63,6 +63,8 @@ Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Type: filesandordirs; Name: "{app}\nortlight_core\__pycache__"
 Type: dirifempty; Name: "{app}\nortlight_core"
 Type: dirifempty; Name: "{app}"
+; What "Remove background" downloads.
+Type: filesandordirs; Name: "{app}\..\..\nortlight-subject"
 
 [Code]
 // The newest GIMP that this user has opened, from 3.2 on. If there is none yet, 3.2.

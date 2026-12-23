@@ -41,7 +41,7 @@ class Nortlight(Gimp.PlugIn):
         return False                    # translations live in nortlight_core/i18n.py
 
     def do_query_procedures(self):
-        return [PREFIX + "looks", PREFIX + "folder", PREFIX + "autosave", SERVICE] + [PREFIX + key for key in TOOLS]
+        return [PREFIX + "looks", PREFIX + "folder", PREFIX + "autosave", PREFIX + "files", SERVICE] + [PREFIX + key for key in TOOLS]
 
     def do_create_procedure(self, name):
         key = name[len(PREFIX):]
@@ -53,6 +53,12 @@ class Nortlight(Gimp.PlugIn):
             proc.set_menu_label(_("_Auto-save and recover..."))
             proc.add_menu_path(menu())
             proc.set_documentation(_("Keep copies of your work, in case GIMP closes unexpectedly"), "", name)
+            proc.add_enum_argument("run-mode", "Run mode", "", Gimp.RunMode, INTERACTIVE, FLAGS)
+        elif key == "files":
+            proc = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PLUGIN, self.run_files, None)
+            proc.set_menu_label(_("Downloaded files..."))
+            proc.add_menu_path(menu())
+            proc.set_documentation(_("See how much space the downloaded files take, and delete them"), "", name)
             proc.add_enum_argument("run-mode", "Run mode", "", Gimp.RunMode, INTERACTIVE, FLAGS)
         elif key == "folder":
             proc = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PLUGIN, self.run_folder, None)
@@ -168,6 +174,15 @@ class Nortlight(Gimp.PlugIn):
             finally:
                 image.undo_group_end()
             Gimp.displays_flush()
+            return proc.new_return_values(STATUS.SUCCESS, None)
+        except Exception as e:
+            return proc.new_return_values(STATUS.EXECUTION_ERROR, GLib.Error("Nortlight: %s" % e))
+
+    def run_files(self, proc, config, data):
+        try:
+            from nortlight_core import ui
+            ui.GimpUi.init("nortlight")
+            ui.files_dialog()
             return proc.new_return_values(STATUS.SUCCESS, None)
         except Exception as e:
             return proc.new_return_values(STATUS.EXECUTION_ERROR, GLib.Error("Nortlight: %s" % e))

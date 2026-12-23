@@ -61,6 +61,7 @@ main() {
         target="$folder/nortlight"
         rm -rf -- "$target"
         if [ "${1:-}" = "--uninstall" ]; then
+            rm -rf -- "${folder%/*}/nortlight-subject"      # what "Remove background" downloads
             echo "Removed $target"
             continue
         fi

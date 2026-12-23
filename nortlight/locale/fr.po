@@ -2355,3 +2355,84 @@ msgstr "Calques de réglage dans le fichier : %d"
 
 msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
 msgstr "Parmi eux, absents de GIMP, qui seront des calques avec leurs couleurs : %d"
+
+msgid "Remove background..."
+msgstr "Supprimer l'arrière-plan..."
+
+msgid "Leaves only the subject, over transparency or a color"
+msgstr "Ne garde que le sujet, sur fond transparent ou de couleur"
+
+msgid "Select subject..."
+msgstr "Sélectionner le sujet..."
+
+msgid "Selects the subject of the photo"
+msgstr "Sélectionne le sujet de la photo"
+
+msgid "Transparent"
+msgstr "Transparent"
+
+msgid "Of one color"
+msgstr "D'une couleur"
+
+msgid "Background color"
+msgstr "Couleur de l'arrière-plan"
+
+msgid "Find the subject"
+msgstr "Trouver le sujet"
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
+msgstr "Cet outil a besoin d'un petit réseau de neurones qui reconnaît le sujet d'une photo. Il n'est téléchargé qu'une fois (%d Mo)."
+
+msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
+msgstr "Il fonctionne sur votre ordinateur, sans compte. Vos photos ne sont envoyées nulle part, et il ne crée pas d'images."
+
+msgid "The neural network is not available for this computer."
+msgstr "Le réseau de neurones n'est pas disponible pour cet ordinateur."
+
+msgid "The download did not finish. Check the internet connection and try again."
+msgstr "Le téléchargement n'a pas abouti. Vérifiez la connexion internet et réessayez."
+
+msgid "What was downloaded is not what was expected, so it was not used. Try again later."
+msgstr "Ce qui a été téléchargé n'est pas ce qui était attendu, et n'a donc pas été utilisé. Réessayez plus tard."
+
+msgid "The neural network does not start on this computer. On Windows, install this free package of Microsoft and try again: %s"
+msgstr "Le réseau de neurones ne démarre pas sur cet ordinateur. Sous Windows, installez ce paquet gratuit de Microsoft et réessayez : %s"
+
+msgid "The neural network could not work."
+msgstr "Le réseau de neurones n'a pas pu fonctionner."
+
+msgid "This tool needs a small neural network. Open the tool from the menu to download it."
+msgstr "Cet outil a besoin d'un petit réseau de neurones. Ouvrez l'outil depuis le menu pour le télécharger."
+
+msgid "No subject was found. Paint over what should stay."
+msgstr "Aucun sujet n'a été trouvé. Peignez sur ce qui doit rester."
+
+msgid "Downloaded files..."
+msgstr "Fichiers téléchargés..."
+
+msgid "Downloaded files"
+msgstr "Fichiers téléchargés"
+
+msgid "See how much space the downloaded files take, and delete them"
+msgstr "Voir la place que prennent les fichiers téléchargés, et les supprimer"
+
+msgid "Delete from the disk"
+msgstr "Supprimer du disque"
+
+msgid "Neural network that finds the subject: %s"
+msgstr "Réseau de neurones qui trouve le sujet : %s"
+
+msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
+msgstr "« Supprimer l'arrière-plan » et « Sélectionner le sujet » l'utilisent. Si vous le supprimez, ils proposeront de le télécharger à nouveau à leur ouverture. Vos images ne changent pas."
+
+msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
+msgstr "Rien n'a été téléchargé. Nortlight ne prend que la place du greffon lui-même."
+
+msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and try again."
+msgstr "La suppression a échoué. Fermez les fenêtres de Nortlight, redémarrez GIMP et réessayez."
+
+msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr "Vous pouvez le supprimer quand vous voulez dans Nortlight > Fichiers téléchargés."

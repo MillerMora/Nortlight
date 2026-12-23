@@ -1,6 +1,6 @@
 # Roadmap
 
-The goal is to bring the non-AI features of Adobe Photoshop to GIMP. They were compared one by one: of 140 features, GIMP 3.2 has 53, has something similar for 31 and lacks 56.
+The goal is to bring the features of Adobe Photoshop to GIMP, except generative AI. They were compared one by one: of 140 features, GIMP 3.2 has 53, has something similar for 31 and lacks 56.
 
 GIMP's own developers are working on some of these. This project does not wait for them: when GIMP ships its own version, the two will be compared, and ours will stay if it is better, adds to it, or helps people who remain on an older GIMP.
 
@@ -78,7 +78,16 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 - [x] Automatic tests in GIMP on Windows, macOS and Linux (Flatpak)
 - [ ] A GIMP extension file (`.gex`) *(blocked: GIMP 3.2 installs it, but removes the permission that a plug-in needs on macOS and Linux)*
 
+## Phase 6: tools that recognize things
+
+Small neural networks with one job. They work on the user's computer, without an account, and are downloaded only if a tool that needs them is opened.
+
+- [x] Remove background
+- [x] Select subject
+- [ ] Focus area and background blur with the same network *(study)*
+- [ ] Less noise, and larger photos *(only if there are networks as light as this one)*
+
 ## Out of scope
 
-- Generative AI.
+- Generative AI: assistants, prompts and made-up images.
 - What good free tools already do: [Resynthesizer](https://github.com/bootchk/resynthesizer) (content-aware fill), [G'MIC](https://gmic.eu) (hundreds of filters), [PhotoGIMP](https://github.com/Diolinux/PhotoGIMP) (Photoshop shortcuts and layout), [Hugin](https://hugin.sourceforge.io) (panoramas), [darktable](https://www.darktable.org) (RAW).

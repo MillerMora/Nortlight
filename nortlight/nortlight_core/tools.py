@@ -7,6 +7,7 @@ from gi.repository import Gimp
 
 from .adjustments import ADJUSTMENTS, ARGUMENTS
 from .artboards import ARTBOARD_ARGUMENTS, ARTBOARD_TOOLS, load_board
+from .cutout import CUTOUT_ARGUMENTS, CUTOUT_TOOLS
 from .engine import (BW_MIX, add_curves, add_filter, add_mask, adjustment_group, color, make_curve,
                      new_layer, save_selection, scale_of, stamp_visible, to_srgb)
 from .i18n import _
@@ -214,10 +215,10 @@ TOOLS = {
     "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
-for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, PSD_TOOLS, PSD_LAYER_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, RETOUCH_TOOLS, MASK_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS, ARTBOARD_TOOLS, TIMELINE_TOOLS,
+for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, PSD_TOOLS, PSD_LAYER_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, CUTOUT_TOOLS, RETOUCH_TOOLS, MASK_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS, ARTBOARD_TOOLS, TIMELINE_TOOLS,
              LIBRARY_TOOLS):
     TOOLS.update(more)
-for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, PSD_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, RETOUCH_ARGUMENTS, MASK_ARGUMENTS, STACK_ARGUMENTS,
+for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, PSD_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, CUTOUT_ARGUMENTS, RETOUCH_ARGUMENTS, MASK_ARGUMENTS, STACK_ARGUMENTS,
              WORKFLOW_ARGUMENTS, PRINT_ARGUMENTS, ARTBOARD_ARGUMENTS, LIBRARY_ARGUMENTS):
     ARGUMENTS.update(more)
 # These do not change the image in a way worth repeating, or are part of recording itself.

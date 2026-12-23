@@ -15,7 +15,7 @@ Everything lives in the **Nortlight** menu.
 | **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, vector masks, mask properties, photo frames, Apply Image, Blend If |
 | **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs, OpenType features, editable text from PSD files |
 | **Shapes** | 13 vector shapes that can be edited later, and unite, subtract, intersect or exclude |
-| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, quick selection, refine edge for hair, calculations, single row or column |
+| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, quick selection, refine edge for hair, calculations, single row or column. **Remove background** and **select subject** find the subject by themselves |
 | **Retouch** | Puppet warp, patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible |
 | **Combine photos** | Auto-align layers, focus stacking, image stacks (median, mean, lightest, darkest) |
 | **Effects** | Halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
@@ -83,6 +83,7 @@ Save your work as `.xcf` to keep everything editable.
 - Actions record Nortlight's own tools and the filters of a layer. GIMP does not let a plug-in record its menus or brushes.
 - Joined shapes are traced again, so their curves are very close to the originals but not identical.
 - Patch and *Move and fill* copy one other area of the photo. They work best on textures such as skin, sky, grass or wood.
+- *Remove background* and *Select subject* use a small neural network that runs on your computer. The first time, Nortlight asks before downloading it (10 to 13 MB, from GitHub and the Python Package Index). There is no account, and your photos are not sent anywhere. It only recognizes the subject: it does not create images. It may miss an arm or keep part of the background; one or two brush strokes in the same window correct it. With several people or things, it chooses by itself. It takes about 27 MB on the disk, and *Nortlight > Downloaded files* deletes it. It works on Windows, macOS 13 or later and Linux with common processors.
 - Quick selection and refine edge work by color: where hair and background look alike, for example dark hair over a shadow, some background may stay.
 - After you edit the path of a vector mask, use *Update vector masks*. GIMP does not tell a plug-in that a path has changed.
 - Mask properties are not live filters, which GIMP does not have for masks: the layer remembers the painted mask, and each change starts from it. If you paint on the mask later, that becomes the new start.
@@ -114,6 +115,8 @@ See [ROADMAP.md](ROADMAP.md) for what is coming.
 [GPL v3 or later](LICENSE). Copyright 2026 Surnight.
 
 You can use Nortlight for anything, including paid work, and the photos you edit are yours. If you distribute it, changed or not, you must share the source code under the same license.
+
+*Remove background* downloads [U²-Net](https://github.com/xuebinqin/U-2-Net) (Apache 2.0), by Xuebin Qin and others, in the ONNX version of [rembg](https://github.com/danielgatis/rembg), and [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT), by Microsoft. They are not part of Nortlight.
 
 ---
 
