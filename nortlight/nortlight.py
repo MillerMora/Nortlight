@@ -162,6 +162,8 @@ class Nortlight(Gimp.PlugIn):
                 if not self.ask_tool_options(ui, proc, config, image, key):
                     return proc.new_return_values(STATUS.CANCEL, None)
             image.undo_group_start()
+            # A named bar from the start: long tools show what they are doing, and it always ends with the tool.
+            Gimp.progress_init(name if key == "looks" else _(TOOLS[key][1]).rstrip(".…"))
             try:
                 if key == "looks":
                     apply_look(image, recipe, name, intensity)
@@ -172,6 +174,7 @@ class Nortlight(Gimp.PlugIn):
                 elif key not in NOT_RECORDED:
                     record({"tool": key, "values": properties(config)})
             finally:
+                Gimp.progress_end()
                 image.undo_group_end()
             Gimp.displays_flush()
             return proc.new_return_values(STATUS.SUCCESS, None)
