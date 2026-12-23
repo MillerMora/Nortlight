@@ -84,8 +84,15 @@ Small neural networks with one job. They work on the user's computer, without an
 
 - [x] Remove background
 - [x] Select subject
-- [ ] Focus area and background blur with the same network *(study)*
-- [ ] Less noise, and larger photos *(only if there are networks as light as this one)*
+- [x] Select object
+- [x] Blur behind the subject, and depth blur
+- [x] Reduce noise
+- [x] Enlarge photo
+
+## Phase 7: version 2.0
+
+- [ ] Use every tool as a user would, and correct what is found
+- [ ] Faster tools and windows
 
 ## Out of scope
 

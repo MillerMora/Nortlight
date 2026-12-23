@@ -2383,12 +2383,6 @@ msgstr "Motiv finden"
 msgid "Download"
 msgstr "Herunterladen"
 
-msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
-msgstr "Dieses Werkzeug braucht ein kleines neuronales Netz, das das Motiv eines Fotos erkennt. Es wird nur einmal heruntergeladen (%d MB)."
-
-msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
-msgstr "Es arbeitet auf Ihrem Computer, ohne Konto. Ihre Fotos werden nirgendwohin gesendet, und es erzeugt keine Bilder."
-
 msgid "The neural network is not available for this computer."
 msgstr "Das neuronale Netz ist für diesen Computer nicht verfügbar."
 
@@ -2419,15 +2413,6 @@ msgstr "Heruntergeladene Dateien"
 msgid "See how much space the downloaded files take, and delete them"
 msgstr "Zeigt, wie viel Platz die heruntergeladenen Dateien brauchen, und löscht sie"
 
-msgid "Delete from the disk"
-msgstr "Von der Festplatte löschen"
-
-msgid "Neural network that finds the subject: %s"
-msgstr "Neuronales Netz, das das Motiv findet: %s"
-
-msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
-msgstr "„Hintergrund entfernen“ und „Motiv auswählen“ verwenden es. Wenn Sie es löschen, bieten sie beim Öffnen an, es erneut herunterzuladen. Ihre Bilder ändern sich nicht."
-
 msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
 msgstr "Nichts heruntergeladen. Nortlight braucht nur den Platz des Plug-ins selbst."
 
@@ -2436,3 +2421,135 @@ msgstr "Löschen nicht möglich. Schließen Sie die Fenster von Nortlight, start
 
 msgid "You can delete it whenever you want in Nortlight > Downloaded files."
 msgstr "Sie können es jederzeit unter Nortlight > Heruntergeladene Dateien löschen."
+
+msgid "Select object..."
+msgstr "Objekt auswählen..."
+
+msgid "Selects what is inside a box that you draw"
+msgstr "Wählt aus, was in einem gezeichneten Rahmen liegt"
+
+msgid "Draw a box around an object, or click on it."
+msgstr "Zeichnen Sie einen Rahmen um ein Objekt, oder klicken Sie darauf."
+
+msgid "Boxes and clicks"
+msgstr "Rahmen und Klicks"
+
+msgid "Blur behind the subject..."
+msgstr "Hinter dem Motiv weichzeichnen..."
+
+msgid "Leaves the subject sharp and the background out of focus"
+msgstr "Lässt das Motiv scharf und den Hintergrund unscharf"
+
+msgid "Blurred background"
+msgstr "Unscharfer Hintergrund"
+
+msgid "Amount of blur"
+msgstr "Stärke der Unschärfe"
+
+msgid "Bright lights"
+msgstr "Helle Lichter"
+
+msgid "Depth blur..."
+msgstr "Tiefenunschärfe..."
+
+msgid "Depth blur"
+msgstr "Tiefenunschärfe"
+
+msgid "Blurs more what is farther from the point you choose, like a camera"
+msgstr "Zeichnet weicher, was weiter vom gewählten Punkt entfernt ist, wie eine Kamera"
+
+msgid "How much stays in focus"
+msgstr "Wie viel scharf bleibt"
+
+msgid "Point in focus"
+msgstr "Scharfer Punkt"
+
+msgid "Click on what should be in focus."
+msgstr "Klicken Sie auf das, was scharf sein soll."
+
+msgid "Reduce noise..."
+msgstr "Rauschen verringern..."
+
+msgid "Cleans the grain of photos taken with little light"
+msgstr "Entfernt das Rauschen von Fotos, die bei wenig Licht entstanden"
+
+msgid "Less noise"
+msgstr "Weniger Rauschen"
+
+msgid "Clean"
+msgstr "Entfernen"
+
+msgid "Grain and color"
+msgstr "Körnung und Farbe"
+
+msgid "Only the spots of color"
+msgstr "Nur die Farbflecken"
+
+msgid "Enlarge photo..."
+msgstr "Foto vergrößern..."
+
+msgid "Opens a larger and sharper copy of the photo"
+msgstr "Öffnet eine größere und schärfere Kopie des Fotos"
+
+msgid "Larger photo"
+msgstr "Vergrößertes Foto"
+
+msgid "New size"
+msgstr "Neue Größe"
+
+msgid "2 times"
+msgstr "2-fach"
+
+msgid "3 times"
+msgstr "3-fach"
+
+msgid "4 times"
+msgstr "4-fach"
+
+msgid "This photo is already large. This tool is for photos of up to %d megapixels."
+msgstr "Dieses Foto ist schon groß. Dieses Werkzeug ist für Fotos bis %d Megapixel gedacht."
+
+msgid "Left: before. Right: after. Click on the small photo to see another part."
+msgstr "Links: vorher. Rechts: nachher. Klicken Sie auf das kleine Foto, um einen anderen Teil zu sehen."
+
+msgid "The whole photo will take about %d seconds."
+msgstr "Das ganze Foto dauert etwa %d Sekunden."
+
+msgid "The whole photo will take about %d minutes."
+msgstr "Das ganze Foto dauert etwa %d Minuten."
+
+msgid "One download is needed"
+msgstr "Ein Download ist nötig"
+
+msgid "This tool needs a small neural network. It is downloaded only once (%d MB)."
+msgstr "Dieses Werkzeug braucht ein kleines neuronales Netz. Es wird nur einmal heruntergeladen (%d MB)."
+
+msgid "It works on your computer, without an account and without prompts. Your photos are not sent anywhere."
+msgstr "Es arbeitet auf Ihrem Computer, ohne Konto und ohne Prompts. Ihre Fotos werden nirgendwohin gesendet."
+
+msgid "If you delete one, its tool offers to download it again the next time. Your images do not change."
+msgstr "Wenn Sie eines löschen, bietet sein Werkzeug beim nächsten Mal an, es erneut herunterzuladen. Ihre Bilder ändern sich nicht."
+
+msgid "Find an object"
+msgstr "Objekt finden"
+
+msgid "Measure the distance"
+msgstr "Entfernung messen"
+
+msgid "Enlarge photos"
+msgstr "Fotos vergrößern"
+
+msgid "What runs them"
+msgstr "Das Programm, das sie ausführt"
+
+msgid "Total"
+msgstr "Gesamt"
+
+msgid "Delete all"
+msgstr "Alle löschen"
+
+msgid "Detail"
+msgstr "Details"
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
+msgstr "Ziehen Sie einen Rahmen um das Objekt, oder klicken Sie darauf. Mit „Das kommt weg“ oder der rechten Taste entfernt ein Rahmen oder Klick, was dort ist."

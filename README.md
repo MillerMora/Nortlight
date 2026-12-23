@@ -15,12 +15,12 @@ Everything lives in the **Nortlight** menu.
 | **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, vector masks, mask properties, photo frames, Apply Image, Blend If |
 | **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs, OpenType features, editable text from PSD files |
 | **Shapes** | 13 vector shapes that can be edited later, and unite, subtract, intersect or exclude |
-| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, quick selection, refine edge for hair, calculations, single row or column. **Remove background** and **select subject** find the subject by themselves |
-| **Retouch** | Puppet warp, patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible |
+| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, quick selection, refine edge for hair, calculations, single row or column. **Remove background**, **select subject** and **select object** find things by themselves |
+| **Retouch** | Puppet warp, patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible, **reduce noise** |
 | **Combine photos** | Auto-align layers, focus stacking, image stacks (median, mean, lightest, darkest) |
-| **Effects** | Halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
+| **Effects** | **Blur behind the subject**, **depth blur**, halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
 | **Artboards** | Several canvases in one image, with common sizes for social media, video and paper. Resize, arrange, and export each one as PNG, JPG or WebP, or all of them as a PDF |
-| **Workflow** | Timeline (animations as GIF, WebP or PNG files), actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, print inks and CMYK files, guide layouts, compare with the original |
+| **Workflow** | **Enlarge photo**, timeline (animations as GIF, WebP or PNG files), actions (also on a folder), snapshots, templates from a `.csv` table, perspective crop, export at several sizes, contact sheet, print inks and CMYK files, guide layouts, compare with the original |
 | **Auto-save and recover** | Copies of the images with unsaved changes every few minutes. Off until you tick the box in *Nortlight > Auto-save and recover*; your own files are never touched |
 | **Apply look to a folder** | Exports JPG copies to a subfolder; your originals are never touched |
 
@@ -83,7 +83,10 @@ Save your work as `.xcf` to keep everything editable.
 - Actions record Nortlight's own tools and the filters of a layer. GIMP does not let a plug-in record its menus or brushes.
 - Joined shapes are traced again, so their curves are very close to the originals but not identical.
 - Patch and *Move and fill* copy one other area of the photo. They work best on textures such as skin, sky, grass or wood.
-- *Remove background* and *Select subject* use a small neural network that runs on your computer. The first time, Nortlight asks before downloading it (10 to 13 MB, from GitHub and the Python Package Index). There is no account, and your photos are not sent anywhere. It only recognizes the subject: it does not create images. It may miss an arm or keep part of the background; one or two brush strokes in the same window correct it. With several people or things, it chooses by itself. It takes about 27 MB on the disk, and *Nortlight > Downloaded files* deletes it. It works on Windows, macOS 13 or later and Linux with common processors.
+- Seven tools use small neural networks that run on your computer, without an account or prompts, and without sending your photos anywhere: *Remove background*, *Select subject* and *Blur behind the subject* (4.6 MB), *Select object* (11 MB), *Depth blur* (26 MB), *Reduce noise* (1.7 MB) and *Enlarge photo* (2.4 MB). Nortlight asks before downloading each one, only once, and what runs them comes with the first (6 to 8 MB to download, about 22 MB on the disk). *Nortlight > Downloaded files* shows what they take and deletes them. They work on Windows, macOS 13 or later and Linux with common processors.
+- *Remove background* and *Select subject* may miss an arm or keep part of the background; one or two brush strokes in the same window correct it. With several people or things, they choose by themselves: to choose one, use *Select object* and draw a box around it.
+- *Reduce noise* takes about 50 seconds for a 24 MP photo on a 2-core machine, and very strong settings erase fine texture. *Enlarge photo* takes about 15 seconds for each megapixel, and sharpens what is there: it cannot know what a blurred face or letter was. Its result, made small again, is the original photo.
+- *Depth blur* guesses the distance from a single photo, so reflections and glass can confuse it.
 - Quick selection and refine edge work by color: where hair and background look alike, for example dark hair over a shadow, some background may stay.
 - After you edit the path of a vector mask, use *Update vector masks*. GIMP does not tell a plug-in that a path has changed.
 - Mask properties are not live filters, which GIMP does not have for masks: the layer remembers the painted mask, and each change starts from it. If you paint on the mask later, that becomes the new start.
@@ -116,7 +119,7 @@ See [ROADMAP.md](ROADMAP.md) for what is coming.
 
 You can use Nortlight for anything, including paid work, and the photos you edit are yours. If you distribute it, changed or not, you must share the source code under the same license.
 
-*Remove background* downloads [U²-Net](https://github.com/xuebinqin/U-2-Net) (Apache 2.0), by Xuebin Qin and others, in the ONNX version of [rembg](https://github.com/danielgatis/rembg), and [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT), by Microsoft. They are not part of Nortlight.
+*Remove background* and its related tools download [U²-Net](https://github.com/xuebinqin/U-2-Net) (Apache 2.0), by Xuebin Qin and others, in the ONNX version of [rembg](https://github.com/danielgatis/rembg), and [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT), by Microsoft. The other networks come from [EfficientSAM](https://github.com/yformer/EfficientSAM) (Apache 2.0), [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) (Apache 2.0), [FFDNet](https://github.com/cszn/KAIR) (MIT) and [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD 3-Clause); the branch [networks](https://github.com/MillerMora/Nortlight/tree/networks) has them and says how they were prepared. None of them is part of the plug-in.
 
 ---
 

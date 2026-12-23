@@ -2383,12 +2383,6 @@ msgstr "Поиск объекта"
 msgid "Download"
 msgstr "Скачать"
 
-msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
-msgstr "Этому инструменту нужна небольшая нейросеть, которая распознаёт главный объект фотографии. Она скачивается один раз (%d МБ)."
-
-msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
-msgstr "Она работает на вашем компьютере, без учётной записи. Фотографии никуда не отправляются, и она не создаёт изображений."
-
 msgid "The neural network is not available for this computer."
 msgstr "Нейросеть недоступна для этого компьютера."
 
@@ -2419,15 +2413,6 @@ msgstr "Загруженные файлы"
 msgid "See how much space the downloaded files take, and delete them"
 msgstr "Показывает, сколько места занимают загруженные файлы, и удаляет их"
 
-msgid "Delete from the disk"
-msgstr "Удалить с диска"
-
-msgid "Neural network that finds the subject: %s"
-msgstr "Нейросеть, которая находит объект: %s"
-
-msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
-msgstr "Её используют «Удалить фон» и «Выделить объект». Если удалить её, они предложат скачать её снова при открытии. Ваши изображения не изменятся."
-
 msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
 msgstr "Ничего не загружено. Nortlight занимает место только самого плагина."
 
@@ -2436,3 +2421,135 @@ msgstr "Не удалось удалить. Закройте окна Nortlight,
 
 msgid "You can delete it whenever you want in Nortlight > Downloaded files."
 msgstr "Её можно удалить в любой момент: Nortlight > Загруженные файлы."
+
+msgid "Select object..."
+msgstr "Выделить предмет..."
+
+msgid "Selects what is inside a box that you draw"
+msgstr "Выделяет то, что внутри нарисованной вами рамки"
+
+msgid "Draw a box around an object, or click on it."
+msgstr "Нарисуйте рамку вокруг предмета или щёлкните по нему."
+
+msgid "Boxes and clicks"
+msgstr "Рамки и щелчки"
+
+msgid "Blur behind the subject..."
+msgstr "Размыть за объектом..."
+
+msgid "Leaves the subject sharp and the background out of focus"
+msgstr "Оставляет объект резким, а фон размытым"
+
+msgid "Blurred background"
+msgstr "Размытый фон"
+
+msgid "Amount of blur"
+msgstr "Сила размытия"
+
+msgid "Bright lights"
+msgstr "Яркие огни"
+
+msgid "Depth blur..."
+msgstr "Размытие по глубине..."
+
+msgid "Depth blur"
+msgstr "Размытие по глубине"
+
+msgid "Blurs more what is farther from the point you choose, like a camera"
+msgstr "Чем дальше от выбранной точки, тем сильнее размытие, как у камеры"
+
+msgid "How much stays in focus"
+msgstr "Сколько остаётся в фокусе"
+
+msgid "Point in focus"
+msgstr "Точка фокуса"
+
+msgid "Click on what should be in focus."
+msgstr "Щёлкните по тому, что должно быть в фокусе."
+
+msgid "Reduce noise..."
+msgstr "Убрать шум..."
+
+msgid "Cleans the grain of photos taken with little light"
+msgstr "Убирает зерно с фотографий, снятых при слабом свете"
+
+msgid "Less noise"
+msgstr "Меньше шума"
+
+msgid "Clean"
+msgstr "Убирать"
+
+msgid "Grain and color"
+msgstr "Зерно и цвет"
+
+msgid "Only the spots of color"
+msgstr "Только цветные пятна"
+
+msgid "Enlarge photo..."
+msgstr "Увеличить фото..."
+
+msgid "Opens a larger and sharper copy of the photo"
+msgstr "Открывает увеличенную и более резкую копию фото"
+
+msgid "Larger photo"
+msgstr "Увеличенное фото"
+
+msgid "New size"
+msgstr "Новый размер"
+
+msgid "2 times"
+msgstr "в 2 раза"
+
+msgid "3 times"
+msgstr "в 3 раза"
+
+msgid "4 times"
+msgstr "в 4 раза"
+
+msgid "This photo is already large. This tool is for photos of up to %d megapixels."
+msgstr "Это фото уже большое. Инструмент предназначен для фото до %d мегапикселей."
+
+msgid "Left: before. Right: after. Click on the small photo to see another part."
+msgstr "Слева: до. Справа: после. Щёлкните по маленькому фото, чтобы увидеть другую часть."
+
+msgid "The whole photo will take about %d seconds."
+msgstr "Вся фотография займёт около %d секунд."
+
+msgid "The whole photo will take about %d minutes."
+msgstr "Вся фотография займёт около %d минут."
+
+msgid "One download is needed"
+msgstr "Нужна загрузка"
+
+msgid "This tool needs a small neural network. It is downloaded only once (%d MB)."
+msgstr "Этому инструменту нужна небольшая нейросеть. Она скачивается один раз (%d МБ)."
+
+msgid "It works on your computer, without an account and without prompts. Your photos are not sent anywhere."
+msgstr "Она работает на вашем компьютере, без учётной записи и без запросов. Фотографии никуда не отправляются."
+
+msgid "If you delete one, its tool offers to download it again the next time. Your images do not change."
+msgstr "Если удалить одну, её инструмент в следующий раз предложит скачать её снова. Ваши изображения не изменятся."
+
+msgid "Find an object"
+msgstr "Поиск предмета"
+
+msgid "Measure the distance"
+msgstr "Измерение расстояния"
+
+msgid "Enlarge photos"
+msgstr "Увеличение фото"
+
+msgid "What runs them"
+msgstr "Программа, которая их запускает"
+
+msgid "Total"
+msgstr "Всего"
+
+msgid "Delete all"
+msgstr "Удалить всё"
+
+msgid "Detail"
+msgstr "Детали"
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
+msgstr "Обведите предмет рамкой или щёлкните по нему. В режиме «Убрать» или правой кнопкой рамка или щелчок убирает то, что там есть."

@@ -15,7 +15,8 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           $version = python packaging/build.py dist
-          if ("v$version" -ne $env:TAG) { throw "The tag is $env:TAG and the version is $version" }
+          # The dot of "v.1.2.3" is easy to type by mistake.
+          if ($version -ne ($env:TAG -replace "^v\.?", "")) { throw "The tag is $env:TAG and the version is $version" }
           if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" packaging\nortlight.iss
           Get-ChildItem dist | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content dist\SHA256SUMS.txt

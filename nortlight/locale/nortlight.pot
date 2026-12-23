@@ -2383,12 +2383,6 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
-msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
-msgstr ""
-
-msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
-msgstr ""
-
 msgid "The neural network is not available for this computer."
 msgstr ""
 
@@ -2419,15 +2413,6 @@ msgstr ""
 msgid "See how much space the downloaded files take, and delete them"
 msgstr ""
 
-msgid "Delete from the disk"
-msgstr ""
-
-msgid "Neural network that finds the subject: %s"
-msgstr ""
-
-msgid "Remove background and Select subject use it. If you delete it, they will offer to download it again when you open them. Your images do not change."
-msgstr ""
-
 msgid "Nothing downloaded. Nortlight takes no more space than the plug-in itself."
 msgstr ""
 
@@ -2435,4 +2420,136 @@ msgid "It could not be deleted. Close the windows of Nortlight, restart GIMP and
 msgstr ""
 
 msgid "You can delete it whenever you want in Nortlight > Downloaded files."
+msgstr ""
+
+msgid "Select object..."
+msgstr ""
+
+msgid "Selects what is inside a box that you draw"
+msgstr ""
+
+msgid "Draw a box around an object, or click on it."
+msgstr ""
+
+msgid "Boxes and clicks"
+msgstr ""
+
+msgid "Blur behind the subject..."
+msgstr ""
+
+msgid "Leaves the subject sharp and the background out of focus"
+msgstr ""
+
+msgid "Blurred background"
+msgstr ""
+
+msgid "Amount of blur"
+msgstr ""
+
+msgid "Bright lights"
+msgstr ""
+
+msgid "Depth blur..."
+msgstr ""
+
+msgid "Depth blur"
+msgstr ""
+
+msgid "Blurs more what is farther from the point you choose, like a camera"
+msgstr ""
+
+msgid "How much stays in focus"
+msgstr ""
+
+msgid "Point in focus"
+msgstr ""
+
+msgid "Click on what should be in focus."
+msgstr ""
+
+msgid "Reduce noise..."
+msgstr ""
+
+msgid "Cleans the grain of photos taken with little light"
+msgstr ""
+
+msgid "Less noise"
+msgstr ""
+
+msgid "Clean"
+msgstr ""
+
+msgid "Grain and color"
+msgstr ""
+
+msgid "Only the spots of color"
+msgstr ""
+
+msgid "Enlarge photo..."
+msgstr ""
+
+msgid "Opens a larger and sharper copy of the photo"
+msgstr ""
+
+msgid "Larger photo"
+msgstr ""
+
+msgid "New size"
+msgstr ""
+
+msgid "2 times"
+msgstr ""
+
+msgid "3 times"
+msgstr ""
+
+msgid "4 times"
+msgstr ""
+
+msgid "This photo is already large. This tool is for photos of up to %d megapixels."
+msgstr ""
+
+msgid "Left: before. Right: after. Click on the small photo to see another part."
+msgstr ""
+
+msgid "The whole photo will take about %d seconds."
+msgstr ""
+
+msgid "The whole photo will take about %d minutes."
+msgstr ""
+
+msgid "One download is needed"
+msgstr ""
+
+msgid "This tool needs a small neural network. It is downloaded only once (%d MB)."
+msgstr ""
+
+msgid "It works on your computer, without an account and without prompts. Your photos are not sent anywhere."
+msgstr ""
+
+msgid "If you delete one, its tool offers to download it again the next time. Your images do not change."
+msgstr ""
+
+msgid "Find an object"
+msgstr ""
+
+msgid "Measure the distance"
+msgstr ""
+
+msgid "Enlarge photos"
+msgstr ""
+
+msgid "What runs them"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "Delete all"
+msgstr ""
+
+msgid "Detail"
+msgstr ""
+
+msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
 msgstr ""
