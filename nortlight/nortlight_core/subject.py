@@ -104,12 +104,43 @@ def objects_at(folder, seen, marks, width, height):
     return [(sure[i], [min(1.0, max(0.0, 0.5 + v / 4)) for v in masks[i * size:(i + 1) * size]]) for i in sorted(range(3), key=lambda i: -sure[i])]
 
 
+def surrounds(found, box, width, height):
+    """How much an answer looks like what is around the object: (it is that, how much of the edge it takes).
+
+    The background runs along several sides of the box and leaves a hole in it. An object reaches
+    a side here and there, unless it is a rectangle, which also fills the box.
+    """
+    x0, x1 = (min(width - 1, max(0, int(round(v * width)))) for v in (box[0], box[2]))
+    y0, y1 = (min(height - 1, max(0, int(round(v * height)))) for v in (box[1], box[3]))
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return False, 0.0
+    step = max(1, int(0.02 * max(x1 - x0, y1 - y0)))
+    across, down = range(x0, x1), range(y0, y1)
+    sides = [[found[y * width + min(x1 - 1, x0 + step)] > 0.5 for y in down], [found[y * width + max(x0, x1 - step - 1)] > 0.5 for y in down],
+             [found[min(y1 - 1, y0 + step) * width + x] > 0.5 for x in across], [found[max(y0, y1 - step - 1) * width + x] > 0.5 for x in across]]
+    if sum(found[y * width + x] > 0.5 for y in down for x in across) >= 0.85 * len(across) * len(down):
+        return False, 0.0
+    parts = sorted(sum(side) / len(side) for side in sides)
+    return parts[2] > 0.45, sum(map(sum, sides)) / sum(map(len, sides))
+
+
 def in_box(folder, seen, box, width, height):
+    """The object inside a box, never what is around it."""
     left, right, top, bottom = min(box[0], box[2]), max(box[0], box[2]), min(box[1], box[3]), max(box[1], box[3])
-    corners = [(left, top, 2), (right, bottom, 3)]
-    # Often the middle of the box helps, but not when there is a hole there.
-    answers = [objects_at(folder, seen, corners + more, width, height)[0] for more in ([], [((left + right) / 2, (top + bottom) / 2, 1)])]
-    return fill(max(answers, key=lambda answer: answer[0])[1], width, height)
+    objects, others = [], []
+    # A loose box can make the network choose the background: then it is asked again with a smaller one.
+    for inset in (0.0, 0.06):
+        x, y = (right - left) * inset, (bottom - top) * inset
+        near = (left + x, top + y, right - x, bottom - y)
+        corners = [(near[0], near[1], 2), (near[2], near[3], 3)]
+        # Often the middle of the box helps, but not when there is a hole there.
+        for more in ([], [((left + right) / 2, (top + bottom) / 2, 1)]):
+            for sure, found in objects_at(folder, seen, corners + more, width, height):
+                around, edge = surrounds(found, near, width, height)
+                (others if around else objects).append((sure - 0.5 * edge, found))
+        if objects and max(a[0] for a in objects) >= max((a[0] for a in others), default=-9.0):
+            break
+    return fill(max(objects or others, key=lambda answer: answer[0])[1], width, height)
 
 
 def under_click(folder, seen, x, y, now, keep, width, height):

@@ -183,7 +183,7 @@ def refine_fit(fit, a, b, half, reach, grid=6):
 
 
 def best_source(pixels, width, height, hole, start=None, reach=None):
-    """The shift (dx, dy) whose surroundings look most like those of a hole.
+    """The shift (dx, dy) whose surroundings look most like those of a hole, and with nothing strange inside.
 
     pixels: list of (r, g, b). hole: set of indexes. Without a start, the whole picture is searched.
     """
@@ -206,6 +206,14 @@ def best_source(pixels, width, height, hole, start=None, reach=None):
         x_range = max(x_range[0], start[0] - reach), min(x_range[1], start[0] + reach)
         y_range = max(y_range[0], start[1] - reach), min(y_range[1], start[1] + reach)
     wanted = [pixels[v * width + u] for u, v in ring]
+    # What one would expect in the hole: the colors around it, more of the nearest ones. Something else that is there,
+    # such as a boat in the sea, would be copied with the rest.
+    expected = []
+    for x, y in inside[::max(1, len(inside) // 60)]:
+        weights = [1.0 / ((x - u) ** 2 + (y - v) ** 2) for u, v in ring]
+        total = sum(weights)
+        expected.append((x, y, *(sum(w * c[i] for w, c in zip(weights, wanted)) / total for i in range(3))))
+    share = 0.8 * len(ring) / len(expected)
     best, best_score = None, math.inf
     for dy in range(y_range[0], y_range[1] + 1):
         for dx in range(x_range[0], x_range[1] + 1):
@@ -223,5 +231,11 @@ def best_source(pixels, width, height, hole, start=None, reach=None):
                 if score >= best_score:
                     break
             else:
-                best, best_score = (dx, dy), score
+                for x, y, r, g, b in expected:
+                    r2, g2, b2 = pixels[(y + dy) * width + x + dx]
+                    score += share * (abs(r - r2) + abs(g - g2) + abs(b - b2))
+                    if score >= best_score:
+                        break
+                else:
+                    best, best_score = (dx, dy), score
     return best

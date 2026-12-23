@@ -414,3 +414,40 @@ def otsu(values):
         if low * (total - low) * gap * gap > best:
             best, level = low * (total - low) * gap * gap, (i + 1) / 64
     return level
+
+
+def painted(strokes, columns, rows):
+    """What the strokes cover, with soft borders: one byte per cell."""
+    result, side = bytearray(columns * rows), max(columns, rows)
+    for stroke in strokes:
+        radius, value = max(1.0, stroke["size"] * side), 255 if stroke["keep"] else 0
+        points = [(x * columns, y * rows) for x, y in stroke["points"]]
+        for (ax, ay), (bx, by) in zip(points, points[1:] or points):
+            dx, dy = bx - ax, by - ay
+            long = dx * dx + dy * dy or 1.0
+            for y in range(max(0, int(min(ay, by) - radius - 1)), min(rows, int(max(ay, by) + radius + 2))):
+                for x in range(max(0, int(min(ax, bx) - radius - 1)), min(columns, int(max(ax, bx) + radius + 2))):
+                    t = min(1.0, max(0.0, ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / long))
+                    far = ((x + 0.5 - ax - t * dx) ** 2 + (y + 0.5 - ay - t * dy) ** 2) ** 0.5 - radius
+                    if far < 0.5:
+                        i, share = y * columns + x, min(1.0, 0.5 - far)
+                        result[i] = max(result[i], round(255 * share)) if value else min(result[i], round(255 * (1 - share)))
+    return bytes(result)
+
+
+def enclosed(cells, columns, rows):
+    """The same cells, and also those that they surround: to go around something is to paint it."""
+    outside, todo = bytearray(columns * rows), []
+    border = [y * columns + x for y in range(rows) for x in (0, columns - 1)] + [y * columns + x for x in range(columns) for y in (0, rows - 1)]
+    for i in border:
+        if not cells[i] and not outside[i]:
+            outside[i] = 1
+            todo.append(i)
+    while todo:
+        i = todo.pop()
+        x = i % columns
+        for j, ok in ((i - 1, x), (i + 1, x < columns - 1), (i - columns, i >= columns), (i + columns, i < columns * (rows - 1))):
+            if ok and not cells[j] and not outside[j]:
+                outside[j] = 1
+                todo.append(j)
+    return [not o for o in outside]
