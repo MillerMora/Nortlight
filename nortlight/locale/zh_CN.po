@@ -2325,3 +2325,33 @@ msgstr "放弃更改"
 
 msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
 msgstr "选择一帧即可在图像中查看，拖动可更改位置。在 GIMP 中更改图层并添加一帧：其他帧保持原样。"
+
+msgid "Adjustment layers from PSD..."
+msgstr "从 PSD 获取调整图层..."
+
+msgid "Brings back the adjustment layers of a Photoshop file, which GIMP opens empty"
+msgstr "恢复 Photoshop 文件的调整图层（GIMP 打开时它们是空的）"
+
+msgid "The adjustments of this file were made for other colors than RGB, and here they would look different."
+msgstr "此文件的调整不是为 RGB 颜色制作的，在这里看起来会不同。"
+
+msgid "This file has no adjustment layers."
+msgstr "此文件没有调整图层。"
+
+msgid "No empty layer of this image matches the adjustments of the file. Maybe they are already here."
+msgstr "此图像中没有与文件调整匹配的空图层。它们可能已经在这里了。"
+
+msgid "Adjustments that you can edit: %d. Double-click the filter in the fx column of its layer."
+msgstr "可编辑的调整：%d。双击其图层 fx 列中的滤镜。"
+
+msgid "Adjustments that GIMP does not have, added as layers with their colors. They do not follow later changes below them:"
+msgstr "GIMP 没有的调整，已作为带有其颜色的图层添加。它们不会跟随之后对下方内容的更改："
+
+msgid "Adjustments that could not be read, left empty:"
+msgstr "无法读取的调整，保持为空："
+
+msgid "Adjustment layers in the file: %d"
+msgstr "文件中的调整图层：%d"
+
+msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
+msgstr "其中 GIMP 没有、将成为带颜色图层的：%d"

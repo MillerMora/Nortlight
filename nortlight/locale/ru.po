@@ -2325,3 +2325,33 @@ msgstr "Отменить изменения"
 
 msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
 msgstr "Выберите кадр, чтобы увидеть его в изображении, и перетащите его на другое место. Измените слои в GIMP и добавьте кадр: остальные останутся прежними."
+
+msgid "Adjustment layers from PSD..."
+msgstr "Корректирующие слои из PSD..."
+
+msgid "Brings back the adjustment layers of a Photoshop file, which GIMP opens empty"
+msgstr "Восстанавливает корректирующие слои файла Photoshop, которые GIMP открывает пустыми"
+
+msgid "The adjustments of this file were made for other colors than RGB, and here they would look different."
+msgstr "Коррекции этого файла сделаны не для цветов RGB и здесь выглядели бы иначе."
+
+msgid "This file has no adjustment layers."
+msgstr "В этом файле нет корректирующих слоёв."
+
+msgid "No empty layer of this image matches the adjustments of the file. Maybe they are already here."
+msgstr "Ни один пустой слой изображения не соответствует коррекциям файла. Возможно, они уже здесь."
+
+msgid "Adjustments that you can edit: %d. Double-click the filter in the fx column of its layer."
+msgstr "Коррекции, которые можно изменить: %d. Дважды щёлкните фильтр в столбце fx его слоя."
+
+msgid "Adjustments that GIMP does not have, added as layers with their colors. They do not follow later changes below them:"
+msgstr "Коррекции, которых нет в GIMP, добавлены слоями с их цветами. Они не следуют за последующими изменениями под ними:"
+
+msgid "Adjustments that could not be read, left empty:"
+msgstr "Коррекции, которые не удалось прочитать, оставлены пустыми:"
+
+msgid "Adjustment layers in the file: %d"
+msgstr "Корректирующих слоёв в файле: %d"
+
+msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
+msgstr "Из них нет в GIMP и станут слоями с готовыми цветами: %d"

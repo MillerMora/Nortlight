@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 - 2026-12-22
+
+End of phase 4: the traditional tools are complete.
+
+- Adjustment layers from PSD: GIMP opens the adjustment layers of a Photoshop file as empty layers, so the photo looks as if nobody had edited it. This tool puts each adjustment back in its place, with its mask, opacity, blend mode and clipping. The ones that GIMP can do are filters that you can edit; the others are layers with Photoshop's colors. The window tells you how many there are of each before you accept
+
 ## 1.6.0 - 2026-12-22
 
 Nortlight on Windows and macOS.

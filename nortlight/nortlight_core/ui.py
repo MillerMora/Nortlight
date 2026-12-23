@@ -15,7 +15,7 @@ from .engine import all_looks, apply_look, color, every_layer, layer_id, shrink,
 from .focus import resample
 from .i18n import _
 from .masks import as_painted, read_mask
-from .psdtext import describe
+from . import psdlayers, psdtext
 from .puppet import follow_pins
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
 from .selections import Study, photo_bytes
@@ -1152,7 +1152,7 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # These write files, or change something that a picture of the photo does not show.
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
-              "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
+              "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
 
 def ready_to_type(widget):
@@ -1229,7 +1229,9 @@ def hint_label(key, image, config, names):
         if key == "find-text":
             label.set_text(search_note(image, config)[1])
         elif key == "psd-text":
-            label.set_text(describe(image, config))
+            label.set_text(psdtext.describe(image, config))
+        elif key == "psd-adjustments":
+            label.set_text(psdlayers.describe(image, config))
         elif names is not None and not names and (not config.find_property("do") or config.get_property("do") in ("apply", "open", "delete")):
             label.set_text(_(NOTHING_SAVED))
         else:

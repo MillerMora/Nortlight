@@ -2325,3 +2325,33 @@ msgstr "Annuler les changements"
 
 msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
 msgstr "Choisissez une image pour la voir, et faites-la glisser pour la déplacer. Changez les calques dans GIMP et ajoutez une image : les autres restent telles quelles."
+
+msgid "Adjustment layers from PSD..."
+msgstr "Calques de réglage depuis un PSD..."
+
+msgid "Brings back the adjustment layers of a Photoshop file, which GIMP opens empty"
+msgstr "Récupère les calques de réglage d'un fichier Photoshop, que GIMP ouvre vides"
+
+msgid "The adjustments of this file were made for other colors than RGB, and here they would look different."
+msgstr "Les réglages de ce fichier ont été faits pour d'autres couleurs que le RVB, et ils seraient différents ici."
+
+msgid "This file has no adjustment layers."
+msgstr "Ce fichier n'a pas de calques de réglage."
+
+msgid "No empty layer of this image matches the adjustments of the file. Maybe they are already here."
+msgstr "Aucun calque vide de cette image ne correspond aux réglages du fichier. Ils sont peut-être déjà là."
+
+msgid "Adjustments that you can edit: %d. Double-click the filter in the fx column of its layer."
+msgstr "Réglages modifiables : %d. Double-cliquez sur le filtre dans la colonne fx de son calque."
+
+msgid "Adjustments that GIMP does not have, added as layers with their colors. They do not follow later changes below them:"
+msgstr "Réglages que GIMP n'a pas, ajoutés comme calques avec leurs couleurs. Ils ne suivent pas les changements faits ensuite en dessous :"
+
+msgid "Adjustments that could not be read, left empty:"
+msgstr "Réglages illisibles, laissés vides :"
+
+msgid "Adjustment layers in the file: %d"
+msgstr "Calques de réglage dans le fichier : %d"
+
+msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
+msgstr "Parmi eux, absents de GIMP, qui seront des calques avec leurs couleurs : %d"

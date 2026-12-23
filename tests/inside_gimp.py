@@ -3,6 +3,7 @@
 """Uses the installed plug-in inside a real GIMP, to see that it works on each system. Run it with in_gimp.py."""
 import json
 import os
+import struct
 import sys
 import tempfile
 import time
@@ -31,6 +32,29 @@ def check(name, action):
         note(name, True, "%s %.1f s" % (answer if answer is not None else "", time.time() - start))
     except Exception as e:
         note(name, False, repr(e))
+
+
+def psd_file(with_mask):
+    """A small Photoshop file: a color and, over it, an adjustment layer that inverts it."""
+    side = 32
+    def layer(name, box, flat, blocks, mask=b""):
+        top, left, bottom, right = box
+        size = (bottom - top) * (right - left)
+        channels = [0, 1, 2] + ([-2] if mask else [])
+        extra = struct.pack(">I", len(mask)) + mask + struct.pack(">I", 0) + bytes([len(name)]) + name
+        extra += bytes(-(len(name) + 1) % 4) + b"".join(b"8BIM" + key + struct.pack(">I", len(data)) + data for key, data in blocks)
+        record = struct.pack(">4iH", *box, len(channels))
+        record += b"".join(struct.pack(">hI", c, 2 + (side * side if c == -2 else size)) for c in channels)
+        record += b"8BIMnorm" + bytes([255, 0, 0, 0]) + struct.pack(">I", len(extra)) + extra
+        pixels = b"".join(bytes(2) + (b"\xff" * side * side if c == -2 else bytes([flat[c]]) * size) for c in channels)
+        return record, pixels
+    m = struct.pack(">4iBBH", 0, 0, side, side, 255, 0, 0) if with_mask else b""
+    parts = [layer(b"photo", (0, 0, side, side), (200, 100, 50), []), layer(b"Invert 1", (0, 0, 0, 0), (0, 0, 0), [(b"nvrt", b"")], m)]
+    section = struct.pack(">h", 2) + b"".join(p[0] for p in parts) + b"".join(p[1] for p in parts)
+    section += bytes(len(section) % 2)
+    section = struct.pack(">I", len(section)) + section + struct.pack(">I", 0)
+    return (b"8BPS" + struct.pack(">H6xHIIHH", 1, 3, side, side, 8, 3) + bytes(8) + struct.pack(">I", len(section)) + section + bytes(2)
+            + b"".join(bytes([v]) * side * side for v in (55, 155, 205)))
 
 
 def run(tool, image, **values):
@@ -80,6 +104,19 @@ def files(tool, **values):
     return "%d files" % len(sizes)
 
 
+def photoshop(with_mask):
+    path = os.path.join(folder, "mask.psd" if with_mask else "plain.psd")
+    with open(path, "wb") as f:
+        f.write(psd_file(with_mask))
+    image = Gimp.file_load(QUIET, Gio.File.new_for_path(path))
+    run("psd-adjustments", image)
+    shown = Gimp.Layer.new_from_visible(image, image, "seen")
+    color = tuple(shown.get_buffer().get(Gegl.Rectangle.new(5, 5, 1, 1), 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE))
+    image.delete()
+    if color != (55, 155, 205):
+        raise RuntimeError("color: %s" % (color,))
+
+
 def main():
     found = pdb.query_procedures("^nortlight-.*", "", "", "", "", "", "", "")
     note("GIMP %d.%d.%d, %s" % (Gimp.MAJOR_VERSION, Gimp.MINOR_VERSION, Gimp.MICRO_VERSION, sys.platform), True, sys.version.split()[0])
@@ -123,6 +160,8 @@ def main():
                  "background-blur", "halation", "light-leak", "guides", "artboard"):
         check(name, lambda: tool(name))
     check("looks", lambda: run("looks", photo()))
+    check("psd-adjustments", lambda: photoshop(False))
+    check("psd-adjustments with a mask", lambda: photoshop(True))
     check("export-sizes", lambda: files("export-sizes"))
     check("artboard-export png", lambda: files("artboard-export"))
 

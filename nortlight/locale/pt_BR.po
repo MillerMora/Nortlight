@@ -2325,3 +2325,33 @@ msgstr "Descartar alterações"
 
 msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
 msgstr "Escolha um quadro para vê-lo na imagem e arraste-o para outro lugar. Altere as camadas no GIMP e adicione um quadro: os outros ficam como estavam."
+
+msgid "Adjustment layers from PSD..."
+msgstr "Camadas de ajuste de PSD..."
+
+msgid "Brings back the adjustment layers of a Photoshop file, which GIMP opens empty"
+msgstr "Recupera as camadas de ajuste de um arquivo do Photoshop, que o GIMP abre vazias"
+
+msgid "The adjustments of this file were made for other colors than RGB, and here they would look different."
+msgstr "Os ajustes deste arquivo foram feitos para cores que não são RGB, e aqui ficariam diferentes."
+
+msgid "This file has no adjustment layers."
+msgstr "Este arquivo não tem camadas de ajuste."
+
+msgid "No empty layer of this image matches the adjustments of the file. Maybe they are already here."
+msgstr "Nenhuma camada vazia desta imagem corresponde aos ajustes do arquivo. Talvez já estejam aqui."
+
+msgid "Adjustments that you can edit: %d. Double-click the filter in the fx column of its layer."
+msgstr "Ajustes que você pode editar: %d. Clique duas vezes no filtro, na coluna fx da camada."
+
+msgid "Adjustments that GIMP does not have, added as layers with their colors. They do not follow later changes below them:"
+msgstr "Ajustes que o GIMP não tem, adicionados como camadas com suas cores. Eles não acompanham mudanças posteriores abaixo deles:"
+
+msgid "Adjustments that could not be read, left empty:"
+msgstr "Ajustes que não puderam ser lidos, continuam vazios:"
+
+msgid "Adjustment layers in the file: %d"
+msgstr "Camadas de ajuste no arquivo: %d"
+
+msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
+msgstr "Delas, o GIMP não tem estas, que serão camadas com suas cores: %d"

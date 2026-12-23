@@ -14,6 +14,7 @@ from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
 from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS
 from .masks import MASK_ARGUMENTS, MASK_TOOLS, load_mask_options
 from .printing import PRINT_ARGUMENTS, PRINT_TOOLS
+from .psdlayers import PSD_LAYER_TOOLS
 from .psdtext import PSD_ARGUMENTS, PSD_TOOLS
 from .retouch import RETOUCH_ARGUMENTS, RETOUCH_TOOLS
 from .selections import SELECTION_ARGUMENTS, SELECTION_TOOLS
@@ -213,7 +214,7 @@ TOOLS = {
     "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
-for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, PSD_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, RETOUCH_TOOLS, MASK_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS, ARTBOARD_TOOLS, TIMELINE_TOOLS,
+for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, PSD_TOOLS, PSD_LAYER_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, RETOUCH_TOOLS, MASK_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS, ARTBOARD_TOOLS, TIMELINE_TOOLS,
              LIBRARY_TOOLS):
     TOOLS.update(more)
 for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, PSD_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, RETOUCH_ARGUMENTS, MASK_ARGUMENTS, STACK_ARGUMENTS,
@@ -221,7 +222,7 @@ for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, PSD_ARGUMENTS, 
     ARGUMENTS.update(more)
 # These do not change the image in a way worth repeating, or are part of recording itself.
 NOT_RECORDED = {"actions", "action-folder", "variables", "snapshots", "comps", "compare", "contact-sheet", "export-sizes", "print-file", "psd-text",
-                "artboard-export", "timeline"}
+                "psd-adjustments", "artboard-export", "timeline"}
 
 ARGUMENTS.update({
     "duotone": [("color", "shadows", "Shadow color", DUOTONE[0]), ("color", "highlights", "Highlight color", DUOTONE[1])],
