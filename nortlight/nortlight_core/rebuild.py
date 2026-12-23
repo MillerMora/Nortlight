@@ -69,18 +69,22 @@ def measure_noise(layer):
 
     JPEG files hide the finest noise, but not the one that remains at half the size.
     """
-    return min(100, round(1.7 * max(plain_changes(layer, 1.0), 2 * plain_changes(layer, 0.5)) * 255 / 50 * 100))
+    return min(100, round(1.7 * max(plain_changes(layer, 1), 2 * plain_changes(layer, 2)) * 255 / 50 * 100))
 
 
-def plain_changes(layer, scale):
-    width, height, side = int(layer.get_width() * scale), int(layer.get_height() * scale), 32
-    buffer, found = layer.get_buffer(), []
-    if min(width, height) < side:
+def plain_changes(layer, k):
+    """k: how many times smaller the photo is looked at."""
+    width, height, side = layer.get_width(), layer.get_height(), 32
+    buffer, found, wide = layer.get_buffer(), [], side * k
+    if min(width, height) < wide:
         return 0.0
     for j in range(12):
         for i in range(12):
-            area = Gegl.Rectangle.new((width - side) * i // 11, (height - side) * j // 11, side, side)
-            v = networks.floats(bytes(buffer.get(area, scale, "Y' float", Gegl.AbyssPolicy.CLAMP)))
+            area = Gegl.Rectangle.new((width - wide) * i // 11, (height - wide) * j // 11, wide, wide)
+            v = networks.floats(bytes(buffer.get(area, 1.0, "Y' float", Gegl.AbyssPolicy.CLAMP)))
+            if k == 2:
+                v = [(v[y + x] + v[y + x + 1] + v[y + wide + x] + v[y + wide + x + 1]) / 4
+                     for y in range(0, wide * wide, 2 * wide) for x in range(0, wide, 2)]
             if not 0.04 < sum(v) / len(v) < 0.96:            # burnt or black: the noise does not show there
                 continue
             total = 0.0
