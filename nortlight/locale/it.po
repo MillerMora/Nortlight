@@ -2086,9 +2086,6 @@ msgstr "Aggiungi fotogramma"
 msgid "Add in-between frames"
 msgstr "Aggiungi intermedi"
 
-msgid "After painting or changing the contents of a layer"
-msgstr "Dopo aver dipinto o cambiato il contenuto di un livello"
-
 msgid "Animation"
 msgstr "Animazione"
 
@@ -2118,9 +2115,6 @@ msgstr "Tavole da disegno"
 
 msgid "Changes the size of the selected artboard. Its contents stay the same"
 msgstr "Cambia le dimensioni della tavola selezionata. Il contenuto resta uguale"
-
-msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
-msgstr "Scegli un fotogramma per vederlo nell'immagine. Mostra, nascondi, sposta o sfuma i livelli in GIMP, poi aggiornalo o aggiungine un altro."
 
 msgid "Duplicate"
 msgstr "Duplica"
@@ -2199,9 +2193,6 @@ msgstr "Metti i livelli sciolti nella tavola su cui si trovano"
 
 msgid "Puts the artboards in rows, also after duplicating them"
 msgstr "Mette le tavole in righe, anche dopo averle duplicate"
-
-msgid "Reload pictures"
-msgstr "Ricarica immagini"
 
 msgid "Repeat forever"
 msgstr "Ripeti sempre"
@@ -2316,3 +2307,21 @@ msgstr "Lettera a 300 ppi, 2550 × 3300"
 
 msgid "These texts are already editable. To make one again, delete its text layer first."
 msgstr "Questi testi sono già modificabili. Per rifarne uno, elimina prima il suo livello di testo."
+
+msgid "earlier frames"
+msgstr "fotogrammi precedenti"
+
+msgid "Use changes in every frame"
+msgstr "Usa le modifiche in tutti"
+
+msgid "After correcting a text or a drawing: every frame that has it takes the new version"
+msgstr "Dopo aver corretto un testo o un disegno: ogni fotogramma che lo contiene prende la nuova versione"
+
+msgid "The image has changes that are in no frame yet: add a frame, update the chosen one, or discard them."
+msgstr "L'immagine ha modifiche che non sono ancora in nessun fotogramma: aggiungine uno, aggiorna quello scelto o scartale."
+
+msgid "Discard changes"
+msgstr "Scarta modifiche"
+
+msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
+msgstr "Scegli un fotogramma per vederlo nell'immagine e trascinalo per spostarlo. Cambia i livelli in GIMP e aggiungi un fotogramma: gli altri restano com'erano."

@@ -2086,9 +2086,6 @@ msgstr "フレームを追加"
 msgid "Add in-between frames"
 msgstr "中間フレームを追加"
 
-msgid "After painting or changing the contents of a layer"
-msgstr "レイヤーに描いたり内容を変えたりした後に使います"
-
 msgid "Animation"
 msgstr "アニメーション"
 
@@ -2118,9 +2115,6 @@ msgstr "アートボード"
 
 msgid "Changes the size of the selected artboard. Its contents stay the same"
 msgstr "選択したアートボードのサイズを変えます。中身は変わりません"
-
-msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
-msgstr "フレームを選ぶと画像に表示されます。GIMP でレイヤーの表示、位置、不透明度を変えてから、フレームを更新するか追加してください。"
 
 msgid "Duplicate"
 msgstr "複製"
@@ -2199,9 +2193,6 @@ msgstr "ばらばらのレイヤーを、重なっているアートボードに
 
 msgid "Puts the artboards in rows, also after duplicating them"
 msgstr "アートボードを列に並べます。複製した後にも使えます"
-
-msgid "Reload pictures"
-msgstr "画像を読み込み直す"
 
 msgid "Repeat forever"
 msgstr "ずっと繰り返す"
@@ -2316,3 +2307,21 @@ msgstr "レター、300 ppi、2550 × 3300"
 
 msgid "These texts are already editable. To make one again, delete its text layer first."
 msgstr "これらのテキストはすでに編集できます。作り直すには、先にそのテキストレイヤーを削除してください。"
+
+msgid "earlier frames"
+msgstr "前のフレーム"
+
+msgid "Use changes in every frame"
+msgstr "変更を全フレームに適用"
+
+msgid "After correcting a text or a drawing: every frame that has it takes the new version"
+msgstr "テキストや絵を直した後に。それを含むすべてのフレームが新しい版になります"
+
+msgid "The image has changes that are in no frame yet: add a frame, update the chosen one, or discard them."
+msgstr "まだどのフレームにもない変更があります。フレームを追加するか、選んだフレームを更新するか、破棄してください。"
+
+msgid "Discard changes"
+msgstr "変更を破棄"
+
+msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
+msgstr "フレームを選ぶと画像に表示され、ドラッグで移動できます。GIMP でレイヤーを変えてフレームを追加しても、ほかのフレームは元のままです。"

@@ -2086,9 +2086,6 @@ msgstr "添加帧"
 msgid "Add in-between frames"
 msgstr "添加过渡帧"
 
-msgid "After painting or changing the contents of a layer"
-msgstr "在图层上绘画或更改其内容之后使用"
-
 msgid "Animation"
 msgstr "动画"
 
@@ -2118,9 +2115,6 @@ msgstr "画板"
 
 msgid "Changes the size of the selected artboard. Its contents stay the same"
 msgstr "更改所选画板的大小，内容保持不变"
-
-msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
-msgstr "选择一帧即可在图像中查看。在 GIMP 中显示、隐藏、移动图层或调整不透明度，然后更新该帧或添加新帧。"
 
 msgid "Duplicate"
 msgstr "复制"
@@ -2199,9 +2193,6 @@ msgstr "将零散图层放入其所在的画板"
 
 msgid "Puts the artboards in rows, also after duplicating them"
 msgstr "将画板排成行，复制画板后也可使用"
-
-msgid "Reload pictures"
-msgstr "重新加载图像"
 
 msgid "Repeat forever"
 msgstr "永远循环"
@@ -2316,3 +2307,21 @@ msgstr "Letter，300 ppi，2550 × 3300"
 
 msgid "These texts are already editable. To make one again, delete its text layer first."
 msgstr "这些文本已可编辑。若要重新生成某个文本，请先删除其文本图层。"
+
+msgid "earlier frames"
+msgstr "先前的帧"
+
+msgid "Use changes in every frame"
+msgstr "将更改应用到所有帧"
+
+msgid "After correcting a text or a drawing: every frame that has it takes the new version"
+msgstr "修正文本或图画之后：所有包含它的帧都采用新版本"
+
+msgid "The image has changes that are in no frame yet: add a frame, update the chosen one, or discard them."
+msgstr "图像中有尚未存入任何帧的更改：请添加一帧、更新所选帧或放弃更改。"
+
+msgid "Discard changes"
+msgstr "放弃更改"
+
+msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
+msgstr "选择一帧即可在图像中查看，拖动可更改位置。在 GIMP 中更改图层并添加一帧：其他帧保持原样。"

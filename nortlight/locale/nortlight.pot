@@ -2086,9 +2086,6 @@ msgstr ""
 msgid "Add in-between frames"
 msgstr ""
 
-msgid "After painting or changing the contents of a layer"
-msgstr ""
-
 msgid "Animation"
 msgstr ""
 
@@ -2117,9 +2114,6 @@ msgid "Artboards"
 msgstr ""
 
 msgid "Changes the size of the selected artboard. Its contents stay the same"
-msgstr ""
-
-msgid "Choose a frame to see it in the image. Show, hide, move or fade layers in GIMP, and then update it or add a new one."
 msgstr ""
 
 msgid "Duplicate"
@@ -2198,9 +2192,6 @@ msgid "Put loose layers into the artboard they are on"
 msgstr ""
 
 msgid "Puts the artboards in rows, also after duplicating them"
-msgstr ""
-
-msgid "Reload pictures"
 msgstr ""
 
 msgid "Repeat forever"
@@ -2315,4 +2306,22 @@ msgid "Letter at 300 ppi, 2550 × 3300"
 msgstr ""
 
 msgid "These texts are already editable. To make one again, delete its text layer first."
+msgstr ""
+
+msgid "earlier frames"
+msgstr ""
+
+msgid "Use changes in every frame"
+msgstr ""
+
+msgid "After correcting a text or a drawing: every frame that has it takes the new version"
+msgstr ""
+
+msgid "The image has changes that are in no frame yet: add a frame, update the chosen one, or discard them."
+msgstr ""
+
+msgid "Discard changes"
+msgstr ""
+
+msgid "Choose a frame to see it in the image, and drag it to another place. Change the layers in GIMP and add a frame: the others stay as they were."
 msgstr ""

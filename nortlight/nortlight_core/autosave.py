@@ -172,7 +172,7 @@ class Service:
         now, wait, open_now = time.time(), settings["minutes"] * 60, {}
         for image in Gimp.get_images():
             entry = open_now[image.get_id()] = self.known.get(image.get_id()) or {"next": now + wait, "state": None, "same": 0, "path": None}
-            if not image.is_dirty():         # nothing that the user has not saved
+            if image.get_parasite("nortlight-keeper") or not image.is_dirty():         # nothing that the user has not saved
                 if entry["path"]:
                     forget(entry["path"])
                 entry.update(next=now + wait, state=None, path=None)
