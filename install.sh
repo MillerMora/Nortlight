@@ -3,7 +3,7 @@
 #   From a copy of the project:  ./install.sh
 #   Without downloading it:      curl -fsSL https://raw.githubusercontent.com/MillerMora/Nortlight/main/install.sh | sh
 #   To remove it:                ./install.sh --uninstall   (or: ... | sh -s -- --uninstall)
-# GIMP from Flatpak also loads plug-ins from ~/.config/GIMP. For another folder, set GIMP_PLUGINS.
+# GIMP from Flatpak, Snap, AppImage and every distribution loads plug-ins from ~/.config/GIMP. For another folder, set GIMP_PLUGINS.
 set -eu
 
 archive="${NORTLIGHT_ARCHIVE:-https://github.com/MillerMora/Nortlight/releases/latest/download/nortlight.tar.gz}"
@@ -30,6 +30,31 @@ plugin_folders() {
         fi
     done
     [ -n "$found" ] || echo "$settings/3.2/plug-ins"
+}
+
+check_python() {
+    # Some distributions, such as openSUSE, leave out of GIMP what plug-ins in Python need. Flatpak, Snap and AppImage bring it.
+    [ "$(uname -s)" = Linux ] || return 0
+    case "$(command -v gimp || true)" in
+        /usr/bin/*) ;;
+        *) return 0 ;;
+    esac
+    if ! python3 -c 'import gi; gi.require_version("Gimp", "3.0"); from gi.repository import Gimp' >/dev/null 2>&1; then
+        echo
+        echo "Your GIMP cannot run plug-ins in Python yet, so Nortlight will not appear. Install this first:"
+        if command -v zypper >/dev/null 2>&1; then
+            echo "  sudo zypper install gimp-plugin-python3"
+        elif command -v pacman >/dev/null 2>&1; then
+            echo "  sudo pacman -S python-gobject"
+        elif command -v apt-get >/dev/null 2>&1; then
+            echo "  sudo apt install python3-gi gir1.2-gimp-3.0"
+        elif command -v dnf >/dev/null 2>&1; then
+            echo "  sudo dnf install python3-gobject"
+        else
+            echo "  PyGObject for Python 3"
+        fi
+        echo
+    fi
 }
 
 main() {
@@ -72,8 +97,10 @@ main() {
     done
 
     if [ "${1:-}" = "--uninstall" ]; then
+        rm -rf -- "$HOME/snap/gimp/common/nortlight-subject"
         echo "Your saved looks were kept."
     else
+        check_python
         echo "Restart GIMP and look for the Nortlight menu."
     fi
 }

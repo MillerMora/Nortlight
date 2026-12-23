@@ -9,6 +9,9 @@ Show each tool what you mean, inside its own window.
 - Patch, and Move and fill: paint over the area, or trace around it, in the same window. A selection made before still works
 - Patch, and Move and fill choose better which part of the photo to copy from
 - Undo last and Start over, in all these windows
+- The tools that use a neural network now also work in GIMP from Snap and from the AppImage
+- The installer tells you if your GIMP lacks what plug-ins in Python need, as on openSUSE
+- Every change is also tested in GIMP from Snap, AppImage, Arch, Debian, Ubuntu, Fedora and openSUSE
 
 ## 1.9.0 - 2026-12-22
 

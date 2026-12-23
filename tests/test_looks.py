@@ -729,6 +729,17 @@ class Subjects(unittest.TestCase):
         finally:
             subject.objects_at = real
 
+    @unittest.skipUnless(sys.platform == "linux", "only Linux")
+    def test_a_library_that_does_not_load_says_why(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "broken.so")
+            with open(path, "wb") as f:
+                f.write(b"nothing")
+            for wrong in (path, path + ".none", "libnothing-nortlight.so"):
+                with self.assertRaises(networks.Problem) as told:
+                    networks.load(wrong, [folder])
+                self.assertEqual(told.exception.kind, "library")
+
     def test_looks_again_only_at_small_subjects(self):
         side = subject.SIDE
         small = [float(100 < i % side < 140 and 100 < i // side < 160) for i in range(side * side)]

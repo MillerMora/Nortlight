@@ -169,12 +169,32 @@ FLOAT, LONG, ALL = 1, 7, 99
 libraries = {}
 
 
+SYSTEM = ["/lib/%s-linux-gnu" % {"arm64": "aarch64"}.get(platform.machine(), platform.machine()), "/lib64", "/usr/lib64", "/lib", "/usr/lib"]
+
+
+def load(path, folders=SYSTEM):
+    """Load a library. The AppImage of GIMP leaves out small ones that every Linux has: those are taken from the system."""
+    for _attempt in range(8):
+        try:
+            return ctypes.CDLL(path)
+        except OSError as e:
+            absent = str(e).split(":")[0]
+            if sys.platform != "linux" or "cannot open shared object file" not in str(e) or os.path.basename(absent) != absent:
+                raise Problem("library", str(e)) from None
+            for folder in folders:
+                try:
+                    ctypes.CDLL(os.path.join(folder, absent), ctypes.RTLD_GLOBAL)
+                    break
+                except OSError:
+                    continue
+            else:
+                raise Problem("library", str(e)) from None
+    raise Problem("library", path)
+
+
 class Library:
     def __init__(self, path):
-        try:
-            library = ctypes.CDLL(path)
-        except OSError as e:
-            raise Problem("library", str(e)) from None
+        library = load(path)
         library.OrtGetApiBase.restype = ctypes.POINTER(ctypes.c_void_p)
         table = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_uint32)(library.OrtGetApiBase()[0])(int(VERSION.split(".")[1]))
         if not table:
