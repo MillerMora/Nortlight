@@ -107,7 +107,7 @@ jobs:
             image: opensuse/tumbleweed
             gimp: zypper -nq install gimp curl tar gzip
             python: zypper -nq install gimp-plugin-python3
-            tools: zypper -nq install python3 xorg-x11-server-Xvfb dbus-1-daemon
+            tools: zypper -nq install python3 xorg-x11-server-Xvfb dbus-1-daemon dejavu-fonts
     env:
       NORTLIGHT_WINDOWS: "1"
       DEBIAN_FRONTEND: noninteractive
