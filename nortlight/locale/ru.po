@@ -952,9 +952,6 @@ msgstr "Не удалось записать этот шаг: %s"
 msgid "Cover the hole"
 msgstr "Закрыть пустое место"
 
-msgid "Cover the selected area with another part of the photo"
-msgstr "Закрывает выделенную область другой частью фото"
-
 msgid "Currency"
 msgstr "Валюта"
 
@@ -1222,9 +1219,6 @@ msgstr "Размытие в движении по форме контура"
 msgid "Move and fill..."
 msgstr "Переместить и заполнить..."
 
-msgid "Move the selected area and cover the hole it leaves"
-msgstr "Перемещает выделенную область и закрывает пустое место"
-
 msgid "Moved area"
 msgstr "Перемещённая область"
 
@@ -1434,9 +1428,6 @@ msgstr "Выделить"
 
 msgid "Select a text layer."
 msgstr "Выберите текстовый слой."
-
-msgid "Select an area first."
-msgstr "Сначала выделите область."
 
 msgid "Select highlights, midtones, shadows, skin or one color"
 msgstr "Выделяет света, средние тона, тени, кожу или один цвет"
@@ -1767,12 +1758,6 @@ msgstr "Убрать (или правая кнопка)"
 
 msgid "Brush"
 msgstr "Кисть"
-
-msgid "Undo stroke"
-msgstr "Отменить штрих"
-
-msgid "Clear strokes"
-msgstr "Очистить штрихи"
 
 msgid "Brush strokes"
 msgstr "Штрихи кисти"
@@ -2401,9 +2386,6 @@ msgstr "Нейросеть не смогла выполнить работу."
 msgid "This tool needs a small neural network. Open the tool from the menu to download it."
 msgstr "Этому инструменту нужна небольшая нейросеть. Откройте инструмент из меню, чтобы скачать её."
 
-msgid "No subject was found. Paint over what should stay."
-msgstr "Объект не найден. Закрасьте то, что должно остаться."
-
 msgid "Downloaded files..."
 msgstr "Загруженные файлы..."
 
@@ -2553,3 +2535,39 @@ msgstr "Детали"
 
 msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
 msgstr "Обведите предмет рамкой или щёлкните по нему. В режиме «Убрать» или правой кнопкой рамка или щелчок убирает то, что там есть."
+
+msgid "Undo last"
+msgstr "Отменить последнее"
+
+msgid "Start over"
+msgstr "Начать заново"
+
+msgid "Box and clicks"
+msgstr "Рамка и щелчки"
+
+msgid "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
+msgstr "Если выбор неверный, обведите рамкой то, что должно остаться. Затем щёлкните, чтобы добавить часть, или правой кнопкой, чтобы убрать. Кисть нужна для мелких деталей."
+
+msgid "No subject was found. Draw a box around what should stay."
+msgstr "Объект не найден. Обведите рамкой то, что должно остаться."
+
+msgid "Paint over the area first, or select it."
+msgstr "Сначала закрасьте область или выделите её."
+
+msgid "Paint over what you want to cover."
+msgstr "Закрасьте то, что хотите скрыть."
+
+msgid "Paint over what you want to move. A short stroke is enough: it finds the border by itself."
+msgstr "Закрасьте то, что хотите переместить. Достаточно короткого штриха: граница найдётся сама."
+
+msgid "Paint over something and it is covered with another part of the photo"
+msgstr "Закрасьте что-либо, и оно скроется под другой частью фото"
+
+msgid "Paint over something to move it, and the hole it leaves is covered"
+msgstr "Закрасьте предмет, чтобы переместить его, а пустое место заполнится"
+
+msgid "Paint"
+msgstr "Рисовать"
+
+msgid "Erase (or right click)"
+msgstr "Стереть (или правый щелчок)"

@@ -7,12 +7,12 @@ import threading
 import time
 import unicodedata
 
-from gi.repository import Gdk, GdkPixbuf, Gegl, Gimp, GimpUi, GLib, Gtk, Pango
+from gi.repository import Gdk, GdkPixbuf, Gegl, Gimp, GimpUi, GLib, GObject, Gtk, Pango
 
 from . import autosave, depths, engine, networks, rebuild
 from .artboards import link_sizes
 from .batch import process_folder
-from .cutout import BEYOND, Objects, Subject, blurred_behind, explain, files_folder, photo_of, reach_of, read_marks
+from .cutout import BEYOND, Objects, Subject, blurred_behind, explain, files_folder, photo_of, reach_of
 from .engine import all_looks, apply_look, color, every_layer, layer_id, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
 from .i18n import _
@@ -20,6 +20,7 @@ from .masks import as_painted, read_mask
 from . import psdlayers, psdtext
 from .puppet import follow_pins
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
+from .retouch import SOURCES
 from .selections import Study, layer_of, photo_bytes
 from .vectors import SOURCE, has_fixed_box, resize_text, search_note, selected_text, useful_features
 
@@ -771,13 +772,14 @@ class Plain:
 class FocusPreview:
     """The photo with what stays out in the dark, and a brush to say what should stay and what should go."""
     BRUSHES = {True: (0.2, 0.9, 0.3), False: (1.0, 0.25, 0.2)}
-    AUTOMATIC = False                        # something is selected before the first stroke
-    HELP = ""
+    HELP, MEMO = "", "strokes"
+    MARKS = False                            # also boxes and clicks
+    AREA = False                             # it marks an area, and nothing "stays" or "goes"
 
     def __init__(self, image, _run, config):
         self.config, self.strokes, self.drawing = config, [], False
         self.quick = not config.find_property("mode")
-        config.set_property("marks" if config.find_property("marks") else "strokes", "")   # GIMP remembers the last ones, of another photo
+        config.set_property(self.MEMO, "")   # GIMP remembers the last ones, of another photo
         width, height = screen_size()
         # Scaling a large photo down is the slowest part: once is enough for the study and for the picture.
         base = self.base(image)
@@ -801,21 +803,30 @@ class FocusPreview:
                                ("motion-notify-event", self.on_move), ("button-release-event", self.on_release)):
             self.canvas.connect(signal, action)
         self.widget.pack_start(self.canvas, False, False, 0)
-        hint = Gtk.Label(label=_(self.HELP) if self.HELP else _("Paint over what you want to select. A short stroke is enough: it finds the border by itself.") if self.quick and not self.AUTOMATIC else
+        hint = Gtk.Label(label=_(self.HELP) if self.HELP else _("Paint over what you want to select. A short stroke is enough: it finds the border by itself.") if self.quick else
                          _("If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."),
                          wrap=True, max_width_chars=70)
         self.widget.pack_start(hint, False, False, 0)
         row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        self.keep = Gtk.RadioButton.new_with_label(None, _("This stays"))
-        leave = Gtk.RadioButton.new_with_label_from_widget(self.keep, _("This goes (or right click)"))
+        self.keep = Gtk.RadioButton.new_with_label(None, _("Paint") if self.AREA else _("This stays"))
+        leave = Gtk.RadioButton.new_with_label_from_widget(self.keep, _("Erase (or right click)") if self.AREA else _("This goes (or right click)"))
         self.size = Gtk.Adjustment(value=2, lower=1, upper=10, step_increment=1, page_increment=2)
         size = Gtk.Scale(adjustment=self.size, draw_value=False)
         size.set_size_request(90, -1)
-        self.back = Gtk.Button(label=_("Undo stroke"))
+        self.brush = Gtk.RadioButton.new_with_label(None, _("Brush"))
+        self.boxes = Gtk.RadioButton.new_with_label_from_widget(self.brush, _("Box and clicks"))
+        self.back = Gtk.Button(label=_("Undo last"))
         self.back.connect("clicked", lambda _b: self.change(self.strokes[:-1]))
-        self.clear = Gtk.Button(label=_("Clear strokes"))
+        self.clear = Gtk.Button(label=_("Start over"))
         self.clear.connect("clicked", lambda _b: self.change([]))
-        for item in (self.keep, leave, *((Gtk.Label(label=_("Brush")), size) if not self.HELP else ()), self.back, self.clear):
+        if self.MARKS:
+            above = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+            for item in (self.boxes, self.brush, size):
+                above.pack_start(item, False, False, 0)
+            self.widget.pack_start(above, False, False, 0)
+            self.boxes.set_active(True)
+            self.brush.bind_property("active", size, "sensitive", GObject.BindingFlags.SYNC_CREATE)
+        for item in (self.keep, leave, *(() if self.MARKS else (Gtk.Label(label=_("Brush")), size)), self.back, self.clear):
             row.pack_start(item, False, False, 0)
         self.widget.pack_start(row, False, False, 0)
         self.change([])
@@ -829,7 +840,7 @@ class FocusPreview:
 
     def change(self, strokes):
         self.strokes = strokes
-        self.config.set_property("strokes", json.dumps(strokes) if strokes else "")
+        self.config.set_property(self.MEMO, json.dumps(strokes) if strokes else "")
         for button in (self.back, self.clear):
             button.set_sensitive(bool(strokes))
         self.live.request()
@@ -863,9 +874,14 @@ class FocusPreview:
 
     def on_draw(self, _widget, cr):
         self.draw_photo(cr)
+        self.draw_strokes(cr)
+
+    def draw_strokes(self, cr):
         cr.set_line_cap(1)
         cr.set_line_join(1)
         for stroke in self.strokes:
+            if "points" not in stroke:
+                continue
             cr.set_source_rgba(*self.BRUSHES[stroke["keep"]], 0.75)
             cr.set_line_width(max(3, 2 * stroke["size"] * max(self.w, self.h)))
             points = stroke["points"]
@@ -903,8 +919,10 @@ class FocusPreview:
 
 
 class SubjectPreview(FocusPreview):
-    """What the small neural network has found, with the same brush to correct it."""
-    AUTOMATIC, WHOLE = True, True
+    """What a small neural network has found. Boxes and clicks correct it, and a brush for what is very small."""
+    WHOLE = MARKS = True
+    STUDY = Subject
+    HELP = "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
 
     def base(self, image):
         base = photo_of(image, self.WHOLE)[0]
@@ -912,8 +930,64 @@ class SubjectPreview(FocusPreview):
         return base
 
     def study_of(self, base):
-        Subject.ready = Subject(base)
-        return Subject.ready
+        self.STUDY.ready = self.STUDY(base)
+        return self.STUDY.ready
+
+    def shown(self):
+        return self.study.options(self.config)
+
+    def change(self, strokes):
+        """The first box asks for the network that finds objects, if it is not here yet."""
+        if any("points" not in mark for mark in strokes) and not networks.is_ready(files_folder(), "object"):
+            if not bring_files("object", self.widget.get_toplevel()):
+                strokes = [mark for mark in strokes if "points" in mark]
+                self.brush.set_active(True)
+        super().change(strokes)
+
+    def stays(self, button):
+        return button == 1 and self.keep.get_active()
+
+    def on_press(self, widget, event):
+        if not self.boxes.get_active():
+            return super().on_press(widget, event)
+        if event.type == Gdk.EventType.BUTTON_PRESS and event.button in (1, 3):
+            self.drawing, self.start, self.end = event.button, self.place(event), self.place(event)
+        return True
+
+    def on_move(self, widget, event):
+        if not self.boxes.get_active():
+            return super().on_move(widget, event)
+        if self.drawing:
+            self.end = self.place(event)
+            self.canvas.queue_draw()
+        return True
+
+    def on_release(self, *args):
+        if not self.boxes.get_active():
+            return super().on_release(*args)
+        button, self.drawing = self.drawing, False
+        if button:
+            (x0, y0), (x1, y1) = self.start, self.end
+            box = abs(x1 - x0) * self.w > 8 and abs(y1 - y0) * self.h > 8
+            self.change(self.strokes + [{**({"box": [x0, y0, x1, y1]} if box else {"x": x0, "y": y0}), "keep": self.stays(button)}])
+        return True
+
+    def draw_strokes(self, cr):
+        super().draw_strokes(cr)
+        marks = [mark for mark in self.strokes if "points" not in mark]
+        if self.drawing and self.boxes.get_active():
+            marks.append({"box": [*self.start, *self.end], "keep": self.stays(self.drawing)})
+        for mark in marks:
+            for width, tone in ((3, (0, 0, 0)), (1.5, self.BRUSHES[mark["keep"]])):
+                cr.set_line_width(width)
+                cr.set_source_rgb(*tone)
+                if "box" in mark:
+                    left, top, right, bottom = mark["box"]
+                    cr.rectangle(left * self.w, top * self.h, (right - left) * self.w, (bottom - top) * self.h)
+                    cr.stroke()
+                else:
+                    cr.arc(mark["x"] * self.w, mark["y"] * self.h, 5, 0, 6.3)
+                    cr.fill() if width < 3 else cr.stroke()
 
 
 class CutoutPreview(SubjectPreview):
@@ -964,11 +1038,11 @@ class CutoutPreview(SubjectPreview):
             cr.paint()
 
 
-def bring_files(name):
+def bring_files(name, parent=None):
     """Ask before downloading what a tool needs, and show how it goes. Returns whether it can start."""
     if networks.is_ready(files_folder(), name):
         return True
-    dialog = Gtk.Dialog(title=_("One download is needed"))
+    dialog = Gtk.Dialog(title=_("One download is needed"), transient_for=parent, modal=parent is not None)
     dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     start = dialog.add_button(_("Download"), Gtk.ResponseType.OK)
     dialog.set_default_response(Gtk.ResponseType.OK)
@@ -1061,73 +1135,75 @@ class SubjectBlurPreview(SubjectPreview):
             cr.paint()
 
 
-class ObjectPreview(FocusPreview):
-    """Boxes and clicks that add objects, or take them away."""
+class ObjectPreview(SubjectPreview):
+    """Nothing is chosen until something is marked."""
+    STUDY, MEMO = Objects, "marks"
     HELP = "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
 
-    def base(self, image):
-        base = photo_of(image, True)[0]
-        shrink(base, 1000.0)
-        return base
-
-    def study_of(self, base):
-        Objects.ready = Objects(base)
-        return Objects.ready
-
-    def change(self, strokes):
-        self.strokes = strokes
-        self.config.set_property("marks", json.dumps(strokes) if strokes else "")
-        for button in (self.back, self.clear):
-            button.set_sensitive(bool(strokes))
-        self.live.request()
-
-    def shown(self):
-        return self.study.options(self.config)
-
-    def stays(self, button):
-        return button == 1 and self.keep.get_active()
-
-    def on_press(self, _widget, event):
-        if event.type == Gdk.EventType.BUTTON_PRESS and event.button in (1, 3):
-            self.drawing, self.start, self.end = event.button, self.place(event), self.place(event)
-        return True
-
-    def on_move(self, _widget, event):
-        if self.drawing:
-            self.end = self.place(event)
-            self.canvas.queue_draw()
-        return True
-
-    def on_release(self, *_args):
-        button, self.drawing = self.drawing, False
-        if button:
-            (x0, y0), (x1, y1) = self.start, self.end
-            keep = self.stays(button)
-            if abs(x1 - x0) * self.w > 8 and abs(y1 - y0) * self.h > 8:
-                self.change(self.strokes + [{"box": [x0, y0, x1, y1], "keep": keep}])
-            else:
-                self.change(self.strokes + [{"x": x0, "y": y0, "keep": keep}])
-        return True
-
-    def on_draw(self, _widget, cr):
+    def draw_photo(self, cr):
         if self.strokes:
-            self.draw_photo(cr)
+            super().draw_photo(cr)
         else:
             Gdk.cairo_set_source_pixbuf(cr, self.picture, 0, 0)
             cr.paint()
-        marks = read_marks(self.config.get_property("marks"))
-        if self.drawing:
-            marks.append((self.stays(self.drawing), (*self.start, *self.end)))
-        for keep, place in marks:
-            for width, tone in ((3, (0, 0, 0)), (1.5, self.BRUSHES[keep])):
-                cr.set_line_width(width)
-                cr.set_source_rgb(*tone)
-                if len(place) == 4:
-                    cr.rectangle(place[0] * self.w, place[1] * self.h, (place[2] - place[0]) * self.w, (place[3] - place[1]) * self.h)
-                    cr.stroke()
-                else:
-                    cr.arc(place[0] * self.w, place[1] * self.h, 5, 0, 6.3)
-                    cr.fill() if width < 3 else cr.stroke()
+
+
+class RetouchPreview(FocusPreview):
+    """A brush to say what is covered, and the photo as it will be. A selection made before counts until something is painted."""
+    HELP, AREA = "Paint over what you want to cover.", True
+
+    def __init__(self, image, run, config):
+        self.run, self.source = run, visible_copy(image, True)[0]
+        super().__init__(image, run, config)
+        self.source.scale(self.w, self.h)
+        self.note = Gtk.Label(wrap=True, max_width_chars=70)
+        self.widget.pack_start(self.note, False, False, 0)
+
+    def study_of(self, _base):
+        return None
+
+    def draft(self):
+        """There is none: finding the best place takes a moment."""
+
+    def final(self):
+        self.shade, error = None, ""
+        if self.strokes or not Gimp.Selection.is_empty(self.source):
+            copy = self.source.duplicate()
+            try:
+                copy.undo_disable()
+                self.run(copy, self.config)
+                self.shade = thumbnail(copy)
+            except ValueError as e:
+                error = str(e)
+            finally:
+                copy.delete()
+        self.note.set_text(error)
+        self.canvas.queue_draw()
+
+    def change(self, strokes):
+        self.shade = None                    # the strokes show until the result is ready
+        SOURCES.clear()
+        super().change(strokes)
+
+    def draw_strokes(self, cr):
+        if self.drawing or not self.shade:
+            super().draw_strokes(cr)
+
+    def on_press(self, widget, event):
+        self.shade = None
+        return super().on_press(widget, event)
+
+    def close(self):
+        super().close()
+        self.source.delete()
+
+
+class MovePreview(RetouchPreview):
+    HELP = "Paint over what you want to move. A short stroke is enough: it finds the border by itself."
+
+    def study_of(self, base):
+        Study.ready = Study(base, True)
+        return Study.ready
 
 
 class DepthPreview(ToolPreview):
@@ -1541,7 +1617,7 @@ class GlyphPicker:
 PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
             "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
-            "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PlacePreview, "content-move": PlacePreview,
+            "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": RetouchPreview, "content-move": MovePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "remove-background": CutoutPreview, "select-subject": SubjectPreview,
             "select-object": ObjectPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "enlarge": LargerPreview,

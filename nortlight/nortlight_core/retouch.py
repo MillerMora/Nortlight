@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Retouching: patch, move, align, sharpen, automatic levels, calculations and perspective crop."""
+import contextlib
 import math
 
 from gi.repository import Gegl, Gimp
@@ -11,7 +12,9 @@ from .engine import (add_by_channel, add_filter, add_mask, adjustment_group, col
 from .i18n import _
 from .looks import smooth_band
 from .matching import (Gray, align, apply_similarity, best_source, convex, homography, percentiles, refine_fit)
-from .selections import output_gray, sharpness
+from .focus import resample
+from .regions import enclosed, painted
+from .selections import Strokes, Study, layer_of, output_gray, read_strokes, sharpness
 from .stacks import chosen_layers
 
 MODES = Gimp.LayerMode
@@ -130,8 +133,43 @@ def shifted(copy, layer, dx, dy):
 
 def working_copy(image):
     if Gimp.Selection.is_empty(image):
-        raise ValueError(_("Select an area first."))
+        raise ValueError(_("Paint over the area first, or select it."))
     return visible_copy(image, True, False)
+
+
+@contextlib.contextmanager
+def painted_area(image, config, whole):
+    """What was painted, as the selection, for a moment. Without strokes, the one there is.
+
+    whole: a stroke finds the whole thing, as in the quick selection. If not, only what is painted counts.
+    """
+    strokes = read_strokes(config)
+    if not any(s["keep"] for s in strokes):
+        yield
+        return
+    def build(copy, _flat):
+        k = min(1.0, 1000.0 / max(copy.get_width(), copy.get_height()))
+        columns, rows = max(1, round(copy.get_width() * k)), max(1, round(copy.get_height() * k))
+        cover = painted(strokes, columns, rows)
+        inside = enclosed([v > 127 for v in cover], columns, rows)
+        cover = bytes(max(v, 255 * i) for v, i in zip(cover, inside))
+        if whole:
+            # What goes on from the strokes counts only close to them: a short stroke must not take half the photo.
+            near = painted([{**s, "size": 3 * s["size"] + 0.01} for s in strokes if s["keep"]], columns, rows)
+            cells, width, height, _exact = (Study.ready or Study(image, True)).choose(Strokes(config.get_property("strokes")))
+            grown = resample(cells, width, height, columns, rows)
+            away = painted([{**s, "keep": True} for s in strokes if not s["keep"]], columns, rows)
+            cover = bytes(max(c, n) if g and not o else c for c, n, g, o in zip(cover, near, grown, away))
+        layer = layer_of(copy, [cover] * 3, columns, rows)
+        stretch(layer, copy.get_width(), copy.get_height())
+        return layer
+    output_gray(image, build)
+    if whole:
+        Gimp.Selection.grow(image, max(1, round(max(image.get_width(), image.get_height()) * 0.004)))
+    try:
+        yield
+    finally:
+        Gimp.Selection.none(image)
 
 
 def heal(copy, target, dx, dy, blend=1.0, origin=None):
@@ -176,6 +214,11 @@ def add_results(image, copy, layers, name):
 
 
 def patch(image, config):
+    with painted_area(image, config, False):
+        cover(image, config)
+
+
+def cover(image, config):
     copy, flat = working_copy(image)
     try:
         if config.get_property("source") == "auto":
@@ -189,6 +232,11 @@ def patch(image, config):
 
 
 def content_move(image, config):
+    with painted_area(image, config, True):
+        move_and_fill(image, config)
+
+
+def move_and_fill(image, config):
     dx = round(config.get_property("horizontal") / 100.0 * image.get_width())
     dy = round(config.get_property("vertical") / 100.0 * image.get_height())
     copy, flat = working_copy(image)
@@ -514,8 +562,8 @@ def thin_selection(image, config):
 
 
 RETOUCH_TOOLS = {
-    "patch":            ("Retouch", "Patch...", patch, "Cover the selected area with another part of the photo"),
-    "content-move":     ("Retouch", "Move and fill...", content_move, "Move the selected area and cover the hole it leaves"),
+    "patch":            ("Retouch", "Patch...", patch, "Paint over something and it is covered with another part of the photo"),
+    "content-move":     ("Retouch", "Move and fill...", content_move, "Paint over something to move it, and the hole it leaves is covered"),
     "sponge":           ("Retouch", "Sponge...", sponge, "Two layers to paint more or less saturation"),
     "smart-sharpen":    ("Retouch", "Smart sharpen...", smart_sharpen, "Sharpen edges without adding noise"),
     "erase-color":      ("Retouch", "Erase a color...", erase_color, "Hide a color of the layer with its mask"),
@@ -528,11 +576,12 @@ RETOUCH_TOOLS = {
     "apply-image":      ("Layers", "Apply image...", apply_image, "Blend one channel over the image"),
 }
 BLEND = ("scale", "blend", "Match the surroundings", 0, 100, 100)
+STROKES = ("memo", "strokes", "Brush strokes")
 RETOUCH_ARGUMENTS = {
     "patch": [("choice", "source", "Take it from", {"auto": "The most similar area", "manual": "The place I choose"}, "auto"),
-              ("scale", "horizontal", "Horizontal distance (%)", -100, 100, 20), ("scale", "vertical", "Vertical distance (%)", -100, 100, 0), BLEND],
+              ("scale", "horizontal", "Horizontal distance (%)", -100, 100, 20), ("scale", "vertical", "Vertical distance (%)", -100, 100, 0), BLEND, STROKES],
     "content-move": [("scale", "horizontal", "Horizontal distance (%)", -100, 100, 20), ("scale", "vertical", "Vertical distance (%)", -100, 100, 0),
-                     ("switch", "fill", "Cover the hole", True), BLEND],
+                     ("switch", "fill", "Cover the hole", True), BLEND, STROKES],
     "sponge": [("scale", "amount", "Amount", 0, 100, 60)],
     "smart-sharpen": [("scale", "amount", "Amount", 0, 200, 80), ("scale", "radius", "Radius (px)", 0.3, 20, 1.5),
                       ("scale", "noise", "Reduce noise", 0, 100, 0), ("scale", "edges", "Only edges", 0, 100, 40)],

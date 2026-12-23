@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Uses the installed plug-in inside a real GIMP, to see that it works on each system. Run it with in_gimp.py."""
 import json
+import math
 import os
 import struct
 import sys
@@ -162,6 +163,23 @@ def changes(tool, **values):
     return "change %.1f" % off
 
 
+def painted(tool):
+    """A white stone on the ground, with a line around it and no selection: only the stone has to go or move."""
+    image = photo()
+    image.select_ellipse(Gimp.ChannelOps.REPLACE, 100, 300, 50, 50)
+    Gimp.context_set_foreground(Gegl.Color.new("#ffffff"))
+    image.get_layers()[0].edit_fill(Gimp.FillType.FOREGROUND)
+    Gimp.Selection.none(image)
+    line = [[(125 + 36 * math.cos(a / 4)) / 600, (325 + 36 * math.sin(a / 4)) / 400] for a in range(27)]
+    run(tool, image, strokes=json.dumps([{"points": line, "size": 0.008, "keep": True}]), **({"horizontal": 60.0, "vertical": 0.0} if tool == "content-move" else {}))
+    seen = at(Gimp.Layer.new_from_visible(image, image, "seen").get_buffer(), (125, 325), (485, 325), (300, 200))
+    empty = Gimp.Selection.is_empty(image)
+    image.delete()
+    if seen[0] > 150 or (seen[1] > 200) != (tool == "content-move") or seen[2] > 120 or not empty:
+        raise RuntimeError("painted: %s" % seen)
+    return str(seen)
+
+
 def enlarged():
     from nortlight_core import rebuild
     image = photo()
@@ -222,6 +240,11 @@ def main():
     for name in ("remove-background", "select-subject", "subject-blur"):
         check(name, lambda: finds(name))
     check("select-object", lambda: finds("select-object", marks=json.dumps([{"box": [0.35, 0.28, 0.65, 0.72]}])))
+    box = json.dumps([{"box": [0.3, 0.2, 0.7, 0.8], "keep": True}])
+    for name in ("remove-background", "subject-blur"):
+        check(name + " with a box", lambda: finds(name, strokes=box))
+    for name in ("patch", "content-move"):
+        check(name + " painted", lambda: painted(name))
     for name in ("depth-blur", "reduce-noise"):
         check(name, lambda: changes(name))
     check("enlarge", enlarged)
@@ -267,7 +290,7 @@ def windows(tools):
         image.delete()
         return said
     for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject", "select-object",
-                 "subject-blur", "depth-blur", "reduce-noise", "enlarge"):
+                 "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move"):
         check("window " + name, lambda: preview(name))
 
     def timeline():

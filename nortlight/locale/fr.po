@@ -952,9 +952,6 @@ msgstr "Impossible d'enregistrer cette étape : %s"
 msgid "Cover the hole"
 msgstr "Combler le trou"
 
-msgid "Cover the selected area with another part of the photo"
-msgstr "Couvre la zone sélectionnée avec une autre partie de la photo"
-
 msgid "Currency"
 msgstr "Devises"
 
@@ -1222,9 +1219,6 @@ msgstr "Flou de mouvement suivant la forme d'un chemin"
 msgid "Move and fill..."
 msgstr "Déplacer et combler..."
 
-msgid "Move the selected area and cover the hole it leaves"
-msgstr "Déplace la zone sélectionnée et comble le trou laissé"
-
 msgid "Moved area"
 msgstr "Zone déplacée"
 
@@ -1434,9 +1428,6 @@ msgstr "Sélectionner"
 
 msgid "Select a text layer."
 msgstr "Sélectionnez un calque de texte."
-
-msgid "Select an area first."
-msgstr "Sélectionnez d'abord une zone."
 
 msgid "Select highlights, midtones, shadows, skin or one color"
 msgstr "Sélectionne hautes lumières, tons moyens, ombres, peau ou une couleur"
@@ -1767,12 +1758,6 @@ msgstr "Ceci part (ou clic droit)"
 
 msgid "Brush"
 msgstr "Pinceau"
-
-msgid "Undo stroke"
-msgstr "Annuler le trait"
-
-msgid "Clear strokes"
-msgstr "Effacer les traits"
 
 msgid "Brush strokes"
 msgstr "Traits de pinceau"
@@ -2401,9 +2386,6 @@ msgstr "Le réseau de neurones n'a pas pu fonctionner."
 msgid "This tool needs a small neural network. Open the tool from the menu to download it."
 msgstr "Cet outil a besoin d'un petit réseau de neurones. Ouvrez l'outil depuis le menu pour le télécharger."
 
-msgid "No subject was found. Paint over what should stay."
-msgstr "Aucun sujet n'a été trouvé. Peignez sur ce qui doit rester."
-
 msgid "Downloaded files..."
 msgstr "Fichiers téléchargés..."
 
@@ -2553,3 +2535,39 @@ msgstr "Détail"
 
 msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
 msgstr "Tracez un cadre autour de l'objet, ou cliquez dessus. Avec « Ceci part » ou le bouton droit, un cadre ou un clic retire ce qui s'y trouve."
+
+msgid "Undo last"
+msgstr "Annuler le dernier"
+
+msgid "Start over"
+msgstr "Recommencer"
+
+msgid "Box and clicks"
+msgstr "Cadre et clics"
+
+msgid "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
+msgstr "Si le choix est mauvais, tracez un cadre autour de ce qui doit rester. Ensuite, cliquez pour ajouter une partie, ou faites un clic droit pour la retirer. Le pinceau sert aux petits détails."
+
+msgid "No subject was found. Draw a box around what should stay."
+msgstr "Aucun sujet n'a été trouvé. Dessinez un cadre autour de ce qui doit rester."
+
+msgid "Paint over the area first, or select it."
+msgstr "Peignez d'abord sur la zone, ou sélectionnez-la."
+
+msgid "Paint over what you want to cover."
+msgstr "Peignez sur ce que vous voulez couvrir."
+
+msgid "Paint over what you want to move. A short stroke is enough: it finds the border by itself."
+msgstr "Peignez sur ce que vous voulez déplacer. Un trait court suffit : le contour est trouvé tout seul."
+
+msgid "Paint over something and it is covered with another part of the photo"
+msgstr "Peignez sur quelque chose et une autre partie de la photo le recouvre"
+
+msgid "Paint over something to move it, and the hole it leaves is covered"
+msgstr "Peignez sur quelque chose pour le déplacer, et le trou laissé est comblé"
+
+msgid "Paint"
+msgstr "Peindre"
+
+msgid "Erase (or right click)"
+msgstr "Effacer (ou clic droit)"

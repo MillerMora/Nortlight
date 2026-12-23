@@ -952,9 +952,6 @@ msgstr "无法录制此步骤：%s"
 msgid "Cover the hole"
 msgstr "填补空缺"
 
-msgid "Cover the selected area with another part of the photo"
-msgstr "用照片的其他部分覆盖所选区域"
-
 msgid "Currency"
 msgstr "货币"
 
@@ -1222,9 +1219,6 @@ msgstr "按路径形状的动感模糊"
 msgid "Move and fill..."
 msgstr "移动并填补..."
 
-msgid "Move the selected area and cover the hole it leaves"
-msgstr "移动所选区域并填补留下的空缺"
-
 msgid "Moved area"
 msgstr "已移动区域"
 
@@ -1434,9 +1428,6 @@ msgstr "选择"
 
 msgid "Select a text layer."
 msgstr "请选择文字图层。"
-
-msgid "Select an area first."
-msgstr "请先选择一个区域。"
 
 msgid "Select highlights, midtones, shadows, skin or one color"
 msgstr "选择高光、中间调、阴影、肤色或一种颜色"
@@ -1767,12 +1758,6 @@ msgstr "去除（或右键）"
 
 msgid "Brush"
 msgstr "画笔"
-
-msgid "Undo stroke"
-msgstr "撤销笔触"
-
-msgid "Clear strokes"
-msgstr "清除笔触"
 
 msgid "Brush strokes"
 msgstr "笔触"
@@ -2401,9 +2386,6 @@ msgstr "神经网络无法工作。"
 msgid "This tool needs a small neural network. Open the tool from the menu to download it."
 msgstr "此工具需要一个小型神经网络。请从菜单打开该工具进行下载。"
 
-msgid "No subject was found. Paint over what should stay."
-msgstr "未找到主体。请涂抹应保留的部分。"
-
 msgid "Downloaded files..."
 msgstr "已下载的文件..."
 
@@ -2553,3 +2535,39 @@ msgstr "细节"
 
 msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
 msgstr "拖动方框围住对象，或单击它。选择“去除”或使用右键时，方框或单击会去除那里的内容。"
+
+msgid "Undo last"
+msgstr "撤销上一步"
+
+msgid "Start over"
+msgstr "重新开始"
+
+msgid "Box and clicks"
+msgstr "方框和点击"
+
+msgid "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
+msgstr "如果选择有误，请拖动方框围住应保留的内容。然后单击添加一部分，或右键单击去除一部分。画笔用于细小的细节。"
+
+msgid "No subject was found. Draw a box around what should stay."
+msgstr "未找到主体。请在应保留的内容周围绘制方框。"
+
+msgid "Paint over the area first, or select it."
+msgstr "请先涂抹该区域，或选择它。"
+
+msgid "Paint over what you want to cover."
+msgstr "涂抹要遮盖的部分。"
+
+msgid "Paint over what you want to move. A short stroke is enough: it finds the border by itself."
+msgstr "涂抹要移动的内容。短短一笔即可：会自动找到边缘。"
+
+msgid "Paint over something and it is covered with another part of the photo"
+msgstr "涂抹某处，用照片的其他部分将其遮盖"
+
+msgid "Paint over something to move it, and the hole it leaves is covered"
+msgstr "涂抹某物以移动它，并填补留下的空缺"
+
+msgid "Paint"
+msgstr "涂抹"
+
+msgid "Erase (or right click)"
+msgstr "擦除（或右键单击）"

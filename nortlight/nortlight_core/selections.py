@@ -205,7 +205,7 @@ class Study:
     def options(config):
         mode = mode_of(config)
         if mode == "quick":
-            return mode, config.get_property("strokes"), config.get_property("reach")
+            return mode, config.get_property("strokes"), reach_of_strokes(config)
         return mode, config.get_property("strokes"), mode == "sharp" and config.get_property("sensitivity")
 
     def find(self, config):
@@ -213,7 +213,7 @@ class Study:
         score = None
         if mode_of(config) == "quick":
             regions = self.patches()
-            return regions.cells(regions.quick(*regions.marked(strokes), config.get_property("reach") / 100.0)), *self.small, True
+            return regions.cells(regions.quick(*regions.marked(strokes), reach_of_strokes(config) / 100.0)), *self.small, True
         if config.get_property("mode") == "sharp":
             cells = focus_map(self.fine, self.coarse, *self.grid, config.get_property("sensitivity") / 100.0)
             if not strokes:
@@ -237,6 +237,22 @@ class Study:
     def outline(self, cells, width, height, exact):
         side = self.small if exact else (max(4, width * 256 // max(width, height)), max(4, height * 256 // max(width, height)))
         return Matte([resample(c, *self.small, *side) for c in self.small_colors], resample(cells, width, height, *side), *side, exact)
+
+
+def reach_of_strokes(config):
+    return config.get_property("reach") if config.find_property("reach") else 50
+
+
+class Strokes:
+    """The options of a quick selection, for other tools where one can paint."""
+    def __init__(self, strokes):
+        self.values = {"strokes": strokes, "reach": 35, "feather": 0}
+
+    def find_property(self, name):
+        return name in self.values
+
+    def get_property(self, name):
+        return self.values[name]
 
 
 def mode_of(config):

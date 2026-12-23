@@ -12,7 +12,7 @@ from .engine import add_filter, color, empty_copy, mask_value, picked_color, sav
 from .focus import resample
 from .i18n import _
 from .regions import Regions
-from .selections import color_values, cut_out, grid_of, layer_of, photo_bytes, put_mask, read_strokes
+from .selections import color_values, cut_out, grid_of, layer_of, photo_bytes, put_mask
 
 REACH = 0.012                                # how wide a border can be, as a part of the photo
 GROWTH = 0.2                                 # how far a stroke goes on by itself
@@ -73,12 +73,20 @@ def photo_of(image, whole, check=False):
 class Subject:
     """What is found out about a photo once, however many strokes are painted afterwards."""
     ready = None                             # the one of the open dialog, so that applying gives what was shown
+    MEMO = "strokes"                         # the property that keeps the marks
 
     def __init__(self, image):
         """image: flat, and at most about 1000 pixels long."""
         photo = image.get_layers()[0]
+        self.photo = bytes(photo_bytes(photo)), image.get_width(), image.get_height()
         self.grid, self.small = grid_of(image, 420.0), grid_of(image, 300.0)
         self.colors, self.small_colors = color_values(photo, *self.grid), color_values(photo, *self.small)
+        self.regions = self.seen = None
+        self.steps, self.values, self.edge = {}, (None, None), (None, None)      # the last ones, each with its marks
+        self.found = self.first(image)
+
+    def first(self, image):
+        """What the network finds by itself."""
         width, height = image.get_width(), image.get_height()
         first = self.ask(image)
         found = subject.spread(first, subject.SIDE, subject.SIDE, *self.grid)
@@ -89,9 +97,7 @@ class Subject:
             again = subject.spread(self.ask(image, area), subject.SIDE, subject.SIDE, right - left, bottom - top)
             for y in range(top, bottom):
                 found[y * self.grid[0] + left:y * self.grid[0] + right] = again[(y - top) * (right - left):(y - top + 1) * (right - left)]
-        self.found = subject.tidy(found, *self.grid)
-        self.regions = None
-        self.values, self.edge = (None, None), (None, None)      # the last ones, each with its strokes
+        return subject.tidy(found, *self.grid)
 
     @staticmethod
     def ask(image, area=None):
@@ -107,24 +113,51 @@ class Subject:
         finally:
             copy.delete()
 
-    @staticmethod
-    def options(config):
-        return config.get_property("strokes") or ""
+    def options(self, config):
+        return config.get_property(self.MEMO) or ""
 
     def corrected(self, config):
         options = self.options(config)
         if self.values[0] != options:
-            values, strokes = self.found, read_strokes(config)
-            if strokes:
-                regions = self.regions = self.regions or Regions(self.small_colors, *self.small)
-                keep, leave = regions.marked(strokes)
-                for mine, other, wanted in ((keep, leave, True), (leave, keep, False)):
-                    if mine:
-                        painted, grown = ([bool(c) for c in resample(regions.cells(chosen), *self.small, *self.grid)]
-                                          for chosen in ([k in mine for k in range(regions.count)], regions.quick(mine, other, GROWTH)))
-                        values = subject.correct(values, painted, grown, wanted)
-            self.values = options, values
+            self.values = options, self.after(read_marks(options))
         return self.values[1]
+
+    def after(self, marks):
+        """The selection after some marks, one after another. Each step is kept: adding or undoing one costs only that one."""
+        if not marks:
+            return self.found
+        key = json.dumps(marks)
+        if key not in self.steps:
+            last = len(marks) - 1
+            if "points" in marks[last]:      # strokes that go together are understood together
+                while last and "points" in marks[last - 1]:
+                    last -= 1
+                values = self.brushed(self.after(marks[:last]), marks[last:])
+            else:
+                # The first box says who is wanted, instead of the one that was found.
+                now = None if not last and "box" in marks[0] and marks[0]["keep"] else self.after(marks[:last])
+                values = self.marked(now, marks[last])
+            self.steps[key] = values
+        return self.steps[key]
+
+    def brushed(self, values, strokes):
+        regions = self.regions = self.regions or Regions(self.small_colors, *self.small)
+        keep, leave = regions.marked(strokes)
+        for mine, other, wanted in ((keep, leave, True), (leave, keep, False)):
+            if mine:
+                painted, grown = ([bool(c) for c in resample(regions.cells(chosen), *self.small, *self.grid)]
+                                  for chosen in ([k in mine for k in range(regions.count)], regions.quick(mine, other, GROWTH)))
+                values = subject.correct(values, painted, grown, wanted)
+        return values
+
+    def marked(self, now, mark):
+        """A box or a click, with the network that finds objects. It looks at the photo only once."""
+        need("object")
+        try:
+            self.seen = self.seen or subject.look(files_folder(), *self.photo)
+            return subject.follow(files_folder(), self.seen, [(mark["keep"], tuple(mark.get("box") or (mark["x"], mark["y"])))], *self.grid, now)
+        except networks.Problem as e:
+            raise ValueError(explain(e)) from None
 
     def choose(self, config):
         return [v > 0.5 for v in self.corrected(config)], *self.grid, True
@@ -139,56 +172,31 @@ class Subject:
         return self.edge[1].alpha(pixels, columns, rows)
 
 
-class Objects:
-    """The same for the object inside a box, or under some clicks."""
-    ready = None
+class Objects(Subject):
+    """The same, but nothing is chosen until something is marked."""
+    MEMO, ready = "marks", None
 
-    def __init__(self, image):
-        photo = image.get_layers()[0]
-        self.grid, self.colors = grid_of(image, 420.0), color_values(photo, *grid_of(image, 420.0))
-        self.steps, self.values, self.edge = ([], None), (None, None), (None, None)
-        copy = image.duplicate()
-        try:
-            copy.undo_disable()
-            shrink(copy, 1000.0)
-            self.seen = subject.look(files_folder(), bytes(photo_bytes(copy.get_layers()[0])), copy.get_width(), copy.get_height())
-        except networks.Problem as e:
-            raise ValueError(explain(e)) from None
-        finally:
-            copy.delete()
-
-    @staticmethod
-    def options(config):
-        return config.get_property("marks") or ""
-
-    def corrected(self, config):
-        options = self.options(config)
-        if self.values[0] != options:
-            marks = read_marks(options)
-            done = self.steps[0]             # usually there is only one mark more than before
-            fresh = marks[:len(done)] != done
-            try:
-                values = subject.follow(files_folder(), self.seen, marks if fresh else marks[len(done):], *self.grid, None if fresh else self.steps[1])
-            except networks.Problem as e:
-                raise ValueError(explain(e)) from None
-            self.steps = marks, values
-            self.values = options, values
-        return self.values[1]
-
-    choose, alpha = Subject.choose, Subject.alpha
+    def first(self, _image):
+        return [0.0] * (self.grid[0] * self.grid[1])
 
 
 def read_marks(text):
-    """[(whether it stays, a box with four numbers or a point with two)]"""
-    marks = []
+    """The marks of a dialog, without the ones that are damaged: strokes with points, boxes, and clicks."""
+    result = []
     try:
         for mark in json.loads(text or "[]"):
-            place = tuple(float(v) for v in (mark["box"] if "box" in mark else (mark["x"], mark["y"])))
-            if len(place) == (4 if "box" in mark else 2):
-                marks.append((bool(mark.get("keep", True)), place))
+            keep = bool(mark.get("keep", True))
+            if "points" in mark:
+                if mark["points"]:
+                    result.append({"keep": keep, "size": float(mark["size"]), "points": [[float(x), float(y)] for x, y in mark["points"]]})
+            elif "box" in mark:
+                left, top, right, bottom = (float(v) for v in mark["box"])
+                result.append({"keep": keep, "box": [left, top, right, bottom]})
+            else:
+                result.append({"keep": keep, "x": float(mark["x"]), "y": float(mark["y"])})
     except (ValueError, KeyError, TypeError, AttributeError):
         return []
-    return marks
+    return result
 
 
 def select(image, config, whole, kind=Subject):
@@ -209,7 +217,7 @@ def select(image, config, whole, kind=Subject):
         columns, rows = bench.get_width(), bench.get_height()
         alpha = study.alpha(config, photo_bytes(bench.get_layers()[0]), columns, rows)
         if not any(alpha):
-            raise ValueError(_("Draw a box around an object, or click on it.") if kind is Objects else _("No subject was found. Paint over what should stay."))
+            raise ValueError(_("Draw a box around an object, or click on it.") if kind is Objects else _("No subject was found. Draw a box around what should stay."))
         gray = layer_of(bench, [alpha] * 3, columns, rows)
         soft = config.get_property("feather") / 100.0 * max(columns, rows) / 50.0
         if soft > 0.3:

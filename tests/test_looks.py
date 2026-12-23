@@ -265,6 +265,14 @@ class Matching(unittest.TestCase):
 class Markup(unittest.TestCase):
     TEXT = '<markup><span foreground="#ff0000" size="1024">Hola <b>a &amp; b</b></span></markup>'
 
+    def test_source_has_nothing_strange_inside(self):
+        """The sea around two places is the same, but there is a boat in the nearest one."""
+        width, height = 60, 30
+        pixels = [(200, 40, 30) if 20 <= x < 25 and 13 <= y < 17 else (40, 80, 120 + (x * 7 + y * 5) % 4) for y in range(height) for x in range(width)]
+        hole = {y * width + x for y in range(11, 19) for x in range(32, 41)}
+        dx, dy = matching.best_source(pixels, width, height, hole)
+        self.assertFalse(any(pixels[i + dy * width + dx][0] == 200 for i in hole), (dx, dy))
+
     def test_words_and_format(self):
         self.assertEqual(markup.plain(self.TEXT), "Hola a & b")
         self.assertEqual(markup.main_values(self.TEXT), {"color": "#ff0000", "size": "1024", "font": None})
@@ -660,6 +668,16 @@ class Networks(unittest.TestCase):
 
 
 class Subjects(unittest.TestCase):
+    def test_painted_area(self):
+        strokes = [{"keep": True, "size": 0.1, "points": [[0.2, 0.5], [0.8, 0.5]]}, {"keep": False, "size": 0.05, "points": [[0.5, 0.5]]}]
+        found = regions.painted(strokes, 60, 40)
+        self.assertEqual((found[20 * 60 + 20], found[20 * 60 + 30], found[0], found[20 * 60 + 58]), (255, 0, 0, 0))
+        self.assertEqual(len(found), 2400)
+        ring = [{"keep": True, "size": 0.03, "points": [[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8], [0.2, 0.2]]}]
+        cells = [v > 127 for v in regions.painted(ring, 60, 40)]
+        inside = regions.enclosed(cells, 60, 40)
+        self.assertEqual((cells[20 * 60 + 30], inside[20 * 60 + 30], inside[0]), (False, True, False))
+
     def test_what_goes_only_takes_away(self):
         """The network answers with a square around the place, and with everything: a click must not add or remove the rest."""
         side = 40
@@ -692,6 +710,24 @@ class Subjects(unittest.TestCase):
         self.assertEqual(subject.spread([0.5] * 6, 3, 2, 7, 5), [0.5] * 35)
         row = subject.spread([0.0, 1.0], 2, 1, 4, 1)
         self.assertEqual((row[0], row[-1], row), (0.0, 1.0, sorted(row)))
+
+    def test_a_box_finds_the_object_and_not_what_surrounds_it(self):
+        side, box = 60, (0.2, 0.2, 0.8, 0.8)
+        disc = [float((i % side - 30) ** 2 + (i // side - 30) ** 2 < 120) for i in range(side * side)]
+        rest = [1.0 - v for v in disc]
+        sheet = [float(12 <= i % side < 48 and 12 <= i // side < 48) for i in range(side * side)]
+        self.assertEqual([subject.surrounds(v, box, side, side)[0] for v in (disc, rest, sheet)], [False, True, False])
+        real, asked = subject.objects_at, []
+
+        def fake(_folder, _seen, marks, _width, _height):
+            asked.append(marks)
+            return [(0.95, rest), (0.4, disc)] if marks[0][0] < 0.21 else [(0.9, disc), (0.8, rest)]
+        subject.objects_at = fake
+        try:
+            self.assertEqual(subject.in_box("", None, box, side, side), disc)
+            self.assertEqual(len(asked), 4)
+        finally:
+            subject.objects_at = real
 
     def test_looks_again_only_at_small_subjects(self):
         side = subject.SIDE

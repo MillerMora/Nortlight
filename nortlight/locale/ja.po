@@ -952,9 +952,6 @@ msgstr "この手順を記録できませんでした: %s"
 msgid "Cover the hole"
 msgstr "空いた部分を埋める"
 
-msgid "Cover the selected area with another part of the photo"
-msgstr "選択範囲を写真の別の部分で覆います"
-
 msgid "Currency"
 msgstr "通貨"
 
@@ -1222,9 +1219,6 @@ msgstr "パスの形に沿ったモーションぼかし"
 msgid "Move and fill..."
 msgstr "移動して埋める..."
 
-msgid "Move the selected area and cover the hole it leaves"
-msgstr "選択範囲を移動し、空いた部分を埋めます"
-
 msgid "Moved area"
 msgstr "移動した部分"
 
@@ -1434,9 +1428,6 @@ msgstr "選択"
 
 msgid "Select a text layer."
 msgstr "テキストレイヤーを選択してください。"
-
-msgid "Select an area first."
-msgstr "先に範囲を選択してください。"
 
 msgid "Select highlights, midtones, shadows, skin or one color"
 msgstr "ハイライト、中間調、シャドウ、肌、または 1 色を選択します"
@@ -1767,12 +1758,6 @@ msgstr "消す (または右クリック)"
 
 msgid "Brush"
 msgstr "ブラシ"
-
-msgid "Undo stroke"
-msgstr "線を取り消す"
-
-msgid "Clear strokes"
-msgstr "線をすべて消す"
 
 msgid "Brush strokes"
 msgstr "ブラシの線"
@@ -2401,9 +2386,6 @@ msgstr "ニューラルネットワークが動作しませんでした。"
 msgid "This tool needs a small neural network. Open the tool from the menu to download it."
 msgstr "このツールには小さなニューラルネットワークが必要です。メニューからツールを開いてダウンロードしてください。"
 
-msgid "No subject was found. Paint over what should stay."
-msgstr "被写体が見つかりませんでした。残したい部分を塗ってください。"
-
 msgid "Downloaded files..."
 msgstr "ダウンロードしたファイル..."
 
@@ -2553,3 +2535,39 @@ msgstr "ディテール"
 
 msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
 msgstr "オブジェクトを枠で囲むか、クリックします。「消す」を選ぶか右ボタンを使うと、枠やクリックでそこにあるものを取り除きます。"
+
+msgid "Undo last"
+msgstr "直前を取り消す"
+
+msgid "Start over"
+msgstr "最初からやり直す"
+
+msgid "Box and clicks"
+msgstr "枠とクリック"
+
+msgid "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
+msgstr "うまく選べていないときは、残したいものを枠で囲みます。その後、クリックで部分を追加し、右クリックで取り除きます。ブラシは細かい部分用です。"
+
+msgid "No subject was found. Draw a box around what should stay."
+msgstr "被写体が見つかりませんでした。残したいものを枠で囲んでください。"
+
+msgid "Paint over the area first, or select it."
+msgstr "先に範囲を塗るか、選択してください。"
+
+msgid "Paint over what you want to cover."
+msgstr "隠したい部分を塗ってください。"
+
+msgid "Paint over what you want to move. A short stroke is enough: it finds the border by itself."
+msgstr "移動したいものを塗ってください。短く塗るだけで、境界は自動で見つかります。"
+
+msgid "Paint over something and it is covered with another part of the photo"
+msgstr "塗った部分を写真の別の部分で覆います"
+
+msgid "Paint over something to move it, and the hole it leaves is covered"
+msgstr "塗ったものを移動し、空いた部分を埋めます"
+
+msgid "Paint"
+msgstr "塗る"
+
+msgid "Erase (or right click)"
+msgstr "消す（または右クリック）"

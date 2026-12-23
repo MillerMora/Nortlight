@@ -952,9 +952,6 @@ msgstr ""
 msgid "Cover the hole"
 msgstr ""
 
-msgid "Cover the selected area with another part of the photo"
-msgstr ""
-
 msgid "Currency"
 msgstr ""
 
@@ -1222,9 +1219,6 @@ msgstr ""
 msgid "Move and fill..."
 msgstr ""
 
-msgid "Move the selected area and cover the hole it leaves"
-msgstr ""
-
 msgid "Moved area"
 msgstr ""
 
@@ -1433,9 +1427,6 @@ msgid "Select"
 msgstr ""
 
 msgid "Select a text layer."
-msgstr ""
-
-msgid "Select an area first."
 msgstr ""
 
 msgid "Select highlights, midtones, shadows, skin or one color"
@@ -1766,12 +1757,6 @@ msgid "This goes (or right click)"
 msgstr ""
 
 msgid "Brush"
-msgstr ""
-
-msgid "Undo stroke"
-msgstr ""
-
-msgid "Clear strokes"
 msgstr ""
 
 msgid "Brush strokes"
@@ -2401,9 +2386,6 @@ msgstr ""
 msgid "This tool needs a small neural network. Open the tool from the menu to download it."
 msgstr ""
 
-msgid "No subject was found. Paint over what should stay."
-msgstr ""
-
 msgid "Downloaded files..."
 msgstr ""
 
@@ -2552,4 +2534,40 @@ msgid "Detail"
 msgstr ""
 
 msgid "Drag a box around the object, or click on it. With “This goes” or the right button, a box or a click takes away what is there."
+msgstr ""
+
+msgid "Undo last"
+msgstr ""
+
+msgid "Start over"
+msgstr ""
+
+msgid "Box and clicks"
+msgstr ""
+
+msgid "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
+msgstr ""
+
+msgid "No subject was found. Draw a box around what should stay."
+msgstr ""
+
+msgid "Paint over the area first, or select it."
+msgstr ""
+
+msgid "Paint over what you want to cover."
+msgstr ""
+
+msgid "Paint over what you want to move. A short stroke is enough: it finds the border by itself."
+msgstr ""
+
+msgid "Paint over something and it is covered with another part of the photo"
+msgstr ""
+
+msgid "Paint over something to move it, and the hole it leaves is covered"
+msgstr ""
+
+msgid "Paint"
+msgstr ""
+
+msgid "Erase (or right click)"
 msgstr ""

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.1 - 2026-12-23
+
+Show each tool what you mean, inside its own window.
+
+- Remove background, Select subject and Blur behind the subject: they still find the subject by themselves, and now you can also draw a box around what should stay, or click on what is missing or left over. The brush is still there for small details
+- A box around something finds the thing itself, also when the box is much larger. Before, it could choose the background around it. This also improves Select object
+- Patch, and Move and fill: paint over the area, or trace around it, in the same window. A selection made before still works
+- Patch, and Move and fill choose better which part of the photo to copy from
+- Undo last and Start over, in all these windows
+
 ## 1.9.0 - 2026-12-22
 
 Five more tools that recognize things, without prompts and without creating images.
