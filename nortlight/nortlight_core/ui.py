@@ -127,9 +127,15 @@ def thumbnail(item):
     return item.get_thumbnail(item.get_width(), item.get_height(), Gimp.PixbufTransparency.KEEP_ALPHA)
 
 
-def render(image, recipe, intensity=100):
-    # The grain keeps its seed: otherwise it would flicker while a slider moves.
-    layers = apply_look(image, recipe, intensity=intensity, seed=1) if recipe else []
+def render(image, recipe, intensity=100, full=None):
+    """full: long side of the real photo, so grain and blurs keep the size they will have on it."""
+    if full:
+        engine.preview_scale = max(image.get_width(), image.get_height()) / full
+    try:
+        # The grain keeps its seed: otherwise it would flicker while a slider moves.
+        layers = apply_look(image, recipe, intensity=intensity, seed=1) if recipe else []
+    finally:
+        engine.preview_scale = 1.0
     try:
         return thumbnail(image)
     finally:
@@ -256,6 +262,7 @@ class LooksLab(GimpUi.Dialog):
         self.add_button(_("_Cancel"), CANCEL)
         self.add_button(_("_Apply"), OK)
         self.set_default_response(OK)
+        self.full = max(image.get_width(), image.get_height())
         self.preview, self.thumb = small_copy(image, preview), small_copy(image, self.THUMB)
         self.draft = small_copy(self.preview, Live.DRAFT)
         self.live = Live(self.update_draft, self.update_preview)
@@ -439,10 +446,10 @@ class LooksLab(GimpUi.Dialog):
         dialog.destroy()
 
     def update_draft(self):
-        self.show(enlarge(render(self.draft, self.recipe, self.intensity.get_value()), self.before))
+        self.show(enlarge(render(self.draft, self.recipe, self.intensity.get_value(), self.full), self.before))
 
     def update_preview(self):
-        self.show(render(self.preview, self.recipe, self.intensity.get_value()))
+        self.show(render(self.preview, self.recipe, self.intensity.get_value(), self.full))
 
     def show(self, pixbuf):
         self.after = pixbuf
@@ -474,7 +481,7 @@ def ask_look(image):
 
 class ToolPreview:
     """The tool applied to a small copy of the photo."""
-    FLAT, KEEP_SELECTION = True, False
+    FLAT, KEEP_SELECTION = True, True        # the preview obeys the selection, like the result
     ROWS = 0                                 # options below the picture: with many, it has to be smaller
 
     def __init__(self, image, run, config):
