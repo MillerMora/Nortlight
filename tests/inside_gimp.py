@@ -117,23 +117,61 @@ def photoshop(with_mask):
         raise RuntimeError("color: %s" % (color,))
 
 
-def subjects():
-    """Downloads the neural network as a user would, and takes the red circle out of the picture."""
-    from nortlight_core import cutout, subject
-    where = cutout.files_folder()
-    steps = []
-    subject.download(where, steps.append)
-    if not subject.is_ready(where) or not steps or steps[-1] < 1:
+def bring(name):
+    """Downloads a neural network, as a user would."""
+    from nortlight_core import cutout, networks
+    where, steps = cutout.files_folder(), []
+    size = networks.megabytes(where, name)
+    networks.download(where, name, steps.append)
+    if not networks.is_ready(where, name) or not steps or steps[-1] < 1:
         raise RuntimeError("download: %s" % steps[-3:])
+    return "%.1f MB" % size
+
+
+def at(buffer, *places):
+    return [buffer.get(Gegl.Rectangle.new(x, y, 1, 1), 1.0, "Y u8", Gegl.AbyssPolicy.NONE)[0] for x, y in places]
+
+
+def finds(tool, **values):
+    """The red circle of the picture has to be found, and not the rest."""
     image = photo()
-    run("remove-background", image)
+    run(tool, image, **values)
     layer = image.get_selected_layers()[0]
-    mask = layer.get_mask().get_buffer()
-    values = [mask.get(Gegl.Rectangle.new(x, y, 1, 1), 1.0, "Y u8", Gegl.AbyssPolicy.NONE)[0] for x, y in ((300, 200), (20, 20), (580, 380))]
+    seen = at((layer.get_mask() or image.get_selection()).get_buffer(), (300, 200), (20, 20), (580, 380))
     image.delete()
-    if values[0] < 200 or max(values[1:]) > 50:
-        raise RuntimeError("mask: %s" % values)
-    return "%.1f MB, mask %s" % (subject.megabytes(), values)
+    if tool == "subject-blur":
+        seen = [255 - v for v in seen]
+    if seen[0] < 200 or max(seen[1:]) > 50:
+        raise RuntimeError("found: %s" % seen)
+
+
+def changes(tool, **values):
+    """Something has to change, and the picture has to be still the same one."""
+    image = photo()
+    noise = Gimp.DrawableFilter.new(image.get_layers()[0], "gegl:noise-rgb", "noise")
+    image.get_layers()[0].merge_filter(noise)
+    copy = image.duplicate()
+    run(tool, image, **values)
+    first, second = (bytes(Gimp.Layer.new_from_visible(one, one, "seen").get_buffer().get(
+        Gegl.Rectangle.new(0, 0, 600, 400), 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE)) for one in (image, copy))
+    off = sum(abs(x - y) for x, y in zip(first, second)) / len(first)
+    image.delete()
+    copy.delete()
+    if not 0.5 < off < 40:
+        raise RuntimeError("change: %.2f" % off)
+    return "change %.1f" % off
+
+
+def enlarged():
+    from nortlight_core import rebuild
+    image = photo()
+    image.scale(150, 100)
+    result = rebuild.enlarged(image, 2, 0.6)
+    size, seen = (result.get_width(), result.get_height()), at(result.get_layers()[0].get_buffer(), (150, 100), (10, 10))
+    image.delete()
+    result.delete()
+    if size != (300, 200) or not seen[0] < seen[1]:
+        raise RuntimeError("%s %s" % (size, seen))
 
 
 def main():
@@ -144,7 +182,7 @@ def main():
         return
     where = [os.path.join(Gimp.directory(), "plug-ins", "nortlight")]
     sys.path.insert(0, where[0])
-    from nortlight_core import i18n, printing, tools
+    from nortlight_core import i18n, networks, printing, tools
     from nortlight_core.engine import every_layer
     note("language", True, i18n.languages())
 
@@ -179,7 +217,14 @@ def main():
                  "background-blur", "halation", "light-leak", "guides", "artboard"):
         check(name, lambda: tool(name))
     check("looks", lambda: run("looks", photo()))
-    check("remove-background", subjects)
+    for name in networks.FILES:
+        check("download " + name, lambda: bring(name))
+    for name in ("remove-background", "select-subject", "subject-blur"):
+        check(name, lambda: finds(name))
+    check("select-object", lambda: finds("select-object", marks=json.dumps([{"box": [0.35, 0.28, 0.65, 0.72]}])))
+    for name in ("depth-blur", "reduce-noise"):
+        check(name, lambda: changes(name))
+    check("enlarge", enlarged)
     check("psd-adjustments", lambda: photoshop(False))
     check("psd-adjustments with a mask", lambda: photoshop(True))
     check("export-sizes", lambda: files("export-sizes"))
@@ -221,7 +266,8 @@ def windows(tools):
         shown.close()
         image.delete()
         return said
-    for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject"):
+    for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject", "select-object",
+                 "subject-blur", "depth-blur", "reduce-noise", "enlarge"):
         check("window " + name, lambda: preview(name))
 
     def timeline():

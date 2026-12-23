@@ -13,7 +13,7 @@ import unittest
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
 from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
-from nortlight_core import frames, psd, psdcolor, puppet, subject  # noqa: E402
+from nortlight_core import frames, networks, psd, psdcolor, puppet, subject  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -73,14 +73,14 @@ def source_texts():
                         texts.update(e.value for e in entry.elts
                                      if isinstance(e, ast.Constant) and isinstance(e.value, str)
                                      and not e.value.startswith("#"))
-                if table in ("STYLES", "SHAPE_NAMES", "OPERATIONS", "CHANNELS", "BLENDS", "SAVE_APPLY_DELETE") and isinstance(node.value, ast.Dict):
+                if table in ("STYLES", "SHAPE_NAMES", "OPERATIONS", "CHANNELS", "BLENDS", "SAVE_APPLY_DELETE", "NETWORK_USES") and isinstance(node.value, ast.Dict):
                     texts.update(e.value for e in node.value.values)
                 if table in ("HINTS", "NEW_NAMES"):
                     texts.update(v.value for d in ast.walk(node.value) if isinstance(d, ast.Dict)
                                  for v in d.values if isinstance(v, ast.Constant))
                 if table == "SIZES":
                     texts.update(e.elts[0].value for e in node.value.values)
-                if table == "NOTHING_SAVED":
+                if table in ("NOTHING_SAVED", "HELP") and node.value.value:
                     texts.add(node.value.value)
                 if table == "GLYPHS":
                     texts.update(entry.elts[0].value for entry in node.value.elts)
@@ -622,34 +622,48 @@ class PhotoshopColors(unittest.TestCase):
             self.assertEqual(psd.color_mode(path), 4)
 
 
-class Subjects(unittest.TestCase):
-    def test_every_system_has_its_files(self):
-        for name, wheel, start, size, digest in list(subject.ENGINES.values()) + [subject.MODEL]:
-            self.assertTrue(start >= 0 and 4e6 < size < 9e6 and len(digest) == 64, name)
-            self.assertTrue(name == subject.MODEL[0] or "onnxruntime-%s-" % subject.VERSION in wheel, name)
+class Networks(unittest.TestCase):
+    def test_every_file_is_known(self):
+        engines = [(name, networks.WHEELS + wheel, *rest) for name, wheel, *rest in networks.ENGINES.values()]
+        for name, url, start, size, digest in engines + [part for files in networks.FILES.values() for part in files]:
+            self.assertTrue(url.startswith("https://") and start >= 0 and 1e6 < size < 3e7 and re.fullmatch("[0-9a-f]{64}", digest), name)
+            self.assertTrue(not url.startswith(networks.WHEELS) or "onnxruntime-%s-" % networks.VERSION in url, name)
+            self.assertFalse(networks.OWN in url and not re.search("/[0-9a-f]{40}/", url), name)
 
     def test_download_checks_what_arrives(self):
-        fetch = subject.fetch
+        fetch = networks.fetch
         try:
-            subject.fetch = lambda *_args: b"something else"
+            networks.fetch = lambda *_args: b"something else"
             with tempfile.TemporaryDirectory() as folder:
-                with self.assertRaises(subject.Problem) as seen:
-                    subject.download(folder)
-                self.assertEqual((seen.exception.kind, os.listdir(folder), subject.is_ready(folder)), ("damaged", [], False))
+                with self.assertRaises(networks.Problem) as seen:
+                    networks.download(folder, "noise")
+                self.assertEqual((seen.exception.kind, os.listdir(folder), networks.is_ready(folder, "noise")), ("damaged", [], False))
         finally:
-            subject.fetch = fetch
+            networks.fetch = fetch
 
     def test_forget(self):
         with tempfile.TemporaryDirectory() as folder:
             files = os.path.join(folder, "files")
-            subject.forget(files)
-            self.assertEqual(subject.stored(files), 0)
+            networks.forget(files)
+            self.assertEqual(networks.stored(files), {})
             os.mkdir(files)
-            with open(os.path.join(files, "a"), "wb") as f:
-                f.write(b"12345")
-            self.assertEqual(subject.stored(files), 5)
-            subject.forget(files)
+            for name in ("noise", "depth"):
+                for part in networks.missing(files, name):
+                    with open(networks.place(files, part), "wb") as f:
+                        f.write(b"12345")
+            self.assertEqual(networks.stored(files), {"noise": 5, "depth": 5, "": 5})
+            self.assertTrue(networks.is_ready(files, "noise"))
+            networks.forget(files, "noise")
+            self.assertEqual(networks.stored(files), {"depth": 5, "": 5})
+            networks.forget(files, "depth")
             self.assertFalse(os.path.exists(files))
+
+
+class Subjects(unittest.TestCase):
+    def test_objects_without_specks_or_holes(self):
+        values = [0.9 if 5 <= x < 35 and 5 <= y < 35 and (x, y) != (20, 20) or (x, y) == (0, 0) else 0.0 for y in range(40) for x in range(40)]
+        clean = subject.fill(values, 40, 40)
+        self.assertEqual((clean[0], clean[20 * 40 + 20], clean[10 * 40 + 10], clean[39]), (0.0, 1.0, 0.9, 0.0))
 
     def test_spread(self):
         self.assertEqual(subject.spread([0.5] * 6, 3, 2, 7, 5), [0.5] * 35)

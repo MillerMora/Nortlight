@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.0 - 2026-12-22
+
+Five more tools that recognize things, without prompts and without creating images.
+
+- Select object: draw a box around something and it finds its outline. A click adds what is missing, and a right click takes away what is left over
+- Blur behind the subject: the subject stays sharp and the background is out of focus, like with a bright lens
+- Depth blur: click on what should be in focus. The farther something is from that point, the more it is blurred
+- Reduce noise: cleans the grain of photos taken with little light. It measures the noise of the photo to suggest a strength, and can clean only the spots of color
+- Enlarge photo: opens a copy 2, 3 or 4 times larger, sharper than with ordinary scaling
+- Each one uses a small neural network that works on your computer. Nortlight asks before downloading it, only once
+- Downloaded files: a list with each network, to delete only the ones you do not use
+
 ## 1.8.0 - 2026-12-22
 
 Remove the background with one click.

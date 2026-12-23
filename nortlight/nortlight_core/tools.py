@@ -8,6 +8,7 @@ from gi.repository import Gimp
 from .adjustments import ADJUSTMENTS, ARGUMENTS
 from .artboards import ARTBOARD_ARGUMENTS, ARTBOARD_TOOLS, load_board
 from .cutout import CUTOUT_ARGUMENTS, CUTOUT_TOOLS
+from .depths import DEPTH_ARGUMENTS, DEPTH_TOOLS
 from .engine import (BW_MIX, add_curves, add_filter, add_mask, adjustment_group, color, make_curve,
                      new_layer, save_selection, scale_of, stamp_visible, to_srgb)
 from .i18n import _
@@ -17,6 +18,7 @@ from .masks import MASK_ARGUMENTS, MASK_TOOLS, load_mask_options
 from .printing import PRINT_ARGUMENTS, PRINT_TOOLS
 from .psdlayers import PSD_LAYER_TOOLS
 from .psdtext import PSD_ARGUMENTS, PSD_TOOLS
+from .rebuild import REBUILD_ARGUMENTS, REBUILD_TOOLS, load_noise
 from .retouch import RETOUCH_ARGUMENTS, RETOUCH_TOOLS
 from .selections import SELECTION_ARGUMENTS, SELECTION_TOOLS
 from .shapes import SHAPE_ARGUMENTS, SHAPE_TOOLS, load_shape
@@ -215,15 +217,15 @@ TOOLS = {
     "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
-for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, PSD_TOOLS, PSD_LAYER_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, CUTOUT_TOOLS, RETOUCH_TOOLS, MASK_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS, ARTBOARD_TOOLS, TIMELINE_TOOLS,
+for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, PSD_TOOLS, PSD_LAYER_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, CUTOUT_TOOLS, DEPTH_TOOLS, REBUILD_TOOLS, RETOUCH_TOOLS, MASK_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS, ARTBOARD_TOOLS, TIMELINE_TOOLS,
              LIBRARY_TOOLS):
     TOOLS.update(more)
-for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, PSD_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, CUTOUT_ARGUMENTS, RETOUCH_ARGUMENTS, MASK_ARGUMENTS, STACK_ARGUMENTS,
+for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, PSD_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, CUTOUT_ARGUMENTS, DEPTH_ARGUMENTS, REBUILD_ARGUMENTS, RETOUCH_ARGUMENTS, MASK_ARGUMENTS, STACK_ARGUMENTS,
              WORKFLOW_ARGUMENTS, PRINT_ARGUMENTS, ARTBOARD_ARGUMENTS, LIBRARY_ARGUMENTS):
     ARGUMENTS.update(more)
 # These do not change the image in a way worth repeating, or are part of recording itself.
 NOT_RECORDED = {"actions", "action-folder", "variables", "snapshots", "comps", "compare", "contact-sheet", "export-sizes", "print-file", "psd-text",
-                "psd-adjustments", "artboard-export", "timeline"}
+                "psd-adjustments", "artboard-export", "timeline", "enlarge"}
 
 ARGUMENTS.update({
     "duotone": [("color", "shadows", "Shadow color", DUOTONE[0]), ("color", "highlights", "Highlight color", DUOTONE[1])],
@@ -232,4 +234,4 @@ ARGUMENTS.update({
     "double-exposure": [("file", "photo", "Second photo")],
 })
 # Tools whose dialog opens with the options of what is selected.
-PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board}
+PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board, "reduce-noise": load_noise}

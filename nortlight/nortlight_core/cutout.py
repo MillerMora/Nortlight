@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Remove the background, or select the subject, with the small neural network of subject.py."""
+"""Remove the background, select the subject or an object, and blur behind the subject. See subject.py."""
+import json
 import os
 
 from gi.repository import Gegl, Gimp
 
-from . import subject
+from . import networks, subject
 from .edges import Edge
-from .engine import add_filter, color, empty_copy, picked_color, save_selection, shrink, stretch, visible_copy
+from .engine import add_filter, color, empty_copy, mask_value, picked_color, save_selection, shrink, stretch, visible_copy
 from .focus import resample
 from .i18n import _
 from .regions import Regions
@@ -19,6 +20,11 @@ GROWTH = 0.2                                 # how far a stroke goes on by itsel
 
 def files_folder():
     return os.path.join(Gimp.directory(), "nortlight-subject")
+
+
+def need(name):
+    if not networks.is_ready(files_folder(), name):
+        raise ValueError(_("This tool needs a small neural network. Open the tool from the menu to download it."))
 
 
 def explain(problem):
@@ -96,7 +102,7 @@ class Subject:
                 copy.crop(area[2] - area[0], area[3] - area[1], area[0], area[1])
             copy.scale(subject.SIDE, subject.SIDE)
             return subject.find(files_folder(), bytes(photo_bytes(copy.get_layers()[0])))
-        except subject.Problem as e:
+        except networks.Problem as e:
             raise ValueError(explain(e)) from None
         finally:
             copy.delete()
@@ -133,26 +139,78 @@ class Subject:
         return self.edge[1].alpha(pixels, columns, rows)
 
 
-def select(image, config, whole):
+class Objects:
+    """The same for the object inside a box, or under some clicks."""
+    ready = None
+
+    def __init__(self, image):
+        photo = image.get_layers()[0]
+        self.grid, self.colors = grid_of(image, 420.0), color_values(photo, *grid_of(image, 420.0))
+        self.values, self.edge = (None, None), (None, None)
+        copy = image.duplicate()
+        try:
+            copy.undo_disable()
+            shrink(copy, 1000.0)
+            self.seen = subject.look(files_folder(), bytes(photo_bytes(copy.get_layers()[0])), copy.get_width(), copy.get_height())
+        except networks.Problem as e:
+            raise ValueError(explain(e)) from None
+        finally:
+            copy.delete()
+
+    @staticmethod
+    def options(config):
+        return config.get_property("marks") or ""
+
+    def corrected(self, config):
+        options = self.options(config)
+        if self.values[0] != options:
+            area, points = read_marks(options)
+            if area or any(keep for _x, _y, keep in points):
+                try:
+                    values = subject.find_object(files_folder(), self.seen, area, points, *self.grid)
+                except networks.Problem as e:
+                    raise ValueError(explain(e)) from None
+            else:
+                values = [0.0] * (self.grid[0] * self.grid[1])
+            self.values = options, values
+        return self.values[1]
+
+    choose, alpha = Subject.choose, Subject.alpha
+
+
+def read_marks(text):
+    """(the last box that was drawn, the clicks after it)."""
+    area, points = None, []
+    try:
+        for mark in json.loads(text or "[]"):
+            if "box" in mark:
+                area, points = [float(v) for v in mark["box"]][:4], []
+            else:
+                points.append((float(mark["x"]), float(mark["y"]), bool(mark["keep"])))
+    except (ValueError, KeyError, TypeError):
+        return None, []
+    return area if area and len(area) == 4 else None, points
+
+
+def select(image, config, whole, kind=Subject):
     """Make the subject the selection. Returns (what was found out, the area that was studied)."""
-    if not subject.is_ready(files_folder()):
-        raise ValueError(_("This tool needs a small neural network. Open the tool from the menu to download it."))
+    need("object" if kind is Objects else "subject")
     bench, area = photo_of(image, whole)
     try:
-        study = Subject.ready
+        study = kind.ready
         if not study:
             small = bench.duplicate()
             try:
                 small.undo_disable()
                 shrink(small, 1000.0)
-                study = Subject(small)
+                study = kind(small)
             finally:
                 small.delete()
         shrink(bench, 2000.0)
         columns, rows = bench.get_width(), bench.get_height()
         alpha = study.alpha(config, photo_bytes(bench.get_layers()[0]), columns, rows)
         if not any(alpha):
-            raise ValueError(_("No subject was found. Paint over what should stay."))
+            raise ValueError(_("Draw a box around an object, or click on it.") if kind is Objects else _("No subject was found. Paint over what should stay."))
         gray = layer_of(bench, [alpha] * 3, columns, rows)
         soft = config.get_property("feather") / 100.0 * max(columns, rows) / 50.0
         if soft > 0.3:
@@ -172,9 +230,9 @@ def select(image, config, whole):
     return study, area
 
 
-def select_subject(image, config):
+def select_subject(image, config, kind=Subject):
     before = save_selection(image) if config.get_property("add") and not Gimp.Selection.is_empty(image) else None
-    select(image, config, True)
+    select(image, config, True, kind)
     if before:
         image.select_item(Gimp.ChannelOps.ADD, before)
         image.remove_channel(before)
@@ -197,9 +255,78 @@ def remove_background(image, config):
     image.set_selected_layers([layer])
 
 
+def select_object(image, config):
+    select_subject(image, config, Objects)
+
+
+def blurred_behind(bench, photo, away, radius, lights, name="Blur"):
+    """A copy of a layer, blurred like a lens does. away: a gray layer, which is used up, white in what is blurred.
+
+    What is dark in it does not count at all, so the colors of the subject do not leak into the background around it.
+    A strong blur hides every detail: it is worked out in small, which is much faster.
+    """
+    width, height = photo.get_width(), photo.get_height()
+    layer = photo.copy()
+    bench.insert_layer(layer, None, 0)
+    if not layer.has_alpha():
+        layer.add_alpha()
+    k = min(1.0, max(6.0 / max(0.1, radius), 64.0 / max(width, height)))
+    small = max(1, round(width * k)), max(1, round(height * k))
+    stretch(layer, *small)
+    stretch(away, *small)
+    layer.add_mask(away.create_mask(Gimp.AddMaskType.COPY))
+    layer.remove_mask(Gimp.MaskApplyMode.APPLY)
+    bench.remove_layer(away)
+    # Far inside the subject there would be nothing: a wide and soft layer below fills it.
+    wide = layer.copy()
+    bench.insert_layer(wide, None, bench.get_item_position(layer) + 1)
+    spread = max(small) / 12.0
+    add_filter(wide, "gegl:gaussian-blur", "Wide", bake=True, std_dev_x=spread, std_dev_y=spread, clip_extent=True)
+    add_filter(layer, "gegl:lens-blur", "Lens", bake=True, radius=max(0.3, radius * k), highlight_factor=lights * 0.5, clip=True)
+    for one in (wide, layer):
+        add_filter(one, "gimp:levels", "Solid", bake=True, channel=Gimp.HistogramChannel.ALPHA, high_input=0.02, clamp_output=True)
+    layer = bench.merge_down(layer, Gimp.MergeType.CLIP_TO_BOTTOM_LAYER)
+    stretch(layer, width, height)
+    layer.set_name(name)
+    return layer
+
+
+def reach_of(image, amount):
+    """The radius of a blur for an amount from 0 to 100, in pixels."""
+    return amount / 100.0 * max(image.get_width(), image.get_height()) * 0.03
+
+
+def subject_blur(image, config):
+    """The background out of focus, in a layer with a mask. The photo stays as it is below."""
+    study, _area = select(image, config, True)
+    width, height = image.get_width(), image.get_height()
+    everything = Gegl.Rectangle.new(0, 0, width, height)
+    form = "Y' u8" if image.get_precision() == Gimp.Precision.U8_NON_LINEAR else "Y u8"
+    inside = bytes(image.get_selection().get_buffer().get(everything, 1.0, form, Gegl.AbyssPolicy.NONE))
+    Gimp.Selection.none(image)
+    bench, photo = visible_copy(image)
+    try:
+        away = layer_of(bench, [inside.translate(BEYOND)] * 3, width, height)
+        layer = Gimp.Layer.new_from_drawable(
+            blurred_behind(bench, photo, away, reach_of(image, config.get_property("amount")), config.get_property("lights") / 100.0), image)
+    finally:
+        bench.delete()
+    image.insert_layer(layer, None, 0)
+    layer.set_name(_("Blurred background"))
+    layer.set_composite_mode(Gimp.LayerCompositeMode.CLIP_TO_BACKDROP)       # nothing appears where the photo is transparent
+    put_mask(image, inside.translate(bytes(range(255, -1, -1))), form, everything, layer, "mask", "")
+    image.set_selected_layers([layer])
+
+
+# The border itself has a bit of both colors: it is left out of what is blurred.
+BEYOND = bytes(round(255 * mask_value(max(0.0, 1 - v / 42.0))) for v in range(256))
+
+
 CUTOUT_TOOLS = {
     "remove-background": ("Selection", "Remove background...", remove_background, "Leaves only the subject, over transparency or a color"),
     "select-subject": ("Selection", "Select subject...", select_subject, "Selects the subject of the photo"),
+    "select-object": ("Selection", "Select object...", select_object, "Selects what is inside a box that you draw"),
+    "subject-blur": ("Effects", "Blur behind the subject...", subject_blur, "Leaves the subject sharp and the background out of focus"),
 }
 CUTOUT_ARGUMENTS = {
     "remove-background": [("choice", "background", "Background", {"transparent": "Transparent", "color": "Of one color"}, "transparent"),
@@ -207,4 +334,8 @@ CUTOUT_ARGUMENTS = {
                           ("memo", "strokes", "Brush strokes")],
     "select-subject": [("scale", "feather", "Soft edges", 0, 100, 0), ("switch", "add", "Add to the current selection", False),
                        ("memo", "strokes", "Brush strokes")],
+    "select-object": [("scale", "feather", "Soft edges", 0, 100, 0), ("switch", "add", "Add to the current selection", False),
+                      ("memo", "marks", "Boxes and clicks")],
+    "subject-blur": [("scale", "amount", "Amount of blur", 1, 100, 35), ("scale", "lights", "Bright lights", 0, 100, 20),
+                     ("scale", "feather", "Soft edges", 0, 100, 0), ("memo", "strokes", "Brush strokes")],
 }
