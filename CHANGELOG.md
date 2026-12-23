@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 - 2026-12-22
+
+Nortlight on Windows and macOS.
+
+- An installer for Windows, which can be removed from the settings of the system, and a line for PowerShell
+- One line to install on macOS and Linux. It installs in every GIMP that you have opened, from 3.2 on
+- `nortlight.zip` and `nortlight.tar.gz`, to install by hand
+- Every change is tested by installing it and using the tools in GIMP on Windows, macOS and Linux (Flatpak)
+- Nortlight follows the language of Windows and macOS, and finds the print profiles of both
+
 ## 1.5.0 - 2026-12-22
 
 Last part of phase 4.

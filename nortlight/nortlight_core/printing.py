@@ -14,7 +14,9 @@ from .i18n import _
 
 INKS = (("Cyan", (0, 174, 239)), ("Magenta", (236, 0, 140)), ("Yellow", (255, 242, 0)), ("Black", (35, 31, 32)))
 FOLDERS = ("~/.local/share/icc", "~/.color/icc", "/usr/share/color/icc", "/usr/local/share/color/icc", "/app/share/color/icc",
-           "/run/host/usr/share/color/icc", "/var/lib/color/icc")
+           "/run/host/usr/share/color/icc", "/var/lib/color/icc",
+           "~/Library/ColorSync/Profiles", "/Library/ColorSync/Profiles", "/System/Library/ColorSync/Profiles",
+           os.path.join(os.environ.get("SystemRoot", "C:/Windows"), "System32", "spool", "drivers", "color"))
 # Common profiles for coated paper, best first.
 KNOWN = ("psocoated_v3", "fogra51", "isocoated_v2", "fogra39", "gracol", "swop", "cmyk")
 

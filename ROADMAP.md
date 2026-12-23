@@ -71,6 +71,14 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 - [x] Puppet warp
 - [ ] Mixer brush and stronger stroke smoothing *(not possible: GIMP does not let a plug-in act while you paint)*
 
+## Phase 5: for everybody
+
+- [x] Installer for Windows
+- [x] One line to install on macOS and Linux
+- [x] Automatic tests in GIMP on Windows, macOS and Linux (Flatpak)
+- [ ] Nortlight on Flathub, to install and update it like a program
+- [ ] A GIMP extension file (`.gex`) *(blocked: GIMP 3.2 installs it, but removes the permission that a plug-in needs on macOS and Linux)*
+
 ## Out of scope
 
 - Generative AI.
