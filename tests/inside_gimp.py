@@ -117,6 +117,25 @@ def photoshop(with_mask):
         raise RuntimeError("color: %s" % (color,))
 
 
+def subjects():
+    """Downloads the neural network as a user would, and takes the red circle out of the picture."""
+    from nortlight_core import cutout, subject
+    where = cutout.files_folder()
+    steps = []
+    subject.download(where, steps.append)
+    if not subject.is_ready(where) or not steps or steps[-1] < 1:
+        raise RuntimeError("download: %s" % steps[-3:])
+    image = photo()
+    run("remove-background", image)
+    layer = image.get_selected_layers()[0]
+    mask = layer.get_mask().get_buffer()
+    values = [mask.get(Gegl.Rectangle.new(x, y, 1, 1), 1.0, "Y u8", Gegl.AbyssPolicy.NONE)[0] for x, y in ((300, 200), (20, 20), (580, 380))]
+    image.delete()
+    if values[0] < 200 or max(values[1:]) > 50:
+        raise RuntimeError("mask: %s" % values)
+    return "%.1f MB, mask %s" % (subject.megabytes(), values)
+
+
 def main():
     found = pdb.query_procedures("^nortlight-.*", "", "", "", "", "", "", "")
     note("GIMP %d.%d.%d, %s" % (Gimp.MAJOR_VERSION, Gimp.MINOR_VERSION, Gimp.MICRO_VERSION, sys.platform), True, sys.version.split()[0])
@@ -160,6 +179,7 @@ def main():
                  "background-blur", "halation", "light-leak", "guides", "artboard"):
         check(name, lambda: tool(name))
     check("looks", lambda: run("looks", photo()))
+    check("remove-background", subjects)
     check("psd-adjustments", lambda: photoshop(False))
     check("psd-adjustments with a mask", lambda: photoshop(True))
     check("export-sizes", lambda: files("export-sizes"))
@@ -201,7 +221,7 @@ def windows(tools):
         shown.close()
         image.delete()
         return said
-    for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if"):
+    for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject"):
         check("window " + name, lambda: preview(name))
 
     def timeline():

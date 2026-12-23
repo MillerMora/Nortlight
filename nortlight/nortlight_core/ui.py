@@ -3,14 +3,16 @@
 """Windows: the looks lab, the dialogs of the tools with their previews, and a few of their own."""
 import json
 import os
+import threading
 import time
 import unicodedata
 
 from gi.repository import Gdk, GdkPixbuf, Gimp, GimpUi, GLib, Gtk, Pango
 
-from . import autosave, engine
+from . import autosave, engine, subject
 from .artboards import link_sizes
 from .batch import process_folder
+from .cutout import Subject, explain, files_folder, photo_of
 from .engine import all_looks, apply_look, color, every_layer, layer_id, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
 from .i18n import _
@@ -769,6 +771,7 @@ class Plain:
 class FocusPreview:
     """The photo with what stays out in the dark, and a brush to say what should stay and what should go."""
     BRUSHES = {True: (0.2, 0.9, 0.3), False: (1.0, 0.25, 0.2)}
+    AUTOMATIC = False                        # something is selected before the first stroke
 
     def __init__(self, image, _run, config):
         self.config, self.strokes, self.drawing = config, [], False
@@ -776,9 +779,9 @@ class FocusPreview:
         config.set_property("strokes", "")   # GIMP remembers the last values, and these were for another photo
         width, height = screen_size()
         # Scaling a large photo down is the slowest part: once is enough for the study and for the picture.
-        base = small_copy(image, 1000)
+        base = self.base(image)
         small = small_copy(base, max(260, min(680, width - 200, round((height - 420) * max(1.0, image.get_width() / image.get_height())))))
-        self.study = Study.ready = Study(base, self.quick)
+        self.study = self.study_of(base)
         base.delete()
         layer = small.get_layers()[0]
         self.picture = thumbnail(small)
@@ -797,7 +800,7 @@ class FocusPreview:
                                ("motion-notify-event", self.on_move), ("button-release-event", self.on_release)):
             self.canvas.connect(signal, action)
         self.widget.pack_start(self.canvas, False, False, 0)
-        hint = Gtk.Label(label=_("Paint over what you want to select. A short stroke is enough: it finds the border by itself.") if self.quick else
+        hint = Gtk.Label(label=_("Paint over what you want to select. A short stroke is enough: it finds the border by itself.") if self.quick and not self.AUTOMATIC else
                          _("If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."),
                          wrap=True, max_width_chars=70)
         self.widget.pack_start(hint, False, False, 0)
@@ -815,6 +818,13 @@ class FocusPreview:
             row.pack_start(item, False, False, 0)
         self.widget.pack_start(row, False, False, 0)
         self.change([])
+
+    def base(self, image):
+        return small_copy(image, 1000)
+
+    def study_of(self, base):
+        Study.ready = Study(base, self.quick)
+        return Study.ready
 
     def change(self, strokes):
         self.strokes = strokes
@@ -843,12 +853,15 @@ class FocusPreview:
     def shown(self):
         return self.study.options(self.config), not self.quick and self.config.get_property("no-sky")
 
-    def on_draw(self, _widget, cr):
+    def draw_photo(self, cr):
         Gdk.cairo_set_source_pixbuf(cr, self.picture, 0, 0)
         cr.paint()
         if self.shade:
             Gdk.cairo_set_source_pixbuf(cr, self.shade, 0, 0)
             cr.paint()
+
+    def on_draw(self, _widget, cr):
+        self.draw_photo(cr)
         cr.set_line_cap(1)
         cr.set_line_join(1)
         for stroke in self.strokes:
@@ -886,6 +899,127 @@ class FocusPreview:
 
     def close(self):
         self.live.stop()
+
+
+class SubjectPreview(FocusPreview):
+    """What the small neural network has found, with the same brush to correct it."""
+    AUTOMATIC, WHOLE = True, True
+
+    def base(self, image):
+        base = photo_of(image, self.WHOLE)[0]
+        shrink(base, 1000.0)
+        return base
+
+    def study_of(self, base):
+        Subject.ready = Subject(base)
+        return Subject.ready
+
+
+class CutoutPreview(SubjectPreview):
+    """The cutout as it will be, over squares where it is transparent. With the mouse on it, what was removed shows faintly."""
+    WHOLE = False
+
+    def __init__(self, image, run, config):
+        self.over = False
+        super().__init__(image, run, config)
+        self.canvas.add_events(Gdk.EventMask.ENTER_NOTIFY_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK)
+        for signal, over in (("enter-notify-event", True), ("leave-notify-event", False)):
+            self.canvas.connect(signal, self.on_cross, over)
+
+    def on_cross(self, _widget, _event, over):
+        self.over = over
+        self.canvas.queue_draw()
+        return False
+
+    def show(self, alpha):
+        data = bytearray(4 * self.w * self.h)
+        for channel in range(3):
+            data[channel::4] = self.pixels[channel::3]
+        data[3::4] = alpha
+        self.shade = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(bytes(data)), GdkPixbuf.Colorspace.RGB, True, 8, self.w, self.h, self.w * 4)
+        self.canvas.queue_draw()
+
+    def final(self):
+        super().final()
+        self.canvas.queue_draw()             # the background may be another one
+
+    def draw_photo(self, cr):
+        if self.config.get_property("background") == "color":
+            cr.set_source_rgb(*engine.to_srgb(self.config.get_property("color"), "#ffffff"))
+            cr.paint()
+        else:
+            cr.set_source_rgb(0.6, 0.6, 0.6)
+            cr.paint()
+            cr.set_source_rgb(0.4, 0.4, 0.4)
+            for y in range(0, self.h, 10):
+                for x in range(y // 10 % 2 * 10, self.w, 20):
+                    cr.rectangle(x, y, 10, 10)
+            cr.fill()
+        if self.over or self.drawing:
+            Gdk.cairo_set_source_pixbuf(cr, self.picture, 0, 0)
+            cr.paint_with_alpha(0.35)
+        if self.shade:
+            Gdk.cairo_set_source_pixbuf(cr, self.shade, 0, 0)
+            cr.paint()
+
+
+def bring_files():
+    """Ask before downloading what the subject tools need, and show how it goes. Returns whether they can start."""
+    if subject.is_ready(files_folder()):
+        return True
+    dialog = Gtk.Dialog(title=_("Find the subject"))
+    dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
+    start = dialog.add_button(_("Download"), Gtk.ResponseType.OK)
+    dialog.set_default_response(Gtk.ResponseType.OK)
+    text, bar, state = Gtk.Label(xalign=0, wrap=True, max_width_chars=56), Gtk.ProgressBar(no_show_all=True), {"stop": False}
+    try:
+        text.set_text(_("This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB).") % round(subject.megabytes())
+                      + "\n\n" + _("It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."))
+    except subject.Problem as e:
+        text.set_text(explain(e))
+        start.set_sensitive(False)
+    area = dialog.get_content_area()
+    area.set_border_width(12)
+    area.set_spacing(12)
+    area.pack_start(text, False, False, 0)
+    area.pack_start(bar, False, False, 0)
+    dialog.show_all()
+
+    def progress(share):                     # these three run in the other thread, and only GTK's own may touch the window
+        if state["stop"]:
+            raise subject.Interrupted
+        GLib.idle_add(bar.set_fraction, share)
+
+    def ended(error):
+        if state["stop"]:
+            return
+        bar.hide()
+        start.set_sensitive(True)
+        if error:
+            text.set_text(error)
+        else:
+            dialog.response(Gtk.ResponseType.ACCEPT)
+
+    def work():
+        error = ""
+        try:
+            subject.download(files_folder(), progress)
+        except subject.Interrupted:
+            return
+        except (OSError, subject.Problem) as e:
+            error = explain(e)
+        GLib.idle_add(ended, error)
+    while True:
+        answer = dialog.run()
+        if answer != Gtk.ResponseType.OK:
+            break
+        start.set_sensitive(False)
+        bar.set_fraction(0)
+        bar.show()
+        threading.Thread(target=work, daemon=True).start()
+    state["stop"] = True
+    dialog.destroy()
+    return answer == Gtk.ResponseType.ACCEPT
 
 
 class DetailPreview(ToolPreview):
@@ -1149,7 +1283,7 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
             "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PlacePreview, "content-move": PlacePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
-            "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
+            "remove-background": CutoutPreview, "select-subject": SubjectPreview, "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # These write files, or change something that a picture of the photo does not show.
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
@@ -1310,6 +1444,10 @@ def compare_window(image):
 
 def tool_dialog(proc, config, image, key, title, run, arguments):
     """GIMP's standard dialog plus a preview that follows the sliders."""
+    if key in ("remove-background", "select-subject"):
+        photo_of(image, key == "select-subject", check=True)
+        if not bring_files():
+            return False
     dialog = GimpUi.ProcedureDialog.new(proc, config, title)
     standard = []
     for kind, name, *_rest in arguments:

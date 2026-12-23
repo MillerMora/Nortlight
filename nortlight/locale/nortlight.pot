@@ -2355,3 +2355,57 @@ msgstr ""
 
 msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
 msgstr ""
+
+msgid "Remove background..."
+msgstr ""
+
+msgid "Leaves only the subject, over transparency or a color"
+msgstr ""
+
+msgid "Select subject..."
+msgstr ""
+
+msgid "Selects the subject of the photo"
+msgstr ""
+
+msgid "Transparent"
+msgstr ""
+
+msgid "Of one color"
+msgstr ""
+
+msgid "Background color"
+msgstr ""
+
+msgid "Find the subject"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
+msgstr ""
+
+msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
+msgstr ""
+
+msgid "The neural network is not available for this computer."
+msgstr ""
+
+msgid "The download did not finish. Check the internet connection and try again."
+msgstr ""
+
+msgid "What was downloaded is not what was expected, so it was not used. Try again later."
+msgstr ""
+
+msgid "The neural network does not start on this computer. On Windows, install this free package of Microsoft and try again: %s"
+msgstr ""
+
+msgid "The neural network could not work."
+msgstr ""
+
+msgid "This tool needs a small neural network. Open the tool from the menu to download it."
+msgstr ""
+
+msgid "No subject was found. Paint over what should stay."
+msgstr ""

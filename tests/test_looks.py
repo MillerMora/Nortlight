@@ -13,7 +13,7 @@ import unittest
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
 from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
-from nortlight_core import frames, psd, psdcolor, puppet  # noqa: E402
+from nortlight_core import frames, psd, psdcolor, puppet, subject  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -620,6 +620,44 @@ class PhotoshopColors(unittest.TestCase):
             with open(path, "wb") as f:
                 f.write(b"8BPS" + struct.pack(">H6sHIIHH", 1, b"", 3, 10, 10, 8, 4))
             self.assertEqual(psd.color_mode(path), 4)
+
+
+class Subjects(unittest.TestCase):
+    def test_every_system_has_its_files(self):
+        for name, wheel, start, size, digest in list(subject.ENGINES.values()) + [subject.MODEL]:
+            self.assertTrue(start >= 0 and 4e6 < size < 9e6 and len(digest) == 64, name)
+            self.assertTrue(name == subject.MODEL[0] or "onnxruntime-%s-" % subject.VERSION in wheel, name)
+
+    def test_download_checks_what_arrives(self):
+        fetch = subject.fetch
+        try:
+            subject.fetch = lambda *_args: b"something else"
+            with tempfile.TemporaryDirectory() as folder:
+                with self.assertRaises(subject.Problem) as seen:
+                    subject.download(folder)
+                self.assertEqual((seen.exception.kind, os.listdir(folder), subject.is_ready(folder)), ("damaged", [], False))
+        finally:
+            subject.fetch = fetch
+
+    def test_spread(self):
+        self.assertEqual(subject.spread([0.5] * 6, 3, 2, 7, 5), [0.5] * 35)
+        row = subject.spread([0.0, 1.0], 2, 1, 4, 1)
+        self.assertEqual((row[0], row[-1], row), (0.0, 1.0, sorted(row)))
+
+    def test_looks_again_only_at_small_subjects(self):
+        side = subject.SIDE
+        small = [float(100 < i % side < 140 and 100 < i // side < 160) for i in range(side * side)]
+        left, top, right, bottom = subject.closer(small, 1000, 800)
+        self.assertTrue(left < 312 and top < 250 and right > 437 and bottom > 400 and (right - left) * (bottom - top) < 560000)
+        self.assertIsNone(subject.closer([1.0] * side * side, 1000, 800))
+        self.assertIsNone(subject.closer([0.0] * side * side, 1000, 800))
+
+    def test_tidy_and_correct(self):
+        values = [0.9 if x < 20 else 0.6 if x == 38 and y == 0 else 0.0 for y in range(30) for x in range(40)]
+        clean = subject.tidy(values, 40, 30)
+        self.assertEqual((clean[0], clean[38], clean[30]), (1.0, 0.0, 0.0))
+        self.assertEqual(subject.tidy([0.0] * 12, 4, 3), [0.0] * 12)
+        self.assertEqual(subject.correct([1.0, 1.0, 0.6, 0.0], [True, False, False, False], [True, True, True, False], False), [0.0, 1.0, 0.0, 0.0])
 
 
 class Translations(unittest.TestCase):

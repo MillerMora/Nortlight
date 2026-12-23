@@ -2355,3 +2355,57 @@ msgstr "Корректирующих слоёв в файле: %d"
 
 msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
 msgstr "Из них нет в GIMP и станут слоями с готовыми цветами: %d"
+
+msgid "Remove background..."
+msgstr "Удалить фон..."
+
+msgid "Leaves only the subject, over transparency or a color"
+msgstr "Оставляет только объект на прозрачном или цветном фоне"
+
+msgid "Select subject..."
+msgstr "Выделить объект..."
+
+msgid "Selects the subject of the photo"
+msgstr "Выделяет главный объект фотографии"
+
+msgid "Transparent"
+msgstr "Прозрачный"
+
+msgid "Of one color"
+msgstr "Одного цвета"
+
+msgid "Background color"
+msgstr "Цвет фона"
+
+msgid "Find the subject"
+msgstr "Поиск объекта"
+
+msgid "Download"
+msgstr "Скачать"
+
+msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
+msgstr "Этому инструменту нужна небольшая нейросеть, которая распознаёт главный объект фотографии. Она скачивается один раз (%d МБ)."
+
+msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
+msgstr "Она работает на вашем компьютере, без учётной записи. Фотографии никуда не отправляются, и она не создаёт изображений."
+
+msgid "The neural network is not available for this computer."
+msgstr "Нейросеть недоступна для этого компьютера."
+
+msgid "The download did not finish. Check the internet connection and try again."
+msgstr "Загрузка не завершилась. Проверьте подключение к интернету и попробуйте снова."
+
+msgid "What was downloaded is not what was expected, so it was not used. Try again later."
+msgstr "Скачанное не совпадает с ожидаемым, поэтому не используется. Попробуйте позже."
+
+msgid "The neural network does not start on this computer. On Windows, install this free package of Microsoft and try again: %s"
+msgstr "Нейросеть не запускается на этом компьютере. В Windows установите этот бесплатный пакет Microsoft и попробуйте снова: %s"
+
+msgid "The neural network could not work."
+msgstr "Нейросеть не смогла выполнить работу."
+
+msgid "This tool needs a small neural network. Open the tool from the menu to download it."
+msgstr "Этому инструменту нужна небольшая нейросеть. Откройте инструмент из меню, чтобы скачать её."
+
+msgid "No subject was found. Paint over what should stay."
+msgstr "Объект не найден. Закрасьте то, что должно остаться."

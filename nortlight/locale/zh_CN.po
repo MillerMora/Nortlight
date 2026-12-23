@@ -2355,3 +2355,57 @@ msgstr "文件中的调整图层：%d"
 
 msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
 msgstr "其中 GIMP 没有、将成为带颜色图层的：%d"
+
+msgid "Remove background..."
+msgstr "移除背景..."
+
+msgid "Leaves only the subject, over transparency or a color"
+msgstr "只保留主体，背景为透明或纯色"
+
+msgid "Select subject..."
+msgstr "选择主体..."
+
+msgid "Selects the subject of the photo"
+msgstr "选择照片的主体"
+
+msgid "Transparent"
+msgstr "透明"
+
+msgid "Of one color"
+msgstr "纯色"
+
+msgid "Background color"
+msgstr "背景颜色"
+
+msgid "Find the subject"
+msgstr "查找主体"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
+msgstr "此工具需要一个能识别照片主体的小型神经网络。只需下载一次（%d MB）。"
+
+msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
+msgstr "它在您的电脑上运行，无需账号。您的照片不会被发送到任何地方，它也不会生成图像。"
+
+msgid "The neural network is not available for this computer."
+msgstr "该神经网络不适用于此电脑。"
+
+msgid "The download did not finish. Check the internet connection and try again."
+msgstr "下载未完成。请检查网络连接后重试。"
+
+msgid "What was downloaded is not what was expected, so it was not used. Try again later."
+msgstr "下载的内容与预期不符，因此未使用。请稍后重试。"
+
+msgid "The neural network does not start on this computer. On Windows, install this free package of Microsoft and try again: %s"
+msgstr "神经网络无法在此电脑上启动。在 Windows 上，请安装 Microsoft 的这个免费软件包后重试：%s"
+
+msgid "The neural network could not work."
+msgstr "神经网络无法工作。"
+
+msgid "This tool needs a small neural network. Open the tool from the menu to download it."
+msgstr "此工具需要一个小型神经网络。请从菜单打开该工具进行下载。"
+
+msgid "No subject was found. Paint over what should stay."
+msgstr "未找到主体。请涂抹应保留的部分。"

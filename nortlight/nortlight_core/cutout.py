@@ -1,0 +1,210 @@
+# SPDX-FileCopyrightText: 2026 Surnight
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Remove the background, or select the subject, with the small neural network of subject.py."""
+import os
+
+from gi.repository import Gegl, Gimp
+
+from . import subject
+from .edges import Edge
+from .engine import add_filter, color, empty_copy, picked_color, save_selection, shrink, stretch, visible_copy
+from .focus import resample
+from .i18n import _
+from .regions import Regions
+from .selections import color_values, cut_out, grid_of, layer_of, photo_bytes, put_mask, read_strokes
+
+REACH = 0.012                                # how wide a border can be, as a part of the photo
+GROWTH = 0.2                                 # how far a stroke goes on by itself
+
+
+def files_folder():
+    return os.path.join(Gimp.directory(), "nortlight-subject")
+
+
+def explain(problem):
+    kind = getattr(problem, "kind", "")
+    text = {"system": _("The neural network is not available for this computer."),
+            "download": _("The download did not finish. Check the internet connection and try again."),
+            "damaged": _("What was downloaded is not what was expected, so it was not used. Try again later."),
+            "library": _("The neural network does not start on this computer. On Windows, install this free package of Microsoft and try again: %s")
+            % "https://aka.ms/vs/17/release/vc_redist.x64.exe"}.get(kind, _("The neural network could not work."))
+    return "%s\n(%s)" % (text, problem) if str(problem) else text
+
+
+def photo_of(image, whole, check=False):
+    """A flat image with what is studied: all that is seen, or only the selected layer. Returns (image, its area)."""
+    width, height = image.get_width(), image.get_height()
+    if whole:
+        return None if check else (visible_copy(image)[0], (0, 0, width, height))
+    layers = image.get_selected_layers()
+    if len(layers) != 1 or layers[0].is_group():
+        raise ValueError(_("Select one layer."))
+    x, y = layers[0].get_offsets()[1:]
+    area = max(0, x), max(0, y), min(width, x + layers[0].get_width()), min(height, y + layers[0].get_height())
+    if area[2] - area[0] < 8 or area[3] - area[1] < 8:
+        raise ValueError(_("Select one layer."))
+    if check:
+        return None
+    bench = empty_copy(image)
+    layer = Gimp.Layer.new_from_drawable(layers[0], bench)
+    bench.insert_layer(layer, None, 0)
+    if layer.get_mask():
+        layer.remove_mask(Gimp.MaskApplyMode.DISCARD)
+    if hasattr(layer, "merge_filters"):
+        layer.merge_filters()
+    layer.set_visible(True)
+    layer.set_mode(Gimp.LayerMode.NORMAL)
+    layer.set_opacity(100)
+    if area != (0, 0, width, height):
+        bench.crop(area[2] - area[0], area[3] - area[1], area[0], area[1])
+    Gimp.context_push()
+    Gimp.context_set_background(color("white"))
+    bench.flatten()
+    Gimp.context_pop()
+    return bench, area
+
+
+class Subject:
+    """What is found out about a photo once, however many strokes are painted afterwards."""
+    ready = None                             # the one of the open dialog, so that applying gives what was shown
+
+    def __init__(self, image):
+        """image: flat, and at most about 1000 pixels long."""
+        photo = image.get_layers()[0]
+        self.grid, self.small = grid_of(image, 420.0), grid_of(image, 300.0)
+        self.colors, self.small_colors = color_values(photo, *self.grid), color_values(photo, *self.small)
+        width, height = image.get_width(), image.get_height()
+        first = self.ask(image)
+        found = subject.spread(first, subject.SIDE, subject.SIDE, *self.grid)
+        area = subject.closer(first, width, height)
+        if area:                             # a small subject has few cells: look again from closer
+            across, down = self.grid[0] / width, self.grid[1] / height
+            left, top, right, bottom = round(area[0] * across), round(area[1] * down), round(area[2] * across), round(area[3] * down)
+            again = subject.spread(self.ask(image, area), subject.SIDE, subject.SIDE, right - left, bottom - top)
+            for y in range(top, bottom):
+                found[y * self.grid[0] + left:y * self.grid[0] + right] = again[(y - top) * (right - left):(y - top + 1) * (right - left)]
+        self.found = subject.tidy(found, *self.grid)
+        self.regions = None
+        self.values, self.edge = (None, None), (None, None)      # the last ones, each with its strokes
+
+    @staticmethod
+    def ask(image, area=None):
+        copy = image.duplicate()
+        try:
+            copy.undo_disable()
+            if area:
+                copy.crop(area[2] - area[0], area[3] - area[1], area[0], area[1])
+            copy.scale(subject.SIDE, subject.SIDE)
+            return subject.find(files_folder(), bytes(photo_bytes(copy.get_layers()[0])))
+        except subject.Problem as e:
+            raise ValueError(explain(e)) from None
+        finally:
+            copy.delete()
+
+    @staticmethod
+    def options(config):
+        return config.get_property("strokes") or ""
+
+    def corrected(self, config):
+        options = self.options(config)
+        if self.values[0] != options:
+            values, strokes = self.found, read_strokes(config)
+            if strokes:
+                regions = self.regions = self.regions or Regions(self.small_colors, *self.small)
+                keep, leave = regions.marked(strokes)
+                for mine, other, wanted in ((keep, leave, True), (leave, keep, False)):
+                    if mine:
+                        painted, grown = ([bool(c) for c in resample(regions.cells(chosen), *self.small, *self.grid)]
+                                          for chosen in ([k in mine for k in range(regions.count)], regions.quick(mine, other, GROWTH)))
+                        values = subject.correct(values, painted, grown, wanted)
+            self.values = options, values
+        return self.values[1]
+
+    def choose(self, config):
+        return [v > 0.5 for v in self.corrected(config)], *self.grid, True
+
+    def alpha(self, config, pixels, columns, rows):
+        """The selection for a photo of any size: one byte per pixel. pixels: three bytes per pixel."""
+        values = self.corrected(config)
+        if max(values) < 0.5:
+            return bytes(columns * rows)
+        if self.edge[0] != self.values[0]:
+            self.edge = self.values[0], Edge(self.colors, values, *self.grid, max(1, round(REACH * max(self.grid))))
+        return self.edge[1].alpha(pixels, columns, rows)
+
+
+def select(image, config, whole):
+    """Make the subject the selection. Returns (what was found out, the area that was studied)."""
+    if not subject.is_ready(files_folder()):
+        raise ValueError(_("This tool needs a small neural network. Open the tool from the menu to download it."))
+    bench, area = photo_of(image, whole)
+    try:
+        study = Subject.ready
+        if not study:
+            small = bench.duplicate()
+            try:
+                small.undo_disable()
+                shrink(small, 1000.0)
+                study = Subject(small)
+            finally:
+                small.delete()
+        shrink(bench, 2000.0)
+        columns, rows = bench.get_width(), bench.get_height()
+        alpha = study.alpha(config, photo_bytes(bench.get_layers()[0]), columns, rows)
+        if not any(alpha):
+            raise ValueError(_("No subject was found. Paint over what should stay."))
+        gray = layer_of(bench, [alpha] * 3, columns, rows)
+        soft = config.get_property("feather") / 100.0 * max(columns, rows) / 50.0
+        if soft > 0.3:
+            add_filter(gray, "gegl:gaussian-blur", "Soften", bake=True, std_dev_x=soft, std_dev_y=soft)
+        stretch(gray, area[2] - area[0], area[3] - area[1])
+        Gimp.context_push()
+        Gimp.context_set_background(color("black"))
+        gray.resize(image.get_width(), image.get_height(), area[0], area[1])
+        Gimp.context_pop()
+        depth = "u8" if image.get_precision() < Gimp.Precision.U16_LINEAR else "u16"
+        everything = Gegl.Rectangle.new(0, 0, image.get_width(), image.get_height())
+        values = gray.get_buffer().get(everything, 1.0, "Y' " + depth, Gegl.AbyssPolicy.NONE)
+    finally:
+        bench.delete()
+    form = "Y' u8" if image.get_precision() == Gimp.Precision.U8_NON_LINEAR else "Y " + depth
+    put_mask(image, values, form, everything, None, "selection", "")
+    return study, area
+
+
+def select_subject(image, config):
+    before = save_selection(image) if config.get_property("add") and not Gimp.Selection.is_empty(image) else None
+    select(image, config, True)
+    if before:
+        image.select_item(Gimp.ChannelOps.ADD, before)
+        image.remove_channel(before)
+
+
+def remove_background(image, config):
+    """The subject of the selected layer in a layer of its own, with a mask. The original stays below, hidden."""
+    study, area = select(image, config, False)
+    source = image.get_selected_layers()
+    if source[0].get_mask():                 # what was already hidden stays hidden
+        image.select_item(Gimp.ChannelOps.INTERSECT, source[0].get_mask())
+    cut_out(image, source, study.edge[1], area)
+    if config.get_property("background") != "color":
+        return
+    layer = image.get_selected_layers()[0]
+    back = Gimp.Layer.new(image, _("Background color"), image.get_width(), image.get_height(), Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(back, layer.get_parent(), image.get_item_position(layer) + 1)
+    back.fill(Gimp.FillType.WHITE)
+    add_filter(back, "gegl:color-overlay", _("Color"), value=picked_color(config.get_property("color"), "#ffffff"))
+    image.set_selected_layers([layer])
+
+
+CUTOUT_TOOLS = {
+    "remove-background": ("Selection", "Remove background...", remove_background, "Leaves only the subject, over transparency or a color"),
+    "select-subject": ("Selection", "Select subject...", select_subject, "Selects the subject of the photo"),
+}
+CUTOUT_ARGUMENTS = {
+    "remove-background": [("choice", "background", "Background", {"transparent": "Transparent", "color": "Of one color"}, "transparent"),
+                          ("color", "color", "Background color", "#ffffff"), ("scale", "feather", "Soft edges", 0, 100, 0),
+                          ("memo", "strokes", "Brush strokes")],
+    "select-subject": [("scale", "feather", "Soft edges", 0, 100, 0), ("switch", "add", "Add to the current selection", False),
+                       ("memo", "strokes", "Brush strokes")],
+}

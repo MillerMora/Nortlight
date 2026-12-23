@@ -2355,3 +2355,57 @@ msgstr "Livelli di regolazione nel file: %d"
 
 msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
 msgstr "Di questi, GIMP non ha questi, che saranno livelli con i loro colori: %d"
+
+msgid "Remove background..."
+msgstr "Rimuovi sfondo..."
+
+msgid "Leaves only the subject, over transparency or a color"
+msgstr "Lascia solo il soggetto, su trasparenza o un colore"
+
+msgid "Select subject..."
+msgstr "Seleziona soggetto..."
+
+msgid "Selects the subject of the photo"
+msgstr "Seleziona il soggetto della foto"
+
+msgid "Transparent"
+msgstr "Trasparente"
+
+msgid "Of one color"
+msgstr "Di un colore"
+
+msgid "Background color"
+msgstr "Colore dello sfondo"
+
+msgid "Find the subject"
+msgstr "Trova il soggetto"
+
+msgid "Download"
+msgstr "Scarica"
+
+msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
+msgstr "Questo strumento ha bisogno di una piccola rete neurale che riconosce il soggetto di una foto. Si scarica una sola volta (%d MB)."
+
+msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
+msgstr "Funziona sul tuo computer, senza account. Le tue foto non vengono inviate da nessuna parte, e non crea immagini."
+
+msgid "The neural network is not available for this computer."
+msgstr "La rete neurale non è disponibile per questo computer."
+
+msgid "The download did not finish. Check the internet connection and try again."
+msgstr "Il download non è terminato. Controlla la connessione a internet e riprova."
+
+msgid "What was downloaded is not what was expected, so it was not used. Try again later."
+msgstr "Ciò che è stato scaricato non è quello previsto, quindi non è stato usato. Riprova più tardi."
+
+msgid "The neural network does not start on this computer. On Windows, install this free package of Microsoft and try again: %s"
+msgstr "La rete neurale non si avvia su questo computer. Su Windows, installa questo pacchetto gratuito di Microsoft e riprova: %s"
+
+msgid "The neural network could not work."
+msgstr "La rete neurale non ha potuto lavorare."
+
+msgid "This tool needs a small neural network. Open the tool from the menu to download it."
+msgstr "Questo strumento ha bisogno di una piccola rete neurale. Apri lo strumento dal menu per scaricarla."
+
+msgid "No subject was found. Paint over what should stay."
+msgstr "Nessun soggetto trovato. Dipingi su ciò che deve restare."

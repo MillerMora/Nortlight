@@ -2355,3 +2355,57 @@ msgstr "Einstellungsebenen in der Datei: %d"
 
 msgid "Of them, that GIMP does not have and will be layers with their colors: %d"
 msgstr "Davon hat GIMP diese nicht; sie werden Ebenen mit ihren Farben: %d"
+
+msgid "Remove background..."
+msgstr "Hintergrund entfernen..."
+
+msgid "Leaves only the subject, over transparency or a color"
+msgstr "Lässt nur das Motiv übrig, auf Transparenz oder einer Farbe"
+
+msgid "Select subject..."
+msgstr "Motiv auswählen..."
+
+msgid "Selects the subject of the photo"
+msgstr "Wählt das Motiv des Fotos aus"
+
+msgid "Transparent"
+msgstr "Transparent"
+
+msgid "Of one color"
+msgstr "Einfarbig"
+
+msgid "Background color"
+msgstr "Hintergrundfarbe"
+
+msgid "Find the subject"
+msgstr "Motiv finden"
+
+msgid "Download"
+msgstr "Herunterladen"
+
+msgid "This tool needs a small neural network that recognizes the subject of a photo. It is downloaded only once (%d MB)."
+msgstr "Dieses Werkzeug braucht ein kleines neuronales Netz, das das Motiv eines Fotos erkennt. Es wird nur einmal heruntergeladen (%d MB)."
+
+msgid "It works on your computer, without an account. Your photos are not sent anywhere, and it does not create images."
+msgstr "Es arbeitet auf Ihrem Computer, ohne Konto. Ihre Fotos werden nirgendwohin gesendet, und es erzeugt keine Bilder."
+
+msgid "The neural network is not available for this computer."
+msgstr "Das neuronale Netz ist für diesen Computer nicht verfügbar."
+
+msgid "The download did not finish. Check the internet connection and try again."
+msgstr "Der Download wurde nicht abgeschlossen. Prüfen Sie die Internetverbindung und versuchen Sie es erneut."
+
+msgid "What was downloaded is not what was expected, so it was not used. Try again later."
+msgstr "Das Heruntergeladene entspricht nicht dem Erwarteten und wurde nicht verwendet. Versuchen Sie es später erneut."
+
+msgid "The neural network does not start on this computer. On Windows, install this free package of Microsoft and try again: %s"
+msgstr "Das neuronale Netz startet auf diesem Computer nicht. Installieren Sie unter Windows dieses kostenlose Paket von Microsoft und versuchen Sie es erneut: %s"
+
+msgid "The neural network could not work."
+msgstr "Das neuronale Netz konnte nicht arbeiten."
+
+msgid "This tool needs a small neural network. Open the tool from the menu to download it."
+msgstr "Dieses Werkzeug braucht ein kleines neuronales Netz. Öffnen Sie es über das Menü, um das Netz herunterzuladen."
+
+msgid "No subject was found. Paint over what should stay."
+msgstr "Es wurde kein Motiv gefunden. Übermalen Sie, was bleiben soll."
