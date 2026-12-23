@@ -60,3 +60,13 @@ There is nothing to compile. To fix an existing translation, edit its `.po` file
 ## License of contributions
 
 By contributing you agree that your work is distributed under the [GPL v3 or later](LICENSE).
+
+## Tests on each system
+
+`tests/in_gimp.py` uses the installed plug-in inside a real GIMP: `python3 tests/in_gimp.py gimp-console`. On GitHub, the *Systems* workflow installs GIMP and Nortlight on Windows, macOS and Linux, and runs it for each pull request.
+
+## Releases
+
+1. Change `__version__` in `nortlight/nortlight_core/__init__.py`, and `CHANGELOG.md`.
+2. Publish a release on GitHub with the tag `v` and the version, such as `v1.6.0`.
+3. The *Release* workflow makes the packages and adds them after some minutes. It stops if the tag and the version are not the same.

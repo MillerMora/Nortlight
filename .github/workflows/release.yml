@@ -9,7 +9,7 @@ jobs:
   packages:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Make the packages
         env:
           TAG: ${{ github.event.release.tag_name }}

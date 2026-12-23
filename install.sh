@@ -66,7 +66,7 @@ main() {
         fi
         mkdir -p -- "$folder"
         cp -R -- "$source_folder" "$target"
-        chmod +x -- "$target/nortlight.py"
+        chmod +x "$target/nortlight.py"
         echo "Installed in $target"
     done
 

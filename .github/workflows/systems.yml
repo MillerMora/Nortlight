@@ -12,7 +12,7 @@ jobs:
     env:
       NORTLIGHT_WINDOWS: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install GIMP
         run: choco install gimp -y --no-progress
       - name: Make the packages
@@ -47,7 +47,7 @@ jobs:
     env:
       NORTLIGHT_WINDOWS: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install GIMP
         run: brew install --cask gimp
       - name: Install Nortlight
@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install GIMP
         run: |
           sudo apt-get update -q

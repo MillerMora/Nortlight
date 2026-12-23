@@ -30,21 +30,35 @@ Everything lives in the **Nortlight** menu.
 
 ## Install
 
-You need GIMP 3.2 or later. Developed on Linux and tested with GIMP 3.2.2.
+You need **GIMP 3.2 or later**. Close GIMP first, and open it again when you finish: there is a new **Nortlight** menu.
 
-**Linux (Flatpak or distribution package)**
+**Windows**
 
-```bash
-git clone https://github.com/MillerMora/nortlight.git
-cd nortlight
-./install.sh
+Download `Nortlight-…-setup.exe` from the [latest release](https://github.com/MillerMora/Nortlight/releases/latest) and open it. It does not ask for an administrator, and you can remove it from *Settings > Apps*.
+
+The installer is not signed, because a certificate costs money every year, so Windows may show a blue warning: choose *More info* and *Run anyway*. If you prefer, this line in PowerShell does the same without the warning:
+
+```powershell
+irm https://raw.githubusercontent.com/MillerMora/Nortlight/main/install.ps1 | iex
 ```
 
-Then restart GIMP. To remove it: `./install.sh --uninstall`.
+**macOS and Linux**
 
-**Windows and macOS (not tested yet)**
+Paste this line in a terminal. It works with GIMP from Flatpak, from your distribution, and the one for macOS:
 
-Copy the `nortlight` folder into the plug-ins folder listed in *Edit > Preferences > Folders > Plug-ins*, and restart GIMP. Reports are welcome.
+```bash
+curl -fsSL https://raw.githubusercontent.com/MillerMora/Nortlight/main/install.sh | sh
+```
+
+To remove it, change the end to `| sh -s -- --uninstall`.
+
+**By hand, on any system**
+
+Download `nortlight.zip` from the [latest release](https://github.com/MillerMora/Nortlight/releases/latest), and unpack it in the plug-ins folder of *Edit > Preferences > Folders > Plug-ins*. On macOS and Linux, use `nortlight.tar.gz`, so that `nortlight.py` stays executable.
+
+**Update**: do the same again. Your saved looks, styles and actions are kept.
+
+Each version is tested by installing it and using its tools in GIMP on Windows, macOS and Linux (Flatpak). GIMP from the Microsoft Store and from Snap has not been tested.
 
 ## How it works
 
