@@ -192,6 +192,15 @@ class Live:
         self.idle = self.timer = 0
 
 
+def on_top(window):
+    """Ties a Nortlight window to GIMP's window so a click on the image doesn't bury it."""
+    try:
+        GimpUi.window_set_transient(window)
+    except Exception:
+        pass
+    return window
+
+
 def screen_size():
     """Usable size of the smallest monitor, so the window fits wherever it opens."""
     display = Gdk.Display.get_default()
@@ -240,6 +249,7 @@ class LooksLab(GimpUi.Dialog):
 
     def __init__(self, image):
         super().__init__(title=_("Looks lab"), role="nortlight", use_header_bar=False)
+        on_top(self)
         width, height = screen_size()
         preview = max(320, min(620, width - 720, height - 220))
         self.set_default_size(min(1180, width - 40), min(760, height - 60))
@@ -1774,6 +1784,7 @@ def compare_window(image):
     if (before.get_width(), before.get_height()) != (after.get_width(), after.get_height()):
         before = enlarge(before, after)
     dialog = GimpUi.Dialog(title=_("Compare with the original"), role="nortlight-compare", use_header_bar=False)
+    on_top(dialog)
     dialog.add_button(_("_Close"), CANCEL)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, border_width=10)
     box.pack_start(Split(before, after).canvas, True, True, 0)
@@ -1842,6 +1853,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
 def autosave_dialog():
     """Turn the copies on or off, and open the ones that were kept."""
     dialog = GimpUi.Dialog(title=_("Auto-save and recover"), role="nortlight-autosave", use_header_bar=False)
+    on_top(dialog)
     dialog.add_button(_("_Close"), CANCEL)
     area = dialog.get_content_area()
     area.set_spacing(10)
@@ -1914,6 +1926,7 @@ def autosave_dialog():
 def files_dialog():
     """The networks that were downloaded, how much each one takes, and a button to delete it."""
     dialog = GimpUi.Dialog(title=_("Downloaded files"), role="nortlight-files", use_header_bar=False)
+    on_top(dialog)
     dialog.add_button(_("_Close"), CANCEL)
     area = dialog.get_content_area()
     area.set_border_width(14)
@@ -1960,6 +1973,7 @@ def files_dialog():
 
 def folder_dialog():
     dialog = GimpUi.Dialog(title=_("Apply look to a folder"), role="nortlight-batch", use_header_bar=False)
+    on_top(dialog)
     dialog.add_button(_("_Close"), CANCEL)
     dialog.add_button(_("_Process"), OK)
     grid = Gtk.Grid(row_spacing=10, column_spacing=12, border_width=14)
