@@ -2565,3 +2565,9 @@ msgstr "塗った部分を写真の別の部分で覆います"
 
 msgid "Paint over something to move it, and the hole it leaves is covered"
 msgstr "塗ったものを移動し、空いた部分を埋めます"
+
+msgid "Paint"
+msgstr "塗る"
+
+msgid "Erase (or right click)"
+msgstr "消す（または右クリック）"

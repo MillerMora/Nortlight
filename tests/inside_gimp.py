@@ -164,18 +164,20 @@ def changes(tool, **values):
 
 
 def painted(tool):
-    """Without a selection: only what was painted has to change."""
+    """A white stone on the ground, with a line around it and no selection: only the stone has to go or move."""
     image = photo()
-    first = at(Gimp.Layer.new_from_visible(image, image, "seen").get_buffer(), (300, 200), (20, 380))
-    # Around the circle: what is inside a closed line is included.
-    ring = [[0.5 + 0.17 * math.cos(a / 4), 0.5 + 0.255 * math.sin(a / 4)] for a in range(27)]
-    run(tool, image, strokes=json.dumps([{"points": ring, "size": 0.02, "keep": True}]), **({"horizontal": 30.0} if tool == "content-move" else {}))
-    after = at(Gimp.Layer.new_from_visible(image, image, "seen").get_buffer(), (300, 200), (20, 380))
+    image.select_ellipse(Gimp.ChannelOps.REPLACE, 100, 300, 50, 50)
+    Gimp.context_set_foreground(Gegl.Color.new("#ffffff"))
+    image.get_layers()[0].edit_fill(Gimp.FillType.FOREGROUND)
+    Gimp.Selection.none(image)
+    line = [[(125 + 36 * math.cos(a / 4)) / 600, (325 + 36 * math.sin(a / 4)) / 400] for a in range(27)]
+    run(tool, image, strokes=json.dumps([{"points": line, "size": 0.008, "keep": True}]), **({"horizontal": 60.0, "vertical": 0.0} if tool == "content-move" else {}))
+    seen = at(Gimp.Layer.new_from_visible(image, image, "seen").get_buffer(), (125, 325), (485, 325), (300, 200))
     empty = Gimp.Selection.is_empty(image)
     image.delete()
-    if abs(first[0] - after[0]) < 5 or abs(first[1] - after[1]) > 3 or not empty:
-        raise RuntimeError("painted: %s, %s" % (first, after))
-    return "%s, %s" % (first, after)
+    if seen[0] > 150 or (seen[1] > 200) != (tool == "content-move") or seen[2] > 120 or not empty:
+        raise RuntimeError("painted: %s" % seen)
+    return str(seen)
 
 
 def enlarged():

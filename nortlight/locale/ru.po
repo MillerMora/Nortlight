@@ -2565,3 +2565,9 @@ msgstr "Закрасьте что-либо, и оно скроется под д
 
 msgid "Paint over something to move it, and the hole it leaves is covered"
 msgstr "Закрасьте предмет, чтобы переместить его, а пустое место заполнится"
+
+msgid "Paint"
+msgstr "Рисовать"
+
+msgid "Erase (or right click)"
+msgstr "Стереть (или правый щелчок)"

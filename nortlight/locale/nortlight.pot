@@ -2565,3 +2565,9 @@ msgstr ""
 
 msgid "Paint over something to move it, and the hole it leaves is covered"
 msgstr ""
+
+msgid "Paint"
+msgstr ""
+
+msgid "Erase (or right click)"
+msgstr ""

@@ -774,6 +774,7 @@ class FocusPreview:
     BRUSHES = {True: (0.2, 0.9, 0.3), False: (1.0, 0.25, 0.2)}
     HELP, MEMO = "", "strokes"
     MARKS = False                            # also boxes and clicks
+    AREA = False                             # it marks an area, and nothing "stays" or "goes"
 
     def __init__(self, image, _run, config):
         self.config, self.strokes, self.drawing = config, [], False
@@ -807,8 +808,8 @@ class FocusPreview:
                          wrap=True, max_width_chars=70)
         self.widget.pack_start(hint, False, False, 0)
         row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        self.keep = Gtk.RadioButton.new_with_label(None, _("This stays"))
-        leave = Gtk.RadioButton.new_with_label_from_widget(self.keep, _("This goes (or right click)"))
+        self.keep = Gtk.RadioButton.new_with_label(None, _("Paint") if self.AREA else _("This stays"))
+        leave = Gtk.RadioButton.new_with_label_from_widget(self.keep, _("Erase (or right click)") if self.AREA else _("This goes (or right click)"))
         self.size = Gtk.Adjustment(value=2, lower=1, upper=10, step_increment=1, page_increment=2)
         size = Gtk.Scale(adjustment=self.size, draw_value=False)
         size.set_size_request(90, -1)
@@ -1149,7 +1150,7 @@ class ObjectPreview(SubjectPreview):
 
 class RetouchPreview(FocusPreview):
     """A brush to say what is covered, and the photo as it will be. A selection made before counts until something is painted."""
-    HELP = "Paint over what you want to cover."
+    HELP, AREA = "Paint over what you want to cover.", True
 
     def __init__(self, image, run, config):
         self.run, self.source = run, visible_copy(image, True)[0]

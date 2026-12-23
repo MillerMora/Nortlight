@@ -2565,3 +2565,9 @@ msgstr "Você pinta sobre algo e ele é coberto com outra parte da foto"
 
 msgid "Paint over something to move it, and the hole it leaves is covered"
 msgstr "Você pinta sobre algo para movê-lo, e o buraco que ele deixa é coberto"
+
+msgid "Paint"
+msgstr "Pintar"
+
+msgid "Erase (or right click)"
+msgstr "Apagar (ou clique direito)"

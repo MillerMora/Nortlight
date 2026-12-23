@@ -2565,3 +2565,9 @@ msgstr "Übermalen Sie etwas, und ein anderer Teil des Fotos deckt es ab"
 
 msgid "Paint over something to move it, and the hole it leaves is covered"
 msgstr "Übermalen Sie etwas, um es zu verschieben, und die Lücke wird gefüllt"
+
+msgid "Paint"
+msgstr "Malen"
+
+msgid "Erase (or right click)"
+msgstr "Radieren (oder Rechtsklick)"
