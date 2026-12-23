@@ -325,4 +325,5 @@ def describe(image, config):
 
 
 PSD_TOOLS = {"psd-text": ("Text", "Editable text from PSD...", bring_texts, "Turns the texts of a Photoshop file into text layers")}
-PSD_ARGUMENTS = {"psd-text": [("file", "file", "Photoshop file (only if this image is no longer the .psd)")]}
+ORIGIN = [("file", "file", "Photoshop file (only if this image is no longer the .psd)")]
+PSD_ARGUMENTS = {"psd-text": ORIGIN, "psd-adjustments": ORIGIN}

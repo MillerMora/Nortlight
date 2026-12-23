@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The texts inside a Photoshop file (.psd, .psb). Pure Python, no GIMP imports.
+"""The texts and adjustments inside a Photoshop file (.psd, .psb). Pure Python, no GIMP imports.
 
 For each text, Photoshop saves its picture and also its letters, fonts, sizes and colors. Only the headers of the
 layers are read, never their pixels. Format: Adobe Photoshop File Formats Specification, 2019.
@@ -10,7 +10,9 @@ import re
 import struct
 
 LONG_KEYS = {b"LMsk", b"Lr16", b"Lr32", b"Layr", b"Mt16", b"Mt32", b"Mtrn", b"Alph", b"FMsk", b"lnk2", b"FEid", b"FXid", b"PxSD"}
-SPACE = b" \t\r\n\0"
+ADJUSTMENT_KEYS = {b"levl", b"curv", b"brit", b"CgEd", b"blnc", b"hue2", b"expA", b"vibA", b"nvrt", b"post", b"thrs", b"mixr", b"blwh", b"phfl", b"selc",
+               b"grdm", b"clrL"}
+RGB = 3
 WORD = re.compile(rb"[^\s\0/()<>\[\]]+")
 
 
@@ -130,7 +132,7 @@ def read_type(data):
 
 
 def read_layer_records(f, wide):
-    """The texts of a layer section, as they were in the file: from the lowest layer to the highest."""
+    """The texts and adjustments of a layer section, as they were in the file: from the lowest layer to the highest."""
     def number(form):
         size = struct.calcsize(">" + form)
         data = f.read(size)
@@ -150,7 +152,7 @@ def read_layer_records(f, wide):
         length, = number("B")
         name = f.read(length).decode("mac-roman", "replace")
         f.seek(-(length + 1) % 4, 1)
-        text = None
+        text, blocks = None, {}
         while f.tell() + 12 <= end:
             signature, key = number("4s4s")
             if signature not in (b"8BIM", b"8B64"):
@@ -161,16 +163,79 @@ def read_layer_records(f, wide):
             elif key == b"luni":
                 data = f.read(size)
                 name = data[4:4 + 2 * struct.unpack(">I", data[:4])[0]].decode("utf-16-be", "replace").rstrip("\0")
+            elif key in ADJUSTMENT_KEYS:
+                blocks[key.decode()] = f.read(size)
             else:
                 f.seek(size, 1)
         f.seek(end)
-        if text:
-            result.append({**text, "name": name, "bounds": (left, top, right, bottom)})
+        if text or blocks:
+            result.append({**(text or {}), "blocks": blocks, "name": name, "bounds": (left, top, right, bottom)})
     return result
+
+
+class Reader:
+    """Numbers and descriptors one after another."""
+
+    def __init__(self, data, at=0):
+        self.data, self.at = data, at
+
+    def take(self, form):
+        values = struct.unpack_from(">" + form, self.data, self.at)
+        self.at += struct.calcsize(">" + form)
+        return values
+
+    def bytes(self, size):
+        self.at += size
+        return self.data[self.at - size:self.at]
+
+    def words(self):
+        """A text with its length in front, in UTF-16."""
+        return self.bytes(2 * self.take("I")[0]).decode("utf-16-be", "replace").rstrip("\0")
+
+    def key(self):
+        return self.bytes(self.take("I")[0] or 4).decode("latin-1").strip()
+
+    def descriptor(self):
+        """Photoshop's way to save options by name."""
+        self.words()
+        self.key()
+        return {self.key(): self.value() for _i in range(self.take("I")[0])}
+
+    def value(self):
+        kind = self.bytes(4)
+        if kind in (b"Objc", b"GlbO"):
+            return self.descriptor()
+        if kind == b"VlLs":
+            return [self.value() for _i in range(self.take("I")[0])]
+        if kind == b"UntF":
+            return self.take("4sd")[1]
+        if kind == b"TEXT":
+            return self.words()
+        if kind == b"enum":
+            return self.key(), self.key()
+        if kind == b"tdta":
+            return self.bytes(self.take("I")[0])
+        simple = {b"long": "i", b"doub": "d", b"bool": "?"}.get(kind)
+        if not simple:
+            raise BadFile("unknown value %r" % kind)
+        return self.take(simple)[0]
 
 
 def read_texts(path):
     """All the texts of a file, as dictionaries. Raises BadFile if it is not a Photoshop file."""
+    return [layer for layer in read_layers(path) if "text" in layer]
+
+
+def color_mode(path):
+    with open(path, "rb") as f:
+        head = f.read(26)
+    if len(head) != 26 or head[:4] != b"8BPS":
+        raise BadFile("not a Photoshop file")
+    return struct.unpack(">H", head[24:])[0]
+
+
+def read_layers(path):
+    """The layers with a text or an adjustment."""
     with open(path, "rb") as f:
         try:
             signature, version = struct.unpack(">4sH", f.read(6))

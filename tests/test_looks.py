@@ -13,7 +13,7 @@ import unittest
 PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
 sys.path.insert(0, PLUGIN)
 from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
-from nortlight_core import frames, psd, puppet  # noqa: E402
+from nortlight_core import frames, psd, psdcolor, puppet  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
 
@@ -579,6 +579,47 @@ class Photoshop(unittest.TestCase):
         for data in (b"", b"GIF89a", self.file()[:60], self.file()[:200]):
             with self.assertRaises(psd.BadFile):
                 self.read(data)
+
+
+class PhotoshopColors(unittest.TestCase):
+    """The numbers come from pictures that Photoshop saved, or from the definition of each adjustment."""
+
+    def test_reads_blocks(self):
+        self.assertEqual(psdcolor.read_adjustment({"nvrt": b""}), ("invert", {}))
+        self.assertEqual(psdcolor.read_adjustment({"post": struct.pack(">HH", 4, 0)}), ("posterize", {"levels": 4}))
+        self.assertEqual(psdcolor.read_adjustment({"thrs": struct.pack(">HH", 90, 0)}), ("threshold", {"level": 90}))
+        self.assertIsNone(psdcolor.read_adjustment({}))
+
+    def test_damaged_blocks_are_not_understood(self):
+        for key in psd.ADJUSTMENT_KEYS - {b"nvrt"}:
+            for data in (b"", b"\0", b"\xff" * 7, b"\xff" * 64):
+                found = psdcolor.read_adjustment({key.decode(): data})
+                self.assertTrue(found is None or len(found) == 2, key)
+
+    def test_hue_and_saturation(self):
+        def shown(options, *rgb):
+            return tuple(round(255 * v) for v in psdcolor.hue_saturation(*options)([v / 255 for v in rgb]))
+        self.assertEqual(shown((None, (0, 50, 0), []), 200, 100, 50), (250, 83, 0))
+        self.assertEqual(shown((None, (40, 0, 0), []), 200, 100, 50), (200, 200, 50))
+        self.assertEqual(shown((None, (0, -100, 0), []), 200, 100, 50), (125, 125, 125))
+        self.assertEqual(shown(((40, 60, 0), (0, 0, 0), []), 255, 0, 0), (204, 153, 51))
+        reds = [((315, 345, 15, 45), (120, 0, 0))]
+        self.assertEqual(shown((None, (0, 0, 0), reds), 255, 0, 0), (0, 255, 0))
+        self.assertEqual(shown((None, (0, 0, 0), reds), 0, 0, 255), (0, 0, 255))
+
+    def test_curves(self):
+        line = psdcolor.natural_spline([(0.0, 0.0), (0.5, 0.5), (1.0, 1.0)])
+        self.assertTrue(all(abs(line(i / 10) - i / 10) < 1e-9 for i in range(11)))
+        for options in ((0, 0, False), (0, 0, True)):
+            curve = psdcolor.brightness_curve(*options)
+            self.assertTrue(all(abs(curve(i / 10) - i / 10) < 0.003 for i in range(11)), options)
+
+    def test_color_mode(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "a.psd")
+            with open(path, "wb") as f:
+                f.write(b"8BPS" + struct.pack(">H6sHIIHH", 1, b"", 3, 10, 10, 8, 4))
+            self.assertEqual(psd.color_mode(path), 4)
 
 
 class Translations(unittest.TestCase):

@@ -63,7 +63,7 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 - [x] Auto-save
 - [x] OpenType features
 - [x] Editable text from PSD files
-- [ ] Adjustment layers from PSD files *(study)*
+- [x] Adjustment layers from PSD files
 - [x] Artboards
 - [x] Animation timeline
 - [x] Filters on layer masks (mask properties: soften, grow, contrast, density, invert)
@@ -76,7 +76,6 @@ Order and content may change. Items marked *(study)* may turn out to be impossib
 - [x] Installer for Windows
 - [x] One line to install on macOS and Linux
 - [x] Automatic tests in GIMP on Windows, macOS and Linux (Flatpak)
-- [ ] Nortlight on Flathub, to install and update it like a program
 - [ ] A GIMP extension file (`.gex`) *(blocked: GIMP 3.2 installs it, but removes the permission that a plug-in needs on macOS and Linux)*
 
 ## Out of scope
