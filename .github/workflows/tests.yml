@@ -8,4 +8,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover tests
-      - run: bash -n install.sh
+      - run: sh -n install.sh

@@ -26,7 +26,7 @@ def languages(environ=os.environ):
             wanted = environ[name].split(":")
             break
     else:
-        return []
+        wanted = system_languages() if environ is os.environ else []
     result = []
     for item in wanted:
         code = re.sub(r"\.[^@]*", "", item).replace("-", "_")     # es_CO.UTF-8 -> es_CO
@@ -39,6 +39,15 @@ def languages(environ=os.environ):
             if option and option not in result:
                 result.append(option)
     return result
+
+
+def system_languages():
+    """Windows and macOS keep the language in their own settings."""
+    try:
+        from gi.repository import GLib
+        return GLib.get_language_names()
+    except Exception:
+        return []
 
 
 def read_po(path):

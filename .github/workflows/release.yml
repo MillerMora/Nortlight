@@ -1,0 +1,26 @@
+# When a release is published, makes its packages and adds them to it.
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  packages:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the packages
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $version = python packaging/build.py dist
+          if ("v$version" -ne $env:TAG) { throw "The tag is $env:TAG and the version is $version" }
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" packaging\nortlight.iss
+          Get-ChildItem dist | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content dist\SHA256SUMS.txt
+      - name: Add them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload $env:TAG (Get-ChildItem dist).FullName --clobber

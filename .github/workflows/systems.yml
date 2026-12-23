@@ -1,0 +1,80 @@
+# Installs GIMP and Nortlight on each system, as a user would, and uses the tools.
+name: Systems
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      NORTLIGHT_WINDOWS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GIMP
+        run: choco install gimp -y --no-progress
+      - name: Make the packages
+        run: |
+          $version = python packaging/build.py dist
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+            $env:PATH += ";C:\Program Files (x86)\Inno Setup 6"
+          }
+          iscc /Q "/DVersion=$version" packaging\nortlight.iss
+          Get-ChildItem dist
+      - name: Install with the installer, remove it, and install with the script
+        run: |
+          $plugin = "$env:APPDATA\GIMP\3.2\plug-ins\nortlight"
+          Start-Process (Get-ChildItem dist\*-setup.exe).FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          if (-not (Test-Path "$plugin\nortlight.py")) { throw "The installer did not install" }
+          Start-Process "$env:LOCALAPPDATA\Nortlight\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          Start-Sleep 3
+          if (Test-Path $plugin) { throw "The uninstaller left files: $(Get-ChildItem $plugin -Recurse)" }
+          $env:NORTLIGHT_ARCHIVE = "$PWD\dist\nortlight.zip"
+          Get-Content install.ps1 -Raw | Invoke-Expression
+          if (-not (Test-Path "$plugin\nortlight.py")) { throw "The script did not install" }
+          Remove-Item $plugin -Recurse -Force
+          Start-Process (Get-ChildItem dist\*-setup.exe).FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+      - name: Use it
+        run: |
+          $gimp = Get-ChildItem "C:\Program Files\GIMP 3\bin\gimp-console-3*.exe", "$env:LOCALAPPDATA\Programs\GIMP 3\bin\gimp-console-3*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          python tests/in_gimp.py $gimp.FullName
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      NORTLIGHT_WINDOWS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GIMP
+        run: brew install --cask gimp
+      - name: Install Nortlight
+        run: |
+          python3 packaging/build.py dist
+          cat install.sh | NORTLIGHT_ARCHIVE="$PWD/dist/nortlight.tar.gz" sh
+          test -x "$HOME/Library/Application Support/GIMP/3.2/plug-ins/nortlight/nortlight.py"
+      - name: Use it
+        run: |
+          ls /Applications/GIMP.app/Contents/MacOS
+          python3 tests/in_gimp.py "$(ls /Applications/GIMP.app/Contents/MacOS/gimp-console* | head -1)"
+  flatpak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GIMP
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq flatpak xvfb dbus-x11 > /dev/null
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y --noninteractive flathub org.gimp.GIMP > /dev/null
+      - name: Install Nortlight
+        run: |
+          python3 packaging/build.py dist
+          cat install.sh | NORTLIGHT_ARCHIVE="$PWD/dist/nortlight.tar.gz" sh
+      - name: Use it
+        run: |
+          export NORTLIGHT_REPORT="$PWD/report.json"
+          xvfb-run -a dbus-run-session python3 tests/in_gimp.py flatpak run --env=NORTLIGHT_WINDOWS=1 --env=NORTLIGHT_REPORT="$NORTLIGHT_REPORT" --command=gimp-console org.gimp.GIMP
