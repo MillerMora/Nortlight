@@ -18,6 +18,7 @@ import zlib
 from array import array
 
 OWN = "https://raw.githubusercontent.com/MillerMora/Nortlight/47d3b76bd80c5809cfda6be6dbc27145d86eed74/"
+OWN2 = "https://raw.githubusercontent.com/MillerMora/Nortlight/d9b1f13a5c6b6c22a18275697c6ee209dee9805a/"
 # What each tool needs: name, address, where it starts, its size there and its SHA-256.
 FILES = {
     "subject": [("u2netp.onnx", "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx", 0, 4574861,
@@ -25,7 +26,9 @@ FILES = {
     "object": [("object-look.onnx", OWN + "object-look.onnx", 0, 6522651, "71ef003757fef081f4e2ecb0ed0ed32c4dc7b50cc6c5ef74f109de975ee7a74e"),
                ("object-find.onnx", OWN + "object-find.onnx", 0, 4503630, "621e155cf9b258d76c13e5fc33123181089d8f0eb0f541006e4677038d7a3e14")],
     "noise": [("noise.onnx", OWN + "noise.onnx", 0, 1709457, "825c80a64615e468d3c570c27db7bbb51c43935583b0f72c93ab13f2763e9de8")],
-    "enlarge": [("enlarge.onnx", OWN + "enlarge.onnx", 0, 2443592, "53ffdecfc623c38aff8df6079e3fa340b8e6fea31e430fe0532e827a717c85e8")],
+    # 4 times, and 2 times (for 2 it is twice as fast as 4 times made smaller, and as faithful).
+    "enlarge": [("enlarge.onnx", OWN + "enlarge.onnx", 0, 2443592, "53ffdecfc623c38aff8df6079e3fa340b8e6fea31e430fe0532e827a717c85e8"),
+                ("enlarge2.onnx", OWN2 + "enlarge2.onnx", 0, 1210493, "a67e7e15d6030122bb7baf62eff241f7fcc86534a9812721883940c9cab20863")],
     "depth": [("depth.onnx", OWN + "depth.onnx", 0, 25711607, "7520abe3e188d1d10da68db41f83d89225bc7e1c48d026f717cb622f495fbff6")],
 }
 WHEELS, VERSION = "https://files.pythonhosted.org/packages/", "1.23.2"

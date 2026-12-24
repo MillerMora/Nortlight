@@ -28,12 +28,12 @@ def even(n):
     return n + n % 2
 
 
-def go_over(name, source, target, options, size, edge, times=1, progress=None):
+def go_over(name, source, target, options, size, edge, times=1, progress=None, number=0):
     """Run a network over a layer, and leave the result in another one, that many times larger.
 
-    Each piece is read with some pixels around it, so that the joints do not show.
+    Each piece is read with some pixels around it, so that the joints do not show. number: which file of that tool.
     """
-    net = networks.network(files_folder(), name)
+    net = networks.network(files_folder(), name, number)
     read, write = source.get_buffer(), target.get_buffer()
     todo = list(pieces(source.get_width(), source.get_height(), size))
     try:
@@ -124,15 +124,17 @@ def enlarged(image, times, detail, progress=None):
     result = empty_copy(image)
     try:
         width, height = photo.get_width(), photo.get_height()
-        layer = blank_like(photo, result, _("Larger photo"), 4)
+        # 2 times has its own network; 3 times is made 4 times larger, then smaller.
+        k, number = (2, 1) if times == 2 else (4, 0)
+        layer = blank_like(photo, result, _("Larger photo"), k)
         result.insert_layer(layer, None, 0)
-        go_over("enlarge", photo, layer, {"detail": detail}, 256, 12, 4, progress)
+        go_over("enlarge", photo, layer, {"detail": detail}, 256, 12, k, progress, number)
         if photo.has_alpha() and bytes(photo.get_buffer().get(Gegl.Rectangle.new(0, 0, width, height), 1.0, "A u8", Gegl.AbyssPolicy.NONE)).count(255) < width * height:
             below = Gimp.Layer.new_from_drawable(photo, result)
             result.insert_layer(below, None, 1)
-            below.scale(4 * width, 4 * height, False)
+            below.scale(k * width, k * height, False)
             layer = join(result, layer)
-        if times != 4:
+        if times != k:
             layer.scale(times * width, times * height, False)
         result.resize(times * width, times * height, 0, 0)
         layer.set_offsets(0, 0)
