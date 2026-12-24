@@ -1,0 +1,10 @@
+2xNomosUni_compact_multijpg_ldl
+Copyright (c) 2024 Philip Hofmann
+https://github.com/Phhofm/models/releases/tag/2xNomosUni_compact_multijpg_ldl
+
+Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Changes made for Nortlight: the numbers are stored with fewer digits (16-bit), and the steps
+before and after the network (order of the colors, keeping colors and light, the "detail" mix)
+were added inside the file. See build_enlarge2.py.
