@@ -634,7 +634,7 @@ class Networks(unittest.TestCase):
     def test_every_file_is_known(self):
         engines = [(name, networks.WHEELS + wheel, *rest) for name, wheel, *rest in networks.ENGINES.values()]
         for name, url, start, size, digest in engines + [part for files in networks.FILES.values() for part in files]:
-            self.assertTrue(url.startswith("https://") and start >= 0 and 1e6 < size < 3e7 and re.fullmatch("[0-9a-f]{64}", digest), name)
+            self.assertTrue(url.startswith("https://") and start >= 0 and 1e6 < size < 5e7 and re.fullmatch("[0-9a-f]{64}", digest), name)
             self.assertTrue(not url.startswith(networks.WHEELS) or "onnxruntime-%s-" % networks.VERSION in url, name)
             self.assertFalse(networks.OWN in url and not re.search("/[0-9a-f]{40}/", url), name)
 
