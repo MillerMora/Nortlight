@@ -1,6 +1,6 @@
 # Contributing
 
-Issues and pull requests are welcome. Please write them in English.
+Issues and pull requests are welcome. Please write them in English, and the commit messages too.
 
 ## Reporting a problem
 
@@ -42,6 +42,7 @@ Include your GIMP version, your system (and whether GIMP is a Flatpak), the tool
 
 - **Add a look:** add a line to `LOOKS` in `looks.py`.
 - **Add a tool:** write a function in `tools.py` and list it in `TOOLS`. If it has options, describe them in `ARGUMENTS` and the dialog, with its preview, is built for you. If it writes files, add it to `NO_PREVIEW` in `ui.py`: the preview runs the tool every time an option changes.
+- **Add a network:** put the file and its license in the branch `networks`, in a new commit, and use the address of that commit in `networks.py`: never the address of another repository. Add its size and its author to `README.md`.
 - **New text:** wrap it in `_()` and add it to `locale/nortlight.pot` and `locale/es.po`. The tests fail if you forget.
 
 Run the tests, which do not need GIMP:

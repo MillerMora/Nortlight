@@ -91,8 +91,26 @@ Small neural networks with one job. They work on the user's computer, without an
 
 ## Phase 7: version 2.0
 
-- [ ] Use every tool as a user would, and correct what is found
-- [ ] Faster tools and windows
+- [x] Use every tool as a user would, and correct what is found
+- [x] Faster tools and windows
+
+## Phase 8: after 2.0
+
+Corrections:
+
+- [ ] Selective color: each color range keeps its own values when you change to another
+- [ ] Light: its preview shows the adjustment layers made before
+- [ ] Cinema bars: vertical photos do not lose the head of a person
+- [ ] Select subject: dark things over a shadow, such as a black shoe
+- [ ] Looks lab: halos and posterization in Flash 90s, and the green veil of Cream matte
+- [ ] Windows: some windows open behind GIMP *(study)*
+
+Closer to professional editing:
+
+- [ ] Looks lab: only the subject, or only the background
+- [ ] Lightness of each color (HSL)
+- [ ] Looks with more contrast, without washed out blacks
+- [ ] Crop
 
 ## Out of scope
 

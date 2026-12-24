@@ -6,7 +6,7 @@ Faster, and the preview shows what you will get.
 
 - Enlarge photo ×2 takes about half the time, with its own network for that size
 - The preview of tools that use a neural network gets ready sooner, and a long tool tells how long it will take
-- Remove background and Select subject keep hair, glasses and thin parts much better
+- Remove background and Select subject keep hair, glasses and thin parts much better. They need a larger download, 49 MB instead of 5, and Nortlight asks before
 - The preview of adjustment tools respects the selection, and grain looks the same size as in the result
 - Each tool shows its name and progress in GIMP's status bar
 - Background blur: with a selection, everything selected stays sharp, with a soft edge
