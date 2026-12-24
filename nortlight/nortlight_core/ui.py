@@ -1335,10 +1335,12 @@ class PiecePreview:
             except networks.Problem:
                 pass
         start = time.time()
+        rebuild.last_run.clear()
         try:
             self.split.before, self.split.after = self.both(left, top, across, down)
             took = time.time() - start
-            seconds = took * self.full[0] * self.full[1] / (across * down)
+            # Measured on the network's own work, tiles and joints counted as on the whole photo.
+            seconds = rebuild.estimate(*self.full) or took * self.full[0] * self.full[1] / (across * down)
             self.note.set_text(_("The whole photo will take about %d seconds.") % max(1, round(seconds)) if seconds < 100 else
                                _("The whole photo will take about %d minutes.") % round(seconds / 60))
         except ValueError as e:
