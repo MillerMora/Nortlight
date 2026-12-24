@@ -12,7 +12,7 @@ import os
 import random
 import uuid
 
-from gi.repository import Gegl, Gimp, Gio
+from gi.repository import Gegl, Gimp, Gio, GLib
 
 from .i18n import _
 from .looks import LOOKS, is_identity, load_user_looks, normalize, tone_curves
@@ -299,6 +299,7 @@ def adjustment_group(image, name, mask_type=None, with_mask=True):
     group.set_mode(Gimp.LayerMode.PASS_THROUGH)
     if with_mask:
         add_mask(image, group, mask_type)
+        edit_layer_not_mask(group)
     return group
 
 
@@ -389,7 +390,17 @@ def apply_look(image, recipe, name="Look", intensity=100, mask_type=None, seed=N
         grain.set_visible(True)
         layers.append(grain)
     image.set_selected_layers([group])
+    edit_layer_not_mask(group)
     return layers
+
+
+def edit_layer_not_mask(layer):
+    """GIMP leaves a new mask in edit mode, and then its color tools are grayed out: hand back the layer itself."""
+    try:
+        if layer.get_mask():
+            layer.set_edit_mask(False)
+    except (AttributeError, GLib.Error):
+        pass
 
 
 def user_looks_path():

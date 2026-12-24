@@ -10,7 +10,7 @@ from .artboards import ARTBOARD_ARGUMENTS, ARTBOARD_TOOLS, load_board
 from .cutout import CUTOUT_ARGUMENTS, CUTOUT_TOOLS
 from .depths import DEPTH_ARGUMENTS, DEPTH_TOOLS
 from .engine import (BW_MIX, add_curves, add_filter, add_mask, adjustment_group, color, make_curve,
-                     new_layer, save_selection, scale_of, stamp_visible, to_srgb)
+                     new_layer, save_selection, scale_of, stamp_visible, to_srgb, without_selection)
 from .i18n import _
 from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
 from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS, load_action_choice
@@ -116,13 +116,19 @@ def orton(image, config):
     layer = stamp_visible(image, _("Orton effect"))
     add_filter(layer, "gegl:gaussian-blur", _("Blur"), std_dev_x=radius, std_dev_y=radius)
     layer.set_mode(Gimp.LayerMode.SOFTLIGHT)
-    layer.set_opacity(55)
+    layer.set_opacity(35)                    # soft by default: the opacity of the layer takes it further
 
 
 def background_blur(image, config):
-    layer = stamp_visible(image, _("Background blur"))
-    add_filter(layer, "gegl:focus-blur", _("Focus blur"), blur_radius=max(1.0, 14 * scale_of(image)),
-               radius=0.8, focus=0.35)
+    """Sharp in the middle, or in the middle of the selection: a quick selection around a face keeps the face sharp."""
+    x = y = 0.5
+    if not Gimp.Selection.is_empty(image):
+        _non_empty, x1, y1, x2, y2 = Gimp.Selection.bounds(image)
+        x, y = (x1 + x2) / 2 / image.get_width(), (y1 + y2) / 2 / image.get_height()
+    with without_selection(image):           # the whole photo is blurred, only its center moves
+        layer = stamp_visible(image, _("Background blur"))
+        add_filter(layer, "gegl:focus-blur", _("Focus blur"), blur_radius=max(1.0, 14 * scale_of(image)),
+                   radius=0.8, focus=0.35, x=x, y=y)
 
 
 def light_leak(image, config):
@@ -142,7 +148,7 @@ def light_leak(image, config):
     finally:
         Gimp.context_pop()
     layer.set_mode(Gimp.LayerMode.SCREEN)
-    layer.set_opacity(75)
+    layer.set_opacity(45)                    # at 75 it washed out faces near the edge
 
 
 def cinema_bars(image, config):

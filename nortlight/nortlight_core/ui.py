@@ -1720,15 +1720,16 @@ def name_row(label, names, config, name, new_name):
     entry.connect("changed", lambda e: config.set_property(name, e.get_text()))
     free = next(new_name % i for i in range(1, len(names) + 2) if new_name % i not in names) if new_name else ""
 
-    def propose(*_args):
+    def propose(*_args, opening=False):
         saving = bool(config.find_property("do")) and config.get_property("do") in SAVING
         text = entry.get_text()
-        if saving and (not text or text in names):
+        # On opening, a name kept from last time (maybe deleted since) is not chosen now: offer a free one.
+        if saving and (opening and free or not text or text in names):
             entry.set_text(free)
         elif not saving and text not in names:
             entry.set_text(names[-1] if names else "")
     entry.set_text(config.get_property(name) or "")
-    propose()
+    propose(opening=True)
     if config.find_property("do"):
         row.handler = config.connect("notify::do", propose)
         row.connect("destroy", lambda r: config.disconnect(r.handler))

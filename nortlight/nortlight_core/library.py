@@ -272,6 +272,8 @@ def action_on_folder(image, config):
         Gimp.message(_("Could not process:") + "\n" + "\n".join(failures[:15]))
     if len(failures) == len(photos):
         raise ValueError(_("could not export"))
+    # Say when it is done and where: a folder of photos takes a while and leaves no new window open.
+    Gimp.message(_("Photos exported: %d") % (len(photos) - len(failures)) + "\n" + destination)
 
 
 def safe_name(text):
