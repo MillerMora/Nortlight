@@ -123,7 +123,7 @@ def background_blur(image, config):
     """Sharp in the middle, or in the middle of the selection: a quick selection around a face keeps the face sharp."""
     x = y = 0.5
     if not Gimp.Selection.is_empty(image):
-        _non_empty, x1, y1, x2, y2 = Gimp.Selection.bounds(image)
+        x1, y1, x2, y2 = Gimp.Selection.bounds(image)[2:]
         x, y = (x1 + x2) / 2 / image.get_width(), (y1 + y2) / 2 / image.get_height()
     with without_selection(image):           # the whole photo is blurred, only its center moves
         layer = stamp_visible(image, _("Background blur"))
