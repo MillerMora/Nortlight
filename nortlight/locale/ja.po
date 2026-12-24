@@ -2571,3 +2571,6 @@ msgstr "塗る"
 
 msgid "Erase (or right click)"
 msgstr "消す（または右クリック）"
+
+msgid "The path does not enclose any area. Close it, or give it at least three points."
+msgstr "パスが領域を囲んでいません。パスを閉じるか、3 つ以上の点を付けてください。"

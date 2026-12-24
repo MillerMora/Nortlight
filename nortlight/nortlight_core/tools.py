@@ -13,7 +13,7 @@ from .engine import (BW_MIX, add_curves, add_filter, add_mask, adjustment_group,
                      new_layer, save_selection, scale_of, stamp_visible, to_srgb)
 from .i18n import _
 from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
-from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS
+from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS, load_action_choice
 from .masks import MASK_ARGUMENTS, MASK_TOOLS, load_mask_options
 from .printing import PRINT_ARGUMENTS, PRINT_TOOLS
 from .psdlayers import PSD_LAYER_TOOLS
@@ -234,4 +234,5 @@ ARGUMENTS.update({
     "double-exposure": [("file", "photo", "Second photo")],
 })
 # Tools whose dialog opens with the options of what is selected.
-PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board, "reduce-noise": load_noise}
+PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board, "reduce-noise": load_noise,
+           "actions": load_action_choice}

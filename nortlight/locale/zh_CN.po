@@ -2571,3 +2571,6 @@ msgstr "涂抹"
 
 msgid "Erase (or right click)"
 msgstr "擦除（或右键单击）"
+
+msgid "The path does not enclose any area. Close it, or give it at least three points."
+msgstr "路径没有围住任何区域。请闭合路径，或至少给它三个点。"

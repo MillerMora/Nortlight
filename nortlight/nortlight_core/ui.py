@@ -804,7 +804,9 @@ class FocusPreview:
         width, height = screen_size()
         # Scaling a large photo down is the slowest part: once is enough for the study and for the picture.
         base = self.base(image)
-        small = small_copy(base, max(260, min(680, width - 200, round((height - 420) * max(1.0, image.get_width() / image.get_height())))))
+        # Each option row below takes room too: with many (Patch, Move and fill) the buttons would end up off the screen.
+        room = height - 420 - 40 * max(0, ToolPreview.ROWS - 2)
+        small = small_copy(base, max(260, min(680, width - 200, round(room * max(1.0, image.get_width() / image.get_height())))))
         self.study = self.study_of(base)
         base.delete()
         layer = small.get_layers()[0]
@@ -1666,7 +1668,7 @@ NEEDS = {"remove-background": "subject", "select-subject": "subject", "subject-b
 NETWORK_USES = {"subject": "Find the subject", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
 # Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
-CHECKED = {"match-color", "lookup", "double-exposure", "content-move", "shape-ops"}
+CHECKED = {"match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
@@ -1684,6 +1686,8 @@ def ready_to_type(widget):
         field.set_activates_default(True)
     if fields:
         fields[0].grab_focus()
+        # The proposed name comes selected: typing replaces it instead of adding to it.
+        GLib.idle_add(lambda: fields[0].select_region(0, -1) or False)
 
 
 SAVING = ("save", "stop", "capture")          # these need a new name, the rest one that exists

@@ -2571,3 +2571,6 @@ msgstr "Рисовать"
 
 msgid "Erase (or right click)"
 msgstr "Стереть (или правый щелчок)"
+
+msgid "The path does not enclose any area. Close it, or give it at least three points."
+msgstr "Контур не охватывает никакой области. Замкните его или добавьте хотя бы три точки."

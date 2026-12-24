@@ -2571,3 +2571,6 @@ msgstr "Pintar"
 
 msgid "Erase (or right click)"
 msgstr "Borrar (o clic derecho)"
+
+msgid "The path does not enclose any area. Close it, or give it at least three points."
+msgstr "La ruta no encierra ningún área. Ciérrala o dale al menos tres puntos."

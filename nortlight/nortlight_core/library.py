@@ -217,6 +217,14 @@ def actions(image, config):
         play(image, saved[wanted_name(config, saved)])
 
 
+def load_action_choice(_image, config):
+    """Propose what makes sense now: stop while recording, and once it was saved, apply it instead of stopping again."""
+    if os.path.exists(recording_path()):
+        config.set_property("do", "stop")
+    elif config.get_property("do") in ("stop", "record") and ACTIONS.read():
+        config.set_property("do", "apply")
+
+
 def chosen_folder(config, name="folder"):
     folder = config.get_property(name)
     folder = folder.get_path() if folder else None
