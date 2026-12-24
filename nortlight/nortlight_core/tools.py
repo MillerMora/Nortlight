@@ -120,7 +120,7 @@ def orton(image, config):
 
 
 def background_blur(image, config):
-    """Sharp in the middle, or in the middle of the selection: a quick selection around a face keeps the face sharp."""
+    """Sharp in the middle. With a selection, what is selected stays sharp and the blur grows from its center."""
     x = y = 0.5
     if not Gimp.Selection.is_empty(image):
         x1, y1, x2, y2 = Gimp.Selection.bounds(image)[2:]
@@ -129,6 +129,17 @@ def background_blur(image, config):
         layer = stamp_visible(image, _("Background blur"))
         add_filter(layer, "gegl:focus-blur", _("Focus blur"), blur_radius=max(1.0, 14 * scale_of(image)),
                    radius=0.8, focus=0.35, x=x, y=y)
+    if not Gimp.Selection.is_empty(image):
+        # What was selected stays sharp all of it, with a soft edge: a mask on the blur, black inside the selection.
+        saved = save_selection(image)
+        try:
+            Gimp.Selection.feather(image, max(4.0, 0.03 * max(image.get_width(), image.get_height())))
+            Gimp.Selection.invert(image)
+            layer.add_mask(layer.create_mask(Gimp.AddMaskType.SELECTION))
+            layer.set_edit_mask(False)
+        finally:
+            image.select_item(Gimp.ChannelOps.REPLACE, saved)
+            image.remove_channel(saved)
 
 
 def light_leak(image, config):
