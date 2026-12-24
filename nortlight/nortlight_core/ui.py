@@ -1322,8 +1322,18 @@ class PiecePreview:
         self.live.request()
         return True
 
+    NETWORK = None                           # (tool, file): opened before the clock starts
+
+    def network(self):
+        return self.NETWORK
+
     def final(self):
         left, top, across, down = self.window()
+        if self.network():
+            try:                             # getting the network ready happens once, not once per piece:
+                networks.network(files_folder(), *self.network())    # out of the estimate
+            except networks.Problem:
+                pass
         start = time.time()
         try:
             self.split.before, self.split.after = self.both(left, top, across, down)
@@ -1351,6 +1361,8 @@ class PiecePreview:
 
 
 class NoisePreview(PiecePreview):
+    NETWORK = ("noise", 0)
+
     def both(self, *window):
         copy = self.piece(*window)
         try:
@@ -1361,6 +1373,9 @@ class NoisePreview(PiecePreview):
 
 
 class LargerPreview(PiecePreview):
+    def network(self):
+        return "enlarge", 1 if self.times() == 2 else 0
+
     def both(self, *window):
         copy, times = self.piece(*window), self.times()
         try:
