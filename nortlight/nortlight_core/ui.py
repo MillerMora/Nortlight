@@ -497,6 +497,7 @@ class ToolPreview:
         self.widget.pack_start(self.picture, False, False, 0)
         self.widget.pack_start(self.note, False, False, 0)
         self.live = Live(lambda: self.update(self.draft), lambda: self.update(self.image))
+        self.problem, self.on_change = None, lambda: None    # what stops the tool now, said in the note
 
     def copy(self, image, side):
         return small_copy(image, side, self.FLAT, self.KEEP_SELECTION)
@@ -510,14 +511,17 @@ class ToolPreview:
             self.finish(trial)
             self.picture.set_from_pixbuf(enlarge(thumbnail(trial), self.before))
             self.note.set_text("")
+            self.problem = None
         except Exception as e:               # e.g. no photo chosen yet: say what is missing
             self.picture.set_from_pixbuf(self.before)
             self.note.set_text(str(e) if isinstance(e, ValueError) else "")
+            self.problem = str(e) if isinstance(e, ValueError) else None
             if os.environ.get("NORTLIGHT_DEBUG"):
                 print("Nortlight preview:", repr(e), flush=True)
         finally:
             engine.preview_scale = 1.0
             trial.delete()
+        self.on_change()
 
     def finish(self, trial):
         """Last changes before showing the result."""
@@ -1661,6 +1665,8 @@ NEEDS = {"remove-background": "subject", "select-subject": "subject", "subject-b
          "reduce-noise": "noise", "enlarge": "enlarge"}
 NETWORK_USES = {"subject": "Find the subject", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
+# Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
+CHECKED = {"match-color", "lookup", "double-exposure", "content-move", "shape-ops"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
@@ -1865,6 +1871,8 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     area.pack_start(preview.widget, False, False, 6)
     area.reorder_child(preview.widget, 0)
     preview.widget.show_all()
+    if key in CHECKED:                       # what would fail is said before accepting, and Accept waits for it
+        preview.on_change = lambda: dialog.set_response_sensitive(Gtk.ResponseType.OK, preview.problem is None)
     handler = config.connect("notify", preview.live.request)
     preview.live.request()
     accepted = dialog.run()
