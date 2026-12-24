@@ -10,10 +10,10 @@ from .artboards import ARTBOARD_ARGUMENTS, ARTBOARD_TOOLS, load_board
 from .cutout import CUTOUT_ARGUMENTS, CUTOUT_TOOLS
 from .depths import DEPTH_ARGUMENTS, DEPTH_TOOLS
 from .engine import (BW_MIX, add_curves, add_filter, add_mask, adjustment_group, color, make_curve,
-                     new_layer, save_selection, scale_of, stamp_visible, to_srgb)
+                     new_layer, save_selection, scale_of, stamp_visible, to_srgb, without_selection)
 from .i18n import _
 from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
-from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS
+from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS, load_action_choice
 from .masks import MASK_ARGUMENTS, MASK_TOOLS, load_mask_options
 from .printing import PRINT_ARGUMENTS, PRINT_TOOLS
 from .psdlayers import PSD_LAYER_TOOLS
@@ -116,13 +116,30 @@ def orton(image, config):
     layer = stamp_visible(image, _("Orton effect"))
     add_filter(layer, "gegl:gaussian-blur", _("Blur"), std_dev_x=radius, std_dev_y=radius)
     layer.set_mode(Gimp.LayerMode.SOFTLIGHT)
-    layer.set_opacity(55)
+    layer.set_opacity(35)                    # soft by default: the opacity of the layer takes it further
 
 
 def background_blur(image, config):
-    layer = stamp_visible(image, _("Background blur"))
-    add_filter(layer, "gegl:focus-blur", _("Focus blur"), blur_radius=max(1.0, 14 * scale_of(image)),
-               radius=0.8, focus=0.35)
+    """Sharp in the middle. With a selection, what is selected stays sharp and the blur grows from its center."""
+    x = y = 0.5
+    if not Gimp.Selection.is_empty(image):
+        x1, y1, x2, y2 = Gimp.Selection.bounds(image)[2:]
+        x, y = (x1 + x2) / 2 / image.get_width(), (y1 + y2) / 2 / image.get_height()
+    with without_selection(image):           # the whole photo is blurred, only its center moves
+        layer = stamp_visible(image, _("Background blur"))
+        add_filter(layer, "gegl:focus-blur", _("Focus blur"), blur_radius=max(1.0, 14 * scale_of(image)),
+                   radius=0.8, focus=0.35, x=x, y=y)
+    if not Gimp.Selection.is_empty(image):
+        # What was selected stays sharp all of it, with a soft edge: a mask on the blur, black inside the selection.
+        saved = save_selection(image)
+        try:
+            Gimp.Selection.feather(image, max(4.0, 0.03 * max(image.get_width(), image.get_height())))
+            Gimp.Selection.invert(image)
+            layer.add_mask(layer.create_mask(Gimp.AddMaskType.SELECTION))
+            layer.set_edit_mask(False)
+        finally:
+            image.select_item(Gimp.ChannelOps.REPLACE, saved)
+            image.remove_channel(saved)
 
 
 def light_leak(image, config):
@@ -142,7 +159,7 @@ def light_leak(image, config):
     finally:
         Gimp.context_pop()
     layer.set_mode(Gimp.LayerMode.SCREEN)
-    layer.set_opacity(75)
+    layer.set_opacity(45)                    # at 75 it washed out faces near the edge
 
 
 def cinema_bars(image, config):
@@ -234,4 +251,5 @@ ARGUMENTS.update({
     "double-exposure": [("file", "photo", "Second photo")],
 })
 # Tools whose dialog opens with the options of what is selected.
-PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board, "reduce-noise": load_noise}
+PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board, "reduce-noise": load_noise,
+           "actions": load_action_choice}

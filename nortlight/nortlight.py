@@ -36,6 +36,21 @@ def menu(submenu=None):
     return path + "/" + _(submenu) if submenu else path
 
 
+
+# Tools, or choices of a tool, that never change the image they are opened on: they save a file or a setting.
+SAVE_ONLY = {"export-sizes", "print-file", "artboard-export"}
+SAVE_ONLY_CHOICES = {"actions": {"record", "stop", "capture", "delete"}, "snapshots": {"save", "open", "delete"},
+                     "text-style": {"save", "delete"}}
+
+
+def touches_image(key, config):
+    if key in SAVE_ONLY:
+        return False
+    if key in SAVE_ONLY_CHOICES and config.find_property("do"):
+        return config.get_property("do") not in SAVE_ONLY_CHOICES[key]
+    return True
+
+
 class Nortlight(Gimp.PlugIn):
     def do_set_i18n(self, name):
         return False                    # translations live in nortlight_core/i18n.py
@@ -124,6 +139,8 @@ class Nortlight(Gimp.PlugIn):
         if key in PREPARE:
             PREPARE[key](image, config)
         for kind, name, _label, *rest in ARGUMENTS[key]:
+            if kind == "choice" and name == "do" and config.get_property(name) == "delete":
+                config.set_property(name, rest[1])     # GIMP remembers "Delete": one Enter too many would lose something
             if kind == "color":              # GIMP hands over transparent if nobody has picked one yet
                 value = config.get_property(name)
                 if value is None or value.get_rgba()[3] == 0:
@@ -161,7 +178,12 @@ class Nortlight(Gimp.PlugIn):
             elif mode == INTERACTIVE and key in ARGUMENTS:
                 if not self.ask_tool_options(ui, proc, config, image, key):
                     return proc.new_return_values(STATUS.CANCEL, None)
-            image.undo_group_start()
+            # Tools that only save something elsewhere leave no empty step in the undo history.
+            undoable = touches_image(key, config)
+            if undoable:
+                image.undo_group_start()
+            # A named bar from the start: long tools show what they are doing, and it always ends with the tool.
+            Gimp.progress_init(name if key == "looks" else _(TOOLS[key][1]).rstrip(".…"))
             try:
                 if key == "looks":
                     apply_look(image, recipe, name, intensity)
@@ -172,7 +194,9 @@ class Nortlight(Gimp.PlugIn):
                 elif key not in NOT_RECORDED:
                     record({"tool": key, "values": properties(config)})
             finally:
-                image.undo_group_end()
+                Gimp.progress_end()
+                if undoable:
+                    image.undo_group_end()
             Gimp.displays_flush()
             return proc.new_return_values(STATUS.SUCCESS, None)
         except Exception as e:

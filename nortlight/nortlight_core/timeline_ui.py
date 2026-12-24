@@ -12,7 +12,7 @@ from .frames import LONGEST, SHORTEST, dropped, moved, one_per_layer, tween
 from .i18n import _
 from .timeline import (by_name, capture_state, changes, discard_changes, export_animation, family_of, find_keeper, keep_versions, layer_id,
                        looks_like, new_keeper, outermost, read_timeline, show_state, summaries, write_timeline)
-from .ui import CANCEL, OK, screen_size, small_copy, thumbnail
+from .ui import CANCEL, OK, on_top, screen_size, small_copy, thumbnail
 
 DRAGGED = "nortlight-frames"
 STRIP = 96                                   # pixels of the small pictures
@@ -21,6 +21,7 @@ STRIP = 96                                   # pixels of the small pictures
 class Timeline(GimpUi.Dialog):
     def __init__(self, image):
         super().__init__(title=_("Timeline"), role="nortlight-timeline", use_header_bar=False)
+        on_top(self)
         self.add_button(_("_Close"), CANCEL)
         self.image = image
         self.frames, self.loop = read_timeline(image)

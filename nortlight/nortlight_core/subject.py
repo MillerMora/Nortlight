@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Finds the main subject of a photo, or the object inside a box, with small neural networks. No GIMP imports.
 
-For the subject, U2-Net in its small version (Qin et al., 2020; Apache-2.0). For the object, EfficientSAM in its tiny
+For the subject, U2-Net in its small and its large version (Qin et al., 2020; Apache-2.0; the large one reduced by rembg). For the object, EfficientSAM in its tiny
 version (Xiong et al., 2023; Apache-2.0). See networks.py.
 """
 from array import array
@@ -24,8 +24,19 @@ def prepare(pixels):
 
 
 def find(folder, pixels):
-    """How much each point belongs to the subject (0-1). pixels: 320 x 320, three bytes per pixel."""
-    return floats(network(folder, "subject").run({"input.1": ((1, 3, SIDE, SIDE), prepare(pixels))}, {"1959": SIDE * SIDE})[0]).tolist()
+    """How much each point belongs to the subject (0-1). pixels: 320 x 320, three bytes per pixel.
+
+    Two versions of U2-Net look at it. The small one finds the whole subject but loses hair, and in close-ups also the
+    body; the large one keeps them, but in groups leaves people half gray. Where the large one is sure there is nothing,
+    that stands (it does not take the statues behind someone); elsewhere the higher of the two counts.
+    """
+    given = {"input.1": ((1, 3, SIDE, SIDE), prepare(pixels))}
+    small = floats(network(folder, "subject").run(given, {"1959": SIDE * SIDE})[0]).tolist()
+    large = floats(network(folder, "subject", 1).run(given, {"1959": SIDE * SIDE})[0]).tolist()
+    low, high = min(large), max(large)
+    k = 1.0 / max(1e-6, high - low)
+    # Its grays are a body it is unsure of, not background: they are lifted so they are kept.
+    return [b if b < 0.25 else max(a, min(1.0, b * 1.6)) for a, b in ((a, (b - low) * k) for a, b in zip(small, large))]
 
 
 # What is done with the answer of the network.

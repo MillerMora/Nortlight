@@ -5,6 +5,7 @@
 Noise: FFDNet (Zhang et al., 2018; MIT). Size: the general and light version of Real-ESRGAN (Wang et al., 2021;
 BSD-3-Clause), corrected so that the result, made small again, is the original photo. See networks.py.
 """
+import time
 from array import array
 
 from gi.repository import Gegl, Gimp
@@ -28,14 +29,32 @@ def even(n):
     return n + n % 2
 
 
-def go_over(name, source, target, options, size, edge, times=1, progress=None):
+# The last run of go_over: seconds, the work it did and how it cut the photo. A preview uses it to say how long the
+# whole photo will take: only the network's own work is measured, not getting the piece ready or showing it.
+last_run = {}
+
+
+def work(width, height, size, edge):
+    """How many pixels the network reads for a photo of this size, joints included."""
+    return sum((even(w) + 2 * edge) * (even(h) + 2 * edge) for _left, _top, w, h in pieces(width, height, size))
+
+
+def estimate(width, height):
+    """Seconds for the whole photo, from the last run, or None."""
+    if not last_run.get("work"):
+        return None
+    return last_run["seconds"] * work(width, height, last_run["size"], last_run["edge"]) / last_run["work"]
+
+
+def go_over(name, source, target, options, size, edge, times=1, progress=None, number=0):
     """Run a network over a layer, and leave the result in another one, that many times larger.
 
-    Each piece is read with some pixels around it, so that the joints do not show.
+    Each piece is read with some pixels around it, so that the joints do not show. number: which file of that tool.
     """
-    net = networks.network(files_folder(), name)
+    net = networks.network(files_folder(), name, number)
     read, write = source.get_buffer(), target.get_buffer()
     todo = list(pieces(source.get_width(), source.get_height(), size))
+    start = time.time()
     try:
         for i, (left, top, wide, high) in enumerate(todo):
             across, down = even(wide) + 2 * edge, even(high) + 2 * edge
@@ -50,6 +69,7 @@ def go_over(name, source, target, options, size, edge, times=1, progress=None):
                 progress((i + 1) / len(todo))
     except networks.Problem as e:
         raise ValueError(explain(e)) from None
+    last_run.update(seconds=time.time() - start, work=work(source.get_width(), source.get_height(), size, edge), size=size, edge=edge)
     write.flush()
     target.update(0, 0, target.get_width(), target.get_height())
 
@@ -124,15 +144,17 @@ def enlarged(image, times, detail, progress=None):
     result = empty_copy(image)
     try:
         width, height = photo.get_width(), photo.get_height()
-        layer = blank_like(photo, result, _("Larger photo"), 4)
+        # 2 times has its own network; 3 times is made 4 times larger, then smaller.
+        k, number = (2, 1) if times == 2 else (4, 0)
+        layer = blank_like(photo, result, _("Larger photo"), k)
         result.insert_layer(layer, None, 0)
-        go_over("enlarge", photo, layer, {"detail": detail}, 256, 12, 4, progress)
+        go_over("enlarge", photo, layer, {"detail": detail}, 256, 12, k, progress, number)
         if photo.has_alpha() and bytes(photo.get_buffer().get(Gegl.Rectangle.new(0, 0, width, height), 1.0, "A u8", Gegl.AbyssPolicy.NONE)).count(255) < width * height:
             below = Gimp.Layer.new_from_drawable(photo, result)
             result.insert_layer(below, None, 1)
-            below.scale(4 * width, 4 * height, False)
+            below.scale(k * width, k * height, False)
             layer = join(result, layer)
-        if times != 4:
+        if times != k:
             layer.scale(times * width, times * height, False)
         result.resize(times * width, times * height, 0, 0)
         layer.set_offsets(0, 0)

@@ -12,7 +12,7 @@ import os
 import random
 import uuid
 
-from gi.repository import Gegl, Gimp, Gio
+from gi.repository import Gegl, Gimp, Gio, GLib
 
 from .i18n import _
 from .looks import LOOKS, is_identity, load_user_looks, normalize, tone_curves
@@ -299,6 +299,7 @@ def adjustment_group(image, name, mask_type=None, with_mask=True):
     group.set_mode(Gimp.LayerMode.PASS_THROUGH)
     if with_mask:
         add_mask(image, group, mask_type)
+        edit_layer_not_mask(group)
     return group
 
 
@@ -316,7 +317,10 @@ def grain_layer(image, amount, size, seed=None):
     It is generated small and scaled up, so each grain covers several pixels, as on film.
     """
     w, h = image.get_width(), image.get_height()
-    k = max(1.0, (0.7 + size / 100.0 * 2.6) * scale_of(image))
+    # Grain size on the real photo (never under one pixel there); a preview copy, smaller by
+    # preview_scale, gets the same grain smaller, made at a larger size and scaled down.
+    real = max(1.0, (0.7 + size / 100.0 * 2.6) * scale_of(image) / preview_scale)
+    k = max(0.5, real * preview_scale)      # at most twice the size: the live preview stays quick
     layer = Gimp.Layer.new(image, _("Grain"), max(1, math.ceil(w / k)), max(1, math.ceil(h / k)),
                            Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.OVERLAY)
     layer.set_visible(False)
@@ -330,7 +334,7 @@ def grain_layer(image, amount, size, seed=None):
     add_filter(layer, "gegl:noise-hsv", "Noise", bake=True, holdness=1, hue_distance=0.0,
                saturation_distance=0.0, value_distance=min(1.0, amount / 100.0 * 0.42),
                seed=random.randrange(1 << 30) if seed is None else seed)
-    if k > 1.0:
+    if k != 1.0:
         Gimp.context_set_interpolation(Gimp.InterpolationType.CUBIC)
         layer.scale(w, h, False)
     Gimp.context_pop()
@@ -386,7 +390,17 @@ def apply_look(image, recipe, name="Look", intensity=100, mask_type=None, seed=N
         grain.set_visible(True)
         layers.append(grain)
     image.set_selected_layers([group])
+    edit_layer_not_mask(group)
     return layers
+
+
+def edit_layer_not_mask(layer):
+    """GIMP leaves a new mask in edit mode, and then its color tools are grayed out: hand back the layer itself."""
+    try:
+        if layer.get_mask():
+            layer.set_edit_mask(False)
+    except (AttributeError, GLib.Error):
+        pass
 
 
 def user_looks_path():

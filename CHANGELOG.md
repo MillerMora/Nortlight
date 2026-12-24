@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.0.0 - 2026-12-24
+
+Faster, and the preview shows what you will get.
+
+- Enlarge photo ×2 takes about half the time, with its own network for that size
+- The preview of tools that use a neural network gets ready sooner, and a long tool tells how long it will take
+- Remove background and Select subject keep hair, glasses and thin parts much better
+- The preview of adjustment tools respects the selection, and grain looks the same size as in the result
+- Each tool shows its name and progress in GIMP's status bar
+- Background blur: with a selection, everything selected stays sharp, with a soft edge
+- Tools that would fail say why before you accept, and Accept waits until it is fixed
+- A shape that does not close tells you so, instead of failing without a word
+- Tools that only save something, such as snapshots or actions, leave no empty step in the undo history
+- Saved choices such as "Delete" are not remembered for the next time, so one Enter too many loses nothing
+- Exporting several sizes adds numbers to copies instead of replacing files, and Exporting a folder says how many photos were saved and where
+- Light leak and Orton effect are softer by default, and the adjustment layers open with the layer selected, not its mask
+- Windows: double-click install.cmd to install. The installer also installs the copy next to it, without downloading
+
 ## 1.9.1 - 2026-12-23
 
 Show each tool what you mean, inside its own window.

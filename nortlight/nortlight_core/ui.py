@@ -127,9 +127,15 @@ def thumbnail(item):
     return item.get_thumbnail(item.get_width(), item.get_height(), Gimp.PixbufTransparency.KEEP_ALPHA)
 
 
-def render(image, recipe, intensity=100):
-    # The grain keeps its seed: otherwise it would flicker while a slider moves.
-    layers = apply_look(image, recipe, intensity=intensity, seed=1) if recipe else []
+def render(image, recipe, intensity=100, full=None):
+    """full: long side of the real photo, so grain and blurs keep the size they will have on it."""
+    if full:
+        engine.preview_scale = max(image.get_width(), image.get_height()) / full
+    try:
+        # The grain keeps its seed: otherwise it would flicker while a slider moves.
+        layers = apply_look(image, recipe, intensity=intensity, seed=1) if recipe else []
+    finally:
+        engine.preview_scale = 1.0
     try:
         return thumbnail(image)
     finally:
@@ -192,6 +198,15 @@ class Live:
         self.idle = self.timer = 0
 
 
+def on_top(window):
+    """Ties a Nortlight window to GIMP's window so a click on the image doesn't bury it."""
+    try:
+        GimpUi.window_set_transient(window)
+    except Exception:
+        pass
+    return window
+
+
 def screen_size():
     """Usable size of the smallest monitor, so the window fits wherever it opens."""
     display = Gdk.Display.get_default()
@@ -240,12 +255,14 @@ class LooksLab(GimpUi.Dialog):
 
     def __init__(self, image):
         super().__init__(title=_("Looks lab"), role="nortlight", use_header_bar=False)
+        on_top(self)
         width, height = screen_size()
         preview = max(320, min(620, width - 720, height - 220))
         self.set_default_size(min(1180, width - 40), min(760, height - 60))
         self.add_button(_("_Cancel"), CANCEL)
         self.add_button(_("_Apply"), OK)
         self.set_default_response(OK)
+        self.full = max(image.get_width(), image.get_height())
         self.preview, self.thumb = small_copy(image, preview), small_copy(image, self.THUMB)
         self.draft = small_copy(self.preview, Live.DRAFT)
         self.live = Live(self.update_draft, self.update_preview)
@@ -429,10 +446,10 @@ class LooksLab(GimpUi.Dialog):
         dialog.destroy()
 
     def update_draft(self):
-        self.show(enlarge(render(self.draft, self.recipe, self.intensity.get_value()), self.before))
+        self.show(enlarge(render(self.draft, self.recipe, self.intensity.get_value(), self.full), self.before))
 
     def update_preview(self):
-        self.show(render(self.preview, self.recipe, self.intensity.get_value()))
+        self.show(render(self.preview, self.recipe, self.intensity.get_value(), self.full))
 
     def show(self, pixbuf):
         self.after = pixbuf
@@ -464,7 +481,7 @@ def ask_look(image):
 
 class ToolPreview:
     """The tool applied to a small copy of the photo."""
-    FLAT, KEEP_SELECTION = True, False
+    FLAT, KEEP_SELECTION = True, True        # the preview obeys the selection, like the result
     ROWS = 0                                 # options below the picture: with many, it has to be smaller
 
     def __init__(self, image, run, config):
@@ -480,6 +497,7 @@ class ToolPreview:
         self.widget.pack_start(self.picture, False, False, 0)
         self.widget.pack_start(self.note, False, False, 0)
         self.live = Live(lambda: self.update(self.draft), lambda: self.update(self.image))
+        self.problem, self.on_change = None, lambda: None    # what stops the tool now, said in the note
 
     def copy(self, image, side):
         return small_copy(image, side, self.FLAT, self.KEEP_SELECTION)
@@ -493,14 +511,17 @@ class ToolPreview:
             self.finish(trial)
             self.picture.set_from_pixbuf(enlarge(thumbnail(trial), self.before))
             self.note.set_text("")
+            self.problem = None
         except Exception as e:               # e.g. no photo chosen yet: say what is missing
             self.picture.set_from_pixbuf(self.before)
             self.note.set_text(str(e) if isinstance(e, ValueError) else "")
+            self.problem = str(e) if isinstance(e, ValueError) else None
             if os.environ.get("NORTLIGHT_DEBUG"):
                 print("Nortlight preview:", repr(e), flush=True)
         finally:
             engine.preview_scale = 1.0
             trial.delete()
+        self.on_change()
 
     def finish(self, trial):
         """Last changes before showing the result."""
@@ -783,7 +804,9 @@ class FocusPreview:
         width, height = screen_size()
         # Scaling a large photo down is the slowest part: once is enough for the study and for the picture.
         base = self.base(image)
-        small = small_copy(base, max(260, min(680, width - 200, round((height - 420) * max(1.0, image.get_width() / image.get_height())))))
+        # Each option row below takes room too: with many (Patch, Move and fill) the buttons would end up off the screen.
+        room = height - 420 - 40 * max(0, ToolPreview.ROWS - 2)
+        small = small_copy(base, max(260, min(680, width - 200, round(room * max(1.0, image.get_width() / image.get_height())))))
         self.study = self.study_of(base)
         base.delete()
         layer = small.get_layers()[0]
@@ -1305,13 +1328,25 @@ class PiecePreview:
         self.live.request()
         return True
 
+    NETWORK = None                           # (tool, file): opened before the clock starts
+
+    def network(self):
+        return self.NETWORK
+
     def final(self):
         left, top, across, down = self.window()
+        if self.network():
+            try:                             # getting the network ready happens once, not once per piece:
+                networks.network(files_folder(), *self.network())    # out of the estimate
+            except networks.Problem:
+                pass
         start = time.time()
+        rebuild.last_run.clear()
         try:
             self.split.before, self.split.after = self.both(left, top, across, down)
             took = time.time() - start
-            seconds = took * self.full[0] * self.full[1] / (across * down)
+            # Measured on the network's own work, tiles and joints counted as on the whole photo.
+            seconds = rebuild.estimate(*self.full) or took * self.full[0] * self.full[1] / (across * down)
             self.note.set_text(_("The whole photo will take about %d seconds.") % max(1, round(seconds)) if seconds < 100 else
                                _("The whole photo will take about %d minutes.") % round(seconds / 60))
         except ValueError as e:
@@ -1334,6 +1369,8 @@ class PiecePreview:
 
 
 class NoisePreview(PiecePreview):
+    NETWORK = ("noise", 0)
+
     def both(self, *window):
         copy = self.piece(*window)
         try:
@@ -1344,6 +1381,9 @@ class NoisePreview(PiecePreview):
 
 
 class LargerPreview(PiecePreview):
+    def network(self):
+        return "enlarge", 1 if self.times() == 2 else 0
+
     def both(self, *window):
         copy, times = self.piece(*window), self.times()
         try:
@@ -1627,6 +1667,8 @@ NEEDS = {"remove-background": "subject", "select-subject": "subject", "subject-b
          "reduce-noise": "noise", "enlarge": "enlarge"}
 NETWORK_USES = {"subject": "Find the subject", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
+# Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
+CHECKED = {"match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
@@ -1644,6 +1686,8 @@ def ready_to_type(widget):
         field.set_activates_default(True)
     if fields:
         fields[0].grab_focus()
+        # The proposed name comes selected: typing replaces it instead of adding to it.
+        GLib.idle_add(lambda: fields[0].select_region(0, -1) or False)
 
 
 SAVING = ("save", "stop", "capture")          # these need a new name, the rest one that exists
@@ -1676,15 +1720,16 @@ def name_row(label, names, config, name, new_name):
     entry.connect("changed", lambda e: config.set_property(name, e.get_text()))
     free = next(new_name % i for i in range(1, len(names) + 2) if new_name % i not in names) if new_name else ""
 
-    def propose(*_args):
+    def propose(*_args, opening=False):
         saving = bool(config.find_property("do")) and config.get_property("do") in SAVING
         text = entry.get_text()
-        if saving and (not text or text in names):
+        # On opening, a name kept from last time (maybe deleted since) is not chosen now: offer a free one.
+        if saving and (opening and free or not text or text in names):
             entry.set_text(free)
         elif not saving and text not in names:
             entry.set_text(names[-1] if names else "")
     entry.set_text(config.get_property(name) or "")
-    propose()
+    propose(opening=True)
     if config.find_property("do"):
         row.handler = config.connect("notify::do", propose)
         row.connect("destroy", lambda r: config.disconnect(r.handler))
@@ -1774,6 +1819,7 @@ def compare_window(image):
     if (before.get_width(), before.get_height()) != (after.get_width(), after.get_height()):
         before = enlarge(before, after)
     dialog = GimpUi.Dialog(title=_("Compare with the original"), role="nortlight-compare", use_header_bar=False)
+    on_top(dialog)
     dialog.add_button(_("_Close"), CANCEL)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, border_width=10)
     box.pack_start(Split(before, after).canvas, True, True, 0)
@@ -1830,6 +1876,8 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     area.pack_start(preview.widget, False, False, 6)
     area.reorder_child(preview.widget, 0)
     preview.widget.show_all()
+    if key in CHECKED:                       # what would fail is said before accepting, and Accept waits for it
+        preview.on_change = lambda: dialog.set_response_sensitive(Gtk.ResponseType.OK, preview.problem is None)
     handler = config.connect("notify", preview.live.request)
     preview.live.request()
     accepted = dialog.run()
@@ -1842,6 +1890,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
 def autosave_dialog():
     """Turn the copies on or off, and open the ones that were kept."""
     dialog = GimpUi.Dialog(title=_("Auto-save and recover"), role="nortlight-autosave", use_header_bar=False)
+    on_top(dialog)
     dialog.add_button(_("_Close"), CANCEL)
     area = dialog.get_content_area()
     area.set_spacing(10)
@@ -1914,6 +1963,7 @@ def autosave_dialog():
 def files_dialog():
     """The networks that were downloaded, how much each one takes, and a button to delete it."""
     dialog = GimpUi.Dialog(title=_("Downloaded files"), role="nortlight-files", use_header_bar=False)
+    on_top(dialog)
     dialog.add_button(_("_Close"), CANCEL)
     area = dialog.get_content_area()
     area.set_border_width(14)
@@ -1960,6 +2010,7 @@ def files_dialog():
 
 def folder_dialog():
     dialog = GimpUi.Dialog(title=_("Apply look to a folder"), role="nortlight-batch", use_header_bar=False)
+    on_top(dialog)
     dialog.add_button(_("_Close"), CANCEL)
     dialog.add_button(_("_Process"), OK)
     grid = Gtk.Grid(row_spacing=10, column_spacing=12, border_width=14)

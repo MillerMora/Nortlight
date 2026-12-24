@@ -113,8 +113,11 @@ def export_sizes(image, config):
                     Gimp.context_pop()
                 name = "%s%s.%s" % (base, "" if k == 1 else "@%gx" % k, extension)
                 target = os.path.join(folder, name)
-                if os.path.exists(target):   # never overwrite, above all not the photo itself
-                    target = os.path.join(folder, "%s (%s).%s" % (os.path.splitext(name)[0], _("copy"), extension))
+                n = 1
+                while os.path.exists(target):    # never overwrite, above all not the photo itself
+                    n += 1
+                    label = _("copy") if n == 2 else "%s %d" % (_("copy"), n - 1)
+                    target = os.path.join(folder, "%s (%s).%s" % (os.path.splitext(name)[0], label, extension))
                 if not save_image(copy, target):
                     raise ValueError(_("could not export"))
             finally:

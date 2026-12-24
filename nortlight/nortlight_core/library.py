@@ -217,6 +217,14 @@ def actions(image, config):
         play(image, saved[wanted_name(config, saved)])
 
 
+def load_action_choice(_image, config):
+    """Propose what makes sense now: stop while recording, and once it was saved, apply it instead of stopping again."""
+    if os.path.exists(recording_path()):
+        config.set_property("do", "stop")
+    elif config.get_property("do") in ("stop", "record") and ACTIONS.read():
+        config.set_property("do", "apply")
+
+
 def chosen_folder(config, name="folder"):
     folder = config.get_property(name)
     folder = folder.get_path() if folder else None
@@ -264,6 +272,8 @@ def action_on_folder(image, config):
         Gimp.message(_("Could not process:") + "\n" + "\n".join(failures[:15]))
     if len(failures) == len(photos):
         raise ValueError(_("could not export"))
+    # Say when it is done and where: a folder of photos takes a while and leaves no new window open.
+    Gimp.message(_("Photos exported: %d") % (len(photos) - len(failures)) + "\n" + destination)
 
 
 def safe_name(text):

@@ -18,14 +18,22 @@
     $temporary = Join-Path ([IO.Path]::GetTempPath()) ("nortlight-" + [Guid]::NewGuid())
     New-Item -ItemType Directory $temporary | Out-Null
     try {
-        $zip = Join-Path $temporary "nortlight.zip"
-        if (Test-Path $archive) { Copy-Item $archive $zip }
-        else {
-            Write-Host "Downloading Nortlight..."
-            Invoke-WebRequest $archive -OutFile $zip -UseBasicParsing
+        # Run from a copy of the repository (a clone, or a branch to try), it installs that copy instead of the release.
+        $local = if ($PSScriptRoot -and -not $env:NORTLIGHT_ARCHIVE) { Join-Path $PSScriptRoot "nortlight" } else { "" }
+        if ($local -and (Test-Path (Join-Path $local "nortlight.py"))) {
+            Write-Host "Installing the copy in $local"
+            $source = $local
         }
-        Expand-Archive $zip $temporary
-        $source = Join-Path $temporary "nortlight"
+        else {
+            $zip = Join-Path $temporary "nortlight.zip"
+            if (Test-Path $archive) { Copy-Item $archive $zip }
+            else {
+                Write-Host "Downloading Nortlight..."
+                Invoke-WebRequest $archive -OutFile $zip -UseBasicParsing
+            }
+            Expand-Archive $zip $temporary
+            $source = Join-Path $temporary "nortlight"
+        }
         if (-not (Test-Path (Join-Path $source "nortlight.py"))) { throw "The download is not complete." }
         foreach ($folder in $folders) {
             $target = Join-Path $folder "nortlight"

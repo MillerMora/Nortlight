@@ -137,6 +137,8 @@ def make_mask(image, layer, path, data):
     """Turn a path into the mask of a layer, instead of the one it has."""
     with without_selection(image):
         image.select_item(Gimp.ChannelOps.REPLACE, path)
+        if Gimp.Selection.is_empty(image):  # an open line of two points encloses nothing: the layer would vanish
+            raise ValueError(_("The path does not enclose any area. Close it, or give it at least three points."))
         if data["feather"]:
             Gimp.Selection.feather(image, data["feather"] * engine.preview_scale)
         if data["invert"]:
@@ -172,8 +174,11 @@ def update_masks(image, _config):
         data = mask_data(layer)
         path = path_of(image, data["path"]) if data and layer.get_mask() else None
         if path and path.get_strokes():
-            make_mask(image, layer, path, data)
-            count += 1
+            try:
+                make_mask(image, layer, path, data)
+                count += 1
+            except ValueError:               # that path no longer encloses anything: its mask stays as it was
+                pass
     if not count:
         raise ValueError(_("No layer has a vector mask."))
     select_layers(image, selected)

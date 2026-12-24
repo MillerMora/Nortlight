@@ -2571,3 +2571,6 @@ msgstr "Dipingi"
 
 msgid "Erase (or right click)"
 msgstr "Cancella (o clic destro)"
+
+msgid "The path does not enclose any area. Close it, or give it at least three points."
+msgstr "Il tracciato non racchiude alcuna area. Chiudilo o dagli almeno tre punti."
