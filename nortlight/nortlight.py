@@ -139,6 +139,8 @@ class Nortlight(Gimp.PlugIn):
         if key in PREPARE:
             PREPARE[key](image, config)
         for kind, name, _label, *rest in ARGUMENTS[key]:
+            if kind == "choice" and name == "do" and config.get_property(name) == "delete":
+                config.set_property(name, rest[1])     # GIMP remembers "Delete": one Enter too many would lose something
             if kind == "color":              # GIMP hands over transparent if nobody has picked one yet
                 value = config.get_property(name)
                 if value is None or value.get_rgba()[3] == 0:
