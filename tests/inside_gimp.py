@@ -235,6 +235,8 @@ def main():
                  "background-blur", "halation", "light-leak", "guides", "artboard"):
         check(name, lambda: tool(name))
     check("looks", lambda: run("looks", photo()))
+    check("whole shadows", whole_shadows)
+    check("selective, two ranges", two_ranges)
     for name in networks.FILES:
         check("download " + name, lambda: bring(name))
     for name in ("remove-background", "select-subject", "subject-blur"):
@@ -268,6 +270,53 @@ def main():
         windows(tools)
 
 
+def whole_shadows():
+    """GIMP can close if a shadow is moved part of a pixel."""
+    from nortlight_core import engine, styles
+    count = 0
+    for style in styles.STYLES:
+        for size, scale in ((20.0, 0.867), (33.0, 1.0), (1.0, 0.3)):
+            image = photo()
+            config = pdb.lookup_procedure("nortlight-layer-style").create_config()
+            config.set_property("style", style)
+            config.set_property("size", size)
+            engine.preview_scale = scale
+            try:
+                styles.layer_style(image, config)
+            finally:
+                engine.preview_scale = 1.0
+            for f in image.get_layers()[0].get_filters():
+                options = f.get_config()
+                for axis in ("x", "y"):
+                    if options.find_property(axis):
+                        count += 1
+                        if options.get_property(axis) % 1:
+                            raise RuntimeError("%s %s: %s" % (style, axis, options.get_property(axis)))
+            image.delete()
+    return "%d distances" % count
+
+
+def two_ranges():
+    """Both ranges change, each one only its colors, and as if they had been measured in the first photo."""
+    image = photo()
+    ball, sky = ((290, 190), (20, 20)), ((20, 20), (20, 20))
+    before = [seen(image, *place) for place in (ball, sky)]
+    run("selective", image, range="reds", cyan=60.0, ranges=json.dumps({"blues": [0, 0, 60, 0]}))
+    after = [seen(image, *place) for place in (ball, sky)]
+    names = [layer.get_name() for layer in image.get_layers() if layer.is_group()]
+    image.delete()
+    if len(names) != 2 or not after[0][0] < before[0][0] - 20 or not after[1][2] < before[1][2] - 5 or abs(after[1][0] - before[1][0]) > 2:
+        raise RuntimeError("%s %s %s" % (names, before, after))
+    return "%s -> %s" % (before, after)
+
+
+def seen(image, place, size):
+    """The mean color of a rectangle, from 0 to 255."""
+    layer = Gimp.Layer.new_from_visible(image, image, "seen")
+    data = layer.get_buffer().get(Gegl.Rectangle.new(*place, *size), 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE)
+    return [round(sum(data[c::3]) / (len(data) / 3)) for c in range(3)]
+
+
 def windows(tools):
     """Opens the windows, but without waiting for anybody."""
     from gi.repository import GimpUi, Gtk
@@ -292,6 +341,53 @@ def windows(tools):
     for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject", "select-object",
                  "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move"):
         check("window " + name, lambda: preview(name))
+
+    def after_another():
+        """The preview starts from what is seen, with the adjustments made before."""
+        for first, options in (("bw-color", {}), ("selective", {"range": "neutrals", "cyan": 60.0}), ("light", {"exposure": 60.0})):
+            image = photo()
+            run(first, image, **options)
+            wanted = ui.small_copy(image, 300)
+            config = pdb.lookup_procedure("nortlight-light").create_config()
+            shown = ui.ToolPreview(image, tools.TOOLS["light"][2], config)
+            shown.live.stop()
+            shown.live.draw_final()
+            pictures = [shown.before, shown.picture.get_pixbuf(), ui.enlarge(ui.thumbnail(wanted), shown.before)]
+            values = [[sum(p.get_pixels()[c::p.get_n_channels()]) / (p.get_width() * p.get_height()) for c in range(3)] for p in pictures]
+            shown.close()
+            wanted.delete()
+            image.delete()
+            if max(abs(a - b) for one in values[:2] for a, b in zip(one, values[2])) > 4:
+                raise RuntimeError("%s: %s" % (first, values))
+    check("preview after another", after_another)
+
+    def ranges():
+        """Changing from one color range to another, as with the mouse."""
+        image = photo()
+        config = pdb.lookup_procedure("nortlight-selective").create_config()
+        shown = ui.PREVIEWS["selective"](image, tools.TOOLS["selective"][2], config)
+        shown.live.stop()
+
+        def inks():
+            return [config.get_property(ink) for ink in ("cyan", "magenta", "yellow", "black")]
+        told = []
+        for name, value, magenta in (("reds", [0, 0, 0, 0], 40.0), ("blues", [0, 0, 0, 0], -30.0), ("reds", [0, 40, 0, 0], 50.0),
+                                     ("blues", [0, -30, 0, 0], 0.0), ("greens", [0, 0, 0, 0], 0.0), ("reds", [0, 50, 0, 0], 50.0)):
+            config.set_property("range", name)
+            if inks() != value:
+                raise RuntimeError("%s: %s instead of %s" % (name, inks(), value))
+            config.set_property("magenta", magenta)
+            told.append(shown.changed.get_text())
+        kept = json.loads(config.get_property("ranges"))
+        for name in ("range", "cyan", "magenta", "yellow", "black", "ranges"):         # what Reset does
+            config.set_property(name, config.find_property(name).default_value if name != "range" else "reds")
+        left = json.loads(config.get_property("ranges")), inks()
+        shown.close()
+        image.delete()
+        if kept != {"reds": [0, 50, 0, 0]} or left != ({}, [0, 0, 0, 0]) or told[1].count(",") != 1:
+            raise RuntimeError("%s %s %s" % (kept, left, told))
+        return told[1]
+    check("ranges of selective", ranges)
 
     def timeline():
         image = photo()

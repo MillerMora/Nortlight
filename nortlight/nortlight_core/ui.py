@@ -10,6 +10,7 @@ import unicodedata
 from gi.repository import Gdk, GdkPixbuf, Gegl, Gimp, GimpUi, GLib, GObject, Gtk, Pango
 
 from . import autosave, depths, engine, networks, rebuild
+from .adjustments import INKS, chosen_inks
 from .artboards import link_sizes
 from .batch import process_folder
 from .cutout import BEYOND, Objects, Subject, blurred_behind, explain, files_folder, photo_of, reach_of
@@ -535,6 +536,48 @@ class ToolPreview:
 class LayeredPreview(ToolPreview):
     """For tools that work on the selected layer: the copy keeps its layers."""
     FLAT = False
+
+
+class RangePreview(ToolPreview):
+    """Selective color: each color range keeps its own inks, as in Photoshop, and a line says which ones change."""
+
+    def __init__(self, image, run, config):
+        super().__init__(image, run, config)
+        self.changed, self.busy = Gtk.Label(wrap=True, max_width_chars=60), False
+        self.widget.pack_start(self.changed, False, False, 0)
+        self.remember()
+        self.handler = config.connect("notify", self.on_option)
+
+    def sliders(self):
+        return [self.config.get_property(ink) for ink in INKS]
+
+    def remember(self):
+        self.known, ranges = self.sliders(), chosen_inks(self.config)
+        memo = json.dumps(ranges)
+        if memo != self.config.get_property("ranges"):       # writing it again while it is being told would never end
+            self.busy = True                 # these changes are ours, not the user's
+            self.config.set_property("ranges", memo)
+            self.busy = False
+        self.changed.set_text(_("With changes: %s") % ", ".join(_(name.capitalize()) for name in ranges) if ranges else "")
+
+    def on_option(self, config, option):
+        if self.busy:
+            return
+        # Reset and the saved settings change the range and the sliders together: then the sliders are right.
+        if option.name == "range" and self.sliders() == self.known:
+            try:
+                inks = json.loads(config.get_property("ranges") or "{}").get(config.get_property("range"), [0.0] * 4)
+            except ValueError:
+                inks = [0.0] * 4
+            self.busy = True
+            for ink, value in zip(INKS, inks):
+                config.set_property(ink, value)
+            self.busy = False
+        self.remember()
+
+    def close(self):
+        self.config.disconnect(self.handler)
+        super().close()
 
 
 class AreaPreview(LayeredPreview):
@@ -1661,7 +1704,7 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "remove-background": CutoutPreview, "select-subject": SubjectPreview,
             "select-object": ObjectPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "enlarge": LargerPreview,
-            "smart-sharpen": DetailPreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
+            "smart-sharpen": DetailPreview, "selective": RangePreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # The network that each tool needs, and what each one is for.
 NEEDS = {"remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
          "reduce-noise": "noise", "enlarge": "enlarge"}

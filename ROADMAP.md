@@ -98,7 +98,7 @@ Small neural networks with one job. They work on the user's computer, without an
 
 Corrections:
 
-- [ ] Selective color: each color range keeps its own values when you change to another
+- [x] Selective color: each color range keeps its own values when you change to another
 - [ ] Light: its preview shows the adjustment layers made before
 - [ ] Cinema bars: vertical photos do not lose the head of a person
 - [ ] Select subject: dark things over a shadow, such as a black shoe

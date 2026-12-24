@@ -6,6 +6,7 @@ Everything works on colors from 0 to 1, as they are saved in the image. The numb
 and the ranges of black and white come from what the psd-tools project measured in Photoshop (MIT license).
 """
 import bisect
+import json
 import struct
 
 from .psd import BadFile, Reader
@@ -340,6 +341,27 @@ def with_light(rgb, wanted):
     if high > 1:
         rgb = [now + (v - now) * (1 - now) / (high - now) for v in rgb]
     return tuple(clip(v) for v in rgb)
+
+
+RANGE_NAMES = ("reds", "yellows", "greens", "cyans", "blues", "magentas", "whites", "neutrals", "blacks")
+
+
+def range_inks(memo, current, inks):
+    """The inks of each color range that changes something: {range: (cyan, magenta, yellow, black)}, from -100 to 100.
+
+    memo: those of all of them, as text. inks: what the sliders say now, for the current one.
+    """
+    try:
+        kept = json.loads(memo or "{}")
+    except ValueError:
+        kept = {}
+    kept = dict(kept if isinstance(kept, dict) else {}, **{current: list(inks)})
+    result = {}
+    for name in RANGE_NAMES:
+        values = kept.get(name)
+        if isinstance(values, list) and len(values) == 4 and all(isinstance(v, (int, float)) for v in values) and any(values):
+            result[name] = tuple(min(100.0, max(-100.0, float(v))) for v in values)
+    return result
 
 
 def selective(inks, absolute):

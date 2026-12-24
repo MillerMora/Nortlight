@@ -793,8 +793,8 @@ msgstr "下のレイヤーに内容がある部分だけ選択レイヤーを表
 msgid "Hide a layer in the darkest or lightest areas"
 msgstr "最も暗い部分や明るい部分でレイヤーを隠す"
 
-msgid "Add or remove ink in one color range"
-msgstr "1つの色域でインクを増減"
+msgid "Add or remove ink in each color range"
+msgstr "各色域でインクを増減"
 
 msgid "Apply the look of a .cube file"
 msgstr ".cube ファイルのルックを適用"
@@ -2574,3 +2574,9 @@ msgstr "消す（または右クリック）"
 
 msgid "The path does not enclose any area. Close it, or give it at least three points."
 msgstr "パスが領域を囲んでいません。パスを閉じるか、3 つ以上の点を付けてください。"
+
+msgid "Inks of each color range"
+msgstr "各色域のインク"
+
+msgid "With changes: %s"
+msgstr "変更あり: %s"

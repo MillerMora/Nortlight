@@ -630,6 +630,23 @@ class PhotoshopColors(unittest.TestCase):
             self.assertEqual(psd.color_mode(path), 4)
 
 
+class SelectiveColor(unittest.TestCase):
+    def test_each_range_keeps_its_inks(self):
+        memo = json.dumps({"greens": [0, 50, 0, 0], "reds": [10, 0, 0, 0], "blues": [0, 0, 0, 0]})
+        found = psdcolor.range_inks(memo, "reds", [80.0, 0.0, 0.0, 0.0])
+        self.assertEqual(found, {"reds": (80, 0, 0, 0), "greens": (0, 50, 0, 0)})          # the sliders win over the memo
+        self.assertEqual(psdcolor.range_inks(json.dumps(found), "reds", [0, 0, 0, 0]), {"greens": (0, 50, 0, 0)})
+
+    def test_actions_of_earlier_versions(self):
+        """They have only one range, without the memo."""
+        self.assertEqual(psdcolor.range_inks("", "blacks", [0, 0, 0, -20]), {"blacks": (0, 0, 0, -20)})
+        self.assertEqual(psdcolor.range_inks("", "reds", [0, 0, 0, 0]), {})
+
+    def test_a_damaged_memo_does_no_harm(self):
+        for memo in ("{", "[1]", "3", '{"reds": 5, "greens": [1, 2], "pinks": [1, 1, 1, 1], "blues": ["a", 0, 0, 0]}'):
+            self.assertEqual(psdcolor.range_inks(memo, "whites", [0, 0, 500, 0]), {"whites": (0, 0, 100, 0)})
+
+
 class Networks(unittest.TestCase):
     def test_every_file_is_known(self):
         engines = [(name, networks.WHEELS + wheel, *rest) for name, wheel, *rest in networks.ENGINES.values()]
