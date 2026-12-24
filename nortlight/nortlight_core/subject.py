@@ -35,7 +35,8 @@ def find(folder, pixels):
     large = floats(network(folder, "subject", 1).run(given, {"1959": SIDE * SIDE})[0]).tolist()
     low, high = min(large), max(large)
     k = 1.0 / max(1e-6, high - low)
-    return [b if b < 0.25 else max(a, b) for a, b in ((a, (b - low) * k) for a, b in zip(small, large))]
+    # Its grays are a body it is unsure of, not background: they are lifted so they are kept.
+    return [b if b < 0.25 else max(a, min(1.0, b * 1.6)) for a, b in ((a, (b - low) * k) for a, b in zip(small, large))]
 
 
 # What is done with the answer of the network.
