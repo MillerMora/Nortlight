@@ -14,6 +14,11 @@ OWN_OPACITY = {"gegl:dropshadow": 1.0, "gegl:inner-glow": 1.2}
 MARK = "Nortlight: "                         # how our effects are told apart from the user's
 
 
+def whole(distance):
+    """A shadow that is moved part of a pixel can close GIMP: GEGL damages its own copy of the picture (seen in 3.2.2 and 3.2.8)."""
+    return float(max(1, round(distance))) if distance else 0.0
+
+
 def layer_style(image, config):
     selected = image.get_selected_layers()
     if not selected:
@@ -23,6 +28,7 @@ def layer_style(image, config):
     chosen = picked_color(config.get_property("color"), "#000000")
 
     def effect(layer, operation, name, opacity=1.0, **props):
+        props.update({axis: whole(props[axis]) for axis in ("x", "y") if axis in props})
         own = OWN_OPACITY.get(operation)     # these also have an opacity of their own, half by default
         f = add_filter(layer, operation, MARK + _(name), opacity=opacity, own_opacity=own, **props)
         if operation == "gegl:inner-glow":   # it returns only the glow, without the layer

@@ -793,8 +793,8 @@ msgstr "仅在下方图层有内容处显示所选图层"
 msgid "Hide a layer in the darkest or lightest areas"
 msgstr "在最暗或最亮的区域隐藏图层"
 
-msgid "Add or remove ink in one color range"
-msgstr "在一个颜色范围内增减油墨"
+msgid "Add or remove ink in each color range"
+msgstr "在每个颜色范围内增减油墨"
 
 msgid "Apply the look of a .cube file"
 msgstr "应用 .cube 文件的风格"
@@ -2574,3 +2574,9 @@ msgstr "擦除（或右键单击）"
 
 msgid "The path does not enclose any area. Close it, or give it at least three points."
 msgstr "路径没有围住任何区域。请闭合路径，或至少给它三个点。"
+
+msgid "Inks of each color range"
+msgstr "每个颜色范围的油墨"
+
+msgid "With changes: %s"
+msgstr "有更改：%s"

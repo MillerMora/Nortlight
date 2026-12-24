@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1 - 2026-12-24
+
+Layer styles no longer close GIMP, and Selective color works with all the color ranges at once.
+
+- Fixed: GIMP could close while you used a layer style with a shadow to one side, such as Drop shadow, Inner shadow, Sticker or Gold. If you have an image with one of them, apply the style again to correct it
+- Selective color: each color range keeps its own values when you change to another, and all of them are applied together. A line says which ranges have changes
+- The networks that find the subject are now downloaded from Nortlight's own repository. If you already have them, nothing is downloaded again
+
 ## 2.0.0 - 2026-12-24
 
 Faster, and the preview shows what you will get.

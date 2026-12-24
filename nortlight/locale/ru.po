@@ -793,8 +793,8 @@ msgstr "Показывает выбранные слои только там, г
 msgid "Hide a layer in the darkest or lightest areas"
 msgstr "Скрывает слой в самых тёмных или светлых местах"
 
-msgid "Add or remove ink in one color range"
-msgstr "Добавляет или убирает краску в одном диапазоне цветов"
+msgid "Add or remove ink in each color range"
+msgstr "Добавляет или убирает краску в каждом диапазоне цветов"
 
 msgid "Apply the look of a .cube file"
 msgstr "Применяет стиль из файла .cube"
@@ -2574,3 +2574,9 @@ msgstr "Стереть (или правый щелчок)"
 
 msgid "The path does not enclose any area. Close it, or give it at least three points."
 msgstr "Контур не охватывает никакой области. Замкните его или добавьте хотя бы три точки."
+
+msgid "Inks of each color range"
+msgstr "Краски каждого диапазона цветов"
+
+msgid "With changes: %s"
+msgstr "С изменениями: %s"

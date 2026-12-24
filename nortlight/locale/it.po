@@ -793,8 +793,8 @@ msgstr "Mostra i livelli scelti solo dove quello sotto ha contenuto"
 msgid "Hide a layer in the darkest or lightest areas"
 msgstr "Nasconde un livello nelle zone più scure o più chiare"
 
-msgid "Add or remove ink in one color range"
-msgstr "Aggiunge o toglie inchiostro in una gamma di colori"
+msgid "Add or remove ink in each color range"
+msgstr "Aggiunge o toglie inchiostro in ogni gamma di colori"
 
 msgid "Apply the look of a .cube file"
 msgstr "Applica il look di un file .cube"
@@ -2574,3 +2574,9 @@ msgstr "Cancella (o clic destro)"
 
 msgid "The path does not enclose any area. Close it, or give it at least three points."
 msgstr "Il tracciato non racchiude alcuna area. Chiudilo o dagli almeno tre punti."
+
+msgid "Inks of each color range"
+msgstr "Inchiostri di ogni gamma di colori"
+
+msgid "With changes: %s"
+msgstr "Con modifiche: %s"

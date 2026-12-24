@@ -793,8 +793,8 @@ msgstr "Mostra as camadas selecionadas só onde a de baixo tem conteúdo"
 msgid "Hide a layer in the darkest or lightest areas"
 msgstr "Oculta uma camada nas áreas mais escuras ou mais claras"
 
-msgid "Add or remove ink in one color range"
-msgstr "Adiciona ou remove tinta em uma faixa de cores"
+msgid "Add or remove ink in each color range"
+msgstr "Adiciona ou remove tinta em cada faixa de cores"
 
 msgid "Apply the look of a .cube file"
 msgstr "Aplica o look de um arquivo .cube"
@@ -2574,3 +2574,9 @@ msgstr "Apagar (ou clique direito)"
 
 msgid "The path does not enclose any area. Close it, or give it at least three points."
 msgstr "O caminho não envolve nenhuma área. Feche-o ou dê a ele pelo menos três pontos."
+
+msgid "Inks of each color range"
+msgstr "Tintas de cada faixa de cores"
+
+msgid "With changes: %s"
+msgstr "Com alterações: %s"

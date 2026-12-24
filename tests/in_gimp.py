@@ -25,6 +25,8 @@ results = []
 if os.path.exists(report):
     with open(report, encoding="utf-8") as f:
         results = json.load(f)
+if "gegl_tile_dup" in output:                # some computers go on after this, and in others GIMP closes
+    results.insert(max(0, len(results) - 1), ["damaged picture", False, "GEGL warned %d times" % output.count("gegl_tile_dup")])
 bad = [r for r in results if not r[1]]
 finished = bool(results) and results[-1][0] == "end"
 for name, ok, text in results:

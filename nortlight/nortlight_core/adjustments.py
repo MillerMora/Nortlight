@@ -12,6 +12,7 @@ from .engine import (BW_MIX, add_by_channel, add_curves, add_filter, add_mask, a
 from .i18n import _
 from .looks import filter_gains, is_identity, light_curve, match_curve
 from .lut import make_profile, parse_cube
+from .psdcolor import RANGE_NAMES, range_inks
 
 COLORS = ("reds", "yellows", "greens", "cyans", "blues", "magentas")
 TINTS = {"warm": ("Warm", "#ec8a00"), "cool": ("Cool", "#0078ff"), "sepia": ("Sepia", "#ac7a33"),
@@ -220,35 +221,47 @@ def color_range_layer(copy, flat, name):
     return weight
 
 
-def color_range_mask(image, name):
+def color_range_masks(image, names):
+    """One mask for each range. All of them come from the photo as it is now, before any of the changes."""
     copy, flat = visible_copy(image)
+    masks = []
     try:
-        weight = color_range_layer(copy, flat, name)
-        add_filter(weight, "gimp:curves", "To mask", bake=True, curve=make_free_curve(mask_value))
-        layer = Gimp.Layer.new_from_drawable(weight, image)
-        image.insert_layer(layer, None, 0)
-        mask = layer.create_mask(Gimp.AddMaskType.COPY)
-        image.remove_layer(layer)
-        return mask
+        for name in names:
+            weight = color_range_layer(copy, flat, name)
+            add_filter(weight, "gimp:curves", "To mask", bake=True, curve=make_free_curve(mask_value))
+            layer = Gimp.Layer.new_from_drawable(weight, image)
+            copy.remove_layer(weight)
+            image.insert_layer(layer, None, 0)
+            masks.append(layer.create_mask(Gimp.AddMaskType.COPY))
+            image.remove_layer(layer)
+        return masks
     finally:
         copy.delete()
 
 
+INKS = ("cyan", "magenta", "yellow", "black")
+
+
+def chosen_inks(config):
+    return range_inks(config.get_property("ranges"), config.get_property("range"), [config.get_property(ink) for ink in INKS])
+
+
 def selective_color(image, config):
     # Partly affected colors differ slightly from Photoshop: GIMP blends these groups in linear light.
-    name = config.get_property("range")
-    inks = [config.get_property(k) / 100.0 for k in ("cyan", "magenta", "yellow")]
-    black = config.get_property("black") / 100.0
-    mask = color_range_mask(image, name)
-    label = "%s: %s" % (_("Selective color"), _(name.capitalize()))
-    group = adjustment_group(image, label, with_mask=False)
-    changes = {getattr(Gimp.HistogramChannel, channel): {"curve": make_free_curve(lambda x, ink=ink: x - ink - black)}
-               for channel, ink in zip(CHANNELS, inks) if ink + black}
-    if changes:
-        add_by_channel(group, "gimp:curves", _("Curves"), changes)
-    group.add_mask(mask)
-    restrict_to_selection(image, mask)
-    image.set_selected_layers([group])
+    ranges = chosen_inks(config) or {config.get_property("range"): (0.0,) * 4}
+    groups = []
+    for (name, inks), mask in zip(ranges.items(), color_range_masks(image, ranges)):
+        *inks, black = (ink / 100.0 for ink in inks)
+        label = "%s: %s" % (_("Selective color"), _(name.capitalize()))
+        group = adjustment_group(image, label, with_mask=False)
+        changes = {getattr(Gimp.HistogramChannel, channel): {"curve": make_free_curve(lambda x, ink=ink, black=black: x - ink - black)}
+                   for channel, ink in zip(CHANNELS, inks) if ink + black}
+        if changes:
+            add_by_channel(group, "gimp:curves", _("Curves"), changes)
+        group.add_mask(mask)
+        restrict_to_selection(image, mask)
+        groups.append(group)
+    image.set_selected_layers(groups)
 
 
 @functools.lru_cache(4)
@@ -296,7 +309,7 @@ ADJUSTMENTS = {
     "bw-color":     ("Adjustment layer", "Black and white by color...", bw_by_color, "Choose how light each color turns out"),
     "gradient-map": ("Adjustment layer", "Gradient map...", gradient_map, "Map brightness to a gradient"),
     "match-color":  ("Adjustment layer", "Match color...", match_color, "Copy the color mood of another photo"),
-    "selective":    ("Adjustment layer", "Selective color...", selective_color, "Add or remove ink in one color range"),
+    "selective":    ("Adjustment layer", "Selective color...", selective_color, "Add or remove ink in each color range"),
     "lookup":       ("Adjustment layer", "Color lookup (LUT)...", color_lookup, "Apply the look of a .cube file"),
 }
 
@@ -312,8 +325,9 @@ ARGUMENTS = {
     "bw-color": [("scale", name, name.capitalize(), -100, 100, 0) for name in COLORS],
     "gradient-map": [("gradient", "gradient", "Gradient"), ("switch", "reverse", "Reverse", False)],
     "match-color": [("file", "reference", "Reference photo"), ("scale", "strength", "Strength", 0, 100, 70)],
-    "selective": [("choice", "range", "Colors", {k: k.capitalize() for k in (*COLORS, "whites", "neutrals", "blacks")}, "reds"),
+    "selective": [("choice", "range", "Colors", {k: k.capitalize() for k in RANGE_NAMES}, "reds"),
                   ("scale", "cyan", "Cyan", -100, 100, 0), ("scale", "magenta", "Magenta", -100, 100, 0),
-                  ("scale", "yellow", "Yellow", -100, 100, 0), ("scale", "black", "Black", -100, 100, 0)],
+                  ("scale", "yellow", "Yellow", -100, 100, 0), ("scale", "black", "Black", -100, 100, 0),
+                  ("memo", "ranges", "Inks of each color range")],
     "lookup": [("file", "table", "Table (.cube)"), ("scale", "strength", "Strength", 0, 100, 100)],
 }
