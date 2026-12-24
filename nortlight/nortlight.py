@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Nortlight for GIMP 3.2+: registers the menus and runs the tools in the nortlight_core package."""
 import gc
+import json
 import os
 import sys
 
@@ -14,7 +15,7 @@ LIBRARIES = {"GLib": "2.0", "GObject": "2.0", "Gio": "2.0", "Gdk": "3.0", "GdkPi
              "Pango": "1.0", "Gegl": "0.4", "Gimp": "3.0", "GimpUi": "3.0"}
 for library, version in LIBRARIES.items():
     gi.require_version(library, version)
-from gi.repository import Gimp, GLib, GObject  # noqa: E402
+from gi.repository import Gimp, Gio, GLib, GObject  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nortlight_core import autosave  # noqa: E402
@@ -35,6 +36,28 @@ def menu(submenu=None):
     path = "<Image>/_Nortlight"
     return path + "/" + _(submenu) if submenu else path
 
+
+
+def chosen_path():
+    return os.path.join(Gimp.directory(), "nortlight-files.json")
+
+
+def read_chosen():
+    """The files and folders chosen last time in each tool."""
+    try:
+        with open(chosen_path(), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_chosen(data):
+    try:
+        with open(chosen_path(), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+    except OSError:
+        pass                                 # only a convenience
 
 class Nortlight(Gimp.PlugIn):
     def do_set_i18n(self, name):
@@ -123,12 +146,25 @@ class Nortlight(Gimp.PlugIn):
     def ask_tool_options(ui, proc, config, image, key):
         if key in PREPARE:
             PREPARE[key](image, config)
+        files = [name for kind, name, *_rest in ARGUMENTS[key] if kind in ("file", "folder")]
+        chosen = read_chosen()
         for kind, name, _label, *rest in ARGUMENTS[key]:
             if kind == "color":              # GIMP hands over transparent if nobody has picked one yet
                 value = config.get_property(name)
                 if value is None or value.get_rgba()[3] == 0:
                     config.set_property(name, color(rest[0]))
-        return ui.tool_dialog(proc, config, image, key, _(TOOLS[key][1]).rstrip("."), TOOLS[key][2], ARGUMENTS[key])
+            elif name in files and config.get_property(name) is None:
+                path = chosen.get(key, {}).get(name)       # GIMP forgets files: offer the last one again
+                if path and os.path.exists(path):
+                    config.set_property(name, Gio.File.new_for_path(path))
+        accepted = ui.tool_dialog(proc, config, image, key, _(TOOLS[key][1]).rstrip("."), TOOLS[key][2], ARGUMENTS[key])
+        if accepted and files:
+            for name in files:
+                value = config.get_property(name)
+                if value is not None and value.get_path():
+                    chosen.setdefault(key, {})[name] = value.get_path()
+            write_chosen(chosen)
+        return accepted
 
     def run_image(self, proc, mode, image, drawables, config, key):
         # This process ends with the tool, and some of them handle millions of numbers: look for garbage less often.
