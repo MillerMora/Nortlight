@@ -636,7 +636,20 @@ class Networks(unittest.TestCase):
         for name, url, start, size, digest in engines + [part for files in networks.FILES.values() for part in files]:
             self.assertTrue(url.startswith("https://") and start >= 0 and 1e6 < size < 5e7 and re.fullmatch("[0-9a-f]{64}", digest), name)
             self.assertTrue(not url.startswith(networks.WHEELS) or "onnxruntime-%s-" % networks.VERSION in url, name)
-            self.assertFalse(networks.OWN in url and not re.search("/[0-9a-f]{40}/", url), name)
+
+    def test_networks_come_from_our_branch(self):
+        """Another repository could delete them, and the tools would stop working. A commit never changes."""
+        for name, url, *_rest in [part for files in networks.FILES.values() for part in files]:
+            self.assertRegex(url, "^https://raw.githubusercontent.com/MillerMora/Nortlight/[0-9a-f]{40}/%s$" % re.escape(name))
+
+    def test_readme_tells_the_real_sizes(self):
+        with open(os.path.join(PLUGIN, "..", "README.md"), encoding="utf-8") as f:
+            limits = next(line for line in f if "use small neural networks" in line)
+        titles = {"subject": "*Blur behind the subject*", "object": "*Select object*", "depth": "*Depth blur*",
+                  "noise": "*Reduce noise*", "enlarge": "*Enlarge photo*"}
+        for name, files in networks.FILES.items():
+            size = sum(part[3] for part in files) / 1e6
+            self.assertIn("%s (%s MB)" % (titles[name], "%.1f" % size if size < 10 else round(size)), limits)
 
     def test_download_checks_what_arrives(self):
         fetch = networks.fetch
