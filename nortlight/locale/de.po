@@ -2580,3 +2580,6 @@ msgstr "Druckfarben jedes Farbbereichs"
 
 msgid "With changes: %s"
 msgstr "Mit Änderungen: %s"
+
+msgid "Thin bars (vertical photos)"
+msgstr "Dünne Balken (Hochformat)"

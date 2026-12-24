@@ -2580,3 +2580,6 @@ msgstr "Tintas de cada faixa de cores"
 
 msgid "With changes: %s"
 msgstr "Com alterações: %s"
+
+msgid "Thin bars (vertical photos)"
+msgstr "Faixas finas (fotos verticais)"

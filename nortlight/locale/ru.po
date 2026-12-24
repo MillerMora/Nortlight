@@ -2580,3 +2580,6 @@ msgstr "Краски каждого диапазона цветов"
 
 msgid "With changes: %s"
 msgstr "С изменениями: %s"
+
+msgid "Thin bars (vertical photos)"
+msgstr "Тонкие полосы (вертикальные фото)"

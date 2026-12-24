@@ -2580,3 +2580,6 @@ msgstr "每个颜色范围的油墨"
 
 msgid "With changes: %s"
 msgstr "有更改：%s"
+
+msgid "Thin bars (vertical photos)"
+msgstr "细边（竖幅照片）"

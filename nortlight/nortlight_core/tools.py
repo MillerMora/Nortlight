@@ -31,7 +31,8 @@ from .workflow import WORKFLOW_ARGUMENTS, WORKFLOW_TOOLS
 NONINTERACTIVE = Gimp.RunMode.NONINTERACTIVE
 DUOTONE = ("#1b1464", "#ffb35c")
 FORMATS = {"239": ("2.39:1 (anamorphic)", 2.39), "185": ("1.85:1 (cinema)", 1.85),
-           "169": ("16:9 (video)", 16 / 9), "200": ("2:1 (series)", 2.0)}
+           "169": ("16:9 (video)", 16 / 9), "200": ("2:1 (series)", 2.0), "thin": ("Thin bars (vertical photos)", None)}
+THIN = (1 - 16 / 9 / 2.39) / 2               # each bar, of the height: those of a 2.39:1 film on a television
 
 
 def adjustment(name, operation, **props):
@@ -162,6 +163,15 @@ def light_leak(image, config):
     layer.set_opacity(45)                    # at 75 it washed out faces near the edge
 
 
+def load_bars(image, config):
+    """In a vertical photo a cinema ratio hides more than half, and often the head: it starts with thin bars."""
+    if image.get_height() > image.get_width():
+        config.set_property("format", "thin")
+    elif config.get_property("format") == "thin":
+        config.set_property("format", "239")
+    config.set_property("position", 0.0)     # the one of the last photo says nothing about this one
+
+
 def cinema_bars(image, config):
     ratio = FORMATS[config.get_property("format")][1]
     w, h = image.get_width(), image.get_height()
@@ -173,16 +183,17 @@ def cinema_bars(image, config):
     Gimp.context_set_foreground(color("black"))
     Gimp.context_set_antialias(False)
     Gimp.context_set_feather(False)
-    if w / h < ratio:
-        bar = round((h - w / ratio) / 2)
-        if bar >= 1:
-            image.select_rectangle(replace, 0, 0, w, bar)
-            image.select_rectangle(add, 0, h - bar, w, bar)
+    move = config.get_property("position") / 100.0           # up, or to the right if the bars are at the sides
+    if ratio is None or w / h < ratio:
+        bar = h * THIN if ratio is None else (h - w / ratio) / 2
+        for y, size in ((0, round(bar * (1 - move))), (h, -round(bar * (1 + move)))):
+            if size:
+                image.select_rectangle(add, 0, min(y, y + size), w, abs(size))
     else:
-        bar = round((w - h * ratio) / 2)
-        if bar >= 1:
-            image.select_rectangle(replace, 0, 0, bar, h)
-            image.select_rectangle(add, w - bar, 0, bar, h)
+        bar = (w - h * ratio) / 2
+        for x, size in ((0, round(bar * (1 + move))), (w, -round(bar * (1 - move)))):
+            if size:
+                image.select_rectangle(add, min(x, x + size), 0, abs(size), h)
     if not Gimp.Selection.is_empty(image):
         layer.edit_fill(Gimp.FillType.FOREGROUND)
     Gimp.context_pop()
@@ -247,9 +258,10 @@ NOT_RECORDED = {"actions", "action-folder", "variables", "snapshots", "comps", "
 ARGUMENTS.update({
     "duotone": [("color", "shadows", "Shadow color", DUOTONE[0]), ("color", "highlights", "Highlight color", DUOTONE[1])],
     "frequencies": [("scale", "radius", "Blur radius (px)", 1, 200, 10)],
-    "cinema-bars": [("choice", "format", "Format", {k: v[0] for k, v in FORMATS.items()}, "239")],
+    "cinema-bars": [("choice", "format", "Format", {k: v[0] for k, v in FORMATS.items()}, "239"),
+                    ("scale", "position", "Position (%)", -100, 100, 0)],
     "double-exposure": [("file", "photo", "Second photo")],
 })
 # Tools whose dialog opens with the options of what is selected.
 PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board, "reduce-noise": load_noise,
-           "actions": load_action_choice}
+           "cinema-bars": load_bars, "actions": load_action_choice}
