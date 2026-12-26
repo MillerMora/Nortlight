@@ -2679,3 +2679,72 @@ msgstr "Abdunkeln, was keine Haut ist"
 
 msgid "No skin was found. Paint over it."
 msgstr "Es wurde keine Haut gefunden. Malen Sie darüber."
+
+msgid "Select sky..."
+msgstr "Himmel auswählen..."
+
+msgid "Finds the sky by itself, also between leaves"
+msgstr "Findet den Himmel von selbst, auch zwischen Blättern"
+
+msgid "Replace sky..."
+msgstr "Himmel ersetzen..."
+
+msgid "Puts the sky of another photo of yours, with its light on the ground"
+msgstr "Setzt den Himmel eines anderen Fotos von Ihnen ein, mit seinem Licht auf dem Boden"
+
+msgid "Photo with the new sky"
+msgstr "Foto mit dem neuen Himmel"
+
+msgid "Size (%)"
+msgstr "Größe (%)"
+
+msgid "Horizontal position (%)"
+msgstr "Horizontale Position (%)"
+
+msgid "Vertical position (%)"
+msgstr "Vertikale Position (%)"
+
+msgid "Mirror it"
+msgstr "Spiegeln"
+
+msgid "Brightness"
+msgstr "Helligkeit"
+
+msgid "Light on the ground"
+msgstr "Licht auf dem Boden"
+
+msgid "Move the border"
+msgstr "Rand verschieben"
+
+msgid "Soft border"
+msgstr "Weicher Rand"
+
+msgid "Choose the photo with the new sky."
+msgstr "Wählen Sie das Foto mit dem neuen Himmel."
+
+msgid "No sky was found. Paint over it."
+msgstr "Es wurde kein Himmel gefunden. Malen Sie darüber."
+
+msgid "Replaced sky"
+msgstr "Ersetzter Himmel"
+
+msgid "New sky"
+msgstr "Neuer Himmel"
+
+msgid "Light of the sky on the ground"
+msgstr "Licht des Himmels auf dem Boden"
+
+msgid "Borders without the old sky"
+msgstr "Ränder ohne den alten Himmel"
+
+msgid "Find the sky"
+msgstr "Himmel finden"
+
+msgid "Continue without it"
+msgstr "Ohne fortfahren"
+
+msgid "This tool works best with a small neural network. It is downloaded only once (%d MB)."
+msgstr "Dieses Werkzeug arbeitet am besten mit einem kleinen neuronalen Netz. Es wird nur einmal heruntergeladen (%d MB)."
+
+msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
+msgstr "Ohne es wird der Himmel anhand seiner Farben gefunden. Das ist weniger genau, und Sie werden den Pinsel öfter brauchen."

@@ -2679,3 +2679,72 @@ msgstr "Затемнить всё, кроме кожи"
 
 msgid "No skin was found. Paint over it."
 msgstr "Кожа не найдена. Закрасьте её."
+
+msgid "Select sky..."
+msgstr "Выделить небо..."
+
+msgid "Finds the sky by itself, also between leaves"
+msgstr "Сам находит небо, в том числе между листьями"
+
+msgid "Replace sky..."
+msgstr "Заменить небо..."
+
+msgid "Puts the sky of another photo of yours, with its light on the ground"
+msgstr "Ставит небо с другого вашего фото, с его светом на земле"
+
+msgid "Photo with the new sky"
+msgstr "Фото с новым небом"
+
+msgid "Size (%)"
+msgstr "Размер (%)"
+
+msgid "Horizontal position (%)"
+msgstr "Положение по горизонтали (%)"
+
+msgid "Vertical position (%)"
+msgstr "Положение по вертикали (%)"
+
+msgid "Mirror it"
+msgstr "Отразить"
+
+msgid "Brightness"
+msgstr "Яркость"
+
+msgid "Light on the ground"
+msgstr "Свет на земле"
+
+msgid "Move the border"
+msgstr "Сместить границу"
+
+msgid "Soft border"
+msgstr "Мягкая граница"
+
+msgid "Choose the photo with the new sky."
+msgstr "Выберите фото с новым небом."
+
+msgid "No sky was found. Paint over it."
+msgstr "Небо не найдено. Закрасьте его."
+
+msgid "Replaced sky"
+msgstr "Заменённое небо"
+
+msgid "New sky"
+msgstr "Новое небо"
+
+msgid "Light of the sky on the ground"
+msgstr "Свет неба на земле"
+
+msgid "Borders without the old sky"
+msgstr "Границы без старого неба"
+
+msgid "Find the sky"
+msgstr "Найти небо"
+
+msgid "Continue without it"
+msgstr "Продолжить без неё"
+
+msgid "This tool works best with a small neural network. It is downloaded only once (%d MB)."
+msgstr "Этот инструмент лучше всего работает с небольшой нейронной сетью. Она загружается только один раз (%d МБ)."
+
+msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
+msgstr "Без неё небо определяется по цветам. Это менее точно, и кисть понадобится чаще."

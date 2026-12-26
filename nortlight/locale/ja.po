@@ -2679,3 +2679,72 @@ msgstr "肌以外を暗くする"
 
 msgid "No skin was found. Paint over it."
 msgstr "肌が見つかりませんでした。肌の上を塗ってください。"
+
+msgid "Select sky..."
+msgstr "空を選択..."
+
+msgid "Finds the sky by itself, also between leaves"
+msgstr "葉のすき間も含めて、空を自動で見つけます"
+
+msgid "Replace sky..."
+msgstr "空を置き換え..."
+
+msgid "Puts the sky of another photo of yours, with its light on the ground"
+msgstr "自分の別の写真の空に置き換え、その光を地面にも反映します"
+
+msgid "Photo with the new sky"
+msgstr "新しい空の写真"
+
+msgid "Size (%)"
+msgstr "サイズ (%)"
+
+msgid "Horizontal position (%)"
+msgstr "水平位置 (%)"
+
+msgid "Vertical position (%)"
+msgstr "垂直位置 (%)"
+
+msgid "Mirror it"
+msgstr "左右反転"
+
+msgid "Brightness"
+msgstr "明るさ"
+
+msgid "Light on the ground"
+msgstr "地面への光"
+
+msgid "Move the border"
+msgstr "境界を移動"
+
+msgid "Soft border"
+msgstr "境界をぼかす"
+
+msgid "Choose the photo with the new sky."
+msgstr "新しい空の写真を選んでください。"
+
+msgid "No sky was found. Paint over it."
+msgstr "空が見つかりませんでした。空の上を塗ってください。"
+
+msgid "Replaced sky"
+msgstr "置き換えた空"
+
+msgid "New sky"
+msgstr "新しい空"
+
+msgid "Light of the sky on the ground"
+msgstr "地面に映る空の光"
+
+msgid "Borders without the old sky"
+msgstr "元の空を除いた境界"
+
+msgid "Find the sky"
+msgstr "空を見つける"
+
+msgid "Continue without it"
+msgstr "使わずに続ける"
+
+msgid "This tool works best with a small neural network. It is downloaded only once (%d MB)."
+msgstr "このツールは小さなニューラルネットワークを使うと最もよく機能します。ダウンロードは一度だけです (%d MB)。"
+
+msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
+msgstr "使わない場合、空は色から探します。精度は下がり、ブラシを使う場面が増えます。"

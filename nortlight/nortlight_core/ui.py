@@ -23,6 +23,7 @@ from .puppet import follow_pins
 from .looks import CATEGORIES, COLORS, DEFAULTS, LOOKS, MIX, PARAMS, ZONES, color_of, random_look, save_user_looks
 from .retouch import SOURCES, Healing, separate
 from .selections import Study, layer_of, mode_of, photo_bytes
+from .skies import Picture, SkyStudy, put_sky
 from .skin import Skin
 from .vectors import SOURCE, has_fixed_box, resize_text, search_note, selected_text, useful_features
 
@@ -638,6 +639,7 @@ class ToolPreview:
     """The tool applied to a small copy of the photo."""
     FLAT, KEEP_SELECTION = True, True        # the preview obeys the selection, like the result
     ROWS = 0                                 # options below the picture: with many, it has to be smaller
+    ASIDE = 0                                # how wide the options next to the picture are
 
     def __init__(self, image, run, config):
         width, height = screen_size()
@@ -1011,6 +1013,7 @@ class FocusPreview:
     """
     LARGEST = 4.0                            # how many times larger than the real pixels
     ROUGH = True                             # there is a quick version of what it shows
+    FINEST = 2000                            # the long side of the photo that the selection is worked out with
     BRUSHES = {True: (0.2, 0.9, 0.3), False: (1.0, 0.25, 0.2)}
     HELP, MEMO, BRUSH = "", "strokes", 2
     MARKS = False                            # also boxes and clicks
@@ -1029,7 +1032,7 @@ class FocusPreview:
         shrink(base, 1000.0)
         # Each option row below takes room too: with many (Patch, Move and fill) the buttons would end up off the screen.
         room = height - 440 - self.MORE - 40 * max(0, ToolPreview.ROWS - 2)
-        small = small_copy(base, max(260, min(680, width - 200, round(room * max(1.0, image.get_width() / image.get_height())))))
+        small = small_copy(base, max(260, min(680, width - 200 - ToolPreview.ASIDE, round(room * max(1.0, image.get_width() / image.get_height())))))
         self.study = self.study_of(base)
         base.delete()
         layer = small.get_layers()[0]
@@ -1268,7 +1271,7 @@ class FocusPreview:
         """The selection as it will be, for what is seen. From very close it has no more detail than the real one."""
         if self.times == 1:
             return self.study.alpha(self.config, self.pixels, self.w, self.h)
-        real = min(2000, max(self.full.get_width(), self.full.get_height())) / max(self.w, self.h) / self.times
+        real = min(self.FINEST, max(self.full.get_width(), self.full.get_height())) / max(self.w, self.h) / self.times
         columns, rows = (max(1, round(side * min(1.0, real))) for side in (self.w, self.h))
         pixels = self.pixels if real >= 1 else packed(self.picture.scale_simple(columns, rows, GdkPixbuf.InterpType.BILINEAR))
         alpha = self.study.alpha(self.config, pixels, columns, rows, self.part())
@@ -1451,6 +1454,69 @@ class SubjectPreview(FocusPreview):
                     cr.fill() if width < 3 else cr.stroke()
 
 
+class SkyPreview(FocusPreview):
+    """The sky that was found, and the brush of the other windows."""
+    HELP = "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+    FINEST = 1 << 20
+
+    def study_of(self, base):
+        SkyStudy.ready = SkyStudy(base)
+        return SkyStudy.ready
+
+    def shown(self):
+        return self.study.options(self.config)
+
+
+class NewSkyPreview(SkyPreview):
+    """The photo with the new sky already in its place."""
+    ROUGH, MORE = False, 30
+
+    def __init__(self, image, run, config):
+        self.done, self.problem, self.on_change = None, None, lambda: None
+        super().__init__(image, run, config)
+        row = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER)
+        self.before = Gtk.ToggleButton(label=_("Show before"))
+        self.before.connect("toggled", lambda _b: self.canvas.queue_draw())
+        self.note = Gtk.Label(wrap=True, max_width_chars=60)
+        row.pack_start(self.before, False, False, 0)
+        row.pack_start(self.note, False, False, 0)
+        self.widget.pack_start(row, False, False, 0)
+
+    def draft(self):
+        """Only the final version: a moment later it is there."""
+
+    def shown(self):
+        file = self.config.get_property("photo")
+        return file and file.get_uri(), [self.config.get_property(p.name) for p in self.config.list_properties()
+                                         if p.name in ("strokes", "scale", "horizontal", "vertical", "flip", "brightness", "temperature", "light", "shift", "fade")]
+
+    def final(self):
+        if self.shown() == self.last:
+            return
+        self.last, self.problem = self.shown(), None
+        bench = Gimp.Image.new(self.w, self.h, Gimp.ImageBaseType.RGB)
+        try:
+            bench.undo_disable()
+            photo = layer_of(bench, [self.pixels[c::3] for c in range(3)], self.w, self.h)
+            put_sky(bench, self.study, self.config, photo, self.w * self.times, round(self.left * self.w * self.times), round(self.top * self.h * self.times))
+            self.done = thumbnail(bench)
+        except ValueError as e:
+            self.problem, self.done = str(e), None
+        finally:
+            bench.delete()
+        self.note.set_text(self.problem or "")
+        self.canvas.queue_draw()
+        self.on_change()
+
+    def draw_photo(self, cr):
+        Gdk.cairo_set_source_pixbuf(cr, self.picture if self.before.get_active() or not self.done else self.done, 0, 0)
+        cr.paint()
+
+    def draw_strokes(self, cr):
+        if self.drawing:
+            super().draw_strokes(cr)
+
+
 class CutoutPreview(SubjectPreview):
     """The cutout as it will be, over squares where it is transparent. With the mouse on it, what was removed shows faintly."""
     WHOLE = False
@@ -1509,19 +1575,21 @@ def bring_files(name, parent=None, without=False):
     dialog = Gtk.Dialog(title=_("Download") if without else _("One download is needed"), transient_for=parent, modal=parent is not None)
     dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     if without:
-        dialog.add_button(_("Continue without them"), Gtk.ResponseType.ACCEPT)
+        dialog.add_button(_("Continue without it") if name == "sky" else _("Continue without them"), Gtk.ResponseType.ACCEPT)
     start = dialog.add_button(_("Download"), Gtk.ResponseType.OK)
     dialog.set_default_response(Gtk.ResponseType.OK)
+    less = _(WITHOUT_SKY) if name == "sky" else _(WITHOUT)
     text, bar, state = Gtk.Label(xalign=0, wrap=True, max_width_chars=56), Gtk.ProgressBar(no_show_all=True), {"stop": False}
     try:
-        text.set_text("\n\n".join([(_("This tool works best with some small neural networks. They are downloaded only once (%d MB).") if without else
+        text.set_text("\n\n".join([(_("This tool works best with a small neural network. It is downloaded only once (%d MB).") if name == "sky" else
+                                    _("This tool works best with some small neural networks. They are downloaded only once (%d MB).") if without else
                                     _("This tool needs a small neural network. It is downloaded only once (%d MB)."))
                                    % max(1, round(networks.megabytes(files_folder(), name))),
                                    _("It works on your computer, without an account and without prompts. Your photos are not sent anywhere."),
                                    _("You can delete it whenever you want in Nortlight > Downloaded files."),
-                                   *([_(WITHOUT)] if without else [])]))
+                                   *([less] if without else [])]))
     except networks.Problem as e:
-        text.set_text("\n\n".join([explain(e), *([_(WITHOUT)] if without else [])]))
+        text.set_text("\n\n".join([explain(e), *([less] if without else [])]))
         start.set_sensitive(False)
     area = dialog.get_content_area()
     area.set_border_width(12)
@@ -2260,16 +2328,18 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PatchPreview, "content-move": MovePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "remove-background": CutoutPreview, "select-subject": SubjectPreview,
-            "select-object": ObjectPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "smooth-skin": SkinPreview, "enlarge": LargerPreview,
+            "select-object": ObjectPreview, "select-sky": SkyPreview, "replace-sky": NewSkyPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "smooth-skin": SkinPreview, "enlarge": LargerPreview,
             "smart-sharpen": DetailPreview, "selective": RangePreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # The network that each tool needs, and what each one is for.
-NEEDS = {"remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
+NEEDS = {"select-sky": "sky", "replace-sky": "sky", "remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
          "reduce-noise": "noise", "enlarge": "enlarge"}
+WITHOUT_SKY = "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 WITHOUT = "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
-NETWORK_USES = {"subject": "Find the subject", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
+NETWORK_USES = {"subject": "Find the subject", "sky": "Find the sky", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
 # Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
-CHECKED = {"match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
+BESIDE = {"replace-sky"}
+CHECKED = {"replace-sky", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
@@ -2437,7 +2507,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
         photo_of(image, key != "remove-background", check=True)
         name = NEEDS[key]
         # To find the subject there is another way, and the network of the objects completes it.
-        ready = networks.is_ready(files_folder(), name) or (bring_files((name, "object"), without=True) if name == "subject" else bring_files(name))
+        ready = networks.is_ready(files_folder(), name) or (bring_files((name, "object"), without=True) if name == "subject" else bring_files(name, without=name == "sky"))
         if not ready:
             return False
     dialog = GimpUi.ProcedureDialog.new(proc, config, title)
@@ -2449,7 +2519,12 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
                 entry.set_logarithmic(True)
         if kind not in ("hidden", "pick", "memo"):
             standard.append(name)
-    if standard:
+    # With many options, they go next to the picture: below it, there would be no room for the picture.
+    beside = key in BESIDE and screen_size()[0] >= 1100
+    if beside:
+        options = dialog.fill_box("nortlight-options", standard)
+        dialog.fill(["nortlight-options"])
+    elif standard:
         dialog.fill(standard)
     area = dialog.get_content_area()
     names = None
@@ -2474,11 +2549,22 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
             config.disconnect(one)
         dialog.destroy()
         return accepted
-    ToolPreview.ROWS = len(arguments)
+    ToolPreview.ROWS, ToolPreview.ASIDE = (0, 430) if beside else (len(arguments), 0)
     preview = PREVIEWS.get(key, ToolPreview)(image, run, config)
     preview.widget.set_size_request(560, -1)          # room for sliders that can be aimed at
-    area.pack_start(preview.widget, False, False, 6)
-    area.reorder_child(preview.widget, 0)
+    if beside:
+        options.get_parent().remove(options)
+        options.set_size_request(ToolPreview.ASIDE - 30, -1)
+        options.set_valign(Gtk.Align.CENTER)
+        row = Gtk.Box(spacing=18, border_width=6)
+        row.pack_start(preview.widget, True, True, 0)
+        row.pack_start(options, False, False, 0)
+        area.pack_start(row, False, False, 6)
+        area.reorder_child(row, 0)
+        row.show()
+    else:
+        area.pack_start(preview.widget, False, False, 6)
+        area.reorder_child(preview.widget, 0)
     preview.widget.show_all()
     if key in CHECKED:                       # what would fail is said before accepting, and Accept waits for it
         preview.on_change = lambda: dialog.set_response_sensitive(Gtk.ResponseType.OK, preview.problem is None)
@@ -2490,6 +2576,8 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     for kept in (Healing.ready, Skin.ready):               # accepted, the tool uses them once more
         if kept and not accepted:
             kept.close()
+    if not accepted:
+        Picture.forget()
     dialog.destroy()
     return accepted
 

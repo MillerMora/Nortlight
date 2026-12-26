@@ -94,7 +94,7 @@ def source_texts():
                                  for v in d.values if isinstance(v, ast.Constant))
                 if table == "SIZES":
                     texts.update(e.elts[0].value for e in node.value.values)
-                if table in ("NOTHING_SAVED", "HELP", "MIXER_HELP") and node.value.value:
+                if table in ("NOTHING_SAVED", "HELP", "MIXER_HELP", "WITHOUT_SKY") and node.value.value:
                     texts.add(node.value.value)
                 if table == "GLYPHS":
                     texts.update(entry.elts[0].value for entry in node.value.elts)
@@ -767,7 +767,7 @@ class Networks(unittest.TestCase):
     def test_readme_tells_the_real_sizes(self):
         with open(os.path.join(PLUGIN, "..", "README.md"), encoding="utf-8") as f:
             limits = next(line for line in f if "use small neural networks" in line)
-        titles = {"subject": "*Blur behind the subject*", "object": "*Select object*", "depth": "*Depth blur*",
+        titles = {"sky": "*Select sky* and *Replace sky*", "subject": "*Blur behind the subject*", "object": "*Select object*", "depth": "*Depth blur*",
                   "noise": "*Reduce noise*", "enlarge": "*Enlarge photo*"}
         for name, files in networks.FILES.items():
             if name == "subject":            # it is downloaded together with the one that completes it

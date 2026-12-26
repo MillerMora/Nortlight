@@ -2679,3 +2679,72 @@ msgstr ""
 
 msgid "No skin was found. Paint over it."
 msgstr ""
+
+msgid "Select sky..."
+msgstr ""
+
+msgid "Finds the sky by itself, also between leaves"
+msgstr ""
+
+msgid "Replace sky..."
+msgstr ""
+
+msgid "Puts the sky of another photo of yours, with its light on the ground"
+msgstr ""
+
+msgid "Photo with the new sky"
+msgstr ""
+
+msgid "Size (%)"
+msgstr ""
+
+msgid "Horizontal position (%)"
+msgstr ""
+
+msgid "Vertical position (%)"
+msgstr ""
+
+msgid "Mirror it"
+msgstr ""
+
+msgid "Brightness"
+msgstr ""
+
+msgid "Light on the ground"
+msgstr ""
+
+msgid "Move the border"
+msgstr ""
+
+msgid "Soft border"
+msgstr ""
+
+msgid "Choose the photo with the new sky."
+msgstr ""
+
+msgid "No sky was found. Paint over it."
+msgstr ""
+
+msgid "Replaced sky"
+msgstr ""
+
+msgid "New sky"
+msgstr ""
+
+msgid "Light of the sky on the ground"
+msgstr ""
+
+msgid "Borders without the old sky"
+msgstr ""
+
+msgid "Find the sky"
+msgstr ""
+
+msgid "Continue without it"
+msgstr ""
+
+msgid "This tool works best with a small neural network. It is downloaded only once (%d MB)."
+msgstr ""
+
+msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
+msgstr ""

@@ -291,6 +291,23 @@ def write_pixels(layer, form, data, box=None):
     layer.update(x0, y0, x1 - x0, y1 - y0)
 
 
+def map_layer(image, data, size, k, left=0, top=0, form="R'G'B' float"):
+    """A layer from a small map of the photo, for an image that is the whole photo or a piece of it that starts there.
+
+    data: 12 bytes per cell (red, green and blue). size: its columns and rows. k: how many cells are a pixel of the image.
+    """
+    width, height, across = image.get_width(), image.get_height(), size[0]
+    x0, y0 = min(size[0] - 1, max(0, int(left * k) - 1)), min(size[1] - 1, max(0, int(top * k) - 1))
+    x1, y1 = min(size[0], int((left + width) * k) + 2), min(size[1], int((top + height) * k) + 2)
+    layer = Gimp.Layer.new(image, "Map", x1 - x0, y1 - y0, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    write_pixels(layer, form, b"".join(data[12 * (y * across + x0):12 * (y * across + x1)] for y in range(y0, y1)))
+    stretch(layer, max(1, round((x1 - x0) / k)), max(1, round((y1 - y0) / k)))
+    layer.resize(width, height, round(x0 / k) - left, round(y0 / k) - top)
+    layer.set_offsets(0, 0)
+    return layer
+
+
 def stretch(layer, width, height):
     """Scale a map or a mask that is smooth anyway: linear is several times faster than cubic."""
     if (layer.get_width(), layer.get_height()) != (width, height):

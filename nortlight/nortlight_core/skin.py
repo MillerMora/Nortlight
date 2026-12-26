@@ -10,7 +10,7 @@ from array import array
 
 from gi.repository import Gegl, Gimp
 
-from .engine import add_filter, make_free_curve, shrink, stack, stretch, visible_copy, without_selection, write_pixels
+from .engine import add_filter, make_free_curve, map_layer, shrink, stack, stretch, visible_copy, without_selection, write_pixels
 from .i18n import _
 from .looks import smooth_band
 from .selections import Strokes, Study, layer_of, put_mask, read_strokes, skin_layer
@@ -129,18 +129,11 @@ class Skin:
         width, height, k = image.get_width(), image.get_height(), self.k / scale
         if not self.across:
             raise ValueError(_("No skin was found. Paint over it."))
-        x0, y0 = max(0, int(left * k) - 1), max(0, int(top * k) - 1)
-        x1, y1 = min(self.size[0], int((left + width) * k) + 2), min(self.size[1], int((top + height) * k) + 2)
-        columns, rows, across = x1 - x0, y1 - y0, self.size[0]
-        values = self.correction(size)
-        layer = Gimp.Layer.new(image, _("Smooth skin"), columns, rows, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
-        image.insert_layer(layer, None, 0)
-        write_pixels(layer, FORM, b"".join(values[12 * (y * across + x0):12 * (y * across + x1)] for y in range(y0, y1)))
-        gray = layer_of(image, [b"".join(self.mask[y * across + x0:y * across + x1] for y in range(y0, y1))] * 3, columns, rows)
-        for one in (layer, gray):
-            stretch(one, max(1, round(columns / k)), max(1, round(rows / k)))
-            one.resize(width, height, round(x0 / k) - left, round(y0 / k) - top)
-            one.set_offsets(0, 0)
+        layer = map_layer(image, self.correction(size), self.size, k, left, top)
+        layer.set_name(_("Smooth skin"))
+        cover = array("f", bytes(12 * len(self.mask)))
+        cover[0::3] = cover[1::3] = cover[2::3] = array("f", [v / 255.0 for v in self.mask])
+        gray = map_layer(image, cover.tobytes(), self.size, k, left, top)
         everything = Gegl.Rectangle.new(0, 0, width, height)
         cover = gray.get_buffer().get(everything, 1.0, "Y' u8", Gegl.AbyssPolicy.NONE)
         image.remove_layer(gray)
