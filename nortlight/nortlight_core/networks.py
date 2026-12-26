@@ -10,9 +10,11 @@ import ctypes
 import hashlib
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 import zlib
 from array import array
@@ -136,15 +138,32 @@ def fetch(url, start, size, progress):
             return bytes(data)
     except Interrupted:
         raise
-    except (OSError, ValueError, Problem) as e:      # some copies of Python do not know which web sites to trust; curl does, and it tries again
+    except (OSError, ValueError, Problem) as e:      # some copies of Python do not know which web sites to trust; curl does
         curl = shutil.which("curl")
         if not curl:
             raise Problem("download", str(e)) from None
         hide = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
-        done = subprocess.run([curl, "-fsSL", "--retry", "3", "--max-time", "600", "-r", span, url], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **hide)
+        done = subprocess.run([curl, "-fsSL", "--max-time", "600", "-r", span, url], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **hide)
         if done.returncode:
             raise Problem("download", done.stderr.decode("utf-8", "replace").strip() or str(e)) from None
         return done.stdout
+
+
+WAITS = (3, 10, 30)                          # seconds between tries
+
+
+def patient(url, start, size, progress):
+    """The same, but if the server is busy it tries again. Without internet it says so at once."""
+    for wait in WAITS:
+        try:
+            return fetch(url, start, size, progress)
+        except Problem as e:
+            if not re.search(r"\b(429|50[0-4])\b", str(e)):
+                raise
+        for _second in range(wait):
+            progress(0)                      # it can be cancelled while it waits
+            time.sleep(1)
+    return fetch(url, start, size, progress)
 
 
 def download(folder, name, progress=lambda share: None):
@@ -154,7 +173,7 @@ def download(folder, name, progress=lambda share: None):
     total = sum(part[3] for part in parts) or 1
     for part in parts:
         file, url, start, size, digest = part
-        data = fetch(url, start, size, lambda n: progress((before + n) / total))
+        data = patient(url, start, size, lambda n: progress((before + n) / total))
         if url.startswith(WHEELS):
             try:
                 data = zlib.decompress(data, -15)

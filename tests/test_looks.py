@@ -733,6 +733,27 @@ class Networks(unittest.TestCase):
             size = sum(part[3] for part in files) / 1e6
             self.assertIn("%s (%s MB" % (titles[name], "%.1f" % size if size < 10 else round(size)), limits)
 
+    def test_download_waits_for_a_busy_server(self):
+        answers, asked, waits = ["HTTP Error 503: busy", "curl: (22) The requested URL returned error: 502"], [], networks.WAITS
+
+        def fetch(*_args):
+            asked.append(1)
+            if len(asked) <= len(answers):
+                raise networks.Problem("download", answers[len(asked) - 1])
+            return b"data"
+        real, networks.fetch, networks.WAITS = networks.fetch, fetch, (0, 0, 0)
+        try:
+            self.assertEqual(networks.patient("", 0, 4, lambda n: None), b"data")
+            self.assertEqual(len(asked), 3)
+            answers[:], asked[:] = ["curl: (6) Could not resolve host"], []      # no internet: no waiting
+            self.assertRaises(networks.Problem, networks.patient, "", 0, 4, lambda n: None)
+            self.assertEqual(len(asked), 1)
+            answers[:], asked[:] = ["503"] * 9, []
+            self.assertRaises(networks.Problem, networks.patient, "", 0, 4, lambda n: None)
+            self.assertEqual(len(asked), 4)
+        finally:
+            networks.fetch, networks.WAITS = real, waits
+
     def test_download_checks_what_arrives(self):
         fetch = networks.fetch
         try:
