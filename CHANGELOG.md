@@ -8,6 +8,7 @@ Select subject finds whole people and things, and works without downloads too.
 - For this they use the network of Select object too: 60 MB instead of 49 the first time. If you had the others, a button in the window downloads the one that is missing (11 MB)
 - The three of them now work without downloading anything. The result is less exact, and a short brush stroke adds or removes a whole part
 - Focus area is only about focus: it selects everything in focus or, new, everything out of focus. To find the subject, use Select subject. The actions that you recorded still work
+- Downloads try again by themselves if the server is busy for a moment
 - The README has a table to know which selection tool to use
 
 ## 2.1.0 - 2026-12-25

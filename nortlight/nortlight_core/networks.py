@@ -136,12 +136,12 @@ def fetch(url, start, size, progress):
             return bytes(data)
     except Interrupted:
         raise
-    except (OSError, ValueError, Problem) as e:      # some copies of Python do not know which web sites to trust; curl does
+    except (OSError, ValueError, Problem) as e:      # some copies of Python do not know which web sites to trust; curl does, and it tries again
         curl = shutil.which("curl")
         if not curl:
             raise Problem("download", str(e)) from None
         hide = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
-        done = subprocess.run([curl, "-fsSL", "--max-time", "600", "-r", span, url], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **hide)
+        done = subprocess.run([curl, "-fsSL", "--retry", "3", "--max-time", "600", "-r", span, url], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **hide)
         if done.returncode:
             raise Problem("download", done.stderr.decode("utf-8", "replace").strip() or str(e)) from None
         return done.stdout
