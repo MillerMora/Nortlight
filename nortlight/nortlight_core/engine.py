@@ -279,6 +279,18 @@ def save_image(image, path):
     return png.run(config).index(0) == Gimp.PDBStatusType.SUCCESS
 
 
+def write_pixels(layer, form, data, box=None):
+    """Put these pixels in a layer, or in a box of it (left, top, right, bottom).
+
+    Without the flush, GIMP can read the layer before they arrive. It happens only sometimes.
+    """
+    x0, y0, x1, y1 = box or (0, 0, layer.get_width(), layer.get_height())
+    buffer = layer.get_buffer()
+    buffer.set(Gegl.Rectangle.new(x0, y0, x1 - x0, y1 - y0), form, data)
+    buffer.flush()
+    layer.update(x0, y0, x1 - x0, y1 - y0)
+
+
 def stretch(layer, width, height):
     """Scale a map or a mask that is smooth anyway: linear is several times faster than cubic."""
     if (layer.get_width(), layer.get_height()) != (width, height):

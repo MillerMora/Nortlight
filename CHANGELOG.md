@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.4.0 - 2026-12-26
+
+Remove blemishes with a click, smooth skin that keeps its pores, and zoom in the windows where you paint.
+
+- *Patch* is now *Patch and spot healing*: click on each blemish, and each one takes what is close to it. Before, everything that you painted took the same place, and pieces of something else could appear
+- What you see is the result, on the photo at its real size, and each new spot is added in about half a second. Lines and edges go on better, and the color no longer leaves a lighter patch. This also improves *Move and fill*
+- New: *Smooth skin*. It evens out the tone and does not touch the pores, in a layer: its opacity is the strength, and its mask is where. If something else counts as skin, a short stroke says which one it is
+- Zoom with the mouse wheel, or with the buttons, in the windows where you paint: Patch, Move and fill, Quick selection, Focus area, Select subject, Select object, Remove background, Blur behind the subject and Smooth skin. The brush keeps its size on the screen, so from closer it is finer, and a circle shows it
+- Color range: *Skin tones* also finds very light and very dark skin
+
 ## 2.3.0 - 2026-12-26
 
 The Looks lab mixes each color on its own, and a look can go only on the subject or only on the background.

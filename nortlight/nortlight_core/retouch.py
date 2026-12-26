@@ -2,19 +2,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Retouching: patch, move, align, sharpen, automatic levels, calculations and perspective crop."""
 import contextlib
+import json
 import math
+from array import array
 
 from gi.repository import Gegl, Gimp
 
 from . import engine
 from .engine import (add_by_channel, add_filter, add_mask, adjustment_group, color, empty_copy, make_free_curve, mask_value, picked_color,
-                     save_selection, scale_of, stack, stamp_visible, stretch, visible_copy, without_selection)
+                     save_selection, scale_of, stack, stamp_visible, stretch, visible_copy, without_selection, write_pixels)
 from .i18n import _
 from .looks import smooth_band
-from .matching import (Gray, align, apply_similarity, best_source, convex, homography, percentiles, refine_fit)
+from .matching import (Gray, align, apply_similarity, best_source, convex, homography, percentiles, refine_fit, smooth_fill)
 from .focus import resample
 from .regions import enclosed, painted
-from .selections import Strokes, Study, layer_of, output_gray, read_strokes, sharpness
+from .selections import Strokes, Study, layer_of, output_gray, put_mask, read_strokes, sharpness
 from .stacks import chosen_layers
 
 MODES = Gimp.LayerMode
@@ -77,6 +79,23 @@ def search_source(copy, flat):
     return round(shift[0] * k), round(shift[1] * k)
 
 
+def spread(copy, layer, k):
+    """A layer whose colors go on inside the selection as smoothly as possible. k: size of what is worked out, 1 or less."""
+    columns, rows = max(3, round(layer.get_width() * k)), max(3, round(layer.get_height() * k))
+    area = Gegl.Rectangle.new(0, 0, columns, rows)
+    colors = array("f", layer.get_buffer().get(area, columns / layer.get_width(), COLORS, Gegl.AbyssPolicy.CLAMP))
+    hole = copy.get_selection().get_buffer().get(area, columns / copy.get_width(), "Y u8", Gegl.AbyssPolicy.NONE)
+    for channel in range(3):
+        colors[channel::3] = array("f", smooth_fill(list(colors[channel::3]), [v > 4 for v in hole], columns, rows))
+    with without_selection(copy):
+        result = Gimp.Layer.new(copy, "Spread", columns, rows, Gimp.ImageType.RGB_IMAGE, 100, MODES.NORMAL)
+        copy.insert_layer(result, None, 0)
+        write_pixels(result, COLORS, colors.tobytes())
+        result.add_alpha()
+        stretch(result, layer.get_width(), layer.get_height())
+    return result
+
+
 def seamless(copy, target, source, blend=1.0):
     """Put source over target inside the selection, without a visible edge. Returns the layer.
 
@@ -94,18 +113,19 @@ def seamless(copy, target, source, blend=1.0):
         # Below 0 and above 1 matter here, so the image must be in floating point.
         difference = stack(copy, difference, minus, MODES.GRAIN_EXTRACT)
         difference.add_alpha()
+    k = min(1.0, 28.0 / size)
+    membrane = spread(copy, difference, k)
     difference.edit_clear()
     with without_selection(copy):
-        membrane = None
-        radius = max(2.0, size / 2.0)
+        radius = 1.0 / k                     # that is exact but coarse: along the edge, the detail that is missing
         while radius >= 1.0:
             level = difference.copy()
             copy.insert_layer(level, None, 0)
             add_filter(level, "gegl:gaussian-blur", "Spread", bake=True, std_dev_x=radius, std_dev_y=radius)
             # Blurring also fades the edge; a full edge keeps the exact color there.
             add_filter(level, "gimp:levels", "Cover", bake=True, channel=Gimp.HistogramChannel.ALPHA,
-                       high_input=0.002 if membrane is None else 0.5, clamp_output=True)
-            membrane = stack(copy, membrane, level, MODES.NORMAL) if membrane else level
+                       high_input=0.5, clamp_output=True)
+            membrane = stack(copy, membrane, level, MODES.NORMAL)
             radius /= 2.5
         membrane.set_opacity(100 * blend)
         result = source.copy()
@@ -213,9 +233,220 @@ def add_results(image, copy, layers, name):
         image.autocrop_selected_layers(result)
 
 
+class Healing:
+    """A photo where everything that was painted is covered, each thing with its own source.
+
+    It works on the photo at its real size, but only around each thing. What was done before stays done: one more spot costs
+    only that one, and the picture of the dialog is the result.
+    """
+    ready = None                             # the one of the open dialog, so that applying gives what was shown
+
+    def __init__(self, image):
+        self.copy, self.flat = visible_copy(image)
+        self.size, self.steps = (self.copy.get_width(), self.copy.get_height()), []
+
+    def follow(self, areas, blend=1.0, most=None):
+        """Cover these areas, and bring back what is no longer among them. most: how many now. Returns how many are left."""
+        keys, same = [(area.key, blend) for area in areas], 0
+        while same < min(len(self.steps), len(keys)) and self.steps[same][0] == keys[same]:
+            same += 1
+        while len(self.steps) > same:
+            _key, box, before, _alpha = self.steps.pop()
+            self.write(box, before)
+        for n in range(same, len(areas) if most is None else min(len(areas), same + most)):
+            box, cover = areas[n].box, areas[n].cover
+            if not any(cover(box, *cells(box, 120))):
+                self.steps.append((keys[n], (0, 0, 0, 0), b"", b""))      # everything was erased
+                continue
+            self.steps.append((keys[n], *self.heal(areas[n], self.source(areas[n], areas[n + 1:]), blend)))
+        return len(areas) - len(self.steps)
+
+    def write(self, box, data):
+        if data:
+            write_pixels(self.flat, COLORS, data, box)
+
+    def source(self, area, others):
+        """The nearby area that continues best what surrounds this one, as a shift in pixels."""
+        x0, y0, x1, y1 = area.box
+        size, (width, height) = max(x1 - x0, y1 - y0), self.size
+        small = size < 0.08 * max(self.size)     # a spot looks close to itself, and something large in the whole photo
+        around = 2.5 * size if small else max(self.size)
+        window = max(0, x0 - around), max(0, y0 - around), min(width, x1 + around), min(height, y1 + around)
+        others = [other for other in others if touch(other.box, window)]
+        found, previous = [None], 0.0        # some places that look good in small, and then the best of them
+        for side in (64 if small else 110, 440, 1000):
+            k = min(1.0, side / max(window[2] - window[0], window[3] - window[1]))
+            left, top = int(window[0] * k), int(window[1] * k)
+            columns, rows = max(1, round(window[2] * k) - left), max(1, round(window[3] * k) - top)
+            data = self.flat.get_buffer().get(Gegl.Rectangle.new(left, top, columns, rows), k, "R'G'B' u8", Gegl.AbyssPolicy.CLAMP)
+            pixels = list(zip(data[0::3], data[1::3], data[2::3]))
+            hole, *rest = ({i for i, v in enumerate(one.on_grid(k, left, top, columns, rows)) if v > 8} for one in (area, *others))
+            avoid = set().union(*rest) - hole
+            reach = math.ceil(k / previous) + 1 if previous else None
+            good = []
+            for shift in found:
+                start = shift and (round(shift[0] * k / previous), round(shift[1] * k / previous))
+                good += best_source(pixels, columns, rows, hole, start, reach, avoid, round(size * k / 8) if small else 0, 1 if start else 5) or []
+            if not good:
+                raise ValueError(_("The selected area is too large to find a source for it."))
+            found, previous = [shift for _score, shift in sorted(good)[:5 if k < 0.4 else 2]], k
+            if k == 1.0:
+                break
+        return round(found[0][0] / previous), round(found[0][1] / previous)
+
+    def heal(self, area, shift, blend):
+        """Cover one area. Returns (the box that changed, what was there, where it changed)."""
+        x0, y0, x1, y1 = area.box
+        margin = max(x1 - x0, y1 - y0) // 2 + 8
+        box = max(0, x0 - margin), max(0, y0 - margin), min(self.size[0], x1 + margin), min(self.size[1], y1 + margin)
+        width, height = box[2] - box[0], box[3] - box[1]
+        here, buffer = Gegl.Rectangle.new(0, 0, width, height), self.flat.get_buffer()
+        bench = Gimp.Image.new_with_precision(width, height, Gimp.ImageBaseType.RGB, Gimp.Precision.FLOAT_NON_LINEAR)
+        try:
+            bench.undo_disable()
+            layers, before = [], None
+            for dx, dy in ((0, 0), shift):
+                data = buffer.get(Gegl.Rectangle.new(box[0] + dx, box[1] + dy, width, height), 1.0, COLORS, Gegl.AbyssPolicy.CLAMP)
+                before = before or data
+                layer = Gimp.Layer.new(bench, "Part", width, height, Gimp.ImageType.RGB_IMAGE, 100, MODES.NORMAL)
+                bench.insert_layer(layer, None, 0)
+                write_pixels(layer, COLORS, data)
+                layers.append(layer)
+            columns, rows = cells(box, 600)
+            gray = layer_of(bench, [area.on_grid(columns / width, box[0] * columns / width, box[1] * columns / width, columns, rows)] * 3, columns, rows)
+            stretch(gray, width, height)
+            values = gray.get_buffer().get(here, 1.0, "Y' u8", Gegl.AbyssPolicy.NONE)
+            bench.remove_layer(gray)
+            put_mask(bench, values, "Y' u8", here, None, "selection", "")
+            healed = seamless(bench, *layers, blend)
+            changed = healed.get_buffer().get(here, 1.0, "R'G'B'A u8", Gegl.AbyssPolicy.NONE)[3::4].translate(SOME)
+            Gimp.Selection.none(bench)
+            for layer in bench.get_layers():
+                layer.set_visible(layer.get_id() in (healed.get_id(), layers[0].get_id()))
+            after = bench.flatten().get_buffer().get(here, 1.0, COLORS, Gegl.AbyssPolicy.NONE)
+        finally:
+            bench.delete()
+        self.write(box, after)
+        return box, before, changed
+
+    def result(self, image, name):
+        """A new layer with only what changed."""
+        steps, (width, height) = [step for step in self.steps if step[2]], self.size
+        if not steps:
+            raise ValueError(_("Paint over the area first, or select it."))
+        changed = bytearray(width * height)
+        for _key, (x0, y0, x1, y1), _before, cover in steps:
+            for y in range(y0, y1):
+                line, row = y * width + x0, cover[(y - y0) * (x1 - x0):(y - y0 + 1) * (x1 - x0)]
+                old = changed[line:line + x1 - x0]
+                changed[line:line + x1 - x0] = bytes(map(max, old, row)) if any(old) else row
+        with without_selection(image):
+            layer = Gimp.Layer.new_from_drawable(self.flat, image)
+            image.insert_layer(layer, None, 0)
+            layer.set_name(name)
+            layer.set_mode(MODES.NORMAL)
+            layer.set_opacity(100)
+            layer.add_alpha()
+            put_mask(image, bytes(changed), "Y' u8", Gegl.Rectangle.new(0, 0, width, height), None, "selection", "")
+            layer.add_mask(layer.create_mask(Gimp.AddMaskType.SELECTION))
+            layer.remove_mask(Gimp.MaskApplyMode.APPLY)
+            Gimp.Selection.none(image)
+        image.set_selected_layers([layer])
+        image.autocrop_selected_layers(layer)
+
+    def close(self):
+        if self.copy:
+            self.copy.delete()
+        self.copy = Healing.ready = None
+
+
+COLORS = "R'G'B' float"
+SOME = bytes([0] + [255] * 255)
+
+
+def cells(box, side):
+    """How many columns and rows for a box, with at most so many on its long side."""
+    width, height = max(1, round(box[2] - box[0])), max(1, round(box[3] - box[1]))
+    k = min(1.0, side / max(width, height))
+    return max(1, round(width * k)), max(1, round(height * k))
+
+
+def touch(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+class Painted:
+    """Strokes that touch each other: one thing to cover."""
+    def __init__(self, strokes, width, height):
+        self.strokes, self.size, self.key = strokes, (width, height), json.dumps(strokes)
+        side, kept = max(width, height), [s for s in strokes if s["keep"]]
+        xs = [(x * width + way * s["size"] * side) for s in kept for x, _y in s["points"] for way in (-1, 1)]
+        ys = [(y * height + way * s["size"] * side) for s in kept for _x, y in s["points"] for way in (-1, 1)]
+        self.box = (max(0, math.floor(min(xs)) - 2), max(0, math.floor(min(ys)) - 2),
+                    min(width, math.ceil(max(xs)) + 2), min(height, math.ceil(max(ys)) + 2))
+
+    def on_grid(self, k, left, top, columns, rows):
+        """How much of each cell is covered, from 0 to 255, where 1 / k pixels are a cell. Only the ones around it are worked out."""
+        x0, y0 = max(0, int(self.box[0] * k - left) - 1), max(0, int(self.box[1] * k - top) - 1)
+        x1, y1 = min(columns, math.ceil(self.box[2] * k - left) + 1), min(rows, math.ceil(self.box[3] * k - top) + 1)
+        result = bytearray(columns * rows)
+        if x0 < x1 and y0 < y1:
+            found = self.cover(((left + x0) / k, (top + y0) / k, (left + x1) / k, (top + y1) / k), x1 - x0, y1 - y0)
+            for y in range(y0, y1):
+                result[y * columns + x0:y * columns + x1] = found[(y - y0) * (x1 - x0):(y - y0 + 1) * (x1 - x0)]
+        return bytes(result)
+
+    def cover(self, box, columns, rows):
+        """How much of each cell of a box is covered, from 0 to 255."""
+        width, height, k = box[2] - box[0], box[3] - box[1], max(self.size) / max(box[2] - box[0], box[3] - box[1])
+        moved = [{"keep": s["keep"], "size": s["size"] * k,
+                  "points": [((x * self.size[0] - box[0]) / width, (y * self.size[1] - box[1]) / height) for x, y in s["points"]]} for s in self.strokes]
+        found = painted(moved, columns, rows)
+        return bytes(max(v, 255 * i) for v, i in zip(found, enclosed([v > 127 for v in found], columns, rows)))
+
+
+def separate(strokes, width, height):
+    """The strokes in groups that touch each other, in the order in which they were painted."""
+    side = max(width, height)
+
+    def near(a, b):
+        limit = (a["size"] + b["size"]) * side
+        first, second = ([(x * width, y * height) for x, y in s["points"]] for s in (a, b))
+        return any(to_line(p, q, r) <= limit for one, other in ((first, second), (second, first))
+                   for p in one for q, r in zip(other, other[1:] or other))
+    groups = []
+    for stroke in strokes:
+        close = [group for group in groups if any(near(stroke, s) for s in group)]
+        if not stroke["keep"]:
+            for group in close:
+                group.append(stroke)
+            continue
+        joined = [s for group in close for s in group] + [stroke]
+        place = min([groups.index(group) for group in close], default=len(groups))
+        groups = [group for group in groups if group not in close]
+        groups.insert(place, joined)
+    return [Painted(group, width, height) for group in groups]
+
+
+def to_line(point, a, b):
+    """How far a point is from the line between two others."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = min(1.0, max(0.0, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy or 1.0)))
+    return math.dist(point, (a[0] + t * dx, a[1] + t * dy))
+
+
 def patch(image, config):
-    with painted_area(image, config, False):
-        cover(image, config)
+    strokes = read_strokes(config)
+    if config.get_property("source") != "auto" or not any(s["keep"] for s in strokes):
+        with painted_area(image, config, False):
+            cover(image, config)
+        return
+    healing = Healing.ready or Healing(image)
+    try:
+        healing.follow(separate(strokes, *healing.size), config.get_property("blend") / 100.0)
+        healing.result(image, _("Patch"))
+    finally:
+        healing.close()
 
 
 def cover(image, config):
@@ -562,7 +793,7 @@ def thin_selection(image, config):
 
 
 RETOUCH_TOOLS = {
-    "patch":            ("Retouch", "Patch...", patch, "Paint over something and it is covered with another part of the photo"),
+    "patch":            ("Retouch", "Patch and spot healing...", patch, "Click on a blemish, or paint over something, and it is covered with another part of the photo"),
     "content-move":     ("Retouch", "Move and fill...", content_move, "Paint over something to move it, and the hole it leaves is covered"),
     "sponge":           ("Retouch", "Sponge...", sponge, "Two layers to paint more or less saturation"),
     "smart-sharpen":    ("Retouch", "Smart sharpen...", smart_sharpen, "Sharpen edges without adding noise"),

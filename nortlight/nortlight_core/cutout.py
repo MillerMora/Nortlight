@@ -9,7 +9,7 @@ from gi.repository import Gegl, Gimp
 from . import networks, subject
 from .edges import Edge
 from .engine import add_filter, apply_look, color, empty_copy, mask_value, picked_color, save_selection, shrink, stretch, visible_copy, without_selection
-from .focus import resample
+from .focus import ALL, resample
 from .i18n import _
 from .regions import Regions
 from .selections import Study, color_values, cut_out, grid_of, layer_of, photo_bytes, put_mask
@@ -187,14 +187,14 @@ class Subject:
     def choose(self, config):
         return [v > 0.5 for v in self.corrected(config)], *self.grid, True
 
-    def alpha(self, config, pixels, columns, rows):
-        """The selection for a photo of any size: one byte per pixel. pixels: three bytes per pixel."""
+    def alpha(self, config, pixels, columns, rows, part=ALL):
+        """The selection for a photo of any size, or for a part of it: one byte per pixel. pixels: three bytes per pixel."""
         values = self.corrected(config)
         if max(values) < 0.5:
             return bytes(columns * rows)
         if self.edge[0] != self.values[0]:
             self.edge = self.values[0], Edge(self.colors, values, *self.grid, max(1, round(REACH * max(self.grid))))
-        return self.edge[1].alpha(pixels, columns, rows)
+        return self.edge[1].alpha(pixels, columns, rows, part)
 
 
 class Objects(Subject):

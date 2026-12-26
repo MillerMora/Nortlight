@@ -1291,9 +1291,6 @@ msgstr "段落：行距、缩进、对齐"
 msgid "Patch"
 msgstr "修补"
 
-msgid "Patch..."
-msgstr "修补..."
-
 msgid "Path blur"
 msgstr "路径模糊"
 
@@ -2548,9 +2545,6 @@ msgstr "涂抹要遮盖的部分。"
 msgid "Paint over what you want to move. A short stroke is enough: it finds the border by itself."
 msgstr "涂抹要移动的内容。短短一笔即可：会自动找到边缘。"
 
-msgid "Paint over something and it is covered with another part of the photo"
-msgstr "涂抹某处，用照片的其他部分将其遮盖"
-
 msgid "Paint over something to move it, and the hole it leaves is covered"
 msgstr "涂抹某物以移动它，并填补留下的空缺"
 
@@ -2640,3 +2634,48 @@ msgstr "该处几乎是灰色，混合器不会更改灰色。"
 
 msgid "To correct the subject, close this window and use Select subject first. A look obeys the selection."
 msgstr "要修正主体，请关闭此窗口并先使用“选择主体”。风格会遵循选区。"
+
+msgid "Patch and spot healing..."
+msgstr "修补与污点修复..."
+
+msgid "Click on a blemish, or paint over something, and it is covered with another part of the photo"
+msgstr "点击污点或在某处涂抹，即可用照片的其他部分覆盖"
+
+msgid "Click on a blemish, or paint over what you want to cover. Each thing takes what is close to it."
+msgstr "点击污点，或在要覆盖的内容上涂抹。每一处都会取用附近的内容。"
+
+msgid "See more of the photo"
+msgstr "查看照片的更多部分"
+
+msgid "See the whole photo"
+msgstr "查看整张照片"
+
+msgid "See it from closer"
+msgstr "放大查看"
+
+msgid "Also with the mouse wheel. To move around, drag with the middle button."
+msgstr "也可使用鼠标滚轮。按住中键拖动可移动。"
+
+msgid "Also with Ctrl and the mouse wheel"
+msgstr "也可按住 Ctrl 并滚动鼠标滚轮"
+
+msgid "Smooth skin..."
+msgstr "磨皮..."
+
+msgid "Smooth skin"
+msgstr "磨皮"
+
+msgid "Evens out the tone of the skin and keeps its pores"
+msgstr "均匀肤色并保留毛孔"
+
+msgid "Size of the uneven areas"
+msgstr "不均匀区域的大小"
+
+msgid "If something that is not skin stays light, paint over the skin, and only that counts. A short stroke is enough. See it from closer to judge the pores."
+msgstr "如果不是皮肤的部分仍然明亮，请在皮肤上涂抹，之后只有该处有效。短短一笔即可。放大查看以判断毛孔效果。"
+
+msgid "Darken what is not skin"
+msgstr "调暗非皮肤部分"
+
+msgid "No skin was found. Paint over it."
+msgstr "未找到皮肤。请在皮肤上涂抹。"

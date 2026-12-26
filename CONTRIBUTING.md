@@ -31,7 +31,8 @@ Include your GIMP version, your system (and whether GIMP is a Flatpak), the tool
 | `nortlight/nortlight_core/frames.py`, `timeline.py`, `timeline_ui.py` | Animation: the frames, their pictures and files, and the window |
 | `nortlight/nortlight_core/autosave.py` | The background process that keeps copies |
 | `nortlight/nortlight_core/markup.py` | Texts with their own colors and sizes |
-| `nortlight/nortlight_core/retouch.py`, `matching.py` | Patch, align, sharpen, levels and perspective, and the math behind them |
+| `nortlight/nortlight_core/skin.py` | Smooth skin |
+| `nortlight/nortlight_core/retouch.py`, `matching.py` | Patch and spot healing, align, sharpen, levels and perspective, and the math behind them |
 | `nortlight/nortlight_core/stacks.py` | Image stacks and focus stacking |
 | `nortlight/nortlight_core/workflow.py` | Guides, contact sheet, exports and frames |
 | `nortlight/nortlight_core/library.py` | Things saved by name: actions, text styles, comps, snapshots; and templates |

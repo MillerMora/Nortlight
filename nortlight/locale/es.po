@@ -1291,9 +1291,6 @@ msgstr "Párrafo: líneas, sangría, alineación"
 msgid "Patch"
 msgstr "Parche"
 
-msgid "Patch..."
-msgstr "Parche..."
-
 msgid "Path blur"
 msgstr "Desenfoque de trazado"
 
@@ -2548,9 +2545,6 @@ msgstr "Pinta sobre lo que quieres cubrir."
 msgid "Paint over what you want to move. A short stroke is enough: it finds the border by itself."
 msgstr "Pinta sobre lo que quieres mover. Basta un trazo corto: el borde lo busca solo."
 
-msgid "Paint over something and it is covered with another part of the photo"
-msgstr "Pintas sobre algo y se cubre con otra parte de la foto"
-
 msgid "Paint over something to move it, and the hole it leaves is covered"
 msgstr "Pintas sobre algo para moverlo, y se cubre el hueco que deja"
 
@@ -2640,3 +2634,48 @@ msgstr "Ese punto es casi gris, y el mezclador no cambia los grises."
 
 msgid "To correct the subject, close this window and use Select subject first. A look obeys the selection."
 msgstr "Para corregir el sujeto, cierra esta ventana y usa antes Seleccionar sujeto. Los looks respetan la selección."
+
+msgid "Patch and spot healing..."
+msgstr "Parche y manchas..."
+
+msgid "Click on a blemish, or paint over something, and it is covered with another part of the photo"
+msgstr "Haz clic en una mancha, o pinta sobre algo, y se cubre con otra parte de la foto"
+
+msgid "Click on a blemish, or paint over what you want to cover. Each thing takes what is close to it."
+msgstr "Haz clic en una mancha, o pinta sobre lo que quieras cubrir. Cada cosa toma lo que tiene cerca."
+
+msgid "See more of the photo"
+msgstr "Ver más parte de la foto"
+
+msgid "See the whole photo"
+msgstr "Ver toda la foto"
+
+msgid "See it from closer"
+msgstr "Ver más de cerca"
+
+msgid "Also with the mouse wheel. To move around, drag with the middle button."
+msgstr "También con la rueda del ratón. Para moverte, arrastra con el botón central."
+
+msgid "Also with Ctrl and the mouse wheel"
+msgstr "También con Ctrl y la rueda del ratón"
+
+msgid "Smooth skin..."
+msgstr "Suavizar piel..."
+
+msgid "Smooth skin"
+msgstr "Suavizar piel"
+
+msgid "Evens out the tone of the skin and keeps its pores"
+msgstr "Iguala el tono de la piel y conserva sus poros"
+
+msgid "Size of the uneven areas"
+msgstr "Tamaño de las zonas desiguales"
+
+msgid "If something that is not skin stays light, paint over the skin, and only that counts. A short stroke is enough. See it from closer to judge the pores."
+msgstr "Si queda claro algo que no es piel, pinta sobre la piel, y solo eso contará. Basta un trazo corto. Míralo de cerca para juzgar los poros."
+
+msgid "Darken what is not skin"
+msgstr "Oscurecer lo que no es piel"
+
+msgid "No skin was found. Paint over it."
+msgstr "No se encontró piel. Pinta sobre ella."

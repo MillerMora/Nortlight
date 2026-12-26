@@ -237,6 +237,9 @@ def main():
     check("looks", lambda: run("looks", photo()))
     check("color mixer", mixer)
     check("looks by zone", zones)
+    check("a source for each spot", spots)
+    check("skin of every tone", tones)
+    check("smooth skin", skin)
     check("whole shadows", whole_shadows)
     check("selective, two ranges", two_ranges)
     check("cinema bars", bars)
@@ -318,6 +321,92 @@ def mixer():
                     raise RuntimeError("%s %s %s: %s" % (name, part, value, moved))
     image.delete()
     return "8 colors"
+
+
+def spots():
+    """A mark in the sky, another on the ground and another on the ball. Each one takes what is around it."""
+    places = [(100, 80), (450, 330), (300, 200)]
+    clean = colors_of(photo(), *places)
+    for more in ({}, {"feather": True}):
+        image = photo()
+        layer = image.get_layers()[0]
+        for x, y in places:
+            image.select_ellipse(Gimp.ChannelOps.REPLACE, x - 6, y - 6, 12, 12)
+            Gimp.context_set_foreground(Gegl.Color.new("#101010"))
+            layer.edit_fill(Gimp.FillType.FOREGROUND)
+        image.select_rectangle(Gimp.ChannelOps.REPLACE, 5, 5, 20, 20)
+        dark = colors_of(image, places[2])
+        size, open_before = 9 / 600, len(Gimp.get_images())
+        clicks = [{"keep": True, "size": size, "points": [[x / 600, y / 400]]} for x, y in places]
+        if more:                             # the last one is erased again, and so it stays
+            clicks.append({"keep": False, "size": 3 * size, "points": [[places[2][0] / 600, places[2][1] / 400]]})
+        run("patch", image, strokes=json.dumps(clicks))
+        seen, wanted = colors_of(image, *places), clean[:2] + (dark if more else clean[2:])
+        if any(abs(a - b) > 4 for one, other in zip(seen, wanted) for a, b in zip(one, other)):
+            raise RuntimeError("%s instead of %s" % (seen, wanted))
+        if len(image.get_layers()) != 2 or Gimp.Selection.bounds(image)[2:] != (5, 5, 25, 25) or len(Gimp.get_images()) != open_before:
+            raise RuntimeError("%s %s" % (image.get_layers(), Gimp.Selection.bounds(image)[2:]))
+        image.delete()
+    return "%d spots" % len(places)
+
+
+TONES = "f3e7db f7ead0 eadaba d7bd96 a07e56 825c43 604134 3a312a".split()
+
+
+def tones():
+    """Color range knows the skin of everybody, and a gray wall is not skin."""
+    image = Gimp.Image.new(1000, 100, Gimp.ImageBaseType.RGB)
+    layer = Gimp.Layer.new(image, "tones", 1000, 100, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    for i, shade in enumerate(TONES + ["b0aeac", "3060c0"]):
+        image.select_rectangle(Gimp.ChannelOps.REPLACE, i * 100, 0, 100, 100)
+        Gimp.context_set_foreground(Gegl.Color.new("#" + shade))
+        layer.edit_fill(Gimp.FillType.FOREGROUND)
+    Gimp.Selection.none(image)
+    run("color-range", image, range="skin", fuzziness=60.0)
+    found = [round(100 * image.get_selection().get_pixel(i * 100 + 50, 50).get_rgba()[0]) for i in range(10)]
+    image.delete()
+    if min(found[:8]) < 25 or min(found[1:8]) < 80 or max(found[8:]) > 2:
+        raise RuntimeError(found)
+    return found
+
+
+def skin():
+    """The uneven tone goes, and the pores and an eyebrow stay."""
+    import math
+    import random
+    width, height, chance = 480, 320, random.Random(3)
+    pores = [chance.gauss(0, 5) for _i in range(width * height)]
+    data, brow = bytearray(), {}
+    for i in range(width * height):
+        x, y = i % width, i // width
+        patch = 9 * math.sin(x / 9.0) * math.sin(y / 9.0)
+        brow[i] = ((x - 240) / 60) ** 2 + ((y - 100) / 9) ** 2 < 1
+        base = (60, 42, 36) if brow[i] else (214 + 0.6 * patch, 164 + patch, 138 + patch)
+        data += bytes(min(255, max(0, round(c + pores[i]))) for c in base)
+    image = Gimp.Image.new(width, height, Gimp.ImageBaseType.RGB)
+    layer = Gimp.Layer.new(image, "skin", width, height, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    everything = Gegl.Rectangle.new(0, 0, width, height)
+    buffer = layer.get_buffer()
+    buffer.set(everything, "R'G'B' u8", bytes(data))
+    buffer.flush()
+    layer.update(0, 0, width, height)
+    run("smooth-skin", image, amount=100.0, size=50.0)
+    after = Gimp.Layer.new_from_visible(image, image, "seen").get_buffer().get(everything, 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE)
+    left = [[], []]
+    for y in range(160, 300, 4):
+        for x in range(20, 460, 4):
+            for n, values in enumerate((data, after)):
+                block = [values[3 * ((y + j) * width + x + i) + 1] for i in range(4) for j in range(4)]
+                left[n].append((sum(block) / 16, block[0] - block[1]))
+    uneven, texture = ([(sum((one[k] - sum(o[k] for o in side) / len(side)) ** 2 for one in side) / len(side)) ** 0.5 for side in left] for k in (0, 1))
+    changed = max(abs(after[3 * i + 1] - data[3 * i + 1]) for i in range(width * 95, width * 105) if brow[i] and brow.get(i - 6) and brow.get(i + 6))
+    added = image.get_layers()[0]
+    if uneven[1] > 0.6 * uneven[0] or not 0.95 < texture[1] / texture[0] < 1.05 or changed > 6 or not added.get_mask():
+        raise RuntimeError("uneven %s, texture %s, eyebrow %s" % (uneven, texture, changed))
+    image.delete()
+    return "uneven %.1f to %.1f, texture %.0f %%" % (*uneven, 100 * texture[1] / texture[0])
 
 
 def zones():
@@ -510,10 +599,13 @@ def windows(tools):
         shown.live.draw_final()
         said = shown.note.get_text() if hasattr(shown, "note") else ""
         shown.close()
+        for kept in (ui.Healing.ready, ui.Skin.ready):
+            if kept:
+                kept.close()
         image.delete()
         return said
     for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject", "select-object",
-                 "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move"):
+                 "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move", "smooth-skin"):
         check("window " + name, lambda: preview(name))
 
     def after_another():
@@ -576,6 +668,51 @@ def windows(tools):
             raise RuntimeError("%s %s %s" % (gray, red, left))
         return ", ".join(chosen)
     check("looks lab", lab)
+
+    def closer():
+        """From closer, the selection and the marks are where they were."""
+        from nortlight_core.focus import resample
+        told = []
+        for name in ("quick-select", "focus-area", "select-subject", "remove-background", "smooth-skin", "patch", "content-move", "subject-blur"):
+            image = photo()
+            config = pdb.lookup_procedure("nortlight-" + name).create_config()
+            shown = ui.PREVIEWS[name](image, tools.TOOLS[name][2], config)
+            shown.live.stop()
+            ball = [{"keep": True, "size": 0.02, "points": [[0.5, 0.5]]}]
+            if name in ("quick-select", "smooth-skin"):
+                shown.change(ball)
+            shown.live.stop()
+            whole = shown.exact() if name in ("quick-select", "focus-area", "select-subject", "remove-background") else None
+            shown.zoom(1.5, 0.3 * shown.w, 0.3 * shown.h)
+            if shown.picture is not shown.first[0] or shown.live.busy or not shown.moving:
+                raise RuntimeError("%s: it does not wait until it is still" % name)
+            shown.settle()
+            shown.live.stop()
+
+            class Event:
+                x, y = shown.at(0.42, 0.55)
+            if max(abs(a - b) for a, b in zip(shown.place(Event), (0.42, 0.55))) > 0.001 or shown.times != 1.5:
+                raise RuntimeError("%s: %s" % (name, shown.place(Event)))
+            if whole:
+                near, wanted = shown.exact(), resample(whole, shown.w, shown.h, shown.w, shown.h, shown.part())
+                apart = sum(abs(a - b) for a, b in zip(near, wanted)) / len(near)
+                if apart > 6:
+                    raise RuntimeError("%s: the selection moved, %.1f" % (name, apart))
+                told.append("%.1f" % apart)
+            shown.change(ball)
+            shown.live.stop()
+            shown.final()
+            shown.zoom(0)
+            shown.settle()
+            if shown.times != 1 or shown.picture is not shown.first[0]:
+                raise RuntimeError("%s: not whole again" % name)
+            shown.close()
+            for kept in (ui.Healing.ready, ui.Skin.ready):
+                if kept:
+                    kept.close()
+            image.delete()
+        return ", ".join(told)
+    check("windows from closer", closer)
 
     def ranges():
         """Changing from one color range to another, as with the mouse."""
