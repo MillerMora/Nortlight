@@ -2580,3 +2580,6 @@ msgstr "Encres de chaque gamme de couleurs"
 
 msgid "With changes: %s"
 msgstr "Avec des modifications : %s"
+
+msgid "Thin bars (vertical photos)"
+msgstr "Bandes fines (photos verticales)"

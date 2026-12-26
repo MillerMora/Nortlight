@@ -237,6 +237,7 @@ def main():
     check("looks", lambda: run("looks", photo()))
     check("whole shadows", whole_shadows)
     check("selective, two ranges", two_ranges)
+    check("cinema bars", bars)
     for name in networks.FILES:
         check("download " + name, lambda: bring(name))
     for name in ("remove-background", "select-subject", "subject-blur"):
@@ -308,6 +309,43 @@ def two_ranges():
     if len(names) != 2 or not after[0][0] < before[0][0] - 20 or not after[1][2] < before[1][2] - 5 or abs(after[1][0] - before[1][0]) > 2:
         raise RuntimeError("%s %s %s" % (names, before, after))
     return "%s -> %s" % (before, after)
+
+
+def bars():
+    """What is left to see of the photo: (from, to), of the height, or of the width if the bars are at the sides."""
+    from nortlight_core import tools
+    found = []
+    for size, asked, wanted in (((600, 400), {}, (74, 326)), ((400, 600), {}, (216, 384)), ((400, 600), {"position": 100.0}, (0, 167)),
+                                ((400, 600), {"position": -100.0}, (433, 600)), ((400, 600), {"format": "thin"}, (77, 523)),
+                                ((400, 600), {"format": "thin", "position": 50.0}, (38, 485)), ((900, 300), {}, (92, 808)),
+                                ((900, 300), {"position": 100.0}, (183, 900))):
+        image = Gimp.Image.new(*size, Gimp.ImageBaseType.RGB)
+        layer = Gimp.Layer.new(image, "white", *size, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+        image.insert_layer(layer, None, 0)
+        layer.fill(Gimp.FillType.WHITE)
+        image.set_selected_layers([layer])
+        image.select_rectangle(Gimp.ChannelOps.REPLACE, 5, 5, 20, 20)       # the bars ignore it, and it stays
+        run("cinema-bars", image, **asked)
+        kept = Gimp.Selection.bounds(image)[2:]
+        whole = Gimp.Layer.new_from_visible(image, image, "seen").get_buffer()
+        wide = size[0] == 900
+        line = whole.get(Gegl.Rectangle.new(0, size[1] // 2, size[0], 1) if wide else Gegl.Rectangle.new(size[0] // 2, 0, 1, size[1]),
+                         1.0, "Y u8", Gegl.AbyssPolicy.NONE)
+        light = [i for i, v in enumerate(line) if v > 128]
+        image.delete()
+        found.append((light[0], light[-1] + 1))
+        if len(light) != light[-1] + 1 - light[0] or max(abs(a - b) for a, b in zip(found[-1], wanted)) > 1 or tuple(kept) != (5, 5, 25, 25):
+            raise RuntimeError("%s %s: %s instead of %s, selection %s" % (size, asked, found[-1], wanted, kept))
+    for size, before, after in (((400, 600), "239", "thin"), ((600, 400), "thin", "239"), ((600, 400), "185", "185"), ((400, 400), "200", "200")):
+        image = Gimp.Image.new(*size, Gimp.ImageBaseType.RGB)
+        config = pdb.lookup_procedure("nortlight-cinema-bars").create_config()
+        config.set_property("format", before)
+        config.set_property("position", 30.0)
+        tools.PREPARE["cinema-bars"](image, config)
+        image.delete()
+        if (config.get_property("format"), config.get_property("position")) != (after, 0.0):
+            raise RuntimeError("%s starts with %s" % (size, config.get_property("format")))
+    return str(found)
 
 
 def seen(image, place, size):

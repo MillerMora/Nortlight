@@ -100,7 +100,7 @@ Corrections:
 
 - [x] Selective color: each color range keeps its own values when you change to another
 - [ ] Light: its preview shows the adjustment layers made before
-- [ ] Cinema bars: vertical photos do not lose the head of a person
+- [x] Cinema bars: vertical photos do not lose the head of a person
 - [ ] Select subject: dark things over a shadow, such as a black shoe
 - [ ] Looks lab: halos and posterization in Flash 90s, and the green veil of Cream matte
 - [ ] Windows: some windows open behind GIMP *(study)*

@@ -2580,3 +2580,6 @@ msgstr ""
 
 msgid "With changes: %s"
 msgstr ""
+
+msgid "Thin bars (vertical photos)"
+msgstr ""

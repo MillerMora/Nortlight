@@ -2580,3 +2580,6 @@ msgstr "各色域のインク"
 
 msgid "With changes: %s"
 msgstr "変更あり: %s"
+
+msgid "Thin bars (vertical photos)"
+msgstr "細い帯（縦向きの写真）"
