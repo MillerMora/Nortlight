@@ -10,7 +10,7 @@ Everything lives in the **Nortlight** menu.
 
 | Menu | What you get |
 | --- | --- |
-| **Looks lab** | 32 looks (social, cinema, film, black and white, creative) previewed on your own photo, 19 sliders, a random look generator, and your own saved looks |
+| **Looks lab** | 32 looks (social, cinema, film, black and white, creative) previewed on your own photo, 19 sliders, a mixer for the hue, saturation and luminance of eight colors, a random look generator, and your own saved looks. On the whole photo, only on the subject or only on the background |
 | **Adjustment layer** | Curves, levels, exposure, shadows and highlights, vibrance, hue and saturation, color balance, temperature, channel mixer, black and white, duotone, plus light, clarity, dehaze, photo filter, black and white by color, gradient map, match color, selective color, automatic tone, contrast and color, and `.cube` LUTs, with a live preview. Also brings back the adjustment layers of a PSD file, which GIMP opens empty |
 | **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, vector masks, mask properties, photo frames, Apply Image, Blend If |
 | **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs, OpenType features, editable text from PSD files |
@@ -76,7 +76,7 @@ Each version is tested by installing it and using its tools in GIMP on Windows, 
 Each look is a layer group in *Pass Through* mode with filters on it, so your photo is never modified.
 
 - **Strength:** change the opacity of the group. Looks with grain add it as a separate layer.
-- **Only part of the photo:** make a selection first, or paint black on the group's mask.
+- **Only part of the photo:** choose the subject or the background in the lab, make a selection first, or paint black on the group's mask.
 - **Edit a value:** click the **fx** icon of the layer.
 - **Keep the transparent "base" layer** inside the group: it gives the mask its size.
 

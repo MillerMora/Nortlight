@@ -2595,3 +2595,48 @@ msgstr "再下载一个文件，可以更完整地识别人物和物体。"
 
 msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
 msgstr "此工具配合几个小型神经网络效果最佳。只需下载一次 (%d MB)。"
+
+msgid "Mixer"
+msgstr "混合器"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Luminance"
+msgstr "明亮度"
+
+msgid "Orange"
+msgstr "橙色"
+
+msgid "Aqua"
+msgstr "浅绿色"
+
+msgid "Purple"
+msgstr "紫色"
+
+msgid "Apply to"
+msgstr "应用于"
+
+msgid "The selection"
+msgstr "选区"
+
+msgid "Whole photo"
+msgstr "整张照片"
+
+msgid "Only the subject"
+msgstr "仅主体"
+
+msgid "Only the background"
+msgstr "仅背景"
+
+msgid "Looking for the subject..."
+msgstr "正在查找主体..."
+
+msgid "Click on the photo to choose the color of that point. A dot marks the colors that you changed."
+msgstr "点击照片可选择该处的颜色。圆点标记已更改的颜色。"
+
+msgid "That point is almost gray, and the mixer does not change grays."
+msgstr "该处几乎是灰色，混合器不会更改灰色。"
+
+msgid "To correct the subject, close this window and use Select subject first. A look obeys the selection."
+msgstr "要修正主体，请关闭此窗口并先使用“选择主体”。风格会遵循选区。"

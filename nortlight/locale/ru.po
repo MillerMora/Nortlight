@@ -2595,3 +2595,48 @@ msgstr "Ещё одна загрузка поможет находить люд�
 
 msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
 msgstr "Этот инструмент лучше работает с несколькими небольшими нейросетями. Они загружаются только один раз (%d МБ)."
+
+msgid "Mixer"
+msgstr "Микшер"
+
+msgid "Hue"
+msgstr "Тон"
+
+msgid "Luminance"
+msgstr "Светимость"
+
+msgid "Orange"
+msgstr "Оранжевый"
+
+msgid "Aqua"
+msgstr "Бирюзовый"
+
+msgid "Purple"
+msgstr "Фиолетовый"
+
+msgid "Apply to"
+msgstr "Применить к"
+
+msgid "The selection"
+msgstr "Выделение"
+
+msgid "Whole photo"
+msgstr "Всё фото"
+
+msgid "Only the subject"
+msgstr "Только объект"
+
+msgid "Only the background"
+msgstr "Только фон"
+
+msgid "Looking for the subject..."
+msgstr "Поиск объекта..."
+
+msgid "Click on the photo to choose the color of that point. A dot marks the colors that you changed."
+msgstr "Щёлкните по фото, чтобы выбрать цвет в этой точке. Точкой отмечены изменённые цвета."
+
+msgid "That point is almost gray, and the mixer does not change grays."
+msgstr "Это место почти серое, а микшер не меняет серые тона."
+
+msgid "To correct the subject, close this window and use Select subject first. A look obeys the selection."
+msgstr "Чтобы исправить объект, закройте это окно и сначала используйте «Выделить объект». Стиль учитывает выделение."

@@ -13,14 +13,14 @@ from . import autosave, depths, engine, networks, rebuild
 from .adjustments import INKS, chosen_inks
 from .artboards import link_sizes
 from .batch import process_folder
-from .cutout import BEYOND, Objects, Subject, blurred_behind, explain, files_folder, photo_of, reach_of
-from .engine import all_looks, apply_look, color, every_layer, layer_id, shrink, user_looks, user_looks_path, visible_copy
+from .cutout import BEYOND, Objects, Subject, blurred_behind, explain, files_folder, photo_of, reach_of, select_zone
+from .engine import all_looks, apply_look, color, every_layer, layer_id, save_selection, shrink, user_looks, user_looks_path, visible_copy
 from .focus import resample
 from .i18n import _
 from .masks import as_painted, read_mask
 from . import psdlayers, psdtext
 from .puppet import follow_pins
-from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
+from .looks import CATEGORIES, COLORS, DEFAULTS, LOOKS, MIX, PARAMS, ZONES, color_of, random_look, save_user_looks
 from .retouch import SOURCES
 from .selections import Study, layer_of, mode_of, photo_bytes
 from .vectors import SOURCE, has_fixed_box, resize_text, search_note, selected_text, useful_features
@@ -251,6 +251,10 @@ def number_row(label, low, high, value, on_change):
     return box, adjustment
 
 
+MIXER_HELP = "Click on the photo to choose the color of that point. A dot marks the colors that you changed."
+BEFORE_MIXER = "exposure", "temperature", "clarity"            # what a look does before it mixes the colors
+
+
 class LooksLab(GimpUi.Dialog):
     THUMB = 120
 
@@ -258,14 +262,16 @@ class LooksLab(GimpUi.Dialog):
         super().__init__(title=_("Looks lab"), role="nortlight", use_header_bar=False)
         on_top(self)
         width, height = screen_size()
-        preview = max(320, min(620, width - 720, height - 220))
+        preview = max(320, min(620, width - 720, height - 260))
         self.set_default_size(min(1180, width - 40), min(760, height - 60))
         self.add_button(_("_Cancel"), CANCEL)
         self.add_button(_("_Apply"), OK)
         self.set_default_response(OK)
         self.full = max(image.get_width(), image.get_height())
-        self.preview, self.thumb = small_copy(image, preview), small_copy(image, self.THUMB)
-        self.draft = small_copy(self.preview, Live.DRAFT)
+        self.image, self.zone, self.mixing = image, "selection", False
+        self.preview, self.thumb = small_copy(image, preview, True, True), small_copy(image, self.THUMB)
+        self.chosen = None if Gimp.Selection.is_empty(self.preview) else save_selection(self.preview)
+        self.draft = small_copy(self.preview, Live.DRAFT, True, True)
         self.live = Live(self.update_draft, self.update_preview)
         self.before = self.after = render(self.preview, None)
         self.recipe, self.look_name = dict(DEFAULTS), _("Custom look")
@@ -308,8 +314,10 @@ class LooksLab(GimpUi.Dialog):
 
     def build_preview(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.picture = Gtk.Image.new_from_pixbuf(self.before)
-        box.pack_start(self.picture, True, True, 0)
+        self.picture, self.photo = Gtk.Image.new_from_pixbuf(self.before), Gtk.EventBox()
+        self.photo.add(self.picture)
+        self.photo.connect("button-press-event", self.on_photo)
+        box.pack_start(self.photo, True, True, 0)
         row = Gtk.Box(spacing=8)
         self.show_before = Gtk.ToggleButton(label=_("Show before"))
         self.show_before.connect("toggled", lambda *a: self.draw())
@@ -319,6 +327,19 @@ class LooksLab(GimpUi.Dialog):
         self.intensity.connect("value-changed", lambda *a: self.live.request())
         row.pack_start(Gtk.Scale(adjustment=self.intensity, draw_value=False), True, True, 0)
         row.pack_start(Gtk.SpinButton(adjustment=self.intensity, digits=0, numeric=True, width_chars=4), False, False, 0)
+        box.pack_start(row, False, False, 0)
+        row = Gtk.Box(spacing=8)
+        row.pack_start(Gtk.Label(label=_("Apply to")), False, False, 0)
+        self.zones = Gtk.ComboBoxText()
+        for key, label in ZONES.items():
+            if self.chosen or key != "all":      # without a selection, the first one is the whole photo
+                self.zones.append(key, _(label if self.chosen or key != "selection" else ZONES["all"]))
+        self.zones.set_active(0)
+        self.zones.set_tooltip_text(_("To correct the subject, close this window and use Select subject first. A look obeys the selection."))
+        self.zones.connect("changed", self.on_zone)
+        self.zone_note = Gtk.Label(xalign=0)
+        row.pack_start(self.zones, False, False, 0)
+        row.pack_start(self.zone_note, False, False, 0)
         box.pack_start(row, False, False, 0)
         return box
 
@@ -338,6 +359,9 @@ class LooksLab(GimpUi.Dialog):
             scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
             scroll.add(page)
             tabs.append_page(scroll, Gtk.Label(label=_(tab)))
+        self.mixer_page = self.build_mixer()
+        tabs.insert_page(self.mixer_page, Gtk.Label(label=_("Mixer")), 2)
+        tabs.connect("switch-page", self.on_tab)
         box.pack_start(tabs, True, True, 0)
         buttons = []
         for text, action in ((_("Surprise me"), self.on_random), (_("Reset"), self.on_reset),
@@ -350,6 +374,128 @@ class LooksLab(GimpUi.Dialog):
         self.delete_button.set_sensitive(False)
         box.set_size_request(270, -1)
         return box
+
+    def build_mixer(self):
+        """One color at a time: eight samples, and three sliders for the one that is pressed."""
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, border_width=8, spacing=8)
+        grid, first = Gtk.Grid(column_spacing=6, row_spacing=6, column_homogeneous=True), None
+        self.color, self.marks, self.samples = "red", {}, {}
+        for i, (name, (_hue, sample)) in enumerate(COLORS.items()):
+            button = Gtk.RadioButton.new_from_widget(first)
+            first = first or button
+            button.set_mode(False)
+            button.set_tooltip_text(_(name.capitalize()))
+            face = Gtk.DrawingArea()
+            face.set_size_request(34, 26)
+            face.connect("draw", self.on_face, name, sample)
+            button.add(face)
+            button.connect("toggled", self.on_color, name)
+            self.marks[name], self.samples[name] = face, button
+            grid.attach(button, i % 4, i // 4, 1, 1)
+        page.pack_start(grid, False, False, 0)
+        self.color_name = Gtk.Label(label=_("Red"), xalign=0)
+        page.pack_start(self.color_name, False, False, 0)
+        self.mixer = {}
+        for part, label in MIX.items():
+            row, self.mixer[part] = number_row(_(label), -100, 100, 0,
+                                               lambda adjustment, part=part: self.on_mix(adjustment, part))
+            page.pack_start(row, False, False, 0)
+        self.mixer_note = Gtk.Label(label=_(MIXER_HELP), wrap=True, xalign=0, max_width_chars=30)
+        page.pack_start(self.mixer_note, False, False, 0)
+        return page
+
+    def on_face(self, face, cr, name, sample):
+        c = Gdk.RGBA()
+        c.parse(sample)
+        w, h = face.get_allocated_width(), face.get_allocated_height()
+        cr.set_source_rgb(c.red, c.green, c.blue)
+        cr.rectangle(0, 0, w, h)
+        cr.fill()
+        if any(self.recipe["%s_%s" % (name, part)] for part in MIX):
+            cr.set_source_rgb(1, 1, 1)
+            cr.arc(w / 2, h / 2, 4, 0, 6.3)
+            cr.fill()
+
+    def on_color(self, button, name):
+        if button.get_active():
+            self.color = name
+            self.color_name.set_text(_(name.capitalize()))
+            self.show_mix()
+
+    def show_mix(self):
+        self.loading, was = True, self.loading
+        for part, slider in self.mixer.items():
+            slider.set_value(self.recipe["%s_%s" % (self.color, part)])
+        self.loading = was
+        for face in self.marks.values():
+            face.queue_draw()
+
+    def on_mix(self, slider, part):
+        if not self.loading:
+            self.recipe["%s_%s" % (self.color, part)] = slider.get_value()
+            self.marks[self.color].queue_draw()
+            self.live.request()
+
+    def on_zone(self, combo):
+        """The small copy gets a selection, and the look obeys it."""
+        zone = combo.get_active_id()
+        if zone == self.zone:
+            return
+        search = zone in ("subject", "background") and not Subject.ready
+        if search and not networks.is_ready(files_folder(), "subject") and not bring_files(("subject", "object"), self, without=True):
+            combo.set_active_id(self.zone)
+            return
+        if search:
+            self.zone_note.set_text(_("Looking for the subject..."))
+            while Gtk.events_pending():
+                Gtk.main_iteration()
+        try:
+            if search:
+                base = photo_of(self.image, True)[0]
+                try:
+                    shrink(base, 1000.0)
+                    Subject.ready = Subject(base)
+                finally:
+                    base.delete()
+            if zone == "selection" and self.chosen:
+                self.preview.select_item(Gimp.ChannelOps.REPLACE, self.chosen)
+            else:
+                select_zone(self.preview, "all" if zone == "selection" else zone)
+        except ValueError as e:
+            self.zone_note.set_text("")
+            self.warn(str(e))
+            combo.set_active_id("selection")
+            return
+        self.zone = zone
+        self.zone_note.set_text("")
+        self.draft.delete()
+        self.draft = small_copy(self.preview, Live.DRAFT, True, True)
+        self.live.request()
+
+    def on_tab(self, _tabs, page, _number):
+        self.mixing = page is self.mixer_page
+        window = self.photo.get_window()
+        if window:
+            window.set_cursor(Gdk.Cursor.new_from_name(self.get_display(), "crosshair") if self.mixing else None)
+
+    def on_photo(self, _widget, event):
+        """A click on the photo chooses the color of that point, as the mixer receives it: with the light and the temperature."""
+        if not self.mixing or event.type != Gdk.EventType.BUTTON_PRESS or event.button != 1:
+            return False
+        first = {key: self.recipe[key] for key in BEFORE_MIXER}
+        photo = render(self.preview, first, 100, self.full) if any(first.values()) else self.before
+        width, height = photo.get_width(), photo.get_height()
+        x = int(event.x - (self.photo.get_allocated_width() - width) / 2)
+        y = int(event.y - (self.photo.get_allocated_height() - height) / 2)
+        if not (0 <= x < width and 0 <= y < height):
+            return False
+        pixels, row, step = photo.get_pixels(), photo.get_rowstride(), photo.get_n_channels()
+        spots = [v * row + u * step for v in range(max(0, y - 2), min(height, y + 3)) for u in range(max(0, x - 2), min(width, x + 3))]
+        name = color_of([sum(pixels[spot + i] for spot in spots) / len(spots) / 255.0 for i in range(3)])
+        if name:
+            self.samples[name].set_active(True)
+        self.mixer_note.set_text(_(MIXER_HELP) if name else _("That point is almost gray, and the mixer does not change grays."))
+        return True
 
     # Gallery: one thumbnail per main loop turn, so the window never freezes.
     def fill_gallery(self):
@@ -388,6 +534,7 @@ class LooksLab(GimpUi.Dialog):
             slider.set_value(recipe[key])
         self.loading = False
         self.recipe = dict(recipe)
+        self.show_mix()
         self.live.request()
 
     def on_slide(self, slider, key):
@@ -472,10 +619,10 @@ class LooksLab(GimpUi.Dialog):
 
 
 def ask_look(image):
-    """Run the lab. Returns (recipe, name, intensity), or None if cancelled."""
+    """Run the lab. Returns (recipe, name, intensity, zone), or None if cancelled."""
     lab = LooksLab(image)
     accepted = lab.run() == OK
-    result = dict(lab.recipe), lab.look_name, lab.intensity.get_value()
+    result = dict(lab.recipe), lab.look_name, lab.intensity.get_value(), lab.zone
     lab.close_lab()
     return result if accepted else None
 

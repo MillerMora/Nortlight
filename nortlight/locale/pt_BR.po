@@ -2595,3 +2595,48 @@ msgstr "Com mais um download, pessoas e coisas saem mais completas."
 
 msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
 msgstr "Esta ferramenta funciona melhor com algumas redes neurais pequenas. Elas são baixadas uma única vez (%d MB)."
+
+msgid "Mixer"
+msgstr "Misturador"
+
+msgid "Hue"
+msgstr "Matiz"
+
+msgid "Luminance"
+msgstr "Luminância"
+
+msgid "Orange"
+msgstr "Laranja"
+
+msgid "Aqua"
+msgstr "Água-marinha"
+
+msgid "Purple"
+msgstr "Roxo"
+
+msgid "Apply to"
+msgstr "Aplicar a"
+
+msgid "The selection"
+msgstr "A seleção"
+
+msgid "Whole photo"
+msgstr "Foto inteira"
+
+msgid "Only the subject"
+msgstr "Só o assunto"
+
+msgid "Only the background"
+msgstr "Só o fundo"
+
+msgid "Looking for the subject..."
+msgstr "Procurando o assunto..."
+
+msgid "Click on the photo to choose the color of that point. A dot marks the colors that you changed."
+msgstr "Clique na foto para escolher a cor desse ponto. Um ponto marca as cores que você mudou."
+
+msgid "That point is almost gray, and the mixer does not change grays."
+msgstr "Esse ponto é quase cinza, e o misturador não muda os cinzas."
+
+msgid "To correct the subject, close this window and use Select subject first. A look obeys the selection."
+msgstr "Para corrigir o assunto, feche esta janela e use antes Selecionar assunto. Um look respeita a seleção."

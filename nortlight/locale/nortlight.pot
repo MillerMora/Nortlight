@@ -2595,3 +2595,48 @@ msgstr ""
 
 msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
 msgstr ""
+
+msgid "Mixer"
+msgstr ""
+
+msgid "Hue"
+msgstr ""
+
+msgid "Luminance"
+msgstr ""
+
+msgid "Orange"
+msgstr ""
+
+msgid "Aqua"
+msgstr ""
+
+msgid "Purple"
+msgstr ""
+
+msgid "Apply to"
+msgstr ""
+
+msgid "The selection"
+msgstr ""
+
+msgid "Whole photo"
+msgstr ""
+
+msgid "Only the subject"
+msgstr ""
+
+msgid "Only the background"
+msgstr ""
+
+msgid "Looking for the subject..."
+msgstr ""
+
+msgid "Click on the photo to choose the color of that point. A dot marks the colors that you changed."
+msgstr ""
+
+msgid "That point is almost gray, and the mixer does not change grays."
+msgstr ""
+
+msgid "To correct the subject, close this window and use Select subject first. A look obeys the selection."
+msgstr ""
