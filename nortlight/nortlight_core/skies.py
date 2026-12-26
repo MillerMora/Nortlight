@@ -58,6 +58,100 @@ def guess(colors, width, height):
     return result
 
 
+def also_blue(colors, found, above, light, dark, width, height):
+    """What has the blue of the sky but is something else, and a little darker: jeans, or a car.
+
+    A railing with the sky behind has the same blue once it is made small, but there light and dark take turns in a very short
+    space, and here they do not. light, dark: the share of points of each kind right around each cell.
+    """
+    bluish, solid = [], []
+    for i, (r, g, b, share) in enumerate(zip(*colors, found)):
+        j = 3 * i
+        one, other = r + g + b + 1e-3, above[j] + above[j + 1] + above[j + 2] + 1e-3
+        same = share < 0.15 and b > r + 0.05 and max(abs(r / one - above[j] / other), abs(g / one - above[j + 1] / other),
+                                                     abs(b / one - above[j + 2] / other)) < 0.1
+        turns = light[i] > (0.2 if dark[i] > 0.05 else 0.36)
+        bluish.append(same and one / other > 0.25 and not turns)
+        solid.append(bluish[i] and one / other < 0.98)
+    # Only what makes a whole: between the hairs there are also a few cells like these, and that is the sky.
+    result = [False] * len(found)
+    least = (max(width, height) * 0.03) ** 2
+    for group in components(bluish, width, height):
+        if len(group) > least and sum(solid[i] for i in group) > 0.5 * len(group):
+            for i in group:
+                result[i] = True
+    return result
+
+
+def behind(photo, columns, rows, found, above, colors, width, height):
+    """Where the sky is seen through something thin, such as a railing, which the network takes for one thing.
+
+    There, many points have the very color of the sky at the horizon, or a paler one, with something much darker between them.
+    A pair of jeans is also blue, but almost none of it is so light, and a wall is all of the same color.
+    photo: bytes, three per pixel. found, above: the share and the color of the sky, in a grid. colors: the photo in that grid.
+    Returns, for each cell of the grid: whether it is one of those places, whether it is something else as blue as the sky, and
+    the average color of the sky and of what is in front of it there.
+    """
+    count, side = width * height, max(width, height)
+    lights, darks = [[0.0] * count for _c in range(4)], [[0.0] * count for _c in range(4)]
+    seen = [0.0] * count
+    near = [min(width - 1, x * width // columns) for x in range(columns)]
+    for y in range(rows):
+        line, base = y * columns * 3, min(height - 1, y * height // rows) * width
+        if max(found[base:base + width]) > 0.98 and min(found[base:base + width]) > 0.5:
+            continue
+        for x, n in enumerate(near):
+            cell = base + n
+            if found[cell] > 0.5:
+                continue
+            seen[cell] += 1
+            at, j = line + 3 * x, 3 * cell
+            r, g, b = photo[at] / 255, photo[at + 1] / 255, photo[at + 2] / 255
+            sr, sg, sb = above[j], above[j + 1], above[j + 2]
+            level = (0.2 * r + 0.3 * g + 0.5 * b) / (0.2 * sr + 0.3 * sg + 0.5 * sb + 1e-3)
+            if level < 0.62:
+                group = darks
+            elif level > 0.985 and b >= r - 0.01:
+                wr, wg, wb = 1 - sr, 1 - sg, 1 - sb          # the way from the sky to white
+                t = ((r - sr) * wr + (g - sg) * wg + (b - sb) * wb) / (wr * wr + wg * wg + wb * wb + 1e-4)
+                if t > 0.62 or (r - sr - t * wr) ** 2 + (g - sg - t * wg) ** 2 + (b - sb - t * wb) ** 2 > 0.0081:
+                    continue
+                group = lights
+            else:
+                continue
+            group[0][cell] += 1
+            group[1][cell] += r
+            group[2][cell] += g
+            group[3][cell] += b
+    reach = max(2, round(side * 0.012))
+    around = box(seen, width, height, reach)
+    light, dark = box(lights[0], width, height, reach), box(darks[0], width, height, reach)
+    full = columns * rows / count
+    total = [max(1e-6, v) for v in box(seen, width, height, 2)]
+    small = [v / n for v, n in zip(box(lights[0], width, height, 2), total)]
+    blue = also_blue(colors, found, above, small, [v / n for v, n in zip(box(darks[0], width, height, 2), total)], width, height)
+    places = [f <= 0.5 and not o and a > 0.15 * full and p > 0.13 * a and d > 0.13 * a
+              for f, a, p, d, o in zip(found, around, light, dark, blue)]
+    close = box([float(f > 0.5) for f in found], width, height, max(3, round(side * 0.05)))
+    kept, chosen = [False] * count, set()
+    for group in components(places, width, height):
+        if len(group) > 3 * reach * reach and any(close[i] > 0 for i in group):
+            chosen.update(group)
+    # And what goes on from there with the same color, where the bars are thinner or farther from each other.
+    pale = [f <= 0.5 and not o and a > 0.15 * full and p > 0.13 * a for f, a, p, o in zip(found, around, light, blue)]
+    for group in components(pale, width, height) if chosen else ():
+        inside = sum(i in chosen for i in group)
+        # What has a good piece without anything in front is a thing of its own: a white shirt, a car, a wall.
+        if inside > 0.2 * len(group) and sum(small[i] > 0.9 for i in group) < 0.05 * len(group):
+            for i in group:
+                kept[i] = lights[0][i] > 0
+    result = [k or v > 0 and not o for k, v, o in zip(kept, box([float(k) for k in kept], width, height, 2), blue)]
+    if not any(result):
+        return result, blue, None, None
+    colors = [[box(plane, width, height, reach) for plane in group[1:]] for group in (lights, darks)]
+    return result, blue, *([[c / max(1e-6, n) for c, n in zip(plane, total)] for plane in planes] for planes, total in zip(colors, (light, dark)))
+
+
 def mixed(values):
     """Three equal numbers for each one, as bytes."""
     result = array("f", bytes(12 * len(values)))
@@ -130,6 +224,12 @@ class SkyStudy(Subject):
             below = self.average(bench, photo, ground, (side / 3, side / 25, side / 100, side / 330)) if any(ground) else array("f", [0.0]) * (3 * count)
         finally:
             bench.delete()
+        found = list(found)
+        places, blue, front, back = behind(*self.photo, found, above, self.colors, width, height)
+        for i, place in enumerate(places):
+            if place:
+                for c in range(3):
+                    above[3 * i + c], below[3 * i + c] = front[c][i], back[c][i]
         reach = max(3, round(side * 0.03))   # small gaps between leaves, that the network does not see
         near = box([1.0 if n > 0 else 0.0 for n in box([float(v > 0.5) for v in found], width, height, reach)], width, height, 1)
         close = box([1.0 if n > 0 else 0.0 for n in box([float(v < 0.5) for v in found], width, height, max(2, round(side * 0.02)))], width, height, 2)
@@ -142,19 +242,31 @@ class SkyStudy(Subject):
             light[j], light[j + 1], light[j + 2] = 0.2 * bright, 0.3 * bright, 0.5 * bright
             size = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]
             trust = size / (size + 0.01)     # with the same color on both sides, only the network knows
+            if not places[i]:                # also with the same blue, a little darker: jeans against the sky
+                one, other = f[0] + f[1] + f[2] + 1e-3, above[j] + above[j + 1] + above[j + 2] + 1e-3
+                apart = max(abs(f[c] / one - above[j + c] / other) for c in range(3))
+                trust *= max(smooth(apart, 0.02, 0.07), 1 - smooth(one / other, 0.35, 0.6))
             k = 1.6 * trust / (size + 1e-4)
+            if places[i]:                    # as light and as blue as the sky there: the wall around it can be light, but not blue
+                level = 1 / 0.35 / max(0.05, 0.2 * above[j] + 0.3 * above[j + 1] + 0.5 * above[j + 2])
+                weights[j], weights[j + 1], weights[j + 2] = 0.2 * level - 2.5, 0.3 * level, 0.5 * level + 2.5
+                more.append(-0.55 / 0.35 - 2.5 * (above[j + 2] - above[j]))
+                continue
             weights[j], weights[j + 1], weights[j + 2] = d[0] * k, d[1] * k, d[2] * k
             more.append(-0.25 * trust - k * (f[0] * d[0] + f[1] * d[1] + f[2] * d[2]) + (1 - trust) * min(1.0, max(0.0, (share - 0.3) / 0.4)))
         # Far from everything else it is sky, whatever its clouds are like, except what is much darker: branches and wires that the
         # network does not see. Far from the sky there is none.
         low = [1.0 - c if v > 0.5 else 0.0 for c, v in zip(close, found)]
+        near = [1.0 if place else 0.0 if b else n for n, place, b in zip(near, places, blue)]
+        low = [0.0 if place else v for v, place in zip(low, places)]
+        lowest = max([i for i, s in enumerate(sky) if s] + [i for i, place in enumerate(places) if place]) // width
         self.maps = options, (weights.tobytes(), mixed(more), mixed(low), mixed(near), above.tobytes(), below.tobytes(), light.tobytes(),
-                              max(i for i, s in enumerate(sky) if s) // width)
+                              max(i for i, s in enumerate(sky) if s) // width, lowest)
         return self.maps[1]
 
     def share(self, config, bench, photo, k, left, top, shift=0.0, fade=0.0):
         """A layer with how much of each pixel is sky, from 0 to 1. photo: a layer of plain numbers, in an image of light."""
-        weights, more, low, high, _above, _below, light, _last = self.prepare(config)
+        weights, more, low, high, _above, _below, light, _last, _lowest = self.prepare(config)
 
         def layer(data):
             return map_layer(bench, data, self.grid, k, left, top, RAW)
@@ -214,7 +326,7 @@ class SkyStudy(Subject):
         maps, width, height, margin = self.prepare(config), layer.get_width(), layer.get_height(), math.ceil(3 * fade) + 2
         if maps is None:
             raise ValueError(_("No sky was found. Paint over it."))
-        last = min(height, max(1, math.ceil((maps[7] + 1 + 0.03 * max(self.grid)) * wide / self.grid[0]) - top + margin))
+        last = min(height, max(1, math.ceil((maps[8] + 1 + 0.03 * max(self.grid)) * wide / self.grid[0]) - top + margin))
         step, buffer, covers, colors = max(64, BAND // width), layer.get_buffer(), [], []
         for start in range(0, last, step):   # a large photo goes in parts: these numbers take twelve bytes per pixel
             end = min(last, start + step)

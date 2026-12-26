@@ -246,6 +246,7 @@ def main():
     check("clarity without black", soft_edges)
     check("focus area, both sides", both_sides)
     check("subject without networks", without_networks)
+    check("sky behind a railing", railing)
     check("sky without its network", lambda: heaven(True))
     for name in networks.FILES:
         check("download " + name, lambda: bring(name))
@@ -409,6 +410,42 @@ def skin():
         raise RuntimeError("uneven %s, texture %s, eyebrow %s" % (uneven, texture, changed))
     image.delete()
     return "uneven %.1f to %.1f, texture %.0f %%" % (*uneven, 100 * texture[1] / texture[0])
+
+
+def railing():
+    """The sky is seen between the bars of a railing. A white shirt and a pair of jeans under the sky are not."""
+    from array import array
+    from nortlight_core import skies
+    columns, rows, width, height, heaven = 800, 600, 400, 300, (150, 186, 222)
+    pixels = bytearray()
+    for y in range(rows):
+        for x in range(columns):
+            color = (90, 120, 70)
+            if y < 300:
+                color = heaven
+            elif y < 420 and 60 <= x < 260:
+                color = (20, 60, 70) if x % 10 < 3 else heaven                       # the railing
+            elif 310 <= y < 420 and 330 <= x < 480:
+                color = (244, 246, 250) if y > 330 else (25, 28, 45)                 # the shirt
+            elif y < 420 and 550 <= x < 750:
+                color = (120, 154, 192) if (x * 7 + y * 13) % 11 else (150, 184, 220)   # the jeans
+            pixels.extend(color)
+    small = [[0.0] * (width * height) for _c in range(3)]
+    for y in range(rows):
+        for x in range(columns):
+            for c in range(3):
+                small[c][y // 2 * width + x // 2] += pixels[3 * (y * columns + x) + c] / 255 / 4
+    found = [float(i // width < 150) for i in range(width * height)]
+    places, blue, _front, _back = skies.behind(bytes(pixels), columns, rows, found, array("f", [v / 255 for v in heaven] * (width * height)),
+                                               small, width, height)
+
+    def share(cells, x, y, wide, high):
+        return sum(bool(cells[j * width + i]) for j in range(y, y + high) for i in range(x, x + wide)) / (wide * high)
+    told = [round(v, 2) for v in (share(places, 35, 155, 90, 45), share(places, 160, 150, 90, 65), share(places, 270, 150, 110, 65),
+                                  share(blue, 280, 155, 90, 50), share(blue, 35, 155, 90, 45))]
+    if told[0] < 0.9 or max(told[1:3]) > 0.02 or told[3] < 0.9 or told[4] > 0.05:
+        raise RuntimeError("railing, shirt, jeans: %s" % told)
+    return str(told)
 
 
 def heaven(simple):

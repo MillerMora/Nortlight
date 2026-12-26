@@ -4,7 +4,7 @@
 
 Select the sky in one step, or put the sky of another of your photos in its place.
 
-- New: *Select sky*, in the Selection menu. It finds it with clouds, and between leaves and curls. It is useful to darken it, or to give it a look of its own
+- New: *Select sky*, in the Selection menu. It finds it with clouds, between leaves and curls, and behind a railing. It is useful to darken it, or to give it a look of its own
 - New: *Replace sky*, in the Effects menu. Choose any of your photos: if it is a landscape, only its sky is used. The old sky does not stay in the borders of leaves and hair, and the ground takes some of the light of the new one
 - The result is a group with three layers and their masks, so that everything can be corrected afterwards
 - Both use a very small neural network (2.3 MB, asked before downloading, and it works on your computer). They also work without it: then the sky is found from its colors, which is less exact
