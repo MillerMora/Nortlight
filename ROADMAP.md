@@ -109,10 +109,15 @@ Corrections:
 
 Closer to professional editing:
 
-- [ ] Looks lab: only the subject, or only the background
-- [ ] Lightness of each color (HSL)
+- [x] Looks lab: only the subject, or only the background
+- [x] Hue, saturation and luminance of each color (HSL)
 - [x] Looks with more contrast, without washed out blacks
-- [ ] Crop
+- [ ] Remove a blemish with one click
+- [ ] Softer skin that keeps its texture
+- [ ] Select the sky, or replace it with one of your photos
+- [ ] Join photos with different exposure (HDR)
+- [ ] Export layers to files
+- [ ] Content-aware scale
 
 ## Out of scope
 

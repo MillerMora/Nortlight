@@ -11,7 +11,8 @@ from gi.repository import Gimp, Gio, GObject
 
 from .batch import EXTENSIONS
 from . import markup
-from .engine import (MARK_FLAGS, add_filter, adjustment_group, apply_look, color, every_layer, give_id, layer_id, make_curve,
+from .cutout import look_on
+from .engine import (MARK_FLAGS, add_filter, adjustment_group, color, every_layer, give_id, layer_id, make_curve,
                      save_image, selected_in_order, to_srgb)
 from .i18n import _
 from .vectors import selected_text, shown_color
@@ -175,7 +176,7 @@ def play(image, steps):
             group.set_opacity(step["opacity"])
             image.set_selected_layers([group])
         elif "look" in step:
-            apply_look(image, step["look"], step["name"], step["intensity"])
+            look_on(image, step["look"], step["name"], step["intensity"], step.get("zone", "selection"))
         elif step.get("tool") in TOOLS:
             config = Gimp.get_pdb().lookup_procedure("nortlight-" + step["tool"]).create_config()
             for name, value in step["values"].items():

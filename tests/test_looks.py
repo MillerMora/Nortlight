@@ -54,9 +54,22 @@ class Looks(unittest.TestCase):
             self.assertEqual((old["contrast"], old["vignette"]), (40, 7))
 
 
+class Mixer(unittest.TestCase):
+    def test_color_of(self):
+        for name, (_hue, sample) in looks.COLORS.items():
+            self.assertEqual(looks.color_of([int(sample[i:i + 2], 16) / 255 for i in (1, 3, 5)]), name)
+        self.assertEqual(looks.color_of((0.35, 0.43, 0.16)), "yellow")        # leaves look green, and are yellow
+        self.assertEqual(looks.color_of((0.9, 0.2, 0.25)), "red")             # the wheel ends where it begins
+        self.assertIsNone(looks.color_of((0.5, 0.52, 0.51)))
+
+    def test_old_looks_have_no_mixer(self):
+        self.assertEqual({looks.normalize({"contrast": 20})[c + "_lum"] for c in looks.COLORS}, {0})
+
+
 def source_texts():
     """Every text the plug-in passes to _(), read from the source code."""
     texts = set(looks.CATEGORIES) | {p[0] for p in looks.PARAMS.values()} | set(looks.LOOKS)
+    texts |= {name.capitalize() for name in looks.COLORS} | set(looks.ZONES.values())
     for folder, _dirs, files in os.walk(PLUGIN):
         for name in files:
             if not name.endswith(".py"):
@@ -81,7 +94,7 @@ def source_texts():
                                  for v in d.values if isinstance(v, ast.Constant))
                 if table == "SIZES":
                     texts.update(e.elts[0].value for e in node.value.values)
-                if table in ("NOTHING_SAVED", "HELP") and node.value.value:
+                if table in ("NOTHING_SAVED", "HELP", "MIXER_HELP") and node.value.value:
                     texts.add(node.value.value)
                 if table == "GLYPHS":
                     texts.update(entry.elts[0].value for entry in node.value.elts)

@@ -2595,3 +2595,48 @@ msgstr "もう1つダウンロードすると、人や物をより完全に見�
 
 msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
 msgstr "このツールは、いくつかの小さなニューラルネットワークがあると最もよく働きます。ダウンロードは1回だけです (%d MB)。"
+
+msgid "Mixer"
+msgstr "ミキサー"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Luminance"
+msgstr "輝度"
+
+msgid "Orange"
+msgstr "オレンジ"
+
+msgid "Aqua"
+msgstr "アクア"
+
+msgid "Purple"
+msgstr "パープル"
+
+msgid "Apply to"
+msgstr "適用先"
+
+msgid "The selection"
+msgstr "選択範囲"
+
+msgid "Whole photo"
+msgstr "写真全体"
+
+msgid "Only the subject"
+msgstr "被写体のみ"
+
+msgid "Only the background"
+msgstr "背景のみ"
+
+msgid "Looking for the subject..."
+msgstr "被写体を探しています..."
+
+msgid "Click on the photo to choose the color of that point. A dot marks the colors that you changed."
+msgstr "写真をクリックすると、その場所の色が選ばれます。変更した色には点が付きます。"
+
+msgid "That point is almost gray, and the mixer does not change grays."
+msgstr "その場所はほとんどグレーです。ミキサーはグレーを変更しません。"
+
+msgid "To correct the subject, close this window and use Select subject first. A look obeys the selection."
+msgstr "被写体を修正するには、このウィンドウを閉じ、先に「被写体を選択」を使ってください。ルックは選択範囲に従います。"

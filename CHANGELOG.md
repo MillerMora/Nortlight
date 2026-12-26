@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.3.0 - 2026-12-26
+
+The Looks lab mixes each color on its own, and a look can go only on the subject or only on the background.
+
+- Looks lab, new *Mixer* tab: hue, saturation and luminance of eight colors, as in Photoshop. Grays stay as they are
+- With that tab open, a click on the photo chooses the color of that point. Leaves, for example, are almost always yellow and not green
+- In black and white, the luminance of each color makes the sky darker or the skin lighter
+- Looks lab, *Apply to*: the whole photo, only the subject or only the background. The subject is found by itself, and your own selection stays as it was
+- If something is selected, the preview shows the look only there, as the result does. Before, it showed it on the whole photo
+- The mixer is saved with your looks, and actions remember where a look was applied
+- In a 24 MP photo, each color that you change adds 1 or 2 seconds
+
 ## 2.2.0 - 2026-12-25
 
 Select subject finds whole people and things, and works without downloads too.

@@ -15,7 +15,7 @@ import uuid
 from gi.repository import Gegl, Gimp, Gio, GLib
 
 from .i18n import _
-from .looks import LOOKS, is_identity, load_user_looks, normalize, tone_curves
+from .looks import COLORS, LOOKS, MIX, is_identity, load_user_looks, normalize, tone_curves
 
 # gegl:vibrance boosts near-gray tones very strongly; more than this dirties neutrals.
 VIBRANCE_MAX = 9.0
@@ -46,7 +46,7 @@ def to_srgb(value, default):
     return [12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in list(rgba)[:3]]
 
 
-def add_filter(layer, operation, name, opacity=1.0, bake=False, own_opacity=None, **props):
+def add_filter(layer, operation, name, opacity=1.0, bake=False, own_opacity=None, blend=None, **props):
     """Add a non-destructive filter on top of the layer's stack (bake=True applies it to the pixels)."""
     f = Gimp.DrawableFilter.new(layer, operation, name)
     config = f.get_config()
@@ -58,6 +58,8 @@ def add_filter(layer, operation, name, opacity=1.0, bake=False, own_opacity=None
         if isinstance(value, str) and config.get_property(key.replace("_", "-")) != value:
             raise ValueError("%s: %s has no option %s" % (operation, key, value))
     f.set_opacity(opacity)
+    if blend is not None:
+        f.set_blend_mode(blend)
     f.update()
     if bake:
         layer.merge_filter(f)
@@ -79,6 +81,37 @@ def add_clarity(layer, amount, scale):
     f.update()
     layer.append_filter(f)
     return f
+
+
+def mix_colors(group, p):
+    """Hue, saturation and luminance of eight colors, with GIMP's own filter. It knows six: for the others the wheel is turned."""
+    HR, Mode = Gimp.HueRange, Gimp.LayerMode
+    known = ((0, HR.RED), (60, HR.YELLOW), (120, HR.GREEN), (180, HR.CYAN), (240, HR.BLUE), (300, HR.MAGENTA))
+    turned = 0
+
+    def turn(to):
+        nonlocal turned
+        if to != turned:
+            add_filter(group, "gimp:hue-saturation", _("Mixer"), range=HR.ALL, hue=(turned - to) / 180.0)
+            turned = to
+
+    for name, (degrees, _sample) in COLORS.items():
+        hue, saturation, light = (p["%s_%s" % (name, part)] / 100.0 for part in MIX)
+        if not (hue or saturation or light):
+            continue
+        near, area = min(known, key=lambda k: abs((degrees - k[0] + 180) % 360 - 180))
+        turn((degrees - near + 180) % 360 - 180)
+        # GIMP's own lightness looks only at the hue, and an almost gray wall would get stains. What a change of saturation does
+        # to the value of a color is in proportion to how much color there is. A vivid one cannot go higher: it turns paler too.
+        steps = ((min(1.0, light * 1.5), Mode.HSV_VALUE), (-0.6 * light, Mode.HSV_SATURATION)) if light > 0 else (
+            (max(-1.0, light * 2), Mode.HSV_VALUE), (min(0.0, light * 2 + 1), Mode.HSV_VALUE))
+        for amount, blend in steps:
+            if amount:
+                add_filter(group, "gimp:hue-saturation", "%s - %s" % (_(name.capitalize()), _("Luminance")), blend=blend,
+                           range=area, saturation=amount, overlap=0.5)
+        if hue or saturation:
+            add_filter(group, "gimp:hue-saturation", _(name.capitalize()), range=area, hue=hue / 6.0, saturation=saturation, overlap=0.5)
+    turn(0)
 
 
 def add_by_channel(layer, operation, name, channels):
@@ -376,6 +409,7 @@ def apply_look(image, recipe, name="Look", intensity=100, mask_type=None, seed=N
                    intended_temperature=6500.0 * 2 ** (p["temperature"] / 170.0))
     if p["clarity"]:
         add_clarity(group, p["clarity"], s)
+    mix_colors(group, p)                     # before the black and white, which then can be mixed by color
     if p["bw"]:
         add_filter(group, "gegl:mono-mixer", _("Black and white"), opacity=p["bw"] / 100.0, **BW_MIX)
     if p["vibrance"] or p["saturation"]:

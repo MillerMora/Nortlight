@@ -8,7 +8,7 @@ from gi.repository import Gegl, Gimp
 
 from . import networks, subject
 from .edges import Edge
-from .engine import add_filter, color, empty_copy, mask_value, picked_color, save_selection, shrink, stretch, visible_copy
+from .engine import add_filter, apply_look, color, empty_copy, mask_value, picked_color, save_selection, shrink, stretch, visible_copy, without_selection
 from .focus import resample
 from .i18n import _
 from .regions import Regions
@@ -269,6 +269,30 @@ def select_subject(image, config, kind=Subject):
     if before:
         image.select_item(Gimp.ChannelOps.ADD, before)
         image.remove_channel(before)
+
+
+def select_zone(image, zone):
+    """Make a part of the photo the selection. zone: one of ZONES. The first one is the selection that there is."""
+    if zone == "selection":
+        return
+    Gimp.Selection.none(image)
+    if zone != "all":
+        select(image, Gimp.get_pdb().lookup_procedure("nortlight-select-subject").create_config(), True)
+        if zone == "background":
+            Gimp.Selection.invert(image)
+
+
+def look_on(image, recipe, name, intensity, zone="selection"):
+    """Apply a look to a part of the photo. The selection of the user stays as it was."""
+    if zone == "selection":
+        apply_look(image, recipe, name, intensity)
+        return
+    layers = image.get_selected_layers()
+    with without_selection(image):
+        select_zone(image, zone)
+        image.set_selected_layers(layers)
+        apply_look(image, recipe, name, intensity)
+        Gimp.Selection.none(image)
 
 
 def remove_background(image, config):

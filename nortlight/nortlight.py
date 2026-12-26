@@ -19,9 +19,11 @@ from gi.repository import Gimp, GLib, GObject  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nortlight_core import autosave  # noqa: E402
 from nortlight_core.batch import process_folder  # noqa: E402
-from nortlight_core.engine import all_looks, apply_look, color  # noqa: E402
+from nortlight_core.cutout import look_on  # noqa: E402
+from nortlight_core.engine import all_looks, color  # noqa: E402
 from nortlight_core.i18n import _  # noqa: E402
 from nortlight_core.library import properties, record  # noqa: E402
+from nortlight_core.looks import ZONES  # noqa: E402
 from nortlight_core.tools import ARGUMENTS, NOT_RECORDED, PREPARE, TOOLS  # noqa: E402
 
 PREFIX = "nortlight-"
@@ -94,6 +96,10 @@ class Nortlight(Gimp.PlugIn):
                 proc.add_menu_path(menu())
                 proc.set_documentation(_("Social, cinema and film looks with a live preview"), "", name)
                 self.add_look_arguments(proc)
+                choice = Gimp.Choice.new()
+                for i, (zone, text) in enumerate(ZONES.items()):
+                    choice.add(zone, i, _(text), "")
+                proc.add_choice_argument("apply-to", _("Apply to"), "", choice, "selection", FLAGS)
             else:
                 submenu, label, _function, description = TOOLS[key]
                 proc.set_menu_label(_(label))
@@ -161,9 +167,9 @@ class Nortlight(Gimp.PlugIn):
                     answer = ui.ask_look(image)
                     if answer is None:
                         return proc.new_return_values(STATUS.CANCEL, None)
-                    recipe, name, intensity = answer
+                    recipe, name, intensity, zone = answer
                 else:
-                    name, intensity = config.get_property("look"), config.get_property("intensity")
+                    name, intensity, zone = (config.get_property(p) for p in ("look", "intensity", "apply-to"))
                     looks = all_looks()
                     if name not in looks:
                         raise ValueError(_("There is no look called \"%s\"") % name)
@@ -186,11 +192,11 @@ class Nortlight(Gimp.PlugIn):
             Gimp.progress_init(name if key == "looks" else _(TOOLS[key][1]).rstrip(".…"))
             try:
                 if key == "looks":
-                    apply_look(image, recipe, name, intensity)
+                    look_on(image, recipe, name, intensity, zone)
                 else:
                     TOOLS[key][2](image, config)
                 if key == "looks":
-                    record({"look": recipe, "name": name, "intensity": intensity})
+                    record({"look": recipe, "name": name, "intensity": intensity, "zone": zone})
                 elif key not in NOT_RECORDED:
                     record({"tool": key, "values": properties(config)})
             finally:

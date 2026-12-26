@@ -235,6 +235,8 @@ def main():
                  "background-blur", "halation", "light-leak", "guides", "artboard"):
         check(name, lambda: tool(name))
     check("looks", lambda: run("looks", photo()))
+    check("color mixer", mixer)
+    check("looks by zone", zones)
     check("whole shadows", whole_shadows)
     check("selective, two ranges", two_ranges)
     check("cinema bars", bars)
@@ -272,6 +274,78 @@ def main():
 
     if os.environ.get("NORTLIGHT_WINDOWS"):
         windows(tools)
+
+
+def colors_of(image, *places):
+    """The colors that are seen, from 0 to 255."""
+    layer = Gimp.Layer.new_from_visible(image, image, "seen")
+    image.insert_layer(layer, None, 0)
+    values = [[round(v * 255) for v in layer.get_pixel(x, y).get_rgba()[:3]] for x, y in places]
+    image.remove_layer(layer)
+    return values
+
+
+def mixer():
+    """Each color goes up and down without stopping, the others and the grays stay."""
+    from nortlight_core import engine
+    from nortlight_core.looks import COLORS, MIX
+    image = Gimp.Image.new(100, 10, Gimp.ImageBaseType.RGB)
+    layer = Gimp.Layer.new(image, "colors", 100, 10, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    names = list(COLORS)
+    for i, shade in enumerate([COLORS[name][1] for name in names] + ["#808080", "#84807e"]):
+        image.select_rectangle(Gimp.ChannelOps.REPLACE, i * 10, 0, 10, 10)
+        Gimp.context_set_foreground(Gegl.Color.new(shade))
+        layer.edit_fill(Gimp.FillType.FOREGROUND)
+    Gimp.Selection.none(image)
+
+    def mixed(**recipe):
+        for added in engine.apply_look(image, recipe, "x"):
+            values = colors_of(image, *((i * 10 + 5, 5) for i in range(10)))
+            image.remove_layer(added)
+        return values
+    start = mixed()
+    for i, name in enumerate(names):
+        far = [k for k in range(8) if min(abs(k - i), 8 - abs(k - i)) > 2]
+        light = [sum(mixed(**{name + "_lum": v})[i]) for v in (-100, -50, -10, 0, 10, 50, 100)]
+        if any(b - a < 5 for a, b in zip(light, light[1:])):
+            raise RuntimeError("%s: luminance %s" % (name, light))
+        for part in MIX:
+            for value in (-100, 100):
+                now = mixed(**{"%s_%s" % (name, part): value})
+                moved = [max(abs(a - b) for a, b in zip(*pair)) for pair in zip(start, now)]
+                if moved[i] < 15 or max([moved[8]] + [moved[k] for k in far]) > 2 or moved[9] > 12:
+                    raise RuntimeError("%s %s %s: %s" % (name, part, value, moved))
+    image.delete()
+    return "8 colors"
+
+
+def zones():
+    """A look on the subject or on the background. The selection of the user stays."""
+    from nortlight_core.cutout import look_on
+    ball, ground = (300, 200), (60, 330)
+    told = []
+    for zone, selected, wanted in (("selection", False, (True, True)), ("subject", False, (True, False)), ("background", False, (False, True)),
+                                   ("selection", True, (False, True)), ("all", True, (True, True)), ("subject", True, (True, False))):
+        image = photo()
+        if selected:
+            image.select_rectangle(Gimp.ChannelOps.REPLACE, 0, 260, 150, 140)
+        before, chosen = colors_of(image, ball, ground), Gimp.Selection.bounds(image)[1:]
+        layers = len(image.get_layers())
+        look_on(image, {"bw": 100}, "x", 100, zone)
+        after = colors_of(image, ball, ground)
+        gray = tuple(a != b and max(a) - min(a) < 4 for a, b in zip(after, before))
+        if gray != wanted or Gimp.Selection.bounds(image)[1:] != chosen or image.get_channels() or len(image.get_layers()) != layers + 1:
+            raise RuntimeError("%s %s: %s %s" % (zone, selected, before, after))
+        told.append(zone)
+        image.delete()
+    image = photo()
+    run("looks", image, look="Classic B&W", apply_to="background")
+    red = colors_of(image, ball)[0]
+    image.delete()
+    if red[0] - red[2] < 60:
+        raise RuntimeError("looks: %s" % red)
+    return ", ".join(told)
 
 
 def whole_shadows():
@@ -460,6 +534,48 @@ def windows(tools):
             if max(abs(a - b) for one in values[:2] for a, b in zip(one, values[2])) > 4:
                 raise RuntimeError("%s: %s" % (first, values))
     check("preview after another", after_another)
+
+    def lab():
+        """Colors by hand and with a click, and a zone, as with the mouse."""
+        from gi.repository import Gdk
+        image = photo()
+        window = ui.LooksLab(image)
+        window.live.stop()
+        while Gtk.events_pending():
+            Gtk.main_iteration()
+        width, height = window.before.get_width(), window.before.get_height()
+        chosen = []
+        window.mixing = True
+        for x, y in ((0.5, 0.5), (0.1, 0.2), (0.1, 0.9)):
+            event = Gdk.Event.new(Gdk.EventType.BUTTON_PRESS)
+            event.button.button = 1
+            event.button.x = (window.photo.get_allocated_width() - width) / 2 + x * width
+            event.button.y = (window.photo.get_allocated_height() - height) / 2 + y * height
+            window.on_photo(window.photo, event.button)
+            chosen.append(window.color)
+        window.mixer["lum"].set_value(40)
+        window.samples["red"].set_active(True)
+        other = window.mixer["lum"].get_value()
+        window.mixer["sat"].set_value(-100)
+
+        def shown(spot):
+            window.update_preview()
+            pixels, place = window.after.get_pixels(), int(spot[1] * height) * window.after.get_rowstride() + int(spot[0] * width) * window.after.get_n_channels()
+            return max(pixels[place:place + 3]) - min(pixels[place:place + 3])
+        gray = shown((0.5, 0.5))
+        window.zones.set_active_id("background")
+        red = shown((0.5, 0.5))
+        recipe, zone = dict(window.recipe), window.zone
+        window.on_reset()
+        left = window.mixer["sat"].get_value(), any(window.recipe[c + "_lum"] for c in window.samples)
+        window.close_lab()
+        image.delete()
+        if chosen != ["red", "blue", "yellow"] or other or (recipe["yellow_lum"], recipe["red_sat"], zone) != (40, -100, "background"):
+            raise RuntimeError("%s %s %s" % (chosen, other, zone))
+        if gray > 25 or red < 100 or left != (0, False):
+            raise RuntimeError("%s %s %s" % (gray, red, left))
+        return ", ".join(chosen)
+    check("looks lab", lab)
 
     def ranges():
         """Changing from one color range to another, as with the mouse."""

@@ -29,6 +29,13 @@ PARAMS = {
     "grain_size":       ("Grain size", 0, 100, "Texture"),
     "vignette":         ("Vignette", 0, 100, "Texture"),
 }
+# The colors of the color mixer: (hue in degrees, sample)
+COLORS = {"red": (0, "#e0433a"), "orange": (30, "#ea8a2f"), "yellow": (60, "#e6cf35"), "green": (120, "#4fae4a"),
+          "aqua": (180, "#36b5b3"), "blue": (225, "#3f6fe0"), "purple": (275, "#8a4fd6"), "magenta": (315, "#d646b0")}
+MIX = {"hue": "Hue", "sat": "Saturation", "lum": "Luminance"}
+# Where a look goes. Without a selection, the first one is the whole photo too.
+ZONES = {"selection": "The selection", "all": "Whole photo", "subject": "Only the subject", "background": "Only the background"}
+PARAMS.update({"%s_%s" % (color, part): (MIX[part], -100, 100, "Mixer") for color in COLORS for part in MIX})
 DEFAULTS = {k: 0 for k in PARAMS}
 DEFAULTS["grain_size"] = 30
 
@@ -94,6 +101,14 @@ def normalize(recipe):
         except (TypeError, ValueError):
             pass
     return result
+
+
+def color_of(rgb):
+    """The color of the mixer that changes a color (0-1 per channel) the most, or None if it is almost gray."""
+    if max(rgb) - min(rgb) < 0.05:
+        return None
+    hue = colorsys.rgb_to_hsv(*rgb)[0] * 360
+    return min(COLORS, key=lambda name: abs((hue - COLORS[name][0] + 180) % 360 - 180))
 
 
 def load_user_looks(path):

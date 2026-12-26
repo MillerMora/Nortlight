@@ -2595,3 +2595,48 @@ msgstr "Un téléchargement de plus permet de trouver les personnes et les objet
 
 msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
 msgstr "Cet outil fonctionne mieux avec quelques petits réseaux de neurones. Ils ne sont téléchargés qu'une fois (%d Mo)."
+
+msgid "Mixer"
+msgstr "Mélangeur"
+
+msgid "Hue"
+msgstr "Teinte"
+
+msgid "Luminance"
+msgstr "Luminance"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Aqua"
+msgstr "Bleu-vert"
+
+msgid "Purple"
+msgstr "Violet"
+
+msgid "Apply to"
+msgstr "Appliquer à"
+
+msgid "The selection"
+msgstr "La sélection"
+
+msgid "Whole photo"
+msgstr "Toute la photo"
+
+msgid "Only the subject"
+msgstr "Seulement le sujet"
+
+msgid "Only the background"
+msgstr "Seulement l'arrière-plan"
+
+msgid "Looking for the subject..."
+msgstr "Recherche du sujet..."
+
+msgid "Click on the photo to choose the color of that point. A dot marks the colors that you changed."
+msgstr "Cliquez sur la photo pour choisir la couleur de ce point. Un point marque les couleurs que vous avez modifiées."
+
+msgid "That point is almost gray, and the mixer does not change grays."
+msgstr "Ce point est presque gris, et le mélangeur ne modifie pas les gris."
+
+msgid "To correct the subject, close this window and use Select subject first. A look obeys the selection."
+msgstr "Pour corriger le sujet, fermez cette fenêtre et utilisez d'abord Sélectionner le sujet. Un look respecte la sélection."
