@@ -10,7 +10,7 @@ pixel is depends on its color in a simple way, so single hairs appear and noise 
 from itertools import compress
 from operator import mul
 
-from .focus import box, local_means, resample
+from .focus import ALL, box, local_means, resample
 
 
 def clamp(v):
@@ -96,18 +96,19 @@ class Edge:
                  for v, s, a, b, c, d, x, y, z in zip(guess, side, *planes, *colors)]
         self.planes = guide.follow(again)
 
-    def alpha(self, pixels, columns, rows):
-        """How much of each pixel belongs to the subject (0-255). pixels: bytes, three per pixel."""
+    def alpha(self, pixels, columns, rows, part=ALL):
+        """How much of each pixel belongs to the subject (0-255). pixels: bytes, three per pixel, of the photo or of a part."""
         width, height, result = self.width, self.height, bytearray(columns * rows)
+        first, across, start, down = part[0] * width, (part[2] - part[0]) * width, part[1] * height, (part[3] - part[1]) * height
         lefts, shares = [], []
         for x in range(columns):
-            p = min(max(0.0, (x + 0.5) * width / columns - 0.5), width - 1.0)
+            p = min(max(0.0, first + (x + 0.5) * across / columns - 0.5), width - 1.0)
             left = min(int(p), max(0, width - 2))
             lefts.append(left)
             shares.append(p - left)
         planes = [self.side] + self.planes
         for y in range(rows):
-            p = min(max(0.0, (y + 0.5) * height / rows - 0.5), height - 1.0)
+            p = min(max(0.0, start + (y + 0.5) * down / rows - 0.5), height - 1.0)
             top = min(int(p), max(0, height - 2))
             v, a = p - top, top * width
             b = min(a + width, (height - 1) * width)

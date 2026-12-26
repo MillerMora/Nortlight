@@ -15,14 +15,15 @@ from .artboards import link_sizes
 from .batch import process_folder
 from .cutout import BEYOND, Objects, Subject, blurred_behind, explain, files_folder, photo_of, reach_of, select_zone
 from .engine import all_looks, apply_look, color, every_layer, layer_id, save_selection, shrink, user_looks, user_looks_path, visible_copy
-from .focus import resample
+from .focus import ALL, resample
 from .i18n import _
 from .masks import as_painted, read_mask
 from . import psdlayers, psdtext
 from .puppet import follow_pins
 from .looks import CATEGORIES, COLORS, DEFAULTS, LOOKS, MIX, PARAMS, ZONES, color_of, random_look, save_user_looks
-from .retouch import SOURCES
+from .retouch import SOURCES, Healing, separate
 from .selections import Study, layer_of, mode_of, photo_bytes
+from .skin import Skin
 from .vectors import SOURCE, has_fixed_box, resize_text, search_note, selected_text, useful_features
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
@@ -980,11 +981,33 @@ class Plain:
         return self.config.find_property(name)
 
 
+def packed(pixbuf):
+    """Its bytes, three per pixel, without the empty ones that a row can have at its end."""
+    width, step, row, data = pixbuf.get_width(), pixbuf.get_n_channels(), pixbuf.get_rowstride(), pixbuf.get_pixels()
+    data = b"".join(data[y * row:y * row + width * step] for y in range(pixbuf.get_height()))
+    return data if step == 3 else bytes(v for i, v in enumerate(data) if i % step != 3)
+
+
+def scaled_gray(values, columns, rows, width, height):
+    """One byte per cell, with another number of cells and soft steps."""
+    if (columns, rows) == (width, height):
+        return values
+    data = bytearray(3 * columns * rows)
+    data[0::3] = values
+    picture = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(bytes(data)), GdkPixbuf.Colorspace.RGB, False, 8, columns, rows, columns * 3)
+    return packed(picture.scale_simple(width, height, GdkPixbuf.InterpType.BILINEAR))[0::3]
+
+
 class FocusPreview:
-    """The photo with what stays out in the dark, and a brush to say what should stay and what should go."""
+    """The photo with what stays out in the dark, and a brush to say what should stay and what should go.
+
+    It can be seen from closer: then the window shows a part of the photo, with all its detail, and the strokes are finer.
+    """
+    LARGEST = 4.0                            # how many times larger than the real pixels
     BRUSHES = {True: (0.2, 0.9, 0.3), False: (1.0, 0.25, 0.2)}
-    HELP, MEMO = "", "strokes"
+    HELP, MEMO, BRUSH = "", "strokes", 2
     MARKS = False                            # also boxes and clicks
+    MORE = 0                                 # how high is what it has below, besides the usual
     AREA = False                             # it marks an area, and nothing "stays" or "goes"
 
     def __init__(self, image, _run, config):
@@ -993,17 +1016,22 @@ class FocusPreview:
         config.set_property(self.MEMO, "")   # GIMP remembers the last ones, of another photo
         width, height = screen_size()
         # Scaling a large photo down is the slowest part: once is enough for the study and for the picture.
-        base = self.base(image)
+        self.full = self.whole(image)
+        base = self.full.duplicate()
+        base.undo_disable()
+        shrink(base, 1000.0)
         # Each option row below takes room too: with many (Patch, Move and fill) the buttons would end up off the screen.
-        room = height - 420 - 40 * max(0, ToolPreview.ROWS - 2)
+        room = height - 440 - self.MORE - 40 * max(0, ToolPreview.ROWS - 2)
         small = small_copy(base, max(260, min(680, width - 200, round(room * max(1.0, image.get_width() / image.get_height())))))
         self.study = self.study_of(base)
         base.delete()
         layer = small.get_layers()[0]
-        self.picture = thumbnail(small)
         self.w, self.h = layer.get_width(), layer.get_height()
-        self.pixels = photo_bytes(layer)
+        self.first = thumbnail(small), bytes(photo_bytes(layer))
+        self.picture, self.pixels = self.first
         small.delete()
+        # What is seen: the left and the top, from 0 to 1, and how many times larger.
+        self.left, self.top, self.times, self.pointer, self.held = 0.0, 0.0, 1.0, None, None
         self.shade = self.last = None
         self.live = Live(self.draft, self.final)
 
@@ -1011,21 +1039,36 @@ class FocusPreview:
         self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
         self.canvas.set_size_request(self.w, self.h)
         mask = Gdk.EventMask
-        self.canvas.add_events(mask.BUTTON_PRESS_MASK | mask.BUTTON_RELEASE_MASK | mask.BUTTON_MOTION_MASK)
-        for signal, action in (("draw", self.on_draw), ("button-press-event", self.on_press),
-                               ("motion-notify-event", self.on_move), ("button-release-event", self.on_release)):
+        self.canvas.add_events(mask.BUTTON_PRESS_MASK | mask.BUTTON_RELEASE_MASK | mask.POINTER_MOTION_MASK | mask.LEAVE_NOTIFY_MASK
+                               | mask.SCROLL_MASK | mask.SMOOTH_SCROLL_MASK)
+        for signal, action in (("draw", self.on_draw), ("scroll-event", self.on_wheel), ("leave-notify-event", self.on_leave),
+                               ("button-press-event", self.on_hold), ("motion-notify-event", self.on_motion), ("button-release-event", self.on_let_go),
+                               ("button-press-event", self.on_press), ("motion-notify-event", self.on_move), ("button-release-event", self.on_release)):
             self.canvas.connect(signal, action)
-        self.widget.pack_start(self.canvas, False, False, 0)
+        view = Gtk.Grid(halign=Gtk.Align.CENTER)
+        view.attach(self.canvas, 0, 0, 1, 1)
+        self.bars = []
+        for way, across, down in ((Gtk.Orientation.HORIZONTAL, 0, 1), (Gtk.Orientation.VERTICAL, 1, 0)):
+            place = Gtk.Adjustment(value=0, lower=0, upper=1, page_size=1, step_increment=0.05, page_increment=0.2)
+            bar = Gtk.Scrollbar(orientation=way, adjustment=place, opacity=0, sensitive=False)
+            view.attach(bar, across, down, 1, 1)
+            place.connect("value-changed", self.on_bar)
+            self.bars.append(bar)
+        self.widget.pack_start(view, False, False, 0)
         hint = Gtk.Label(label=_(self.HELP) if self.HELP else _("Paint over what you want to select. A short stroke is enough: it finds the border by itself.") if self.quick else
                          _("If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."),
-                         wrap=True, max_width_chars=70)
-        self.widget.pack_start(hint, False, False, 0)
+                         wrap=True, max_width_chars=62, xalign=0)
+        line = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
+        line.pack_start(hint, True, True, 0)
+        line.pack_start(self.zoom_buttons(), False, False, 0)
+        self.widget.pack_start(line, False, False, 0)
         row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
         self.keep = Gtk.RadioButton.new_with_label(None, _("Paint") if self.AREA else _("This stays"))
         leave = Gtk.RadioButton.new_with_label_from_widget(self.keep, _("Erase (or right click)") if self.AREA else _("This goes (or right click)"))
-        self.size = Gtk.Adjustment(value=2, lower=1, upper=10, step_increment=1, page_increment=2)
+        self.size = Gtk.Adjustment(value=self.BRUSH, lower=1, upper=10, step_increment=1, page_increment=2)
         size = Gtk.Scale(adjustment=self.size, draw_value=False)
         size.set_size_request(90, -1)
+        size.set_tooltip_text(_("Also with Ctrl and the mouse wheel"))
         self.brush = Gtk.RadioButton.new_with_label(None, _("Brush"))
         self.boxes = Gtk.RadioButton.new_with_label_from_widget(self.brush, _("Box and clicks"))
         self.back = Gtk.Button(label=_("Undo last"))
@@ -1044,12 +1087,124 @@ class FocusPreview:
         self.widget.pack_start(row, False, False, 0)
         self.change([])
 
-    def base(self, image):
-        return small_copy(image, 1000)
+    def whole(self, image):
+        """A flat image with the photo, at its real size."""
+        return visible_copy(image)[0]
 
     def study_of(self, base):
         Study.ready = Study(base, self.quick)
         return Study.ready
+
+    # From closer
+
+    def zoom_buttons(self):
+        box = Gtk.Box(valign=Gtk.Align.CENTER)
+        box.get_style_context().add_class("linked")
+        self.closer = []
+        for text, tip, times in (("−", _("See more of the photo"), 0.5), ("", _("See the whole photo"), 0.0), ("+", _("See it from closer"), 2.0)):
+            button = Gtk.Button(label=text)
+            button.set_tooltip_text("%s\n%s" % (tip, _("Also with the mouse wheel. To move around, drag with the middle button.")))
+            button.connect("clicked", lambda _b, times=times: self.zoom(times))
+            box.pack_start(button, False, False, 0)
+            self.closer.append(button)
+        self.closer[1].set_size_request(68, -1)
+        self.say_zoom()
+        return box
+
+    def say_zoom(self):
+        largest = max(1.0, self.LARGEST * self.full.get_width() / self.w)
+        self.closer[1].set_label("%d %%" % round(100.0 * self.w * self.times / self.full.get_width()))
+        for button, useful in zip(self.closer, (self.times > 1, self.times > 1, self.times < largest)):
+            button.set_sensitive(useful)
+
+    def part(self):
+        return self.left, self.top, self.left + 1 / self.times, self.top + 1 / self.times
+
+    def zoom(self, times, x=None, y=None):
+        """See it from closer or from farther, without moving what is under the pointer."""
+        x, y = self.w / 2 if x is None else x, self.h / 2 if y is None else y
+        wanted = min(max(1.0, self.LARGEST * self.full.get_width() / self.w), max(1.0, self.times * times))
+        if wanted != self.times:
+            across, down = self.left + x / self.w / self.times, self.top + y / self.h / self.times
+            self.times = wanted
+            self.go(across - x / self.w / wanted, down - y / self.h / wanted)
+
+    def go(self, left, top):
+        """Move to another part of the photo."""
+        room = 1 - 1 / self.times
+        self.left, self.top = min(room, max(0.0, left)), min(room, max(0.0, top))
+        self.picture, self.pixels = self.first
+        if self.times > 1:
+            self.picture = self.piece(self.full.get_layers()[0])
+            self.pixels = packed(self.picture)
+        for bar, value in zip(self.bars, (self.left, self.top)):
+            place = bar.get_adjustment()
+            place.handler_block_by_func(self.on_bar)
+            place.configure(value, 0, 1, 0.1 / self.times, 0.8 / self.times, 1 / self.times)
+            place.handler_unblock_by_func(self.on_bar)
+            bar.set_opacity(self.times > 1)
+            bar.set_sensitive(self.times > 1)
+        self.say_zoom()
+        self.look_again()
+        self.canvas.queue_draw()
+
+    def look_again(self):
+        """Another part is seen: at once roughly, and a moment later as it is."""
+        self.shade = self.last = None
+        self.draft()
+        self.live.request()
+
+    def piece(self, layer):
+        """What is seen now of a layer that covers the whole photo."""
+        width, height = layer.get_width(), layer.get_height()
+        scale = self.w * self.times / width
+        taken = min(1.0, scale)              # larger than its pixels, they are only made larger
+        columns, rows = max(1, round(self.w * taken / scale)), max(1, round(self.h * taken / scale))
+        area = Gegl.Rectangle.new(round(self.left * width * taken), round(self.top * height * taken), columns, rows)
+        data = bytes(layer.get_buffer().get(area, taken, "R'G'B' u8", Gegl.AbyssPolicy.CLAMP))
+        picture = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, False, 8, columns, rows, columns * 3)
+        return picture if (columns, rows) == (self.w, self.h) else picture.scale_simple(self.w, self.h, GdkPixbuf.InterpType.BILINEAR)
+
+    def on_bar(self, _place):
+        self.go(*(bar.get_adjustment().get_value() for bar in self.bars))
+
+    def on_wheel(self, _widget, event):
+        up, _across, down = event.get_scroll_deltas()
+        if not up:
+            down = {Gdk.ScrollDirection.UP: -1, Gdk.ScrollDirection.DOWN: 1}.get(event.direction, 0)
+        if down and event.state & Gdk.ModifierType.CONTROL_MASK:
+            self.size.set_value(self.size.get_value() - down * 0.5)
+            self.canvas.queue_draw()
+        elif down:
+            self.zoom(1.25 ** -max(-3, min(3, down)), event.x, event.y)
+        return True
+
+    def on_hold(self, _widget, event):
+        if event.button == 2:
+            self.held = event.x, event.y, self.left, self.top
+        return event.button == 2
+
+    def on_let_go(self, _widget, event):
+        if event.button == 2:
+            self.held = None
+        return event.button == 2
+
+    def on_motion(self, _widget, event):
+        self.pointer = event.x, event.y
+        self.canvas.queue_draw()
+        if self.held:
+            x, y, left, top = self.held
+            self.go(left - (event.x - x) / self.w / self.times, top - (event.y - y) / self.h / self.times)
+        return bool(self.held)
+
+    def on_leave(self, *_args):
+        self.pointer = None
+        self.canvas.queue_draw()
+        return False
+
+    def at(self, x, y):
+        """Where a place of the photo is in the window."""
+        return (x - self.left) * self.w * self.times, (y - self.top) * self.h * self.times
 
     def change(self, strokes):
         self.strokes = strokes
@@ -1070,12 +1225,25 @@ class FocusPreview:
         cells, width, height, _exact = self.study.choose(self.config)
         if not self.quick and mode_of(self.config) == "blurred":
             cells = [not c for c in cells]
-        self.show(bytes(255 if c else 0 for c in resample(cells, width, height, self.w, self.h)))
+        self.show(bytes(255 if c else 0 for c in resample(cells, width, height, self.w, self.h, self.part())))
 
     def final(self):
         if self.shown() != self.last:
-            self.show(self.study.alpha(self.config, self.pixels, self.w, self.h))
+            self.show(self.exact())
             self.last = self.shown()
+
+    def exact(self):
+        """The selection as it will be, for what is seen. From very close it has no more detail than the real one."""
+        if self.times == 1:
+            return self.study.alpha(self.config, self.pixels, self.w, self.h)
+        real = min(2000, max(self.full.get_width(), self.full.get_height())) / max(self.w, self.h) / self.times
+        columns, rows = (max(1, round(side * min(1.0, real))) for side in (self.w, self.h))
+        pixels = self.pixels if real >= 1 else packed(self.picture.scale_simple(columns, rows, GdkPixbuf.InterpType.BILINEAR))
+        alpha = self.study.alpha(self.config, pixels, columns, rows, self.part())
+        if alpha is not None:
+            return scaled_gray(alpha, columns, rows, self.w, self.h)
+        alpha = self.study.alpha(self.config, self.first[1], self.w, self.h)
+        return bytes(resample(alpha, self.w, self.h, self.w, self.h, self.part()))
 
     def shown(self):
         return self.study.options(self.config), not self.quick and self.config.get_property("no-sky")
@@ -1090,6 +1258,12 @@ class FocusPreview:
     def on_draw(self, _widget, cr):
         self.draw_photo(cr)
         self.draw_strokes(cr)
+        if self.pointer and not self.held and (not self.MARKS or self.brush.get_active()):       # what the brush would cover
+            for width, tone in ((3, 0), (1, 1)):
+                cr.set_source_rgba(tone, tone, tone, 0.8)
+                cr.set_line_width(width)
+                cr.arc(*self.pointer, max(1.5, self.size.get_value() / 200.0 * max(self.w, self.h)), 0, 6.3)
+                cr.stroke()
 
     def draw_strokes(self, cr):
         cr.set_line_cap(1)
@@ -1098,22 +1272,24 @@ class FocusPreview:
             if "points" not in stroke:
                 continue
             cr.set_source_rgba(*self.BRUSHES[stroke["keep"]], 0.75)
-            cr.set_line_width(max(3, 2 * stroke["size"] * max(self.w, self.h)))
+            cr.set_line_width(max(3, 2 * stroke["size"] * max(self.w, self.h) * self.times))
             points = stroke["points"]
-            cr.move_to(points[0][0] * self.w, points[0][1] * self.h)
-            for x, y in points[1:] or points:
-                cr.line_to(x * self.w + 0.01, y * self.h)
+            cr.move_to(*self.at(*points[0]))
+            for point in points[1:] or points:
+                x, y = self.at(*point)
+                cr.line_to(x + 0.01, y)
             cr.stroke()
 
     def place(self, event):
-        return [round(min(1.0, max(0.0, event.x / self.w)), 4), round(min(1.0, max(0.0, event.y / self.h)), 4)]
+        return [round(min(1.0, max(0.0, self.left + event.x / self.w / self.times)), 5),
+                round(min(1.0, max(0.0, self.top + event.y / self.h / self.times)), 5)]
 
     def on_press(self, _widget, event):
         if event.type != Gdk.EventType.BUTTON_PRESS or event.button not in (1, 3):
             return True
         self.drawing = True
         self.strokes = self.strokes + [{"keep": self.keep.get_active() and event.button == 1,
-                                        "size": self.size.get_value() / 200.0, "points": [self.place(event)]}]
+                                        "size": round(self.size.get_value() / 200.0 / self.times, 6), "points": [self.place(event)]}]
         self.canvas.queue_draw()
         return True
 
@@ -1131,6 +1307,7 @@ class FocusPreview:
 
     def close(self):
         self.live.stop()
+        self.full.delete()
 
 
 class SubjectPreview(FocusPreview):
@@ -1161,10 +1338,8 @@ class SubjectPreview(FocusPreview):
             self.more.hide()
             self.live.request()
 
-    def base(self, image):
-        base = photo_of(image, self.WHOLE)[0]
-        shrink(base, 1000.0)
-        return base
+    def whole(self, image):
+        return photo_of(image, self.WHOLE)[0]
 
     def study_of(self, base):
         self.STUDY.ready = self.STUDY(base)
@@ -1205,7 +1380,7 @@ class SubjectPreview(FocusPreview):
         button, self.drawing = self.drawing, False
         if button:
             (x0, y0), (x1, y1) = self.start, self.end
-            box = abs(x1 - x0) * self.w > 8 and abs(y1 - y0) * self.h > 8
+            box = abs(x1 - x0) * self.w * self.times > 8 and abs(y1 - y0) * self.h * self.times > 8
             self.change(self.strokes + [{**({"box": [x0, y0, x1, y1]} if box else {"x": x0, "y": y0}), "keep": self.stays(button)}])
         return True
 
@@ -1219,11 +1394,11 @@ class SubjectPreview(FocusPreview):
                 cr.set_line_width(width)
                 cr.set_source_rgb(*tone)
                 if "box" in mark:
-                    left, top, right, bottom = mark["box"]
-                    cr.rectangle(left * self.w, top * self.h, (right - left) * self.w, (bottom - top) * self.h)
+                    (left, top), (right, bottom) = self.at(*mark["box"][:2]), self.at(*mark["box"][2:])
+                    cr.rectangle(left, top, right - left, bottom - top)
                     cr.stroke()
                 else:
-                    cr.arc(mark["x"] * self.w, mark["y"] * self.h, 5, 0, 6.3)
+                    cr.arc(*self.at(mark["x"], mark["y"]), 5, 0, 6.3)
                     cr.fill() if width < 3 else cr.stroke()
 
 
@@ -1361,7 +1536,7 @@ class SubjectBlurPreview(SubjectPreview):
             bench.undo_disable()
             photo = layer_of(bench, [self.pixels[c::3] for c in range(3)], self.w, self.h)
             away = layer_of(bench, [alpha.translate(BEYOND)] * 3, self.w, self.h)
-            blurred_behind(bench, photo, away, reach_of(bench, self.config.get_property("amount")), self.config.get_property("lights") / 100.0)
+            blurred_behind(bench, photo, away, self.times * reach_of(bench, self.config.get_property("amount")), self.config.get_property("lights") / 100.0)
             self.shade = thumbnail(bench)
         finally:
             bench.delete()
@@ -1397,7 +1572,10 @@ class RetouchPreview(FocusPreview):
     HELP, AREA = "Paint over what you want to cover.", True
 
     def __init__(self, image, run, config):
-        self.run, self.source = run, visible_copy(image, True)[0]
+        self.run, self.source, self.made = run, visible_copy(image, True)[0], None
+        self.fine = self.source.duplicate()  # to see it from closer, if it is needed
+        self.fine.undo_disable()
+        shrink(self.fine, 2000.0)
         super().__init__(image, run, config)
         self.source.scale(self.w, self.h)
         self.note = Gtk.Label(wrap=True, max_width_chars=70)
@@ -1409,17 +1587,34 @@ class RetouchPreview(FocusPreview):
     def draft(self):
         """There is none: finding the best place takes a moment."""
 
+    def shown(self):
+        return self.strokes, self.times > 1.5, [str(self.config.get_property(p.name)) for p in self.config.list_properties()]
+
+    def look_again(self):
+        self.shade = self.piece(self.made.get_layers()[0]) if self.made else None
+        self.live.request()
+
+    def forget(self):
+        if self.made:
+            self.made.delete()
+        self.shade = self.made = self.last = None
+
     def final(self):
-        self.shade, error = None, ""
+        shown = self.shown()
+        if shown == self.last:
+            return
+        self.forget()
+        self.last, error = shown, ""
         if self.strokes or not Gimp.Selection.is_empty(self.source):
-            copy = self.source.duplicate()
+            copy = (self.fine if self.times > 1.5 else self.source).duplicate()
             try:
                 copy.undo_disable()
                 self.run(copy, self.config)
-                self.shade = thumbnail(copy)
+                copy.flatten()
+                self.made = copy
+                self.shade = self.piece(copy.get_layers()[0])
             except ValueError as e:
                 error = str(e)
-            finally:
                 copy.delete()
         self.note.set_text(error)
         self.canvas.queue_draw()
@@ -1439,7 +1634,76 @@ class RetouchPreview(FocusPreview):
 
     def close(self):
         super().close()
+        self.forget()
         self.source.delete()
+        self.fine.delete()
+
+
+class PatchPreview(RetouchPreview):
+    """Each thing that is painted disappears at once, on the photo at its real size. What was covered before stays covered."""
+    HELP = "Click on a blemish, or paint over what you want to cover. Each thing takes what is close to it."
+    BRUSH = 3
+
+    def __init__(self, image, run, config):
+        self.healing = Healing.ready = Healing(image)
+        self.waiting, self.more = [], 0
+        super().__init__(image, run, config)
+
+    def by_itself(self):
+        return self.config.get_property("source") == "auto" and any(s["keep"] for s in self.strokes)
+
+    def final(self):
+        if not self.by_itself():
+            self.healing.follow([])
+            super().final()
+            return
+        areas = separate(self.strokes, *self.healing.size)
+        try:                                 # one at a time: in between, the window goes on listening
+            left = self.healing.follow(areas, self.config.get_property("blend") / 100.0, 1)
+            self.waiting = [stroke for area in areas[len(areas) - left:] for stroke in area.strokes]
+            self.note.set_text("")
+            if left and not self.more:
+                self.more = GLib.idle_add(self.go_on)
+        except ValueError as e:
+            self.note.set_text(str(e))
+        self.last = None
+        self.look_again()
+
+    def go_on(self):
+        self.more = 0
+        self.final()
+        return False
+
+    def close(self):
+        if self.more:
+            GLib.source_remove(self.more)
+        super().close()
+
+    def look_again(self):
+        if not self.by_itself():
+            super().look_again()
+            return
+        self.shade = self.piece(self.healing.flat)
+        self.canvas.queue_draw()
+
+    def change(self, strokes):
+        self.waiting = [s for s in self.waiting if s in strokes]
+        FocusPreview.change(self, strokes)
+        SOURCES.clear()
+
+    def on_press(self, widget, event):
+        before = len(self.strokes)
+        FocusPreview.on_press(self, widget, event)
+        self.waiting = self.waiting + self.strokes[before:]
+        return True
+
+    def draw_strokes(self, cr):
+        every = self.strokes
+        self.strokes = self.waiting if self.drawing or self.by_itself() else [] if self.shade else every
+        try:
+            FocusPreview.draw_strokes(self, cr)
+        finally:
+            self.strokes = every
 
 
 class MovePreview(RetouchPreview):
@@ -1448,6 +1712,74 @@ class MovePreview(RetouchPreview):
     def study_of(self, base):
         Study.ready = Study(base, True)
         return Study.ready
+
+
+class SkinPreview(FocusPreview):
+    """The skin already smooth, and a brush to say which one. What does not count as skin is dark, if that is wanted."""
+    HELP = "If something that is not skin stays light, paint over the skin, and only that counts. A short stroke is enough. See it from closer to judge the pores."
+    MORE = 30
+
+    def __init__(self, image, run, config):
+        self.smooth, self.dark = None, None
+        self.skin = Skin.ready = Skin(image)
+        super().__init__(image, run, config)
+        row = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER)
+        self.before, self.where = Gtk.ToggleButton(label=_("Show before")), Gtk.CheckButton(label=_("Darken what is not skin"), active=True)
+        for button in (self.before, self.where):
+            button.connect("toggled", lambda _b: self.canvas.queue_draw())
+            row.pack_start(button, False, False, 0)
+        self.note = Gtk.Label(wrap=True, max_width_chars=70)
+        self.widget.pack_start(row, False, False, 0)
+        self.widget.pack_start(self.note, False, False, 0)
+
+    def study_of(self, _base):
+        return self.skin.colors
+
+    def draft(self):
+        """Only the final version: a moment later it is there."""
+
+    def shown(self):
+        return [self.config.get_property(name) for name in ("strokes", "amount", "size")]
+
+    def look_again(self):
+        self.smooth = self.dark = None
+        super().look_again()
+
+    def final(self):
+        if self.shown() == self.last:
+            return
+        self.last = self.shown()
+        self.skin.choose(self.config.get_property("strokes"))
+        self.note.set_text("" if self.skin.across else _("No skin was found. Paint over it."))
+        self.smooth = self.dark = None
+        if self.skin.across:
+            scale = self.w * self.times / self.full.get_width()
+            bench = Gimp.Image.new(self.w, self.h, Gimp.ImageBaseType.RGB)
+            try:
+                bench.undo_disable()
+                layer_of(bench, [self.pixels[c::3] for c in range(3)], self.w, self.h)
+                left, top = round(self.left * self.w * self.times), round(self.top * self.h * self.times)
+                self.skin.place(bench, self.config.get_property("size"), left, top, scale).set_opacity(self.config.get_property("amount"))
+                self.smooth = thumbnail(bench)
+            finally:
+                bench.delete()
+            cells = [max(1, min(there, round(here / self.times))) for there, here in zip((self.w, self.h), self.skin.size)]
+            cover = scaled_gray(bytes(resample(self.skin.mask, *self.skin.size, *cells, self.part())), *cells, self.w, self.h)
+            data = bytearray((24, 12, 48, 0)) * (self.w * self.h)
+            data[3::4] = cover.translate(bytes(round((255 - a) * 0.6) for a in range(256)))
+            self.dark = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(bytes(data)), GdkPixbuf.Colorspace.RGB, True, 8, self.w, self.h, self.w * 4)
+        self.canvas.queue_draw()
+
+    def draw_photo(self, cr):
+        before = self.before.get_active()
+        for picture in (self.picture, None if before else self.smooth, self.dark if self.where.get_active() and not before else None):
+            if picture:
+                Gdk.cairo_set_source_pixbuf(cr, picture, 0, 0)
+                cr.paint()
+
+    def draw_strokes(self, cr):
+        if self.drawing or self.where.get_active() and not self.before.get_active():
+            super().draw_strokes(cr)
 
 
 class DepthPreview(ToolPreview):
@@ -1878,10 +2210,10 @@ class GlyphPicker:
 PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
             "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
-            "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": RetouchPreview, "content-move": MovePreview,
+            "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PatchPreview, "content-move": MovePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "remove-background": CutoutPreview, "select-subject": SubjectPreview,
-            "select-object": ObjectPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "enlarge": LargerPreview,
+            "select-object": ObjectPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "smooth-skin": SkinPreview, "enlarge": LargerPreview,
             "smart-sharpen": DetailPreview, "selective": RangePreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # The network that each tool needs, and what each one is for.
 NEEDS = {"remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
@@ -2108,6 +2440,9 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     accepted = dialog.run()
     config.disconnect(handler)
     preview.close()
+    for kept in (Healing.ready, Skin.ready):               # accepted, the tool uses them once more
+        if kept and not accepted:
+            kept.close()
     dialog.destroy()
     return accepted
 

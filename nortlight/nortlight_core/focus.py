@@ -129,10 +129,14 @@ def sharpness(fine, coarse, width, height):
     return [n * (0.55 + 0.45 * min(1.0, f / (strong * 0.3))) for n, f in zip(near, fine)], min(1.0, max(0.0, 0.26 - unlike) / 0.16)
 
 
-def resample(values, width, height, columns, rows):
-    """The same grid with another number of cells."""
-    xs = [min(width - 1, int((x + 0.5) * width / columns)) for x in range(columns)]
-    ys = [min(height - 1, int((y + 0.5) * height / rows)) * width for y in range(rows)]
+ALL = 0.0, 0.0, 1.0, 1.0
+
+
+def resample(values, width, height, columns, rows, part=ALL):
+    """The same grid, or a part of it (left, top, right, bottom, from 0 to 1), with another number of cells."""
+    left, top, across, down = part[0] * width, part[1] * height, (part[2] - part[0]) * width, (part[3] - part[1]) * height
+    xs = [min(width - 1, int(left + (x + 0.5) * across / columns)) for x in range(columns)]
+    ys = [min(height - 1, int(top + (y + 0.5) * down / rows)) * width for y in range(rows)]
     return [values[y + x] for y in ys for x in xs]
 
 
@@ -199,25 +203,26 @@ class Matte:
         # Where both sides have the same color, only the detail can decide: its border, without the excess.
         self.plan = smooth(rough, width, height, 1) if exact else smooth([1.0 if v > 0.999 else 0.0 for v in box(rough, width, height, max(1, inner // 2))], width, height, max(1, inner // 4))
 
-    def alpha(self, pixels, columns, rows):
-        """How much of each pixel belongs to the subject (0-255). pixels: bytes, three per pixel."""
+    def alpha(self, pixels, columns, rows, part=ALL):
+        """How much of each pixel belongs to the subject (0-255). pixels: bytes, three per pixel, of the photo or of a part."""
         width, height = self.width, self.height
+        first, across, start, down = part[0] * width, (part[2] - part[0]) * width, part[1] * height, (part[3] - part[1]) * height
         result = bytearray(columns * rows)
-        near = [min(width - 1, x * width // columns) for x in range(columns)]
+        near = [min(width - 1, int(first + x * across / columns + 1e-9)) for x in range(columns)]
         spots = []
         for x in range(columns):
-            p = min(max(0.0, (x + 0.5) * width / columns - 0.5), width - 1.0)
+            p = min(max(0.0, first + (x + 0.5) * across / columns - 0.5), width - 1.0)
             left = min(int(p), max(0, width - 2))
             spots.append((left, p - left))
         planes = self.back + self.front + [self.known, self.plan, self.loose]
         for y in range(rows):
-            base = min(height - 1, y * height // rows) * width
+            base = min(height - 1, int(start + y * down / rows + 1e-9)) * width
             states = [255 if self.inside[base + n] else 0 if self.outside[base + n] else None for n in near]
             line = y * columns
             if None not in states:
                 result[line:line + columns] = bytes(states)
                 continue
-            p = min(max(0.0, (y + 0.5) * height / rows - 0.5), height - 1.0)
+            p = min(max(0.0, start + (y + 0.5) * down / rows - 0.5), height - 1.0)
             top = min(int(p), max(0, height - 2))
             v, a = p - top, top * width
             b = a + width

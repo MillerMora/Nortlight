@@ -112,8 +112,9 @@ Closer to professional editing:
 - [x] Looks lab: only the subject, or only the background
 - [x] Hue, saturation and luminance of each color (HSL)
 - [x] Looks with more contrast, without washed out blacks
-- [ ] Remove a blemish with one click
-- [ ] Softer skin that keeps its texture
+- [x] Remove a blemish with one click
+- [x] Softer skin that keeps its texture
+- [x] Zoom in the windows where one paints
 - [ ] Select the sky, or replace it with one of your photos
 - [ ] Join photos with different exposure (HDR)
 - [ ] Export layers to files

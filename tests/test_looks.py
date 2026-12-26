@@ -265,6 +265,29 @@ class Matching(unittest.TestCase):
         for got, wanted in zip(matching.fit_similarity(pairs), fit):
             self.assertAlmostEqual(got, wanted, places=6)
 
+    def test_a_source_that_is_also_going_to_be_covered(self):
+        """Two marks on stripes: neither can be copied over the other, and the stripes go on."""
+        width, height = 40, 24
+        pixels = [(200, 200, 200) if x % 6 < 3 else (90, 90, 90) for _y in range(height) for x in range(width)]
+        marks = [{y * width + x for y in range(9, 13) for x in range(left, left + 4)} for left in (10, 16)]
+        for i in marks[0] | marks[1]:
+            pixels[i] = (150, 20, 20)
+        dx, dy = matching.best_source(pixels, width, height, marks[0], avoid=marks[1], wide=2)
+        self.assertEqual(dx % 6, 0)
+        moved = {i + dy * width + dx for i in marks[0]}
+        self.assertFalse(moved & (marks[0] | marks[1]))
+        some = matching.best_source(pixels, width, height, marks[0], avoid=marks[1], wide=2, some=4)
+        self.assertEqual((len(some), sorted(some)), (4, some))
+        self.assertIn((dx, dy), [shift for score, shift in some if score == some[0][0]])
+
+    def test_colors_go_on_through_a_hole(self):
+        """A slope goes on as it was."""
+        width, height = 30, 20
+        slope = [2.0 * (i % width) + i // width for i in range(width * height)]
+        hole = [5 <= i % width < 25 and 4 <= i // width < 20 for i in range(width * height)]
+        filled = matching.smooth_fill([0.0 if h else v for v, h in zip(slope, hole)], hole, width, height)
+        self.assertLess(max(abs(a - b) for i, (a, b) in enumerate(zip(filled, slope)) if i // width < 12), 3.0)
+
     def test_patch_comes_from_the_same_pattern(self):
         width = height = 24                  # stripes 6 px wide: the best shift keeps them in place
         pixels = [(255, 255, 255) if x // 3 % 2 else (0, 0, 0) for _y in range(height) for x in range(width)]
@@ -349,6 +372,12 @@ class Edges(unittest.TestCase):
         before = sum(abs(r - t) for r, t in zip(rough, true))
         self.assertLess(sum(wrong), 0.2 * before)
         self.assertEqual((alpha[45 * self.W + 60], alpha[0]), (255, 0))
+        # A part of the photo, to see it from closer, gives the same as cutting it out of the whole one.
+        for found in (edges.Edge(colors, rough, self.W, self.H, 8), focus.Matte(colors, rough, self.W, self.H)):
+            whole, cut = found.alpha(pixels, self.W, self.H), [y * self.W + x for y in range(30, 60) for x in range(60, 100)]
+            part = found.alpha(b"".join(pixels[3 * i:3 * i + 3] for i in cut), 40, 30, (60 / self.W, 30 / self.H, 100 / self.W, 60 / self.H))
+            self.assertEqual(part, bytes(whole[i] for i in cut))
+        self.assertEqual(focus.resample(list(range(100)), 10, 10, 5, 5, (0.5, 0.5, 1, 1)), [y * 10 + x for y in range(5, 10) for x in range(5, 10)])
 
     def test_guide_follows_a_mask_that_depends_on_color(self):
         colors = [[(i * k % 97) / 97 for i in range(400)] for k in (3, 7, 11)]

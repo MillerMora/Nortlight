@@ -10,7 +10,7 @@ from . import engine
 from .edges import Edge
 from .engine import (add_filter, color, empty_copy, make_free_curve, save_selection, select_layers, shrink, stack, stretch,
                      visible_copy)
-from .focus import Matte, focus_map, is_noisy, resample, sharpness as sharp_parts
+from .focus import ALL, Matte, focus_map, is_noisy, resample, sharpness as sharp_parts
 from .i18n import _
 from .looks import smooth_band
 from .regions import Regions
@@ -92,6 +92,24 @@ def use_selection(image, channel, values):
     raise ValueError(_("GIMP did not take the new selection. Try again."))
 
 
+def skin_layer(copy, flat, reach):
+    """White where the color is one that skin can have, from the lightest to the darkest. reach: from 0 to 1."""
+    parts = []
+    for component, band in (("hue", (0.0, 0.02, 0.085 + 0.05 * reach, 0.13 + 0.05 * reach)),
+                            ("hsv-s", (0.11 - 0.1 * reach, 0.23 - 0.1 * reach, 0.5 + 0.2 * reach, 0.65 + 0.2 * reach)),
+                            ("hsv-v", (0.14 - 0.12 * reach, 0.32 - 0.28 * reach, 2, 3))):
+        layer = flat.copy()
+        copy.insert_layer(layer, None, 0)
+        add_filter(layer, "gegl:component-extract", "Part", bake=True, component=component, linear=False)
+        add_filter(layer, "gimp:curves", "Band", bake=True, curve=make_free_curve(smooth_band(*band)))
+        parts.append(layer)
+    result = stack(copy, parts[0], parts[1], Gimp.LayerMode.MULTIPLY)
+    result = stack(copy, result, parts[2], Gimp.LayerMode.MULTIPLY)
+    soft = max(copy.get_width(), copy.get_height()) / 900.0
+    add_filter(result, "gegl:gaussian-blur", "Smooth", bake=True, std_dev_x=soft, std_dev_y=soft)
+    return result
+
+
 def color_range(image, config):
     name, reach = config.get_property("range"), config.get_property("fuzziness") / 100.0
 
@@ -111,20 +129,7 @@ def color_range(image, config):
                        curve=make_free_curve(smooth_band(a - spread, b - spread, c + spread, d + spread)))
             return layer
         if name == "skin":
-            parts = []
-            for component, band in (("hue", (0.0, 0.02, 0.085 + 0.05 * reach, 0.13 + 0.05 * reach)),
-                                    ("hsv-s", (0.15, 0.27, 0.5 + 0.2 * reach, 0.65 + 0.2 * reach)),
-                                    ("hsv-v", (0.2, 0.4, 2, 3))):
-                layer = flat.copy()
-                copy.insert_layer(layer, None, 0)
-                add_filter(layer, "gegl:component-extract", "Part", bake=True, component=component, linear=False)
-                add_filter(layer, "gimp:curves", "Band", bake=True, curve=make_free_curve(smooth_band(*band)))
-                parts.append(layer)
-            result = stack(copy, parts[0], parts[1], Gimp.LayerMode.MULTIPLY)
-            result = stack(copy, result, parts[2], Gimp.LayerMode.MULTIPLY)
-            soft = max(copy.get_width(), copy.get_height()) / 900.0
-            add_filter(result, "gegl:gaussian-blur", "Smooth", bake=True, std_dev_x=soft, std_dev_y=soft)
-            return result
+            return skin_layer(copy, flat, reach)
         weight = color_range_layer(copy, flat, name)
         # Almost no gray is perfectly gray, so a faint tint does not count.
         faint, gain = 0.17 - 0.15 * reach, 1.5 + 9.0 * reach
@@ -224,14 +229,19 @@ class Study:
         regions = self.patches()
         return regions.cells(regions.select(*regions.marked(strokes), score)), *self.small, True
 
-    def alpha(self, config, pixels, columns, rows):
-        """The selection for a photo of any size: one byte per pixel. pixels: three bytes per pixel."""
+    def alpha(self, config, pixels, columns, rows, part=ALL):
+        """The selection for a photo of any size, or for a part of it: one byte per pixel. pixels: three bytes per pixel.
+
+        None if a part cannot be known by itself: what is a sky is seen in the whole photo.
+        """
         cells, width, height, exact = self.choose(config)
         if self.matte[0] != self.rough[0]:
             self.matte = self.rough[0], self.outline(cells, width, height, exact)
-        alpha = self.matte[1].alpha(pixels, columns, rows)
+        alpha = self.matte[1].alpha(pixels, columns, rows, part)
         if mode_of(config) in ("sharp", "blurred") and config.get_property("no-sky"):
             self.sky = self.sky or Sky(self.colors, *self.grid)
+            if self.sky.found and part != ALL:
+                return None
             if self.sky.found:
                 alpha = self.sky.remove_loose(self.sky.remove(alpha, pixels, columns, rows), columns, rows)
         return bytes(alpha).translate(OPPOSITE) if mode_of(config) == "blurred" else alpha

@@ -182,17 +182,49 @@ def refine_fit(fit, a, b, half, reach, grid=6):
     return fit_similarity(pairs) if len(pairs) >= 4 else None
 
 
-def best_source(pixels, width, height, hole, start=None, reach=None):
+def smooth_fill(values, hole, columns, rows):
+    """The values in the hole that go on from those around it as smoothly as possible: each one is the average of its neighbors."""
+    inside = [i for i, h in enumerate(hole) if h]
+    if not inside or len(inside) == len(values):
+        return values
+    around = {j for i in inside for j in neighbors(i, columns, rows) if not hole[j]}
+    average = sum(values[j] for j in around) / len(around)
+    for i in inside:
+        values[i] = average
+    links = []
+    for i in inside:
+        near = neighbors(i, columns, rows)
+        links.append((i, *(near * 4)[:4]) if len(near) != 3 else (i, *near, near[1]))
+    size = max(3.0, len(inside) ** 0.5)
+    push = 2.0 / (1.0 + math.sin(math.pi / size))                # with this, the changes cross the hole much sooner
+    for _turn in range(max(20, round(2.2 * size))):
+        for i, a, b, c, d in links:
+            values[i] += push * ((values[a] + values[b] + values[c] + values[d]) / 4 - values[i])
+    return values
+
+
+def neighbors(i, columns, rows):
+    x, y = i % columns, i // columns
+    return [j for j, ok in ((i - 1, x), (i + 1, x < columns - 1), (i - columns, y), (i + columns, y < rows - 1)) if ok]
+
+
+STEPS = [(-2, 0), (2, 0), (0, -2), (0, 2), (-1, 0), (1, 0), (0, -1), (0, 1)]
+
+
+def best_source(pixels, width, height, hole, start=None, reach=None, avoid=frozenset(), wide=0, some=0):
     """The shift (dx, dy) whose surroundings look most like those of a hole, and with nothing strange inside.
 
     pixels: list of (r, g, b). hole: set of indexes. Without a start, the whole picture is searched.
+    avoid: more indexes that cannot be copied, such as other things that will be covered too.
+    wide: cells around the hole that are compared too. So what is copied goes on with lines and grain.
+    some: return that many good shifts that are apart from each other, as (score, shift), instead of the best one.
     """
     ring = set()
     for index in hole:
         x, y = index % width, index // width
-        for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (-1, 0), (1, 0), (0, -1), (0, 1)):
+        for dx, dy in STEPS + [(k * wide, m * wide) for k, m in STEPS[4:] if wide]:
             u, v = x + dx, y + dy
-            if 0 <= u < width and 0 <= v < height and v * width + u not in hole:
+            if 0 <= u < width and 0 <= v < height and v * width + u not in hole and v * width + u not in avoid:
                 ring.add((u, v))
     ring = sorted(ring)
     if not ring:
@@ -213,13 +245,13 @@ def best_source(pixels, width, height, hole, start=None, reach=None):
         weights = [1.0 / ((x - u) ** 2 + (y - v) ** 2) for u, v in ring]
         total = sum(weights)
         expected.append((x, y, *(sum(w * c[i] for w, c in zip(weights, wanted)) / total for i in range(3))))
-    share = 0.8 * len(ring) / len(expected)
-    best, best_score = None, math.inf
+    share, blocked = 0.8 * len(ring) / len(expected), hole | avoid
+    best, best_score, good = None, math.inf, []
     for dy in range(y_range[0], y_range[1] + 1):
         for dx in range(x_range[0], x_range[1] + 1):
             # Farther is slightly worse: light and focus change across a photo.
             score = 0.12 * math.hypot(dx, dy) / max(width, height) * len(ring) * 60
-            if any((y + dy) * width + x + dx in hole for x, y in inside):
+            if any((y + dy) * width + x + dx in blocked for x, y in inside):
                 continue
             for (u, v), (r, g, b) in zip(ring, wanted):
                 x, y = u + dx, v + dy
@@ -237,5 +269,11 @@ def best_source(pixels, width, height, hole, start=None, reach=None):
                     if score >= best_score:
                         break
                 else:
-                    best, best_score = (dx, dy), score
-    return best
+                    if not some:
+                        best, best_score = (dx, dy), score
+                        continue
+                    close = [g for g in good if abs(g[1][0] - dx) < 3 and abs(g[1][1] - dy) < 3]
+                    if not close or score < min(close)[0]:
+                        good = sorted([g for g in good if g not in close] + [(score, (dx, dy))])[:some]
+                        best_score = good[-1][0] if len(good) == some else math.inf
+    return good if some else best
