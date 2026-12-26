@@ -102,14 +102,14 @@ Corrections:
 - [ ] Light: its preview shows the adjustment layers made before
 - [x] Cinema bars: vertical photos do not lose the head of a person
 - [ ] Select subject: dark things over a shadow, such as a black shoe
-- [ ] Looks lab: halos and posterization in Flash 90s, and the green veil of Cream matte
+- [x] Clarity: no black edges next to bright areas
 - [ ] Windows: some windows open behind GIMP *(study)*
 
 Closer to professional editing:
 
 - [ ] Looks lab: only the subject, or only the background
 - [ ] Lightness of each color (HSL)
-- [ ] Looks with more contrast, without washed out blacks
+- [x] Looks with more contrast, without washed out blacks
 - [ ] Crop
 
 ## Out of scope

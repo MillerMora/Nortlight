@@ -153,8 +153,8 @@ def tone_curves(params):
         y = x - 0.85 * n["contrast"] * math.sin(2 * math.pi * x) / (2 * math.pi)
         y += 0.9 * n["shadows"] * x * (1 - x) ** 3
         y += 0.9 * n["highlights"] * x ** 3 * (1 - x)
-        black = 0.24 * n["fade"]
-        return black + y * (1 - black - 0.05 * n["fade"])
+        # Only the ends: pressing all the tones together took the life out of the midtones.
+        return y + n["fade"] * (0.24 * (1 - y) ** 3 - 0.05 * y ** 3)
 
     def channel(i):
         def fn(x):

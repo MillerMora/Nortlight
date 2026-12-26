@@ -66,6 +66,21 @@ def add_filter(layer, operation, name, opacity=1.0, bake=False, own_opacity=None
     return f
 
 
+def add_clarity(layer, amount, scale):
+    """Contrast between areas, from 0 to 100. As a soft light, it changes the midtones most and never reaches black.
+
+    An unsharp mask this wide works in linear light: next to a bright edge it turned a gray of 90 into black.
+    """
+    f = Gimp.DrawableFilter.new(layer, "gegl:high-pass", _("Clarity"))
+    config = f.get_config()
+    config.set_property("std-dev", max(2.0, 40.0 * scale))
+    config.set_property("contrast", amount / 50.0)
+    f.set_blend_mode(Gimp.LayerMode.SOFTLIGHT)
+    f.update()
+    layer.append_filter(f)
+    return f
+
+
 def add_by_channel(layer, operation, name, channels):
     """One Curves or Levels filter with other options for each channel. channels: {channel: {option: value}}.
 
@@ -360,7 +375,7 @@ def apply_look(image, recipe, name="Look", intensity=100, mask_type=None, seed=N
         add_filter(group, "gegl:color-temperature", _("Temperature"),
                    intended_temperature=6500.0 * 2 ** (p["temperature"] / 170.0))
     if p["clarity"]:
-        add_filter(group, "gegl:unsharp-mask", _("Clarity"), std_dev=max(2.0, 40.0 * s), scale=p["clarity"] / 160.0)
+        add_clarity(group, p["clarity"], s)
     if p["bw"]:
         add_filter(group, "gegl:mono-mixer", _("Black and white"), opacity=p["bw"] / 100.0, **BW_MIX)
     if p["vibrance"] or p["saturation"]:
