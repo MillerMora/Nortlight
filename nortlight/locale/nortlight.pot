@@ -1735,16 +1735,7 @@ msgstr ""
 msgid "There is nothing saved yet. Save one first."
 msgstr ""
 
-msgid "The main subject"
-msgstr ""
-
 msgid "Everything in focus"
-msgstr ""
-
-msgid "Sensitivity (everything in focus)"
-msgstr ""
-
-msgid "Leave out the sky (everything in focus)"
 msgstr ""
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
@@ -1760,9 +1751,6 @@ msgid "Brush"
 msgstr ""
 
 msgid "Brush strokes"
-msgstr ""
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
 msgstr ""
 
 msgid "_Auto-save and recover..."
@@ -2582,4 +2570,28 @@ msgid "With changes: %s"
 msgstr ""
 
 msgid "Thin bars (vertical photos)"
+msgstr ""
+
+msgid "Everything out of focus"
+msgstr ""
+
+msgid "Sensitivity"
+msgstr ""
+
+msgid "Count the sky as out of focus"
+msgstr ""
+
+msgid "Select what is in focus, or what is blurred"
+msgstr ""
+
+msgid "Continue without them"
+msgstr ""
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr ""
+
+msgid "One more download finds whole people and things better."
+msgstr ""
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
 msgstr ""

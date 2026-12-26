@@ -15,7 +15,7 @@ Everything lives in the **Nortlight** menu.
 | **Layers** | Layer styles, layer comps, color, gradient and pattern fill layers, clipping masks, vector masks, mask properties, photo frames, Apply Image, Blend If |
 | **Text** | Warp text, text on a path, text styles, find and replace, fit to an area, placeholder text, glyphs, OpenType features, editable text from PSD files |
 | **Shapes** | 13 vector shapes that can be edited later, and unite, subtract, intersect or exclude |
-| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area with a corrective brush, quick selection, refine edge for hair, calculations, single row or column. **Remove background**, **select subject** and **select object** find things by themselves |
+| **Selection** | Color range (highlights, midtones, shadows, skin, colors), focus area (what is in focus, or what is blurred), quick selection, refine edge for hair, calculations, single row or column. **Remove background**, **select subject** and **select object** find things by themselves |
 | **Retouch** | Puppet warp, patch, move and fill, frequency separation, dodge and burn, sponge, smart sharpen, high pass sharpening, erase a color, paint back the original, stamp visible, **reduce noise** |
 | **Combine photos** | Auto-align layers, focus stacking, image stacks (median, mean, lightest, darkest) |
 | **Effects** | **Blur behind the subject**, **depth blur**, halation, Orton effect, background blur, path blur, light leak, cinema bars, double exposure |
@@ -60,6 +60,17 @@ Download `nortlight.zip` from the [latest release](https://github.com/MillerMora
 
 Each version is tested by installing it and using its tools in GIMP on Windows, macOS and Linux: Flatpak, Snap, AppImage, and the packages of Arch, Debian, Ubuntu, Fedora and openSUSE. GIMP from the Microsoft Store has not been tested. On openSUSE, also install `gimp-plugin-python3`: GIMP leaves it out there, and the installer tells you.
 
+## Which selection tool to use
+
+| You want to select | Tool |
+| --- | --- |
+| Who or what the photo is about | *Select subject*, or *Remove background* to have it already cut out |
+| One thing in particular, such as a cup on a table | *Select object* |
+| An area that is not an object, such as part of a wall | *Quick selection* |
+| What is in focus, or what is blurred | *Focus area* |
+| A color or a tone, wherever it is | *Color range* |
+| A better border for a selection that you already have, also through hair | *Refine edge and hair* |
+
 ## How it works
 
 Each look is a layer group in *Pass Through* mode with filters on it, so your photo is never modified.
@@ -78,13 +89,13 @@ Save your work as `.xcf` to keep everything editable.
 - Selective color is close to Photoshop's but not identical: GIMP blends partly affected colors in linear light.
 - Warped text and text on a path are vector layers. The original text stays hidden below: edit it, and use the tool again to update the result.
 - Warped text takes one color: the one of most of its letters.
-- Focus area guesses the main subject from its color, place and sharpness. It does not know what a person is, so some photos need a few brush strokes. Where the subject and the background have similar colors, its outline is less exact.
+- *Focus area* measures how sharp each part is: it does not know what things are. Smooth areas have no detail to measure, so some need a brush stroke.
 - *Everything in focus* can leave out a blue sky, but not a gray sky or a sunset.
 - Actions record Nortlight's own tools and the filters of a layer. GIMP does not let a plug-in record its menus or brushes.
 - Joined shapes are traced again, so their curves are very close to the originals but not identical.
 - *Patch* and *Move and fill* copy one other area of the photo. They work best on textures such as skin, sky, grass or wood, and worse on tall areas with little free background around them.
-- Seven tools use small neural networks that run on your computer, without an account or prompts, and without sending your photos anywhere: *Remove background*, *Select subject* and *Blur behind the subject* (49 MB), *Select object* (11 MB), *Depth blur* (26 MB), *Reduce noise* (1.7 MB) and *Enlarge photo* (3.7 MB). Nortlight asks before downloading each one, only once, and what runs them comes with the first (6 to 8 MB to download, about 22 MB on the disk). *Nortlight > Downloaded files* shows what they take and deletes them. They work on Windows, macOS 13 or later and Linux with common processors.
-- *Remove background*, *Select subject* and *Blur behind the subject* may miss an arm or keep part of the background. With several people or things, they choose by themselves. A box, a click or a brush stroke in the same window corrects it; the first box or click asks to download the network of *Select object*.
+- Seven tools use small neural networks that run on your computer, without an account or prompts, and without sending your photos anywhere: *Remove background*, *Select subject* and *Blur behind the subject* (60 MB), *Select object* (11 MB, already in those 60), *Depth blur* (26 MB), *Reduce noise* (1.7 MB) and *Enlarge photo* (3.7 MB). Nortlight asks before downloading each one, only once, and what runs them comes with the first (6 to 8 MB to download, about 22 MB on the disk). *Nortlight > Downloaded files* shows what they take and deletes them. They work on Windows, macOS 13 or later and Linux with common processors.
+- *Remove background*, *Select subject* and *Blur behind the subject* may miss an arm or keep part of the background. With several people or things, they choose by themselves. A box, a click or a brush stroke in the same window corrects it. They also work without the download: then the subject is found from its color, place and sharpness, which is less exact and needs some brush strokes.
 - *Reduce noise* takes about 50 seconds for a 24 MP photo on a 2-core machine, and very strong settings erase fine texture. *Enlarge photo* takes about 15 seconds for each megapixel, or half of that to make it 2 times larger, and sharpens what is there: it cannot know what a blurred face or letter was. Its result, made small again, is the original photo.
 - *Depth blur* guesses the distance from a single photo, so reflections and glass can confuse it.
 - Quick selection and refine edge work by color: where hair and background look alike, for example dark hair over a shadow, some background may stay.

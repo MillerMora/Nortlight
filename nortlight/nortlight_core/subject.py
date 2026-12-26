@@ -5,6 +5,7 @@
 For the subject, U2-Net in its small and its large version (Qin et al., 2020; Apache-2.0; the large one reduced by rembg). For the object, EfficientSAM in its tiny
 version (Xiong et al., 2023; Apache-2.0). See networks.py.
 """
+import math
 from array import array
 
 from .focus import box, components
@@ -24,7 +25,7 @@ def prepare(pixels):
 
 
 def find(folder, pixels):
-    """How much each point belongs to the subject (0-1). pixels: 320 x 320, three bytes per pixel.
+    """How much each point belongs to the subject (0-1), and what the large network alone says. pixels: 320 x 320, three bytes per pixel.
 
     Two versions of U2-Net look at it. The small one finds the whole subject but loses hair, and in close-ups also the
     body; the large one keeps them, but in groups leaves people half gray. Where the large one is sure there is nothing,
@@ -36,7 +37,8 @@ def find(folder, pixels):
     low, high = min(large), max(large)
     k = 1.0 / max(1e-6, high - low)
     # Its grays are a body it is unsure of, not background: they are lifted so they are kept.
-    return [b if b < 0.25 else max(a, min(1.0, b * 1.6)) for a, b in ((a, (b - low) * k) for a, b in zip(small, large))]
+    large = [(b - low) * k for b in large]
+    return [b if b < 0.25 else max(a, min(1.0, b * 1.6)) for a, b in zip(small, large)], large
 
 
 # What is done with the answer of the network.
@@ -82,6 +84,100 @@ def tidy(values, width, height):
                 near[i] = 1.0
     near = box(near, width, height, max(1, round(max(width, height) / 100)))
     return [min(1.0, max(0.0, (v - 0.2) / 0.6)) if n > 0 else 0.0 for v, n in zip(values, near)]
+
+
+def depths(cells, width, height):
+    """How far each cell that is true is from one that is not, or from the edge of the photo."""
+    wide = width + 2
+    d = [0.0] * wide
+    for y in range(height):
+        d += [0.0, *(1e9 if c else 0.0 for c in cells[y * width:(y + 1) * width]), 0.0]
+    d += [0.0] * wide
+    places = [i for i, v in enumerate(d) if v]
+    for order, side in ((places, -1), (reversed(places), 1)):
+        near, down = side, side * wide
+        for i in order:
+            d[i] = min(d[i], d[i + near] + 1.0, d[i + down] + 1.0, d[i + down + 1] + 1.414, d[i + down - 1] + 1.414)
+    return [v for y in range(height) for v in d[(y + 1) * wide + 1:(y + 1) * wide + 1 + width]]
+
+
+def inner_points(group, depth, width, count):
+    """Some points well inside a group of cells, and far from each other."""
+    most = max(depth[i] for i in group)
+    cells = [(i % width, i // width, math.sqrt(depth[i])) for i in group if depth[i] >= max(1.0, 0.35 * most)]
+    cells = cells[::max(1, len(cells) // 4000)] or [(group[0] % width, group[0] // width, 1.0)]
+    points, far = [], [6 * most] * len(cells)
+    for _again in range(count):
+        best = max(range(len(cells)), key=lambda k: (far[k] if points else 1.0) * cells[k][2])
+        if points and not far[best]:
+            break
+        x, y, _depth = cells[best]
+        points.append((x, y))
+        far = [min(f, math.hypot(cx - x, cy - y)) for f, (cx, cy, _d) in zip(far, cells)]
+    return points
+
+
+def around(cells, width, height, reach):
+    """The cells that are true, and those at this distance from them."""
+    return [v > 1e-9 for v in box([float(c) for c in cells], width, height, max(1, round(reach)))]
+
+
+def holes(cells, width, height):
+    """What is not in the selection, but has it all around."""
+    result, edge = [False] * len(cells), {0, width - 1}
+    for group in components([not c for c in cells], width, height):
+        if not any(i % width in edge or i < width or i >= width * (height - 1) for i in group):
+            for i in group:
+                result[i] = True
+    return result
+
+
+def complete(folder, seen, values, large, width, height):
+    """The whole of each thing that was found, and nothing else.
+
+    The first networks look for what catches the eye: they can lose a knee in front of a fence, and keep a statue behind it.
+    The one that finds objects does not know who matters, but it knows where each thing ends. So the first ones say who, and
+    this one how far. Where it is not sure, or does not agree, what was found stays as it was.
+    """
+    long, core = max(width, height), [v > 0.9 for v in values]
+    groups = sorted(components(core, width, height), key=len, reverse=True)
+    if not groups:
+        return values
+    depth, result = depths(core, width, height), [0.0] * len(values)
+    for group in [g for g in groups if len(g) >= 0.08 * len(groups[0])][:5]:
+        if group is not groups[0] and sum(large[i] for i in group) < 0.6 * len(group):
+            continue                         # the large network did not believe in it: it was only lifted
+        mine = [False] * len(values)
+        for i in group:
+            mine[i] = True
+        first = [v if n else 0.0 for v, n in zip(values, around(mine, width, height, 0.02 * long))]
+        answers = []
+        for count in (3, 5):
+            marks = [((x + 0.5) / width, (y + 0.5) / height, 1) for x, y in inner_points(group, depth, width, count)]
+            for sure, found in objects_at(folder, seen, marks, width, height):
+                kept = sum(found[i] > 0.5 for i in group) / len(group)
+                if sure > 0.8 and kept > 0.8 and sum(v > 0.5 for v in found) < 2.2 * len(group):
+                    answers.append((sure + 0.5 * kept, found))
+        if answers:
+            found = max(answers, key=lambda answer: answer[0])[1]
+            # Close to it stays what only the first ones see, such as hair. Farther, what is thin: a rope, a stick.
+            near = around([v > 0.5 for v in found], width, height, 0.015 * long)
+            left = [v > 0.35 and not n for v, n in zip(first, near)]
+            thick = depths(left, width, height)
+            for piece in components(left, width, height):
+                if max(thick[i] for i in piece) <= 0.012 * long:
+                    for i in piece:
+                        near[i] = True
+            # And no loose specks that only the last one sees.
+            joined = [max(a, b) if n else 0.0 for a, b, n in zip(found, first, near)]
+            for piece in components([v > 0.05 for v in joined], width, height):
+                if not any(first[i] > 0.5 for i in piece):
+                    for i in piece:
+                        joined[i] = 0.0
+            # What the subject surrounds, such as the hole of a wheel, was background and goes on being so.
+            first = [min(a, b) if h else a for a, b, h in zip(joined, first, holes(around([v > 0.5 for v in first], width, height, 1), width, height))]
+        result = [max(a, b) for a, b in zip(result, first)]
+    return result
 
 
 def correct(values, painted, grown, wanted):

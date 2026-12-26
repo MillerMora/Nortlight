@@ -1735,17 +1735,8 @@ msgstr "Добавляет два слоя с чёрной маской. Рис�
 msgid "There is nothing saved yet. Save one first."
 msgstr "Пока ничего не сохранено. Сначала сохраните."
 
-msgid "The main subject"
-msgstr "Главный объект"
-
 msgid "Everything in focus"
 msgstr "Всё, что в фокусе"
-
-msgid "Sensitivity (everything in focus)"
-msgstr "Чувствительность (всё в фокусе)"
-
-msgid "Leave out the sky (everything in focus)"
-msgstr "Исключить небо (всё в фокусе)"
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
 msgstr "Если чего-то не хватает или есть лишнее, закрасьте это. Достаточно короткого штриха: край найдётся сам."
@@ -1761,9 +1752,6 @@ msgstr "Кисть"
 
 msgid "Brush strokes"
 msgstr "Штрихи кисти"
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
-msgstr "Выделяет объект или всё в фокусе с правкой кистью"
 
 msgid "_Auto-save and recover..."
 msgstr "_Автосохранение и восстановление..."
@@ -2583,3 +2571,27 @@ msgstr "С изменениями: %s"
 
 msgid "Thin bars (vertical photos)"
 msgstr "Тонкие полосы (вертикальные фото)"
+
+msgid "Everything out of focus"
+msgstr "Всё, что не в фокусе"
+
+msgid "Sensitivity"
+msgstr "Чувствительность"
+
+msgid "Count the sky as out of focus"
+msgstr "Считать небо размытым"
+
+msgid "Select what is in focus, or what is blurred"
+msgstr "Выделяет то, что в фокусе, или то, что размыто"
+
+msgid "Continue without them"
+msgstr "Продолжить без загрузки"
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr "Без них объект ищется по цветам и резкости. Это менее точно, и кисть понадобится чаще."
+
+msgid "One more download finds whole people and things better."
+msgstr "Ещё одна загрузка поможет находить людей и предметы целиком."
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
+msgstr "Этот инструмент лучше работает с несколькими небольшими нейросетями. Они загружаются только один раз (%d МБ)."

@@ -101,7 +101,9 @@ Corrections:
 - [x] Selective color: each color range keeps its own values when you change to another
 - [ ] Light: its preview shows the adjustment layers made before
 - [x] Cinema bars: vertical photos do not lose the head of a person
-- [ ] Select subject: dark things over a shadow, such as a black shoe
+- [x] Select subject: whole people and things, without parts of what is behind them
+- [x] Select subject without downloads, for whoever cannot or does not want to
+- [x] Focus area: what is in focus or what is blurred, and no longer another *Select subject*
 - [x] Clarity: no black edges next to bright areas
 - [ ] Windows: some windows open behind GIMP *(study)*
 

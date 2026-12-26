@@ -80,7 +80,9 @@ def place(folder, part):
 
 
 def missing(folder, name):
-    return [part for part in [engine()] + FILES[name] if not os.path.exists(place(folder, part))]
+    """name: a tool, or several of them."""
+    parts = [part for one in ([name] if isinstance(name, str) else name) for part in FILES[one]]
+    return [part for part in [engine()] + parts if not os.path.exists(place(folder, part))]
 
 
 def is_ready(folder, name):

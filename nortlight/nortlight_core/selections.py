@@ -195,7 +195,7 @@ class Study:
         return self.regions
 
     def choose(self, config):
-        """The rough selection. Returns (cells, width, height, whether they are already on the border)."""
+        """The rough selection; for what is blurred, still what is sharp. Returns (cells, width, height, whether they are already on the border)."""
         options = self.options(config)
         if self.rough[0] != options:
             self.rough = options, self.find(config)
@@ -206,7 +206,7 @@ class Study:
         mode = mode_of(config)
         if mode == "quick":
             return mode, config.get_property("strokes"), reach_of_strokes(config)
-        return mode, config.get_property("strokes"), mode == "sharp" and config.get_property("sensitivity")
+        return mode, config.get_property("strokes"), mode != "subject" and config.get_property("sensitivity")
 
     def find(self, config):
         strokes = read_strokes(config)
@@ -214,7 +214,9 @@ class Study:
         if mode_of(config) == "quick":
             regions = self.patches()
             return regions.cells(regions.quick(*regions.marked(strokes), reach_of_strokes(config) / 100.0)), *self.small, True
-        if config.get_property("mode") == "sharp":
+        if mode_of(config) == "blurred":     # what stays in the blurred part goes out of the sharp one
+            strokes = [{**s, "keep": not s["keep"]} for s in strokes]
+        if mode_of(config) != "subject":
             cells = focus_map(self.fine, self.coarse, *self.grid, config.get_property("sensitivity") / 100.0)
             if not strokes:
                 return cells, *self.grid, False
@@ -228,11 +230,11 @@ class Study:
         if self.matte[0] != self.rough[0]:
             self.matte = self.rough[0], self.outline(cells, width, height, exact)
         alpha = self.matte[1].alpha(pixels, columns, rows)
-        if mode_of(config) == "sharp" and config.get_property("no-sky"):
+        if mode_of(config) in ("sharp", "blurred") and config.get_property("no-sky"):
             self.sky = self.sky or Sky(self.colors, *self.grid)
             if self.sky.found:
                 alpha = self.sky.remove_loose(self.sky.remove(alpha, pixels, columns, rows), columns, rows)
-        return alpha
+        return bytes(alpha).translate(OPPOSITE) if mode_of(config) == "blurred" else alpha
 
     def outline(self, cells, width, height, exact):
         side = self.small if exact else (max(4, width * 256 // max(width, height)), max(4, height * 256 // max(width, height)))
@@ -255,8 +257,18 @@ class Strokes:
         return self.values[name]
 
 
+OPPOSITE = bytes(range(255, -1, -1))
+
+
 def mode_of(config):
-    return config.get_property("mode") if config.find_property("mode") else "quick"
+    """The main subject is now in Select subject. Only the actions recorded before still ask for it here."""
+    if not config.find_property("mode"):
+        return "quick"
+    return "subject" if config.get_property("mode") == "subject" else config.get_property("area")
+
+
+def load_focus(_image, config):
+    config.set_property("mode", "")
 
 
 def read_strokes(config):
@@ -272,7 +284,7 @@ def photo_bytes(layer):
 
 
 def focus_area(image, config):
-    """Select the subject, everything in focus, or what was painted. See regions.py, focus.py and sky.py."""
+    """Select what is in focus, what is blurred, or what was painted. See regions.py, focus.py and sky.py."""
     if mode_of(config) == "quick" and not any(s["keep"] for s in read_strokes(config)):
         raise ValueError(_("Paint over what you want to select."))
     study = Study.ready or Study(image, mode_of(config) == "quick")
@@ -284,7 +296,7 @@ def focus_area(image, config):
             add_filter(flat, "gegl:median-blur", "Less noise", bake=True, radius=1)
         alpha = study.alpha(config, photo_bytes(flat), columns, rows)
         layer = layer_of(copy, [alpha] * 3, columns, rows)
-        if mode_of(config) != "sharp":       # single pixels that color got wrong along the border
+        if mode_of(config) in ("quick", "subject"):          # single pixels that color got wrong along the border
             add_filter(layer, "gegl:median-blur", "Clean", bake=True, radius=1)
         soft = config.get_property("feather") / 100.0 * max(columns, rows) / 50.0
         if soft > 0.3:
@@ -456,7 +468,7 @@ def sharpness(layer, area, rest=1.0):
 
 SELECTION_TOOLS = {
     "color-range": ("Selection", "Color range...", color_range, "Select highlights, midtones, shadows, skin or one color"),
-    "focus-area":  ("Selection", "Focus area...", focus_area, "Select the subject or what is in focus, and correct it with a brush"),
+    "focus-area":  ("Selection", "Focus area...", focus_area, "Select what is in focus, or what is blurred"),
     "quick-select": ("Selection", "Quick selection...", focus_area, "Paint over something and it finds its border"),
     "refine-edge": ("Selection", "Refine edge and hair...", refine_edge, "Find the exact border of a rough selection or mask"),
 }
@@ -470,8 +482,8 @@ SELECTION_ARGUMENTS = {
     "color-range": [("choice", "range", "Select", {"highlights": "Highlights", "midtones": "Midtones", "shadows": "Shadows",
                                                    "skin": "Skin tones", **{c: c.capitalize() for c in COLORS}}, "highlights"),
                     ("scale", "fuzziness", "Fuzziness", 0, 100, 40)],
-    "focus-area": [("choice", "mode", "Select", {"subject": "The main subject", "sharp": "Everything in focus"}, "subject"),
+    "focus-area": [("choice", "area", "Select", {"sharp": "Everything in focus", "blurred": "Everything out of focus"}, "sharp"),
                    ("scale", "feather", "Soft edges", 0, 100, 0),
-                   ("scale", "sensitivity", "Sensitivity (everything in focus)", 0, 100, 80),
-                   ("switch", "no-sky", "Leave out the sky (everything in focus)", True), ("memo", "strokes", "Brush strokes")],
+                   ("scale", "sensitivity", "Sensitivity", 0, 100, 80),
+                   ("switch", "no-sky", "Count the sky as out of focus", True), ("memo", "strokes", "Brush strokes"), ("memo", "mode", "Select")],
 }

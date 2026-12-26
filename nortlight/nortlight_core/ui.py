@@ -22,7 +22,7 @@ from . import psdlayers, psdtext
 from .puppet import follow_pins
 from .looks import CATEGORIES, DEFAULTS, LOOKS, PARAMS, random_look, save_user_looks
 from .retouch import SOURCES
-from .selections import Study, layer_of, photo_bytes
+from .selections import Study, layer_of, mode_of, photo_bytes
 from .vectors import SOURCE, has_fixed_box, resize_text, search_note, selected_text, useful_features
 
 OK, CANCEL = Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL
@@ -921,6 +921,8 @@ class FocusPreview:
         if self.shown() == self.last:          # an option that does not change the picture, such as soft edges
             return
         cells, width, height, _exact = self.study.choose(self.config)
+        if not self.quick and mode_of(self.config) == "blurred":
+            cells = [not c for c in cells]
         self.show(bytes(255 if c else 0 for c in resample(cells, width, height, self.w, self.h)))
 
     def final(self):
@@ -989,6 +991,28 @@ class SubjectPreview(FocusPreview):
     WHOLE = MARKS = True
     STUDY = Subject
     HELP = "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
+
+    def __init__(self, image, run, config):
+        self.more, simple = None, self.STUDY is Subject and not networks.is_ready(files_folder(), "subject")
+        if simple:
+            self.HELP = "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+        super().__init__(image, run, config)
+        if simple:
+            self.brush.set_active(True)      # without the networks, the brush is what corrects it
+        elif self.STUDY is Subject and not networks.is_ready(files_folder(), "object"):
+            self.more = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+            button = Gtk.Button(label=_("Download"))
+            button.connect("clicked", self.on_more)
+            self.more.pack_start(Gtk.Label(label=_("One more download finds whole people and things better.")), False, False, 0)
+            self.more.pack_start(button, False, False, 0)
+            self.widget.pack_start(self.more, False, False, 0)
+
+    def on_more(self, _button):
+        if bring_files("object", self.widget.get_toplevel()):
+            self.study.improve()
+            self.last = None
+            self.more.hide()
+            self.live.request()
 
     def base(self, image):
         base = photo_of(image, self.WHOLE)[0]
@@ -1104,22 +1128,29 @@ class CutoutPreview(SubjectPreview):
             cr.paint()
 
 
-def bring_files(name, parent=None):
-    """Ask before downloading what a tool needs, and show how it goes. Returns whether it can start."""
+def bring_files(name, parent=None, without=False):
+    """Ask before downloading what a tool needs, and show how it goes. Returns whether it can start.
+
+    without: the tool also has a way to work without it.
+    """
     if networks.is_ready(files_folder(), name):
         return True
-    dialog = Gtk.Dialog(title=_("One download is needed"), transient_for=parent, modal=parent is not None)
+    dialog = Gtk.Dialog(title=_("Download") if without else _("One download is needed"), transient_for=parent, modal=parent is not None)
     dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
+    if without:
+        dialog.add_button(_("Continue without them"), Gtk.ResponseType.ACCEPT)
     start = dialog.add_button(_("Download"), Gtk.ResponseType.OK)
     dialog.set_default_response(Gtk.ResponseType.OK)
     text, bar, state = Gtk.Label(xalign=0, wrap=True, max_width_chars=56), Gtk.ProgressBar(no_show_all=True), {"stop": False}
     try:
-        text.set_text("\n\n".join([_("This tool needs a small neural network. It is downloaded only once (%d MB).")
+        text.set_text("\n\n".join([(_("This tool works best with some small neural networks. They are downloaded only once (%d MB).") if without else
+                                    _("This tool needs a small neural network. It is downloaded only once (%d MB)."))
                                    % max(1, round(networks.megabytes(files_folder(), name))),
                                    _("It works on your computer, without an account and without prompts. Your photos are not sent anywhere."),
-                                   _("You can delete it whenever you want in Nortlight > Downloaded files.")]))
+                                   _("You can delete it whenever you want in Nortlight > Downloaded files."),
+                                   *([_(WITHOUT)] if without else [])]))
     except networks.Problem as e:
-        text.set_text(explain(e))
+        text.set_text("\n\n".join([explain(e), *([_(WITHOUT)] if without else [])]))
         start.set_sensitive(False)
     area = dialog.get_content_area()
     area.set_border_width(12)
@@ -1708,6 +1739,7 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
 # The network that each tool needs, and what each one is for.
 NEEDS = {"remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
          "reduce-noise": "noise", "enlarge": "enlarge"}
+WITHOUT = "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
 NETWORK_USES = {"subject": "Find the subject", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
 # Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
@@ -1877,7 +1909,10 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     """GIMP's standard dialog plus a preview that follows the sliders."""
     if key in NEEDS:
         photo_of(image, key != "remove-background", check=True)
-        if not bring_files(NEEDS[key]):
+        name = NEEDS[key]
+        # To find the subject there is another way, and the network of the objects completes it.
+        ready = networks.is_ready(files_folder(), name) or (bring_files((name, "object"), without=True) if name == "subject" else bring_files(name))
+        if not ready:
             return False
     dialog = GimpUi.ProcedureDialog.new(proc, config, title)
     standard = []

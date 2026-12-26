@@ -1735,17 +1735,8 @@ msgstr "黒いマスク付きのレイヤーを 2 つ追加します。変えた
 msgid "There is nothing saved yet. Save one first."
 msgstr "まだ何も保存されていません。先に保存してください。"
 
-msgid "The main subject"
-msgstr "主な被写体"
-
 msgid "Everything in focus"
 msgstr "ピントが合っているすべて"
-
-msgid "Sensitivity (everything in focus)"
-msgstr "感度 (ピントが合っているすべて)"
-
-msgid "Leave out the sky (everything in focus)"
-msgstr "空を除外 (ピントが合っているすべて)"
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
 msgstr "足りない部分や余分な部分があれば、その上を塗ってください。短い線で十分です。境界は自動で見つかります。"
@@ -1761,9 +1752,6 @@ msgstr "ブラシ"
 
 msgid "Brush strokes"
 msgstr "ブラシの線"
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
-msgstr "被写体やピントの合った部分を選択し、ブラシで修正します"
 
 msgid "_Auto-save and recover..."
 msgstr "自動保存と復元(_A)..."
@@ -2583,3 +2571,27 @@ msgstr "変更あり: %s"
 
 msgid "Thin bars (vertical photos)"
 msgstr "細い帯（縦向きの写真）"
+
+msgid "Everything out of focus"
+msgstr "ピントが外れているすべて"
+
+msgid "Sensitivity"
+msgstr "感度"
+
+msgid "Count the sky as out of focus"
+msgstr "空をピント外として扱う"
+
+msgid "Select what is in focus, or what is blurred"
+msgstr "ピントが合っている部分、またはぼけている部分を選択します"
+
+msgid "Continue without them"
+msgstr "ダウンロードせずに続ける"
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr "ダウンロードしない場合、被写体は色と鮮明さから探します。精度は下がり、ブラシで直すことが増えます。"
+
+msgid "One more download finds whole people and things better."
+msgstr "もう1つダウンロードすると、人や物をより完全に見つけられます。"
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
+msgstr "このツールは、いくつかの小さなニューラルネットワークがあると最もよく働きます。ダウンロードは1回だけです (%d MB)。"

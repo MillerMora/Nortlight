@@ -3,6 +3,7 @@
 """Run with: python3 -m unittest discover tests  (GIMP is not needed)."""
 import ast
 import json
+import math
 import os
 import re
 import struct
@@ -660,6 +661,55 @@ class SelectiveColor(unittest.TestCase):
             self.assertEqual(psdcolor.range_inks(memo, "whites", [0, 0, 500, 0]), {"whites": (0, 0, 100, 0)})
 
 
+class WholeSubject(unittest.TestCase):
+    def picture(self, *rows):
+        return [c == "#" for row in rows for c in row], len(rows[0]), len(rows)
+
+    def test_depths_count_the_edge_of_the_photo(self):
+        found = subject.depths(*self.picture("#####", "#####", "#####", "....."))
+        self.assertEqual(found[:5], [1, 1, 1, 1, 1])
+        self.assertEqual(found[5:10], [1, 2, 2, 2, 1])
+        self.assertEqual(found[15:], [0] * 5)
+
+    def test_points_are_inside_and_apart(self):
+        cells = [True] * (60 * 20)
+        points = subject.inner_points(list(range(1200)), subject.depths(cells, 60, 20), 60, 3)
+        self.assertEqual(len(points), 3)
+        self.assertTrue(all(2 < x < 57 and 2 < y < 17 for x, y in points))
+        self.assertGreater(min(math.hypot(a[0] - b[0], a[1] - b[1]) for a in points for b in points if a != b), 10)
+
+    def test_holes(self):
+        cells, width, height = self.picture("######", "#..#..", "#..#.#", "######")
+        found = subject.holes(cells, width, height)
+        self.assertEqual([i for i, v in enumerate(found) if v], [7, 8, 13, 14])
+
+    def complete(self, found, first, large=None, sure=0.95, width=100, height=60):
+        asked, subject.objects_at = subject.objects_at, lambda *_args: [(sure, [float(v) for v in found])]
+        try:
+            return subject.complete("", None, [float(v) for v in first], [1.0] * 6000 if large is None else large, width, height)
+        finally:
+            subject.objects_at = asked
+
+    def area(self, *boxes):
+        return [any(a <= i % 100 < c and b <= i // 100 < d for a, b, c, d in boxes) for i in range(6000)]
+
+    def test_adds_what_was_missing_and_takes_away_what_was_left_over(self):
+        body, knee, statue, stick = (20, 10, 50, 50), (10, 30, 20, 45), (50, 30, 62, 45), (30, 0, 31, 10)
+        result = [v > 0.5 for v in self.complete(self.area(body, knee), self.area(body, statue, stick))]
+        self.assertTrue(result[35 * 100 + 12])       # the knee
+        self.assertFalse(result[37 * 100 + 57])      # the statue
+        self.assertTrue(result[2 * 100 + 30])        # what is thin stays
+
+    def test_the_hole_of_a_wheel_stays_empty(self):
+        wheel = [a and not b for a, b in zip(self.area((20, 5, 70, 55)), self.area((30, 15, 60, 45)))]
+        self.assertFalse(self.complete(self.area((20, 5, 70, 55)), wheel)[30 * 100 + 45] > 0.5)
+
+    def test_without_a_sure_answer_nothing_changes(self):
+        first = self.area((20, 10, 50, 50))
+        self.assertEqual([v > 0.5 for v in self.complete(self.area((0, 0, 90, 60)), first)], first)
+        self.assertEqual([v > 0.5 for v in self.complete(self.area((20, 10, 50, 58)), first, sure=0.5)], first)
+
+
 class Networks(unittest.TestCase):
     def test_every_file_is_known(self):
         engines = [(name, networks.WHEELS + wheel, *rest) for name, wheel, *rest in networks.ENGINES.values()]
@@ -678,8 +728,10 @@ class Networks(unittest.TestCase):
         titles = {"subject": "*Blur behind the subject*", "object": "*Select object*", "depth": "*Depth blur*",
                   "noise": "*Reduce noise*", "enlarge": "*Enlarge photo*"}
         for name, files in networks.FILES.items():
+            if name == "subject":            # it is downloaded together with the one that completes it
+                files = files + networks.FILES["object"]
             size = sum(part[3] for part in files) / 1e6
-            self.assertIn("%s (%s MB)" % (titles[name], "%.1f" % size if size < 10 else round(size)), limits)
+            self.assertIn("%s (%s MB" % (titles[name], "%.1f" % size if size < 10 else round(size)), limits)
 
     def test_download_checks_what_arrives(self):
         fetch = networks.fetch

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 - 2026-12-25
+
+Select subject finds whole people and things, and works without downloads too.
+
+- Select subject, Remove background and Blur behind the subject: they bring back parts that were missing, such as a knee or a shoulder, and leave out things that are behind the subject. They take about 2 seconds more
+- For this they use the network of Select object too: 60 MB instead of 49 the first time. If you had the others, a button in the window downloads the one that is missing (11 MB)
+- The three of them now work without downloading anything. The result is less exact, and a short brush stroke adds or removes a whole part
+- Focus area is only about focus: it selects everything in focus or, new, everything out of focus. To find the subject, use Select subject. The actions that you recorded still work
+- The README has a table to know which selection tool to use
+
 ## 2.1.0 - 2026-12-25
 
 Looks with more life, clarity without black edges, and cinema bars for vertical photos.

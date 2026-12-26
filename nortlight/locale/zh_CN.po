@@ -1735,17 +1735,8 @@ msgstr "添加两个带黑色蒙版的图层。在需要变化的地方用白色
 msgid "There is nothing saved yet. Save one first."
 msgstr "尚未保存任何内容。请先保存一个。"
 
-msgid "The main subject"
-msgstr "主体"
-
 msgid "Everything in focus"
 msgstr "所有对焦清晰的部分"
-
-msgid "Sensitivity (everything in focus)"
-msgstr "灵敏度（所有清晰部分）"
-
-msgid "Leave out the sky (everything in focus)"
-msgstr "排除天空（所有清晰部分）"
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
 msgstr "如有缺少或多余的部分，在上面涂抹即可。短短一笔就够：边缘会自动查找。"
@@ -1761,9 +1752,6 @@ msgstr "画笔"
 
 msgid "Brush strokes"
 msgstr "笔触"
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
-msgstr "选择主体或清晰部分，并可用画笔修正"
 
 msgid "_Auto-save and recover..."
 msgstr "自动保存与恢复(_A)..."
@@ -2583,3 +2571,27 @@ msgstr "有更改：%s"
 
 msgid "Thin bars (vertical photos)"
 msgstr "细边（竖幅照片）"
+
+msgid "Everything out of focus"
+msgstr "所有失焦部分"
+
+msgid "Sensitivity"
+msgstr "灵敏度"
+
+msgid "Count the sky as out of focus"
+msgstr "将天空视为失焦"
+
+msgid "Select what is in focus, or what is blurred"
+msgstr "选择对焦清晰的部分或模糊的部分"
+
+msgid "Continue without them"
+msgstr "不下载并继续"
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr "不下载时，将根据颜色和清晰度查找主体。精度较低，需要更多地使用画笔。"
+
+msgid "One more download finds whole people and things better."
+msgstr "再下载一个文件，可以更完整地识别人物和物体。"
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
+msgstr "此工具配合几个小型神经网络效果最佳。只需下载一次 (%d MB)。"
