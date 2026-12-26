@@ -1735,17 +1735,8 @@ msgstr "Adiciona duas camadas com máscara preta. Pinte de branco na máscara on
 msgid "There is nothing saved yet. Save one first."
 msgstr "Ainda não há nada salvo. Salve um primeiro."
 
-msgid "The main subject"
-msgstr "O assunto principal"
-
 msgid "Everything in focus"
 msgstr "Tudo o que está em foco"
-
-msgid "Sensitivity (everything in focus)"
-msgstr "Sensibilidade (tudo em foco)"
-
-msgid "Leave out the sky (everything in focus)"
-msgstr "Deixar o céu de fora (tudo em foco)"
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
 msgstr "Se faltar ou sobrar algo, pinte por cima. Basta um traço curto: a borda é encontrada sozinha."
@@ -1761,9 +1752,6 @@ msgstr "Pincel"
 
 msgid "Brush strokes"
 msgstr "Traços do pincel"
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
-msgstr "Seleciona o assunto ou o que está em foco, e corrige com um pincel"
 
 msgid "_Auto-save and recover..."
 msgstr "_Salvar automaticamente e recuperar..."
@@ -2583,3 +2571,27 @@ msgstr "Com alterações: %s"
 
 msgid "Thin bars (vertical photos)"
 msgstr "Faixas finas (fotos verticais)"
+
+msgid "Everything out of focus"
+msgstr "Tudo o que está desfocado"
+
+msgid "Sensitivity"
+msgstr "Sensibilidade"
+
+msgid "Count the sky as out of focus"
+msgstr "Contar o céu como desfocado"
+
+msgid "Select what is in focus, or what is blurred"
+msgstr "Seleciona o que está em foco ou o que está desfocado"
+
+msgid "Continue without them"
+msgstr "Continuar sem elas"
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr "Sem elas, o assunto é procurado pelas cores e pela nitidez. É menos exato, e o pincel será mais usado."
+
+msgid "One more download finds whole people and things better."
+msgstr "Com mais um download, pessoas e coisas saem mais completas."
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
+msgstr "Esta ferramenta funciona melhor com algumas redes neurais pequenas. Elas são baixadas uma única vez (%d MB)."

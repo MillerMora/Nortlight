@@ -1735,17 +1735,8 @@ msgstr "Fügt zwei Ebenen mit schwarzer Maske hinzu. Malen Sie weiß auf die Mas
 msgid "There is nothing saved yet. Save one first."
 msgstr "Es ist noch nichts gespeichert. Speichern Sie zuerst etwas."
 
-msgid "The main subject"
-msgstr "Das Hauptmotiv"
-
 msgid "Everything in focus"
 msgstr "Alles Scharfe"
-
-msgid "Sensitivity (everything in focus)"
-msgstr "Empfindlichkeit (alles Scharfe)"
-
-msgid "Leave out the sky (everything in focus)"
-msgstr "Himmel auslassen (alles Scharfe)"
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
 msgstr "Fehlt etwas oder ist etwas zu viel, malen Sie darüber. Ein kurzer Strich genügt: Der Rand wird von selbst gefunden."
@@ -1761,9 +1752,6 @@ msgstr "Pinsel"
 
 msgid "Brush strokes"
 msgstr "Pinselstriche"
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
-msgstr "Wählt das Motiv oder alles Scharfe aus und korrigiert es mit einem Pinsel"
 
 msgid "_Auto-save and recover..."
 msgstr "_Automatisch speichern und wiederherstellen..."
@@ -2583,3 +2571,27 @@ msgstr "Mit Änderungen: %s"
 
 msgid "Thin bars (vertical photos)"
 msgstr "Dünne Balken (Hochformat)"
+
+msgid "Everything out of focus"
+msgstr "Alles Unscharfe"
+
+msgid "Sensitivity"
+msgstr "Empfindlichkeit"
+
+msgid "Count the sky as out of focus"
+msgstr "Himmel als unscharf zählen"
+
+msgid "Select what is in focus, or what is blurred"
+msgstr "Wählt aus, was scharf oder was unscharf ist"
+
+msgid "Continue without them"
+msgstr "Ohne Download fortfahren"
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr "Ohne sie wird das Motiv anhand von Farben und Schärfe gesucht. Das ist ungenauer, und der Pinsel wird öfter gebraucht."
+
+msgid "One more download finds whole people and things better."
+msgstr "Mit einem weiteren Download werden Personen und Dinge vollständiger erkannt."
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
+msgstr "Dieses Werkzeug arbeitet mit einigen kleinen neuronalen Netzen am besten. Sie werden nur einmal heruntergeladen (%d MB)."

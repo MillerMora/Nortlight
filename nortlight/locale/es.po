@@ -1735,17 +1735,8 @@ msgstr "Añade dos capas con máscara negra. Pinta de blanco en la máscara dond
 msgid "There is nothing saved yet. Save one first."
 msgstr "Todavía no hay nada guardado. Guarda uno primero."
 
-msgid "The main subject"
-msgstr "El protagonista"
-
 msgid "Everything in focus"
 msgstr "Todo lo enfocado"
-
-msgid "Sensitivity (everything in focus)"
-msgstr "Sensibilidad (todo lo enfocado)"
-
-msgid "Leave out the sky (everything in focus)"
-msgstr "Dejar fuera el cielo (todo lo enfocado)"
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
 msgstr "Si falta o sobra algo, pinta encima. Basta un trazo corto: el borde lo busca solo."
@@ -1761,9 +1752,6 @@ msgstr "Pincel"
 
 msgid "Brush strokes"
 msgstr "Trazos del pincel"
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
-msgstr "Selecciona al protagonista o lo enfocado, y corrígelo con un pincel"
 
 msgid "_Auto-save and recover..."
 msgstr "_Autoguardar y recuperar..."
@@ -2583,3 +2571,27 @@ msgstr "Con cambios: %s"
 
 msgid "Thin bars (vertical photos)"
 msgstr "Bandas finas (fotos verticales)"
+
+msgid "Everything out of focus"
+msgstr "Todo lo desenfocado"
+
+msgid "Sensitivity"
+msgstr "Sensibilidad"
+
+msgid "Count the sky as out of focus"
+msgstr "Contar el cielo como desenfocado"
+
+msgid "Select what is in focus, or what is blurred"
+msgstr "Selecciona lo que está enfocado o lo que está borroso"
+
+msgid "Continue without them"
+msgstr "Continuar sin ellas"
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr "Sin ellas, el sujeto se busca por los colores y la nitidez. Es menos exacto y usarás más el pincel."
+
+msgid "One more download finds whole people and things better."
+msgstr "Con una descarga más, las personas y las cosas salen más completas."
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
+msgstr "Esta herramienta funciona mejor con unas redes neuronales pequeñas. Se descargan una sola vez (%d MB)."

@@ -10,9 +10,11 @@ import ctypes
 import hashlib
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 import zlib
 from array import array
@@ -80,7 +82,9 @@ def place(folder, part):
 
 
 def missing(folder, name):
-    return [part for part in [engine()] + FILES[name] if not os.path.exists(place(folder, part))]
+    """name: a tool, or several of them."""
+    parts = [part for one in ([name] if isinstance(name, str) else name) for part in FILES[one]]
+    return [part for part in [engine()] + parts if not os.path.exists(place(folder, part))]
 
 
 def is_ready(folder, name):
@@ -145,6 +149,23 @@ def fetch(url, start, size, progress):
         return done.stdout
 
 
+WAITS = (3, 10, 30)                          # seconds between tries
+
+
+def patient(url, start, size, progress):
+    """The same, but if the server is busy it tries again. Without internet it says so at once."""
+    for wait in WAITS:
+        try:
+            return fetch(url, start, size, progress)
+        except Problem as e:
+            if not re.search(r"\b(429|50[0-4])\b", str(e)):
+                raise
+        for _second in range(wait):
+            progress(0)                      # it can be cancelled while it waits
+            time.sleep(1)
+    return fetch(url, start, size, progress)
+
+
 def download(folder, name, progress=lambda share: None):
     """Bring what is missing. progress(share from 0 to 1) can raise Interrupted."""
     os.makedirs(folder, exist_ok=True)
@@ -152,7 +173,7 @@ def download(folder, name, progress=lambda share: None):
     total = sum(part[3] for part in parts) or 1
     for part in parts:
         file, url, start, size, digest = part
-        data = fetch(url, start, size, lambda n: progress((before + n) / total))
+        data = patient(url, start, size, lambda n: progress((before + n) / total))
         if url.startswith(WHEELS):
             try:
                 data = zlib.decompress(data, -15)

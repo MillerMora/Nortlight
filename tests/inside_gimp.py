@@ -239,6 +239,8 @@ def main():
     check("selective, two ranges", two_ranges)
     check("cinema bars", bars)
     check("clarity without black", soft_edges)
+    check("focus area, both sides", both_sides)
+    check("subject without networks", without_networks)
     for name in networks.FILES:
         check("download " + name, lambda: bring(name))
     for name in ("remove-background", "select-subject", "subject-blur"):
@@ -310,6 +312,43 @@ def two_ranges():
     if len(names) != 2 or not after[0][0] < before[0][0] - 20 or not after[1][2] < before[1][2] - 5 or abs(after[1][0] - before[1][0]) > 2:
         raise RuntimeError("%s %s %s" % (names, before, after))
     return "%s -> %s" % (before, after)
+
+
+def chosen(image):
+    """The selection, one byte per pixel."""
+    area = Gegl.Rectangle.new(0, 0, image.get_width(), image.get_height())
+    return bytes(image.get_selection().get_buffer().get(area, 1.0, "Y' u8", Gegl.AbyssPolicy.NONE))
+
+
+def both_sides():
+    """What is blurred is the opposite of what is in focus, and an action recorded before 2.2 still asks for the subject."""
+    found = {}
+    for name, options in (("sharp", {}), ("blurred", {"area": "blurred"}), ("subject", {"mode": "subject"})):
+        image = photo()
+        run("focus-area", image, **options)
+        found[name] = chosen(image)
+        image.delete()
+    apart = sum(abs(a + b - 255) for a, b in zip(found["sharp"], found["blurred"])) / len(found["sharp"])
+    parts = {name: round(sum(v) / len(v) / 255, 2) for name, v in found.items()}
+    if apart > 2 or found["subject"] == found["sharp"] or not 0 < parts["subject"] < 1:
+        raise RuntimeError("%s, %.1f apart" % (parts, apart))
+    return str(parts)
+
+
+def without_networks():
+    """Whoever does not want the download, or cannot use it, gets a subject too."""
+    from nortlight_core import cutout
+    folder, cutout.files_folder = cutout.files_folder, lambda: os.path.join(os.path.dirname(__file__), "nothing")
+    image = photo()
+    try:
+        run("select-subject", image)
+        part = sum(chosen(image)) / 255 / (image.get_width() * image.get_height())
+    finally:
+        cutout.files_folder = folder
+        image.delete()
+    if not 0 < part < 1:
+        raise RuntimeError("%.2f of the photo" % part)
+    return "%.2f of the photo" % part
 
 
 def soft_edges():

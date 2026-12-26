@@ -12,7 +12,7 @@ from .engine import add_filter, color, empty_copy, mask_value, picked_color, sav
 from .focus import resample
 from .i18n import _
 from .regions import Regions
-from .selections import color_values, cut_out, grid_of, layer_of, photo_bytes, put_mask
+from .selections import Study, color_values, cut_out, grid_of, layer_of, photo_bytes, put_mask
 
 REACH = 0.012                                # how wide a border can be, as a part of the photo
 GROWTH = 0.2                                 # how far a stroke goes on by itself
@@ -83,23 +83,42 @@ class Subject:
         self.photo = bytes(photo_bytes(photo)), image.get_width(), image.get_height()
         self.grid, self.small = grid_of(image, 420.0), grid_of(image, 300.0)
         self.colors, self.small_colors = color_values(photo, *self.grid), color_values(photo, *self.small)
-        self.regions = self.seen = None
+        self.regions, self.seen, self.simple = None, None, False
         self.steps, self.values, self.edge = {}, (None, None), (None, None)      # the last ones, each with its marks
         self.found = self.first(image)
 
     def first(self, image):
-        """What the network finds by itself."""
+        """What is found without help. Without the networks, from color, place and sharpness."""
+        if not networks.is_ready(files_folder(), "subject"):
+            self.regions, self.simple = Study(image).patches(), True
+            return self.guessed([])
         width, height = image.get_width(), image.get_height()
-        first = self.ask(image)
-        found = subject.spread(first, subject.SIDE, subject.SIDE, *self.grid)
+        first, large = self.ask(image)
+        found, self.large = (subject.spread(v, subject.SIDE, subject.SIDE, *self.grid) for v in (first, large))
         area = subject.closer(first, width, height)
         if area:                             # a small subject has few cells: look again from closer
             across, down = self.grid[0] / width, self.grid[1] / height
             left, top, right, bottom = round(area[0] * across), round(area[1] * down), round(area[2] * across), round(area[3] * down)
-            again = subject.spread(self.ask(image, area), subject.SIDE, subject.SIDE, right - left, bottom - top)
-            for y in range(top, bottom):
-                found[y * self.grid[0] + left:y * self.grid[0] + right] = again[(y - top) * (right - left):(y - top + 1) * (right - left)]
-        return subject.tidy(found, *self.grid)
+            for values, part in zip((found, self.large), self.ask(image, area)):
+                again = subject.spread(part, subject.SIDE, subject.SIDE, right - left, bottom - top)
+                for y in range(top, bottom):
+                    values[y * self.grid[0] + left:y * self.grid[0] + right] = again[(y - top) * (right - left):(y - top + 1) * (right - left)]
+        return self.whole(subject.tidy(found, *self.grid))
+
+    def guessed(self, strokes):
+        """The subject without networks. The strokes are part of the guess, so a short one brings or takes a whole figure."""
+        cells = self.regions.cells(self.regions.select(*self.regions.marked(strokes)))
+        return [float(c) for c in resample(cells, *self.small, *self.grid)]
+
+    def whole(self, found):
+        """The same subject, complete, if the network that finds objects is here."""
+        if not networks.is_ready(files_folder(), "object"):
+            return found
+        try:
+            self.seen = self.seen or subject.look(files_folder(), *self.photo)
+            return subject.complete(files_folder(), self.seen, found, self.large, *self.grid)
+        except networks.Problem as e:
+            raise ValueError(explain(e)) from None
 
     @staticmethod
     def ask(image, area=None):
@@ -114,6 +133,10 @@ class Subject:
             raise ValueError(explain(e)) from None
         finally:
             copy.delete()
+
+    def improve(self):
+        """The network that finds objects has just arrived."""
+        self.found, self.steps, self.values, self.edge = self.whole(self.found), {}, (None, None), (None, None)
 
     def options(self, config):
         return config.get_property(self.MEMO) or ""
@@ -134,7 +157,7 @@ class Subject:
             if "points" in marks[last]:      # strokes that go together are understood together
                 while last and "points" in marks[last - 1]:
                     last -= 1
-                values = self.brushed(self.after(marks[:last]), marks[last:])
+                values = self.guessed(marks) if self.simple and not last else self.brushed(self.after(marks[:last]), marks[last:])
             else:
                 # The first box says who is wanted, instead of the one that was found.
                 now = None if not last and "box" in marks[0] and marks[0]["keep"] else self.after(marks[:last])
@@ -203,7 +226,8 @@ def read_marks(text):
 
 def select(image, config, whole, kind=Subject):
     """Make the subject the selection. Returns (what was found out, the area that was studied)."""
-    need("object" if kind is Objects else "subject")
+    if kind is Objects:
+        need("object")
     bench, area = photo_of(image, whole)
     try:
         study = kind.ready

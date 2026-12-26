@@ -1735,17 +1735,8 @@ msgstr "Ajoute deux calques avec un masque noir. Peignez en blanc sur le masque 
 msgid "There is nothing saved yet. Save one first."
 msgstr "Rien n'est encore enregistré. Enregistrez-en d'abord un."
 
-msgid "The main subject"
-msgstr "Le sujet principal"
-
 msgid "Everything in focus"
 msgstr "Tout ce qui est net"
-
-msgid "Sensitivity (everything in focus)"
-msgstr "Sensibilité (tout ce qui est net)"
-
-msgid "Leave out the sky (everything in focus)"
-msgstr "Exclure le ciel (tout ce qui est net)"
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
 msgstr "S'il manque ou reste quelque chose, peignez dessus. Un trait court suffit : le contour est trouvé tout seul."
@@ -1761,9 +1752,6 @@ msgstr "Pinceau"
 
 msgid "Brush strokes"
 msgstr "Traits de pinceau"
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
-msgstr "Sélectionne le sujet ou ce qui est net, et le corrige au pinceau"
 
 msgid "_Auto-save and recover..."
 msgstr "_Enregistrement automatique et récupération..."
@@ -2583,3 +2571,27 @@ msgstr "Avec des modifications : %s"
 
 msgid "Thin bars (vertical photos)"
 msgstr "Bandes fines (photos verticales)"
+
+msgid "Everything out of focus"
+msgstr "Tout ce qui est flou"
+
+msgid "Sensitivity"
+msgstr "Sensibilité"
+
+msgid "Count the sky as out of focus"
+msgstr "Compter le ciel comme flou"
+
+msgid "Select what is in focus, or what is blurred"
+msgstr "Sélectionne ce qui est net ou ce qui est flou"
+
+msgid "Continue without them"
+msgstr "Continuer sans"
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr "Sans eux, le sujet est cherché d'après les couleurs et la netteté. C'est moins précis, et le pinceau servira davantage."
+
+msgid "One more download finds whole people and things better."
+msgstr "Un téléchargement de plus permet de trouver les personnes et les objets en entier."
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
+msgstr "Cet outil fonctionne mieux avec quelques petits réseaux de neurones. Ils ne sont téléchargés qu'une fois (%d Mo)."

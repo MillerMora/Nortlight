@@ -1735,17 +1735,8 @@ msgstr "Aggiunge due livelli con maschera nera. Dipingi di bianco sulla maschera
 msgid "There is nothing saved yet. Save one first."
 msgstr "Non c'è ancora nulla di salvato. Salvane prima uno."
 
-msgid "The main subject"
-msgstr "Il soggetto principale"
-
 msgid "Everything in focus"
 msgstr "Tutto ciò che è a fuoco"
-
-msgid "Sensitivity (everything in focus)"
-msgstr "Sensibilità (tutto a fuoco)"
-
-msgid "Leave out the sky (everything in focus)"
-msgstr "Escludi il cielo (tutto a fuoco)"
 
 msgid "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
 msgstr "Se manca o avanza qualcosa, dipingici sopra. Basta un tratto breve: il bordo viene trovato da solo."
@@ -1761,9 +1752,6 @@ msgstr "Pennello"
 
 msgid "Brush strokes"
 msgstr "Tratti del pennello"
-
-msgid "Select the subject or what is in focus, and correct it with a brush"
-msgstr "Seleziona il soggetto o ciò che è a fuoco, e lo corregge con un pennello"
 
 msgid "_Auto-save and recover..."
 msgstr "_Salvataggio automatico e recupero..."
@@ -2583,3 +2571,27 @@ msgstr "Con modifiche: %s"
 
 msgid "Thin bars (vertical photos)"
 msgstr "Bande sottili (foto verticali)"
+
+msgid "Everything out of focus"
+msgstr "Tutto ciò che è sfocato"
+
+msgid "Sensitivity"
+msgstr "Sensibilità"
+
+msgid "Count the sky as out of focus"
+msgstr "Considera il cielo sfocato"
+
+msgid "Select what is in focus, or what is blurred"
+msgstr "Seleziona ciò che è a fuoco o ciò che è sfocato"
+
+msgid "Continue without them"
+msgstr "Continua senza"
+
+msgid "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
+msgstr "Senza, il soggetto viene cercato in base ai colori e alla nitidezza. È meno preciso e servirà di più il pennello."
+
+msgid "One more download finds whole people and things better."
+msgstr "Con un altro download, persone e oggetti vengono trovati più completi."
+
+msgid "This tool works best with some small neural networks. They are downloaded only once (%d MB)."
+msgstr "Questo strumento funziona meglio con alcune piccole reti neurali. Si scaricano una sola volta (%d MB)."

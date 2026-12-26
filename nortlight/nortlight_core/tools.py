@@ -20,7 +20,7 @@ from .psdlayers import PSD_LAYER_TOOLS
 from .psdtext import PSD_ARGUMENTS, PSD_TOOLS
 from .rebuild import REBUILD_ARGUMENTS, REBUILD_TOOLS, load_noise
 from .retouch import RETOUCH_ARGUMENTS, RETOUCH_TOOLS
-from .selections import SELECTION_ARGUMENTS, SELECTION_TOOLS
+from .selections import SELECTION_ARGUMENTS, SELECTION_TOOLS, load_focus
 from .shapes import SHAPE_ARGUMENTS, SHAPE_TOOLS, load_shape
 from .stacks import STACK_ARGUMENTS, STACK_TOOLS
 from .styles import STYLE_ARGUMENTS, STYLE_TOOLS
@@ -264,4 +264,4 @@ ARGUMENTS.update({
 })
 # Tools whose dialog opens with the options of what is selected.
 PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board, "reduce-noise": load_noise,
-           "cinema-bars": load_bars, "actions": load_action_choice}
+           "cinema-bars": load_bars, "focus-area": load_focus, "actions": load_action_choice}
