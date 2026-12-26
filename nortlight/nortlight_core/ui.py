@@ -193,6 +193,12 @@ class Live:
         self.took = min(self.took, time.monotonic() - start)
         return False
 
+    def rest(self):
+        """Only the sharp version, once nothing moves."""
+        if self.timer:
+            GLib.source_remove(self.timer)
+        self.timer = GLib.timeout_add(180, self.on_rest)
+
     def stop(self):
         for source in (self.idle, self.timer):
             if source:
@@ -1004,6 +1010,7 @@ class FocusPreview:
     It can be seen from closer: then the window shows a part of the photo, with all its detail, and the strokes are finer.
     """
     LARGEST = 4.0                            # how many times larger than the real pixels
+    ROUGH = True                             # there is a quick version of what it shows
     BRUSHES = {True: (0.2, 0.9, 0.3), False: (1.0, 0.25, 0.2)}
     HELP, MEMO, BRUSH = "", "strokes", 2
     MARKS = False                            # also boxes and clicks
@@ -1032,8 +1039,9 @@ class FocusPreview:
         small.delete()
         # What is seen: the left and the top, from 0 to 1, and how many times larger.
         self.left, self.top, self.times, self.pointer, self.held = 0.0, 0.0, 1.0, None, None
+        self.drawn, self.moving = (0.0, 0.0, 1.0), 0         # the view that the pictures are of, and the timer to renew them
         self.shade = self.last = None
-        self.live = Live(self.draft, self.final)
+        self.live = Live(lambda: self.settle() or self.draft(), lambda: self.settle() or self.final())
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
@@ -1130,13 +1138,13 @@ class FocusPreview:
             self.go(across - x / self.w / wanted, down - y / self.h / wanted)
 
     def go(self, left, top):
-        """Move to another part of the photo."""
+        """Move to another part of the photo. While it moves, what was already drawn is only stretched: the rest waits."""
         room = 1 - 1 / self.times
         self.left, self.top = min(room, max(0.0, left)), min(room, max(0.0, top))
-        self.picture, self.pixels = self.first
-        if self.times > 1:
-            self.picture = self.piece(self.full.get_layers()[0])
-            self.pixels = packed(self.picture)
+        self.live.stop()
+        if self.moving:
+            GLib.source_remove(self.moving)
+        self.moving = GLib.timeout_add(70 if self.ROUGH else 160, self.on_still)
         for bar, value in zip(self.bars, (self.left, self.top)):
             place = bar.get_adjustment()
             place.handler_block_by_func(self.on_bar)
@@ -1145,14 +1153,38 @@ class FocusPreview:
             bar.set_opacity(self.times > 1)
             bar.set_sensitive(self.times > 1)
         self.say_zoom()
+        self.canvas.queue_draw()
+
+    def on_still(self):
+        self.moving = 0
+        self.settle()
+        return False
+
+    def settle(self):
+        """Draw again what is seen now, if it is not what was drawn."""
+        if self.moving:
+            GLib.source_remove(self.moving)
+            self.moving = 0
+        now = self.left, self.top, self.times
+        if now == self.drawn:
+            return
+        self.drawn = now
+        self.picture, self.pixels = self.first
+        if self.times > 1:
+            self.picture = self.piece(self.full.get_layers()[0])
+            self.pixels = packed(self.picture)
         self.look_again()
         self.canvas.queue_draw()
 
     def look_again(self):
         """Another part is seen: at once roughly, and a moment later as it is."""
-        self.shade = self.last = None
-        self.draft()
-        self.live.request()
+        self.last = None
+        if self.ROUGH:
+            self.shade = None
+            self.draft()
+            self.live.rest()
+        else:
+            self.final()
 
     def piece(self, layer):
         """What is seen now of a layer that covers the whole photo."""
@@ -1256,7 +1288,21 @@ class FocusPreview:
             cr.paint()
 
     def on_draw(self, _widget, cr):
+        left, top, times = self.drawn
+        cr.save()
+        if (left, top, times) != (self.left, self.top, self.times):          # it moves: the whole photo, and over it what was drawn
+            cr.save()
+            cr.translate(*self.at(0, 0))
+            cr.scale(self.times, self.times)
+            Gdk.cairo_set_source_pixbuf(cr, self.first[0], 0, 0)
+            cr.paint()
+            cr.restore()
+            cr.translate(*self.at(left, top))
+            cr.scale(self.times / times, self.times / times)
+            cr.rectangle(0, 0, self.w, self.h)
+            cr.clip()
         self.draw_photo(cr)
+        cr.restore()
         self.draw_strokes(cr)
         if self.pointer and not self.held and (not self.MARKS or self.brush.get_active()):       # what the brush would cover
             for width, tone in ((3, 0), (1, 1)):
@@ -1307,6 +1353,9 @@ class FocusPreview:
 
     def close(self):
         self.live.stop()
+        if self.moving:
+            GLib.source_remove(self.moving)
+            self.moving = 0
         self.full.delete()
 
 
@@ -1520,6 +1569,7 @@ def bring_files(name, parent=None, without=False):
 
 class SubjectBlurPreview(SubjectPreview):
     """The subject over the blurred background, with the same brush."""
+    ROUGH = False
     def __init__(self, image, run, config):
         self.alpha = None
         super().__init__(image, run, config)
@@ -1592,7 +1642,7 @@ class RetouchPreview(FocusPreview):
 
     def look_again(self):
         self.shade = self.piece(self.made.get_layers()[0]) if self.made else None
-        self.live.request()
+        self.live.rest()
 
     def forget(self):
         if self.made:
@@ -1671,6 +1721,7 @@ class PatchPreview(RetouchPreview):
 
     def go_on(self):
         self.more = 0
+        self.settle()
         self.final()
         return False
 
@@ -1717,7 +1768,7 @@ class MovePreview(RetouchPreview):
 class SkinPreview(FocusPreview):
     """The skin already smooth, and a brush to say which one. What does not count as skin is dark, if that is wanted."""
     HELP = "If something that is not skin stays light, paint over the skin, and only that counts. A short stroke is enough. See it from closer to judge the pores."
-    MORE = 30
+    MORE, ROUGH = 30, False
 
     def __init__(self, image, run, config):
         self.smooth, self.dark = None, None
@@ -1740,10 +1791,6 @@ class SkinPreview(FocusPreview):
 
     def shown(self):
         return [self.config.get_property(name) for name in ("strokes", "amount", "size")]
-
-    def look_again(self):
-        self.smooth = self.dark = None
-        super().look_again()
 
     def final(self):
         if self.shown() == self.last:

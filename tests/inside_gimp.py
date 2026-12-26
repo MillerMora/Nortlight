@@ -388,7 +388,9 @@ def skin():
     layer = Gimp.Layer.new(image, "skin", width, height, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
     image.insert_layer(layer, None, 0)
     everything = Gegl.Rectangle.new(0, 0, width, height)
-    layer.get_buffer().set(everything, "R'G'B' u8", bytes(data))
+    buffer = layer.get_buffer()
+    buffer.set(everything, "R'G'B' u8", bytes(data))
+    buffer.flush()
     layer.update(0, 0, width, height)
     run("smooth-skin", image, amount=100.0, size=50.0)
     after = Gimp.Layer.new_from_visible(image, image, "seen").get_buffer().get(everything, 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE)
@@ -682,6 +684,9 @@ def windows(tools):
             shown.live.stop()
             whole = shown.exact() if name in ("quick-select", "focus-area", "select-subject", "remove-background") else None
             shown.zoom(1.5, 0.3 * shown.w, 0.3 * shown.h)
+            if shown.picture is not shown.first[0] or shown.live.busy or not shown.moving:
+                raise RuntimeError("%s: it does not wait until it is still" % name)
+            shown.settle()
             shown.live.stop()
 
             class Event:
@@ -698,6 +703,7 @@ def windows(tools):
             shown.live.stop()
             shown.final()
             shown.zoom(0)
+            shown.settle()
             if shown.times != 1 or shown.picture is not shown.first[0]:
                 raise RuntimeError("%s: not whole again" % name)
             shown.close()

@@ -10,7 +10,7 @@ from array import array
 
 from gi.repository import Gegl, Gimp
 
-from .engine import add_filter, make_free_curve, shrink, stack, stretch, visible_copy, without_selection
+from .engine import add_filter, make_free_curve, shrink, stack, stretch, visible_copy, without_selection, write_pixels
 from .i18n import _
 from .looks import smooth_band
 from .selections import Strokes, Study, layer_of, put_mask, read_strokes, skin_layer
@@ -54,6 +54,7 @@ class Skin:
 
     def choose(self, strokes):
         """strokes: what the user painted. Without them, what was selected, and otherwise everything with the color of skin."""
+        strokes = strokes or ""              # GIMP gives an empty text in both ways: "" and None
         if self.marks == strokes:
             return
         self.marks, self.made, self.across, wanted = strokes, (None, None), 0.0, self.selected
@@ -116,8 +117,7 @@ class Skin:
             layer = stack(self.bench, self.average(wide), self.average(wide / 8), Gimp.LayerMode.GRAIN_EXTRACT)
             ground = Gimp.Layer.new(self.bench, "Neutral", *self.size, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
             self.bench.insert_layer(ground, None, 0)
-            ground.get_buffer().set(self.area, FORM, array("f", [NEUTRAL]).tobytes() * (3 * self.size[0] * self.size[1]))
-            ground.update(0, 0, *self.size)
+            write_pixels(ground, FORM, array("f", [NEUTRAL]).tobytes() * (3 * self.size[0] * self.size[1]))
             layer = stack(self.bench, ground, layer, Gimp.LayerMode.NORMAL)
             add_filter(layer, "gimp:curves", "Limit", bake=True, curve=make_free_curve(limited))
             self.made = size, bytes(layer.get_buffer().get(self.area, 1.0, FORM, Gegl.AbyssPolicy.NONE))
@@ -132,11 +132,10 @@ class Skin:
         x0, y0 = max(0, int(left * k) - 1), max(0, int(top * k) - 1)
         x1, y1 = min(self.size[0], int((left + width) * k) + 2), min(self.size[1], int((top + height) * k) + 2)
         columns, rows, across = x1 - x0, y1 - y0, self.size[0]
-        values, area = self.correction(size), Gegl.Rectangle.new(0, 0, columns, rows)
+        values = self.correction(size)
         layer = Gimp.Layer.new(image, _("Smooth skin"), columns, rows, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
         image.insert_layer(layer, None, 0)
-        layer.get_buffer().set(area, FORM, b"".join(values[12 * (y * across + x0):12 * (y * across + x1)] for y in range(y0, y1)))
-        layer.update(0, 0, columns, rows)
+        write_pixels(layer, FORM, b"".join(values[12 * (y * across + x0):12 * (y * across + x1)] for y in range(y0, y1)))
         gray = layer_of(image, [b"".join(self.mask[y * across + x0:y * across + x1] for y in range(y0, y1))] * 3, columns, rows)
         for one in (layer, gray):
             stretch(one, max(1, round(columns / k)), max(1, round(rows / k)))

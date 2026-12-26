@@ -10,7 +10,7 @@ from gi.repository import Gegl, Gimp
 
 from . import engine
 from .engine import (add_by_channel, add_filter, add_mask, adjustment_group, color, empty_copy, make_free_curve, mask_value, picked_color,
-                     save_selection, scale_of, stack, stamp_visible, stretch, visible_copy, without_selection)
+                     save_selection, scale_of, stack, stamp_visible, stretch, visible_copy, without_selection, write_pixels)
 from .i18n import _
 from .looks import smooth_band
 from .matching import (Gray, align, apply_similarity, best_source, convex, homography, percentiles, refine_fit, smooth_fill)
@@ -90,9 +90,7 @@ def spread(copy, layer, k):
     with without_selection(copy):
         result = Gimp.Layer.new(copy, "Spread", columns, rows, Gimp.ImageType.RGB_IMAGE, 100, MODES.NORMAL)
         copy.insert_layer(result, None, 0)
-        result.get_buffer().set(area, COLORS, colors.tobytes())
-        result.get_buffer().flush()
-        result.update(0, 0, columns, rows)
+        write_pixels(result, COLORS, colors.tobytes())
         result.add_alpha()
         stretch(result, layer.get_width(), layer.get_height())
     return result
@@ -265,10 +263,7 @@ class Healing:
 
     def write(self, box, data):
         if data:
-            buffer, area = self.flat.get_buffer(), Gegl.Rectangle.new(*box[:2], box[2] - box[0], box[3] - box[1])
-            buffer.set(area, COLORS, data)
-            buffer.flush()
-            self.flat.update(*box[:2], area.width, area.height)
+            write_pixels(self.flat, COLORS, data, box)
 
     def source(self, area, others):
         """The nearby area that continues best what surrounds this one, as a shift in pixels."""
@@ -315,8 +310,7 @@ class Healing:
                 before = before or data
                 layer = Gimp.Layer.new(bench, "Part", width, height, Gimp.ImageType.RGB_IMAGE, 100, MODES.NORMAL)
                 bench.insert_layer(layer, None, 0)
-                layer.get_buffer().set(here, COLORS, data)
-                layer.update(0, 0, width, height)
+                write_pixels(layer, COLORS, data)
                 layers.append(layer)
             columns, rows = cells(box, 600)
             gray = layer_of(bench, [area.on_grid(columns / width, box[0] * columns / width, box[1] * columns / width, columns, rows)] * 3, columns, rows)
