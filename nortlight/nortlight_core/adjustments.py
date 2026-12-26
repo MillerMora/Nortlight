@@ -7,8 +7,8 @@ import os
 
 from gi.repository import Gimp, Gio
 
-from .engine import (BW_MIX, add_by_channel, add_curves, add_filter, add_mask, adjustment_group, color, make_curve, make_free_curve,
-                     mask_value, restrict_to_selection, save_selection, scale_of, shrink, stack, stamp_visible, to_srgb, visible_copy)
+from .engine import (BW_MIX, add_by_channel, add_clarity, add_curves, add_filter, add_mask, adjustment_group, color, make_curve,
+                     make_free_curve, mask_value, restrict_to_selection, save_selection, scale_of, shrink, stack, stamp_visible, to_srgb, visible_copy)
 from .i18n import _
 from .looks import filter_gains, is_identity, light_curve, match_curve
 from .lut import make_profile, parse_cube
@@ -37,8 +37,7 @@ def light(image, config):
 
 def clarity(image, config):
     group = adjustment_group(image, _("Clarity"))
-    add_filter(group, "gegl:unsharp-mask", _("Clarity"), std_dev=max(2.0, 40.0 * scale_of(image)),
-               scale=config.get_property("amount") / 160.0)
+    add_clarity(group, config.get_property("amount"), scale_of(image))
     image.set_selected_layers([group])
 
 

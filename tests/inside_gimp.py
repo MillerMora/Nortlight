@@ -238,6 +238,7 @@ def main():
     check("whole shadows", whole_shadows)
     check("selective, two ranges", two_ranges)
     check("cinema bars", bars)
+    check("clarity without black", soft_edges)
     for name in networks.FILES:
         check("download " + name, lambda: bring(name))
     for name in ("remove-background", "select-subject", "subject-blur"):
@@ -309,6 +310,28 @@ def two_ranges():
     if len(names) != 2 or not after[0][0] < before[0][0] - 20 or not after[1][2] < before[1][2] - 5 or abs(after[1][0] - before[1][0]) > 2:
         raise RuntimeError("%s %s %s" % (names, before, after))
     return "%s -> %s" % (before, after)
+
+
+def soft_edges():
+    """Next to a bright area, clarity darkens a gray, but does not turn it into black."""
+    from nortlight_core import engine
+    found = []
+    for use in (lambda image: run("clarity", image, amount=100.0), lambda image: engine.apply_look(image, {"clarity": 100}, "x")):
+        image = Gimp.Image.new(600, 400, Gimp.ImageBaseType.RGB)
+        layer = Gimp.Layer.new(image, "edge", 600, 400, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+        image.insert_layer(layer, None, 0)
+        layer.get_buffer().set(Gegl.Rectangle.new(0, 0, 600, 400), "R'G'B' u8", (bytes([90] * 900) + bytes([190] * 900)) * 400)
+        layer.update(0, 0, 600, 400)
+        image.set_selected_layers([layer])
+        use(image)
+        whole = Gimp.Layer.new_from_visible(image, image, "seen").get_buffer()
+        line = list(whole.get(Gegl.Rectangle.new(0, 200, 600, 1), 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE))[1::3]
+        image.delete()
+        found.append((line[10], min(line[:300]), max(line[300:]), line[-10]))
+        far, dark, light, end = found[-1]
+        if not 45 < dark < 80 or not 195 < light < 215 or abs(far - 90) > 2 or abs(end - 190) > 2:
+            raise RuntimeError(str(found))
+    return str(found)
 
 
 def bars():

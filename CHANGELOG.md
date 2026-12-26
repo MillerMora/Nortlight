@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0 - 2026-12-25
+
+Looks with more life, clarity without black edges, and cinema bars for vertical photos.
+
+- Clarity: dark areas next to a bright one keep their detail, instead of turning black. It is softer than before, so raise it if you want the same strength. In very large photos it takes a few seconds more
+- Faded blacks, in the Looks lab: the blacks are as matte as before, but the rest of the photo keeps more of its contrast
+- The looks that use them change a little, also the ones that you saved. Images that you already edited stay as they are
+- Cinema bars: new thin bars, which vertical photos use from the start, and a position to choose what is seen
+
 ## 2.0.1 - 2026-12-24
 
 Layer styles no longer close GIMP, and Selective color works with all the color ranges at once.

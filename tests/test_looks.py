@@ -630,6 +630,19 @@ class PhotoshopColors(unittest.TestCase):
             self.assertEqual(psd.color_mode(path), 4)
 
 
+class FadedBlacks(unittest.TestCase):
+    def test_matte_blacks_and_live_midtones(self):
+        plain, faded = (looks.tone_curves(looks.normalize({"fade": fade}))[0] for fade in (0, 100))
+        self.assertAlmostEqual(faded(0.0), 0.24, places=3)
+        self.assertAlmostEqual(faded(1.0), 0.95, places=3)
+        slope = (faded(0.6) - faded(0.4)) / (plain(0.6) - plain(0.4))
+        self.assertGreater(slope, 0.75)      # pressing all the tones left 0.71
+        for contrast in (-100, 0, 100):
+            curve = looks.tone_curves(looks.normalize({"fade": 100, "contrast": contrast}))[0]
+            values = [curve(i / 100.0) for i in range(101)]
+            self.assertEqual(values, sorted(values))        # no tone passes another
+
+
 class SelectiveColor(unittest.TestCase):
     def test_each_range_keeps_its_inks(self):
         memo = json.dumps({"greens": [0, 50, 0, 0], "reds": [10, 0, 0, 0], "blues": [0, 0, 0, 0]})
