@@ -16,7 +16,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 PLUGIN = os.path.join(ROOT, "nortlight")
 sys.path.insert(0, PLUGIN)
-from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
+from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky, stretching  # noqa: E402
 from nortlight_core import frames, networks, psd, psdcolor, puppet, subject  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
@@ -929,6 +929,55 @@ class Subjects(unittest.TestCase):
         self.assertEqual((clean[0], clean[38], clean[30]), (1.0, 0.0, 0.0))
         self.assertEqual(subject.tidy([0.0] * 12, 4, 3), [0.0] * 12)
         self.assertEqual(subject.correct([1.0, 1.0, 0.6, 0.0], [True, False, False, False], [True, True, True, False], False), [0.0, 1.0, 0.0, 0.0])
+
+
+class Stretching(unittest.TestCase):
+    N = stretching.COLUMNS
+
+    def grid(self, *boxes):
+        """A grid where some boxes (left, top, right, bottom) matter."""
+        return [float(any(a <= x < c and b <= y < d for a, b, c, d in boxes)) for y in range(self.N) for x in range(self.N)]
+
+    def worst(self, weights, across, down):
+        return max(stretching.shape(across[i % self.N], down[i // self.N]) for i, w in enumerate(weights) if w)
+
+    def test_what_matters_keeps_its_shape(self):
+        weights = self.grid((8, 10, 16, 30))
+        for across, down in ((0.5, 1.0), (1.0, 0.6), (1.5, 1.0), (0.4, 0.8)):
+            columns, rows = stretching.sizes(weights, across, down)
+            self.assertAlmostEqual(sum(columns) / self.N, across, 6)
+            self.assertAlmostEqual(sum(rows) / self.N, down, 6)
+            self.assertGreater(min(columns + rows), 0)
+            self.assertLess(self.worst(weights, columns, rows), 0.35)
+
+    def test_a_small_head_counts_as_much_as_a_large_body(self):
+        weights = self.grid((14, 1, 20, 9), (2, 10, 34, 36))
+        columns, rows = stretching.sizes(weights, 1.0, 0.43)
+        self.assertLessEqual(self.worst(weights, columns, rows), stretching.shape(1.0, 0.43) + 1e-6)
+
+    def test_nothing_changes_without_a_change(self):
+        columns, rows = stretching.sizes(self.grid((8, 10, 16, 30)), 1.0, 1.0)
+        self.assertTrue(all(abs(v - 1) < 1e-6 for v in columns + rows))
+
+    def test_the_faster_way_to_solve_gives_the_same(self):
+        matrix = [[4.0, 1, 0, 1], [1, 3, 1, 1], [0, 1, 5, 0], [1, 1, 0, 0]]
+        for one, other in zip(stretching.solve_even(matrix, [1.0, 2, 3, 4]), matching.solve(matrix, [1.0, 2, 3, 4])):
+            self.assertAlmostEqual(one, other)
+
+    def test_quick_picture(self):
+        width, height = 40, 30
+        pixels = bytes(v for y in range(height) for x in range(width) for v in (x, y, 7))
+        quick, same = stretching.Quick(pixels, width, height), [1.0] * self.N
+        self.assertEqual(quick.picture(same, same, width, height), bytes(v for y in range(height) for x in range(width) for v in (x, y, 7, 255)))
+        half = quick.picture(same, same, 20, 30)
+        self.assertEqual(len(half), 20 * 30 * 4)          # each one is one of the two that it covers
+        self.assertTrue(all(half[4 * x] in (2 * x, 2 * x + 1) for x in range(20)))
+
+    def test_places_go_from_one_end_to_the_other(self):
+        columns, _rows = stretching.sizes(self.grid((0, 10, 9, 30)), 0.5, 1.0)
+        places = stretching.places(columns, 700)
+        self.assertEqual((places[0], round(places[-1], 9), len(places)), (0.0, 1.0, 701))
+        self.assertTrue(all(a < b for a, b in zip(places, places[1:])))
 
 
 class Translations(unittest.TestCase):

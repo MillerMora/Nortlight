@@ -2805,3 +2805,105 @@ msgstr ""
 
 msgid "Photos"
 msgstr ""
+
+msgid "Content-aware scale..."
+msgstr ""
+
+msgid "Changes the shape of the photo and keeps the one of the subject"
+msgstr ""
+
+msgid "Content-aware scale"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "Width (%)"
+msgstr ""
+
+msgid "Height (%)"
+msgstr ""
+
+msgid "Protect the subject"
+msgstr ""
+
+msgid "Choose a format, or another width or height."
+msgstr ""
+
+msgid "That is too small."
+msgstr ""
+
+msgid "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
+msgstr ""
+
+msgid "The subject takes almost the whole photo, so it changes too. Cropping can be better."
+msgstr ""
+
+msgid "Export layers..."
+msgstr ""
+
+msgid "Saves each layer in its own file, with its name"
+msgstr ""
+
+msgid "Files that will be saved: %d"
+msgstr ""
+
+msgid "A group is saved as a single picture. The names are those of the layers, and no file is overwritten."
+msgstr ""
+
+msgid "Choose at least one size."
+msgstr ""
+
+msgid "There are no layers to save."
+msgstr ""
+
+msgid "Layers saved: %d"
+msgstr ""
+
+msgid "These have nothing to see by themselves: %s"
+msgstr ""
+
+msgid "The selected ones"
+msgstr ""
+
+msgid "The visible ones"
+msgstr ""
+
+msgid "Crop to what each layer has"
+msgstr ""
+
+msgid "All of them"
+msgstr ""
+
+msgid "1:1"
+msgstr ""
+
+msgid "4:5"
+msgstr ""
+
+msgid "2:3"
+msgstr ""
+
+msgid "3:4"
+msgstr ""
+
+msgid "9:16"
+msgstr ""
+
+msgid "5:4"
+msgstr ""
+
+msgid "3:2"
+msgstr ""
+
+msgid "4:3"
+msgstr ""
+
+msgid "16:9"
+msgstr ""
+
+msgid "21:9"
+msgstr ""
+
+msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
+msgstr ""

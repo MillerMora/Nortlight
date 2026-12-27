@@ -2805,3 +2805,105 @@ msgstr "_Apri"
 
 msgid "Photos"
 msgstr "Foto"
+
+msgid "Content-aware scale..."
+msgstr "Scala in base al contenuto..."
+
+msgid "Changes the shape of the photo and keeps the one of the subject"
+msgstr "Cambia la forma della foto e mantiene quella del soggetto"
+
+msgid "Content-aware scale"
+msgstr "Scala in base al contenuto"
+
+msgid "Free"
+msgstr "Libero"
+
+msgid "Width (%)"
+msgstr "Larghezza (%)"
+
+msgid "Height (%)"
+msgstr "Altezza (%)"
+
+msgid "Protect the subject"
+msgstr "Proteggi il soggetto"
+
+msgid "Choose a format, or another width or height."
+msgstr "Scegli un formato, oppure un'altra larghezza o altezza."
+
+msgid "That is too small."
+msgstr "È troppo piccolo."
+
+msgid "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
+msgstr "Ciò che è illuminato mantiene la sua forma. Se manca qualcosa, traccia un riquadro attorno. Poi fai clic per aggiungere una parte, o clic destro per toglierla."
+
+msgid "The subject takes almost the whole photo, so it changes too. Cropping can be better."
+msgstr "Il soggetto occupa quasi tutta la foto, quindi cambia anche lui. Ritagliare può essere meglio."
+
+msgid "Export layers..."
+msgstr "Esporta livelli..."
+
+msgid "Saves each layer in its own file, with its name"
+msgstr "Salva ogni livello nel suo file, con il suo nome"
+
+msgid "Files that will be saved: %d"
+msgstr "File che verranno salvati: %d"
+
+msgid "A group is saved as a single picture. The names are those of the layers, and no file is overwritten."
+msgstr "Un gruppo viene salvato come una sola immagine. I nomi sono quelli dei livelli, e nessun file viene sovrascritto."
+
+msgid "Choose at least one size."
+msgstr "Scegli almeno una dimensione."
+
+msgid "There are no layers to save."
+msgstr "Non ci sono livelli da salvare."
+
+msgid "Layers saved: %d"
+msgstr "Livelli salvati: %d"
+
+msgid "These have nothing to see by themselves: %s"
+msgstr "Questi non hanno nulla da mostrare da soli: %s"
+
+msgid "The selected ones"
+msgstr "Quelli selezionati"
+
+msgid "The visible ones"
+msgstr "Quelli visibili"
+
+msgid "Crop to what each layer has"
+msgstr "Ritaglia al contenuto di ogni livello"
+
+msgid "All of them"
+msgstr "Tutti"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "4:5"
+msgstr "4:5"
+
+msgid "2:3"
+msgstr "2:3"
+
+msgid "3:4"
+msgstr "3:4"
+
+msgid "9:16"
+msgstr "9:16"
+
+msgid "5:4"
+msgstr "5:4"
+
+msgid "3:2"
+msgstr "3:2"
+
+msgid "4:3"
+msgstr "4:3"
+
+msgid "16:9"
+msgstr "16:9"
+
+msgid "21:9"
+msgstr "21:9"
+
+msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
+msgstr "Ciò che è illuminato mantiene la sua forma. Dipingi su ciò che manca, o con il pulsante destro su ciò che può cambiare."

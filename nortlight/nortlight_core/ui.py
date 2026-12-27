@@ -19,9 +19,11 @@ from .exposures import Exposures, sources
 from .focus import ALL, resample
 from .i18n import _
 from .masks import as_painted, read_mask
-from . import psdlayers, psdtext
+from . import layer_files, psdlayers, psdtext
 from .puppet import follow_pins
 from .looks import CATEGORIES, COLORS, DEFAULTS, LOOKS, MIX, PARAMS, ZONES, color_of, random_look, save_user_looks
+from .rescale import Plan, goal
+from .stretching import Quick
 from .retouch import SOURCES, Healing, separate
 from .selections import Study, layer_of, mode_of, photo_bytes
 from .skies import Picture, SkyStudy, put_sky
@@ -1476,12 +1478,13 @@ class SubjectPreview(FocusPreview):
     """What a small neural network has found. Boxes and clicks correct it, and a brush for what is very small."""
     WHOLE = MARKS = True
     STUDY = Subject
+    SIMPLE = "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
     HELP = "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
 
     def __init__(self, image, run, config):
         self.more, simple = None, self.STUDY is Subject and not networks.is_ready(files_folder(), "subject")
         if simple:
-            self.HELP = "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+            self.HELP = self.SIMPLE
         super().__init__(image, run, config)
         if simple:
             self.brush.set_active(True)      # without the networks, the brush is what corrects it
@@ -1780,6 +1783,79 @@ class SubjectBlurPreview(SubjectPreview):
         if self.shade:
             Gdk.cairo_set_source_pixbuf(cr, self.subject, 0, 0)
             cr.paint()
+
+
+class ShapePreview(SubjectPreview):
+    """What keeps its shape on one side, with the marks to correct it, and the photo with its new shape on the other."""
+    BRUSH = 5
+    SIMPLE = "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
+    HELP = "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
+
+    def __init__(self, image, run, config):
+        self.problem, self.on_change, self.plan, self.made, self.busy = None, lambda: None, None, None, False
+        config.set_property("format", "free")        # each photo starts as it is
+        config.set_property("width", 100.0)
+        config.set_property("height", 100.0)
+        self.real = image.get_width(), image.get_height()
+        super().__init__(image, run, config)
+        self.plan, self.quick_one = Plan(self.study), Quick(self.first[1], self.w, self.h)
+        self.aside = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.room = (max(200, ToolPreview.ASIDE - 40), max(160, min(330, screen_size()[1] - 500))) if ToolPreview.ASIDE else (260, 160)
+        self.result, self.note = Gtk.Image(), Gtk.Label(wrap=True, max_width_chars=44, justify=Gtk.Justification.CENTER)
+        self.result.set_size_request(-1, self.room[1])
+        self.aside.pack_start(self.result, False, False, 0)
+        self.aside.pack_start(self.note, False, False, 0)
+        if not ToolPreview.ASIDE:
+            self.widget.pack_start(self.aside, False, False, 0)
+        self.handlers = [config.connect("notify::" + name, self.on_size) for name in ("format", "width", "height")]
+
+    def close(self):
+        for one in self.handlers:
+            self.config.disconnect(one)
+        super().close()
+
+    def on_size(self, config, option):
+        """The format moves the two sliders, and moving one of them leaves the format."""
+        if self.busy:
+            return
+        self.busy = True
+        if option.name != "format":
+            config.set_property("format", "free")
+        elif config.get_property("format") != "free":
+            across, down = goal(*self.real, config)
+            config.set_property("width", 100 * across)
+            config.set_property("height", 100 * down)
+        self.busy = False
+
+    def draft(self):
+        """What is protected, without its exact outline: here only the area matters."""
+        if self.shown() != self.last:
+            self.last, (width, height) = self.shown(), self.study.grid
+            found = self.study.corrected(self.config)
+            self.show(bytes(round(255 * v) for v in resample(found, width, height, self.w, self.h, self.part())))
+        self.new_shape()
+
+    def final(self):
+        self.draft()
+
+    def new_shape(self):
+        across, down = goal(*self.real, self.config)
+        now = self.study.options(self.config), across, down, self.config.get_property("protect")
+        if self.plan is None or now == self.made:
+            return
+        self.made = now
+        size = self.w * across, self.h * down
+        k = min(1.0, *(room / side for room, side in zip(self.room, size)))
+        wide, high = (max(2, round(side * k)) for side in size)
+        columns, rows, much = self.plan.changes(self.config, across, down)
+        # Twice as large as it is seen, so that its lines are smooth.
+        data = self.quick_one.picture(columns, rows, 2 * wide, 2 * high)
+        picture = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, True, 8, 2 * wide, 2 * high, 8 * wide)
+        self.result.set_from_pixbuf(picture.scale_simple(wide, high, GdkPixbuf.InterpType.BILINEAR))
+        real = max(1, round(self.real[0] * across)), max(1, round(self.real[1] * down))
+        self.problem = _("Choose a format, or another width or height.") if real == self.real else None
+        self.note.set_text(self.problem or "%d × %d px" % real + ("\n" + _("The subject takes almost the whole photo, so it changes too. Cropping can be better.") if much else ""))
+        self.on_change()
 
 
 class ObjectPreview(SubjectPreview):
@@ -2433,7 +2509,7 @@ class GlyphPicker:
 
 
 PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
-            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "merge-exposures": ExposurePreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
+            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "merge-exposures": ExposurePreview, "content-scale": ShapePreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
             "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PatchPreview, "content-move": MovePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
@@ -2441,17 +2517,17 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "select-object": ObjectPreview, "select-sky": SkyPreview, "replace-sky": NewSkyPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "smooth-skin": SkinPreview, "enlarge": LargerPreview,
             "smart-sharpen": DetailPreview, "selective": RangePreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # The network that each tool needs, and what each one is for.
-NEEDS = {"select-sky": "sky", "replace-sky": "sky", "remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
+NEEDS = {"content-scale": "subject", "select-sky": "sky", "replace-sky": "sky", "remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
          "reduce-noise": "noise", "enlarge": "enlarge"}
 WITHOUT_SKY = "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 WITHOUT = "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
 NETWORK_USES = {"subject": "Find the subject", "sky": "Find the sky", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
 # Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
-BESIDE = {"replace-sky", "merge-exposures"}
-CHECKED = {"replace-sky", "merge-exposures", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
+BESIDE = {"replace-sky", "merge-exposures", "content-scale"}
+CHECKED = {"replace-sky", "merge-exposures", "content-scale", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
-              "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
+              "export-sizes", "export-layers", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
 
 def ready_to_type(widget):
@@ -2530,6 +2606,8 @@ def hint_label(key, image, config, names):
         hint = HINTS.get(key, "")
         if key == "find-text":
             label.set_text(search_note(image, config)[1])
+        elif key == "export-layers":
+            label.set_text(layer_files.describe(image, config))
         elif key == "psd-text":
             label.set_text(psdtext.describe(image, config))
         elif key == "psd-adjustments":
@@ -2668,7 +2746,14 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
         options.set_valign(Gtk.Align.CENTER)
         row = Gtk.Box(spacing=18, border_width=6)
         row.pack_start(preview.widget, True, True, 0)
-        row.pack_start(options, False, False, 0)
+        if hasattr(preview, "aside"):        # a second picture, over the options
+            side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, valign=Gtk.Align.CENTER)
+            side.pack_start(preview.aside, False, False, 0)
+            side.pack_start(options, False, False, 0)
+            row.pack_start(side, False, False, 0)
+            side.show_all()
+        else:
+            row.pack_start(options, False, False, 0)
         area.pack_start(row, False, False, 6)
         area.reorder_child(row, 0)
         row.show()

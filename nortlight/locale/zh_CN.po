@@ -2805,3 +2805,105 @@ msgstr "打开(_O)"
 
 msgid "Photos"
 msgstr "照片"
+
+msgid "Content-aware scale..."
+msgstr "内容识别缩放..."
+
+msgid "Changes the shape of the photo and keeps the one of the subject"
+msgstr "改变照片的形状，同时保持主体的形状"
+
+msgid "Content-aware scale"
+msgstr "内容识别缩放"
+
+msgid "Free"
+msgstr "自由"
+
+msgid "Width (%)"
+msgstr "宽度 (%)"
+
+msgid "Height (%)"
+msgstr "高度 (%)"
+
+msgid "Protect the subject"
+msgstr "保护主体"
+
+msgid "Choose a format, or another width or height."
+msgstr "请选择一种格式，或其他宽度或高度。"
+
+msgid "That is too small."
+msgstr "太小了。"
+
+msgid "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
+msgstr "明亮的部分会保持形状。如有遗漏，请拖出一个框将其围住。然后单击可添加一部分，右键单击可移除。"
+
+msgid "The subject takes almost the whole photo, so it changes too. Cropping can be better."
+msgstr "主体几乎占满整张照片，因此也会变形。裁剪可能更好。"
+
+msgid "Export layers..."
+msgstr "导出图层..."
+
+msgid "Saves each layer in its own file, with its name"
+msgstr "将每个图层以其名称保存为单独的文件"
+
+msgid "Files that will be saved: %d"
+msgstr "将保存的文件数：%d"
+
+msgid "A group is saved as a single picture. The names are those of the layers, and no file is overwritten."
+msgstr "组会保存为一张图片。文件使用图层名称，且不会覆盖任何文件。"
+
+msgid "Choose at least one size."
+msgstr "请至少选择一个大小。"
+
+msgid "There are no layers to save."
+msgstr "没有可保存的图层。"
+
+msgid "Layers saved: %d"
+msgstr "已保存的图层：%d"
+
+msgid "These have nothing to see by themselves: %s"
+msgstr "以下图层单独没有可见内容：%s"
+
+msgid "The selected ones"
+msgstr "选中的图层"
+
+msgid "The visible ones"
+msgstr "可见的图层"
+
+msgid "Crop to what each layer has"
+msgstr "裁剪到每个图层的内容"
+
+msgid "All of them"
+msgstr "全部"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "4:5"
+msgstr "4:5"
+
+msgid "2:3"
+msgstr "2:3"
+
+msgid "3:4"
+msgstr "3:4"
+
+msgid "9:16"
+msgstr "9:16"
+
+msgid "5:4"
+msgstr "5:4"
+
+msgid "3:2"
+msgstr "3:2"
+
+msgid "4:3"
+msgstr "4:3"
+
+msgid "16:9"
+msgstr "16:9"
+
+msgid "21:9"
+msgstr "21:9"
+
+msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
+msgstr "明亮的部分会保持形状。请涂抹遗漏的部分，或用右键涂抹可以变形的部分。"

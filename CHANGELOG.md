@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.0 - 2026-12-26
+
+Give a photo another shape without squashing the people in it, and save each layer in its own file.
+
+- New: *Content-aware scale*, in the Workflow menu. Choose a format, such as 4:5, 9:16 or 16:9, or any width and height, and see the result beside the photo
+- It finds the subject by itself. A box, a click or the brush protects more things, or leaves them free
+- The space comes from the areas that matter less, and straight walls and horizons stay straight. The result is a new layer, with yours hidden below it
+- New: *Export layers*, in the Workflow menu. The selected ones, the visible ones or all, as PNG, JPG or WebP, at several sizes, and cropped to what each one has. A group is saved as a single picture, and no file is overwritten
+- The windows that save files start at the folder of the image
+
 ## 2.6.0 - 2026-12-26
 
 Join photos of the same scene with more and less light, to see both the highlights and the shadows.

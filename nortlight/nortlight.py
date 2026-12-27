@@ -40,7 +40,7 @@ def menu(submenu=None):
 
 
 # Tools, or choices of a tool, that never change the image they are opened on: they save a file or a setting.
-SAVE_ONLY = {"export-sizes", "print-file", "artboard-export"}
+SAVE_ONLY = {"export-sizes", "export-layers", "print-file", "artboard-export"}
 SAVE_ONLY_CHOICES = {"actions": {"record", "stop", "capture", "delete"}, "snapshots": {"save", "open", "delete"},
                      "text-style": {"save", "delete"}}
 

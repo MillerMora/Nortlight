@@ -2805,3 +2805,105 @@ msgstr "開く(_O)"
 
 msgid "Photos"
 msgstr "写真"
+
+msgid "Content-aware scale..."
+msgstr "コンテンツに応じて拡大・縮小..."
+
+msgid "Changes the shape of the photo and keeps the one of the subject"
+msgstr "被写体の形を保ったまま写真の形を変えます"
+
+msgid "Content-aware scale"
+msgstr "コンテンツに応じた拡大・縮小"
+
+msgid "Free"
+msgstr "自由"
+
+msgid "Width (%)"
+msgstr "幅 (%)"
+
+msgid "Height (%)"
+msgstr "高さ (%)"
+
+msgid "Protect the subject"
+msgstr "被写体を保護"
+
+msgid "Choose a format, or another width or height."
+msgstr "形式を選ぶか、幅または高さを変えてください。"
+
+msgid "That is too small."
+msgstr "小さすぎます。"
+
+msgid "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
+msgstr "明るい部分は形が保たれます。足りないものがあれば、枠をドラッグして囲んでください。その後、クリックで追加、右クリックで除外できます。"
+
+msgid "The subject takes almost the whole photo, so it changes too. Cropping can be better."
+msgstr "被写体が写真のほぼ全体を占めているため、被写体も変形します。切り抜きのほうがよい場合があります。"
+
+msgid "Export layers..."
+msgstr "レイヤーを書き出し..."
+
+msgid "Saves each layer in its own file, with its name"
+msgstr "各レイヤーをその名前で別々のファイルに保存します"
+
+msgid "Files that will be saved: %d"
+msgstr "保存されるファイル数: %d"
+
+msgid "A group is saved as a single picture. The names are those of the layers, and no file is overwritten."
+msgstr "グループは 1 枚の画像として保存されます。ファイル名はレイヤー名になり、既存のファイルは上書きされません。"
+
+msgid "Choose at least one size."
+msgstr "サイズを 1 つ以上選んでください。"
+
+msgid "There are no layers to save."
+msgstr "保存するレイヤーがありません。"
+
+msgid "Layers saved: %d"
+msgstr "保存したレイヤー: %d"
+
+msgid "These have nothing to see by themselves: %s"
+msgstr "単独では何も表示されないレイヤー: %s"
+
+msgid "The selected ones"
+msgstr "選択したレイヤー"
+
+msgid "The visible ones"
+msgstr "表示中のレイヤー"
+
+msgid "Crop to what each layer has"
+msgstr "各レイヤーの内容に合わせて切り抜く"
+
+msgid "All of them"
+msgstr "すべて"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "4:5"
+msgstr "4:5"
+
+msgid "2:3"
+msgstr "2:3"
+
+msgid "3:4"
+msgstr "3:4"
+
+msgid "9:16"
+msgstr "9:16"
+
+msgid "5:4"
+msgstr "5:4"
+
+msgid "3:2"
+msgstr "3:2"
+
+msgid "4:3"
+msgstr "4:3"
+
+msgid "16:9"
+msgstr "16:9"
+
+msgid "21:9"
+msgstr "21:9"
+
+msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
+msgstr "明るい部分は形が保たれます。足りない部分を塗り、変形してもよい部分は右ボタンで塗ってください。"

@@ -2805,3 +2805,105 @@ msgstr "_Ouvrir"
 
 msgid "Photos"
 msgstr "Photos"
+
+msgid "Content-aware scale..."
+msgstr "Mise à l'échelle selon le contenu..."
+
+msgid "Changes the shape of the photo and keeps the one of the subject"
+msgstr "Change la forme de la photo et garde celle du sujet"
+
+msgid "Content-aware scale"
+msgstr "Mise à l'échelle selon le contenu"
+
+msgid "Free"
+msgstr "Libre"
+
+msgid "Width (%)"
+msgstr "Largeur (%)"
+
+msgid "Height (%)"
+msgstr "Hauteur (%)"
+
+msgid "Protect the subject"
+msgstr "Protéger le sujet"
+
+msgid "Choose a format, or another width or height."
+msgstr "Choisissez un format, ou une autre largeur ou hauteur."
+
+msgid "That is too small."
+msgstr "C'est trop petit."
+
+msgid "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
+msgstr "Ce qui est éclairé garde sa forme. S'il manque quelque chose, tracez un cadre autour. Cliquez ensuite pour ajouter une partie, ou faites un clic droit pour en retirer une."
+
+msgid "The subject takes almost the whole photo, so it changes too. Cropping can be better."
+msgstr "Le sujet occupe presque toute la photo, il change donc aussi. Il peut être préférable de recadrer."
+
+msgid "Export layers..."
+msgstr "Exporter les calques..."
+
+msgid "Saves each layer in its own file, with its name"
+msgstr "Enregistre chaque calque dans son propre fichier, avec son nom"
+
+msgid "Files that will be saved: %d"
+msgstr "Fichiers qui seront enregistrés : %d"
+
+msgid "A group is saved as a single picture. The names are those of the layers, and no file is overwritten."
+msgstr "Un groupe est enregistré comme une seule image. Les noms sont ceux des calques, et aucun fichier n'est écrasé."
+
+msgid "Choose at least one size."
+msgstr "Choisissez au moins une taille."
+
+msgid "There are no layers to save."
+msgstr "Il n'y a aucun calque à enregistrer."
+
+msgid "Layers saved: %d"
+msgstr "Calques enregistrés : %d"
+
+msgid "These have nothing to see by themselves: %s"
+msgstr "Ceux-ci n'ont rien à montrer seuls : %s"
+
+msgid "The selected ones"
+msgstr "Ceux sélectionnés"
+
+msgid "The visible ones"
+msgstr "Ceux visibles"
+
+msgid "Crop to what each layer has"
+msgstr "Recadrer sur le contenu de chaque calque"
+
+msgid "All of them"
+msgstr "Tous"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "4:5"
+msgstr "4:5"
+
+msgid "2:3"
+msgstr "2:3"
+
+msgid "3:4"
+msgstr "3:4"
+
+msgid "9:16"
+msgstr "9:16"
+
+msgid "5:4"
+msgstr "5:4"
+
+msgid "3:2"
+msgstr "3:2"
+
+msgid "4:3"
+msgstr "4:3"
+
+msgid "16:9"
+msgstr "16:9"
+
+msgid "21:9"
+msgstr "21:9"
+
+msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
+msgstr "Ce qui est éclairé garde sa forme. Peignez sur ce qui manque, ou avec le bouton droit sur ce qui peut changer."
