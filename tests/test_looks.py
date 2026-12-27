@@ -959,6 +959,20 @@ class Stretching(unittest.TestCase):
         columns, rows = stretching.sizes(self.grid((8, 10, 16, 30)), 1.0, 1.0)
         self.assertTrue(all(abs(v - 1) < 1e-6 for v in columns + rows))
 
+    def test_the_faster_way_to_solve_gives_the_same(self):
+        matrix = [[4.0, 1, 0, 1], [1, 3, 1, 1], [0, 1, 5, 0], [1, 1, 0, 0]]
+        for one, other in zip(stretching.solve_even(matrix, [1.0, 2, 3, 4]), matching.solve(matrix, [1.0, 2, 3, 4])):
+            self.assertAlmostEqual(one, other)
+
+    def test_quick_picture(self):
+        width, height = 40, 30
+        pixels = bytes(v for y in range(height) for x in range(width) for v in (x, y, 7))
+        quick, same = stretching.Quick(pixels, width, height), [1.0] * self.N
+        self.assertEqual(quick.picture(same, same, width, height), bytes(v for y in range(height) for x in range(width) for v in (x, y, 7, 255)))
+        half = quick.picture(same, same, 20, 30)
+        self.assertEqual(len(half), 20 * 30 * 4)          # each one is one of the two that it covers
+        self.assertTrue(all(half[4 * x] in (2 * x, 2 * x + 1) for x in range(20)))
+
     def test_places_go_from_one_end_to_the_other(self):
         columns, _rows = stretching.sizes(self.grid((0, 10, 9, 30)), 0.5, 1.0)
         places = stretching.places(columns, 700)

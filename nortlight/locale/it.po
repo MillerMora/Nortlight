@@ -2904,3 +2904,6 @@ msgstr "16:9"
 
 msgid "21:9"
 msgstr "21:9"
+
+msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
+msgstr "Ciò che è illuminato mantiene la sua forma. Dipingi su ciò che manca, o con il pulsante destro su ciò che può cambiare."

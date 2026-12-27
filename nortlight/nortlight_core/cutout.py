@@ -11,7 +11,7 @@ from .edges import Edge
 from .engine import add_filter, apply_look, color, empty_copy, mask_value, picked_color, save_selection, shrink, stretch, visible_copy, without_selection
 from .focus import ALL, resample
 from .i18n import _
-from .regions import Regions
+from .regions import Regions, painted
 from .selections import Study, color_values, cut_out, grid_of, layer_of, photo_bytes, put_mask
 
 REACH = 0.012                                # how wide a border can be, as a part of the photo
@@ -76,6 +76,7 @@ class Subject:
     """What is found out about a photo once, however many strokes are painted afterwards."""
     ready = None                             # the one of the open dialog, so that applying gives what was shown
     MEMO = "strokes"                         # the property that keeps the marks
+    exact = False                            # a stroke covers only what it paints, instead of the whole thing under it
     instead = True                           # the first box says who is wanted, instead of the one that was found
 
     def __init__(self, image):
@@ -158,12 +159,18 @@ class Subject:
             if "points" in marks[last]:      # strokes that go together are understood together
                 while last and "points" in marks[last - 1]:
                     last -= 1
-                values = self.guessed(marks) if self.simple and not last else self.brushed(self.after(marks[:last]), marks[last:])
+                values = self.covered(self.after(marks[:last]), marks[last:]) if self.exact else self.guessed(marks) if self.simple and not last else self.brushed(self.after(marks[:last]), marks[last:])
             else:
                 now = None if self.instead and not last and "box" in marks[0] and marks[0]["keep"] else self.after(marks[:last])
                 values = self.marked(now, marks[last])
             self.steps[key] = values
         return self.steps[key]
+
+    def covered(self, values, strokes):
+        for stroke in strokes:
+            paint = painted([{**stroke, "keep": True}], *self.grid)
+            values = [max(v, p / 255) if stroke["keep"] else min(v, 1 - p / 255) for v, p in zip(values, paint)]
+        return values
 
     def brushed(self, values, strokes):
         regions = self.regions = self.regions or Regions(self.small_colors, *self.small)

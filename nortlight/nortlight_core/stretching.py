@@ -6,7 +6,8 @@ Each column and each row of the photo gets its own size, so what is upright or l
 "Robust image retargeting via axis-aligned deformation", 2012). What matters keeps its shape: its columns change as much
 as its rows. The sizes are those that change the shapes least, with a total that fills the new size.
 """
-from .matching import solve
+from array import array
+from operator import itemgetter
 
 COLUMNS = ROWS = 36
 LEAST, MOST = 0.22, 3.5                      # how much a column can change, against the average of all of them
@@ -34,6 +35,22 @@ def detail(lights, width, height):
             i = y * width + x
             result[i] = abs(lights[i + 1] - lights[i]) + abs(lights[i + width] - lights[i])
     return [min(1.0, 4 * v) for v in result]
+
+
+def solve_even(matrix, values):
+    """The unknowns of a system whose matrix is the same across its diagonal: half of the work of any other."""
+    n, rows, values = len(values), [row[i:] for i, row in enumerate(matrix)], list(values)
+    for i in range(n - 1):
+        first = rows[i]
+        for j in range(i + 1, n):
+            if first[j - i]:
+                k = first[j - i] / first[0]
+                rows[j] = [a - k * b for a, b in zip(rows[j], first[j - i:])]
+                values[j] -= k * values[i]
+    result = [0.0] * n
+    for i in range(n - 1, -1, -1):
+        result[i] = (values[i] - sum(a * b for a, b in zip(rows[i][1:], result[i + 1:]))) / rows[i][0]
+    return result
 
 
 def balanced(weights, across, down, columns=COLUMNS, rows=ROWS):
@@ -67,7 +84,7 @@ def balanced(weights, across, down, columns=COLUMNS, rows=ROWS):
     fixed = {}
     while True:                              # the ones that go out of the limits stay there, and the rest is found again
         free = [i for i in range(count) if i not in fixed] + [count, count + 1]
-        found = solve([[matrix[i][j] for j in free] for i in free], [values[i] - sum(matrix[i][j] * v for j, v in fixed.items()) for i in free])
+        found = solve_even([[matrix[i][j] for j in free] for i in free], [values[i] - sum(matrix[i][j] * v for j, v in fixed.items()) for i in free])
         result = dict(zip(free, found))
         out = {i: min(max(result[i], limits[i][0]), limits[i][1]) for i in free[:-2] if not limits[i][0] <= result[i] <= limits[i][1]}
         if not out:
@@ -131,6 +148,31 @@ def places(changes, count):
             k += 1
         result.append(min(1.0, max(0.0, (k + (wanted - ends[k]) / (ends[k + 1] - ends[k])) / len(speeds))))
     return result
+
+
+class Quick:
+    """The picture with its new shape at once, for a preview: each pixel is one of the photo, without mixing any."""
+
+    def __init__(self, pixels, width, height):
+        """pixels: three bytes for each one."""
+        data = bytearray(b"\xff") * (4 * width * height)
+        for c in range(3):
+            data[c::4] = pixels[c::3]
+        whole = array("I", bytes(data))
+        self.size, self.rows = (width, height), [whole[y * width:(y + 1) * width] for y in range(height)]
+
+    def picture(self, across, down, width, height):
+        """Four bytes for each pixel of a picture of that size."""
+        (w, h), columns, rows = self.size, places(across, width), places(down, height)
+        pick = itemgetter(*[min(w - 1, int((a + b) / 2 * w)) for a, b in zip(columns, columns[1:])])
+        made = {}
+        result = []
+        for a, b in zip(rows, rows[1:]):
+            y = min(h - 1, int((a + b) / 2 * h))
+            if y not in made:
+                made[y] = array("I", pick(self.rows[y])).tobytes()
+            result.append(made[y])
+        return b"".join(result)
 
 
 def bent(weights, across, down, columns=COLUMNS, rows=ROWS):

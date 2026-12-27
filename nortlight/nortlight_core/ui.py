@@ -22,7 +22,8 @@ from .masks import as_painted, read_mask
 from . import layer_files, psdlayers, psdtext
 from .puppet import follow_pins
 from .looks import CATEGORIES, COLORS, DEFAULTS, LOOKS, MIX, PARAMS, ZONES, color_of, random_look, save_user_looks
-from .rescale import Plan, goal, stretched
+from .rescale import Plan, goal
+from .stretching import Quick
 from .retouch import SOURCES, Healing, separate
 from .selections import Study, layer_of, mode_of, photo_bytes
 from .skies import Picture, SkyStudy, put_sky
@@ -1477,12 +1478,13 @@ class SubjectPreview(FocusPreview):
     """What a small neural network has found. Boxes and clicks correct it, and a brush for what is very small."""
     WHOLE = MARKS = True
     STUDY = Subject
+    SIMPLE = "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
     HELP = "If it chose badly, drag a box around what should stay. Then click to add a part, or right click to take one away. The brush is for small details."
 
     def __init__(self, image, run, config):
         self.more, simple = None, self.STUDY is Subject and not networks.is_ready(files_folder(), "subject")
         if simple:
-            self.HELP = "If something is missing or left over, paint over it. A short stroke is enough: it finds the border by itself."
+            self.HELP = self.SIMPLE
         super().__init__(image, run, config)
         if simple:
             self.brush.set_active(True)      # without the networks, the brush is what corrects it
@@ -1785,6 +1787,8 @@ class SubjectBlurPreview(SubjectPreview):
 
 class ShapePreview(SubjectPreview):
     """What keeps its shape on one side, with the marks to correct it, and the photo with its new shape on the other."""
+    BRUSH = 5
+    SIMPLE = "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
     HELP = "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
 
     def __init__(self, image, run, config):
@@ -1794,7 +1798,7 @@ class ShapePreview(SubjectPreview):
         config.set_property("height", 100.0)
         self.real = image.get_width(), image.get_height()
         super().__init__(image, run, config)
-        self.plan = Plan(self.study)
+        self.plan, self.quick_one = Plan(self.study), Quick(self.first[1], self.w, self.h)
         self.aside = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.room = (max(200, ToolPreview.ASIDE - 40), max(160, min(330, screen_size()[1] - 500))) if ToolPreview.ASIDE else (260, 160)
         self.result, self.note = Gtk.Image(), Gtk.Label(wrap=True, max_width_chars=44, justify=Gtk.Justification.CENTER)
@@ -1824,12 +1828,15 @@ class ShapePreview(SubjectPreview):
         self.busy = False
 
     def draft(self):
-        super().draft()
+        """What is protected, without its exact outline: here only the area matters."""
+        if self.shown() != self.last:
+            self.last, (width, height) = self.shown(), self.study.grid
+            found = self.study.corrected(self.config)
+            self.show(bytes(round(255 * v) for v in resample(found, width, height, self.w, self.h, self.part())))
         self.new_shape()
 
     def final(self):
-        super().final()
-        self.new_shape()
+        self.draft()
 
     def new_shape(self):
         across, down = goal(*self.real, self.config)
@@ -1837,20 +1844,14 @@ class ShapePreview(SubjectPreview):
         if self.plan is None or now == self.made:
             return
         self.made = now
-        size = [max(8, round(self.w * across)), max(8, round(self.h * down))]
+        size = self.w * across, self.h * down
         k = min(1.0, *(room / side for room, side in zip(self.room, size)))
-        bench = Gimp.Image.new(self.w, self.h, Gimp.ImageBaseType.RGB)
-        try:
-            bench.undo_disable()
-            pixels = self.first[1]
-            photo = layer_of(bench, [pixels[c::3] for c in range(3)], self.w, self.h)
-            columns, rows, much = self.plan.changes(self.config, across, down)
-            layer = stretched(photo, columns, rows, *size, bench)
-            bench.insert_layer(layer, None, 0)
-            shown = thumbnail(layer)
-            self.result.set_from_pixbuf(shown.scale_simple(max(1, round(size[0] * k)), max(1, round(size[1] * k)), GdkPixbuf.InterpType.BILINEAR))
-        finally:
-            bench.delete()
+        wide, high = (max(2, round(side * k)) for side in size)
+        columns, rows, much = self.plan.changes(self.config, across, down)
+        # Twice as large as it is seen, so that its lines are smooth.
+        data = self.quick_one.picture(columns, rows, 2 * wide, 2 * high)
+        picture = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(data), GdkPixbuf.Colorspace.RGB, True, 8, 2 * wide, 2 * high, 8 * wide)
+        self.result.set_from_pixbuf(picture.scale_simple(wide, high, GdkPixbuf.InterpType.BILINEAR))
         real = max(1, round(self.real[0] * across)), max(1, round(self.real[1] * down))
         self.problem = _("Choose a format, or another width or height.") if real == self.real else None
         self.note.set_text(self.problem or "%d × %d px" % real + ("\n" + _("The subject takes almost the whole photo, so it changes too. Cropping can be better.") if much else ""))

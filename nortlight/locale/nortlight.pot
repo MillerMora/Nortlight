@@ -2904,3 +2904,6 @@ msgstr ""
 
 msgid "21:9"
 msgstr ""
+
+msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
+msgstr ""
