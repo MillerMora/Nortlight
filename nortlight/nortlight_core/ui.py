@@ -21,6 +21,7 @@ from .focus import resample
 from .i18n import _
 from .masks import as_painted, read_mask
 from . import layer_files, psdlayers, psdtext
+from .people import People
 from .puppet import follow_pins
 from .looks import CATEGORIES, COLORS, DEFAULTS, LOOKS, MIX, PARAMS, ZONES, color_of, random_look, save_user_looks
 from . import leaning
@@ -1644,6 +1645,37 @@ class SkyPreview(FocusPreview):
         return self.study.options(self.config)
 
 
+class PartsPreview(SkyPreview):
+    """The parts of the people that were chosen. While one more is worked out, its rough shape is already seen."""
+    HELP = "Choose the parts at the side. If something is missing or left over, paint over it: a short stroke is enough."
+    FINEST = 2000
+
+    def __init__(self, image, run, config):
+        self.problem, self.on_change = None, lambda: None
+        super().__init__(image, run, config)
+        self.note = Gtk.Label(wrap=True, max_width_chars=70)
+        self.widget.pack_start(self.note, False, False, 0)
+
+    def study_of(self, base):
+        People.ready = People(base)
+        return People.ready
+
+    def draft(self):
+        if self.shown() != self.last:
+            self.show(self.study.rough(self.config, self.w, self.h, self.part()))
+            self.say()
+
+    def final(self):
+        super().final()
+        self.say()
+
+    def say(self):
+        self.problem = _("Choose at least one part.") if not self.study.wanted(self.config) else None
+        found = any(max(part) > 0.5 for name, part in self.study.parts.items() if name != "other")
+        self.note.set_text(self.problem or ("" if found else _("No person was found in this photo.")))
+        self.on_change()
+
+
 class NewSkyPreview(SkyPreview):
     """The photo with the new sky already in its place."""
     ROUGH, MORE = False, 30
@@ -2832,18 +2864,18 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PatchPreview, "content-move": MovePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "remove-background": CutoutPreview, "select-subject": SubjectPreview,
-            "select-object": ObjectPreview, "select-sky": SkyPreview, "replace-sky": NewSkyPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "smooth-skin": SkinPreview, "enlarge": LargerPreview,
+            "select-object": ObjectPreview, "select-parts": PartsPreview, "select-sky": SkyPreview, "replace-sky": NewSkyPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "smooth-skin": SkinPreview, "enlarge": LargerPreview,
             "smart-sharpen": DetailPreview, "selective": RangePreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # The network that each tool needs, and what each one is for.
-NEEDS = {"content-scale": "subject", "select-sky": "sky", "replace-sky": "sky", "remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
+NEEDS = {"select-parts": ("parts", "face"), "content-scale": "subject", "select-sky": "sky", "replace-sky": "sky", "remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
          "reduce-noise": "noise", "enlarge": "enlarge"}
 WITHOUT_SKY = "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 WITHOUT = "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
-NETWORK_USES = {"subject": "Find the subject", "sky": "Find the sky", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
+NETWORK_USES = {"subject": "Find the subject", "parts": "Tell the parts of a person", "face": "Find faces", "sky": "Find the sky", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
 # Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
-BESIDE = {"replace-sky", "merge-exposures", "content-scale", "straighten"}
-CHECKED = {"replace-sky", "merge-exposures", "content-scale", "straighten", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
+BESIDE = {"select-parts", "replace-sky", "merge-exposures", "content-scale", "straighten"}
+CHECKED = {"select-parts", "replace-sky", "merge-exposures", "content-scale", "straighten", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "export-layers", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 

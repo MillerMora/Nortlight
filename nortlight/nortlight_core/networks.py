@@ -25,6 +25,7 @@ OWN = "https://raw.githubusercontent.com/MillerMora/Nortlight/47d3b76bd80c5809cf
 OWN2 = "https://raw.githubusercontent.com/MillerMora/Nortlight/d9b1f13a5c6b6c22a18275697c6ee209dee9805a/"
 OWN3 = "https://raw.githubusercontent.com/MillerMora/Nortlight/f5b350e8eb7c1e4b1f24a184ea7776e0a7d03926/"
 OWN4 = "https://raw.githubusercontent.com/MillerMora/Nortlight/f475c3be0870a9a5a955d2811a499a2bee6e694d/"
+OWN5 = "https://raw.githubusercontent.com/MillerMora/Nortlight/77c0172799dc258872cb2940781bfde57a856340/"
 # What each tool needs: name, address, where it starts, its size there and its SHA-256.
 FILES = {
     "subject": [("u2netp.onnx", OWN3 + "u2netp.onnx", 0, 4574861,
@@ -33,6 +34,10 @@ FILES = {
                  "75da6c8d2f8096ec743d071951be73b4a8bc7b3e51d9a6625d63644f90ffeedb")],
     "object": [("object-look.onnx", OWN + "object-look.onnx", 0, 6522651, "71ef003757fef081f4e2ecb0ed0ed32c4dc7b50cc6c5ef74f109de975ee7a74e"),
                ("object-find.onnx", OWN + "object-find.onnx", 0, 4503630, "621e155cf9b258d76c13e5fc33123181089d8f0eb0f541006e4677038d7a3e14")],
+    "face": [("face-find.onnx", OWN5 + "face-find.onnx", 0, 222938, "f8e990618ce8b1a99101fda328ea75688aad75626a927fa5b711ebf0d4d8a68f"),
+             ("face-points.onnx", OWN5 + "face-points.onnx", 0, 1233487, "6bc737c4cb9e0a9cca5621195be25d0d0cde4839a0a83ca38b4240711e686d31"),
+             ("face-eyes.onnx", OWN5 + "face-eyes.onnx", 0, 1351962, "a5f5901c1d68cbdca51dec0378796dcd0bdb0563496e2a4b5355db80dbc13404")],
+    "parts": [("parts.onnx", OWN5 + "parts.onnx", 0, 8342888, "da152cee390bd5ca3caf92d75c5623a72145c61886b215d7689cae179c91076d")],
     "sky": [("sky.onnx", OWN4 + "sky.onnx", 0, 2295765, "02618635973cd6c439203630f105e17533dbc37b7a161bda2c07bee4a9619bb0")],
     "noise": [("noise.onnx", OWN + "noise.onnx", 0, 1709457, "825c80a64615e468d3c570c27db7bbb51c43935583b0f72c93ab13f2763e9de8")],
     # 4 times, and 2 times (for 2 it is twice as fast as 4 times made smaller, and as faithful).
