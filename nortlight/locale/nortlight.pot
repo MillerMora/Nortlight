@@ -2748,3 +2748,60 @@ msgstr ""
 
 msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 msgstr ""
+
+msgid "Merge exposures..."
+msgstr ""
+
+msgid "Joins photos with more and less light, to see both the highlights and the shadows"
+msgstr ""
+
+msgid "Natural look"
+msgstr ""
+
+msgid "Detail in the highlights"
+msgstr ""
+
+msgid "Detail in the shadows"
+msgstr ""
+
+msgid "Remove what moved"
+msgstr ""
+
+msgid "Merged exposures"
+msgstr ""
+
+msgid "Choose two or more photos of the same scene, with more and less light."
+msgstr ""
+
+msgid "It works with up to %d photos."
+msgstr ""
+
+msgid "All the photos must have the same size."
+msgstr ""
+
+msgid "Some photos could not be aligned. If the result looks double, take the photos with the camera still."
+msgstr ""
+
+msgid "Choose photos..."
+msgstr ""
+
+msgid "Photos of the same scene, with more and less light"
+msgstr ""
+
+msgid "Pictures"
+msgstr ""
+
+msgid "All files"
+msgstr ""
+
+msgid "With Ctrl or Shift, several are chosen. The one that is open also counts."
+msgstr ""
+
+msgid "Looking at the photos..."
+msgstr ""
+
+msgid "_Open"
+msgstr ""
+
+msgid "Photos"
+msgstr ""

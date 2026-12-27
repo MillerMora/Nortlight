@@ -2748,3 +2748,60 @@ msgstr "Esta herramienta funciona mejor con una pequeña red neuronal. Se descar
 
 msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 msgstr "Sin ella, el cielo se busca por sus colores. Es menos exacto, y usarás más el pincel."
+
+msgid "Merge exposures..."
+msgstr "Unir exposiciones..."
+
+msgid "Joins photos with more and less light, to see both the highlights and the shadows"
+msgstr "Une fotos con más y menos luz, para ver tanto las luces como las sombras"
+
+msgid "Natural look"
+msgstr "Aspecto natural"
+
+msgid "Detail in the highlights"
+msgstr "Detalle en las luces"
+
+msgid "Detail in the shadows"
+msgstr "Detalle en las sombras"
+
+msgid "Remove what moved"
+msgstr "Quitar lo que se movió"
+
+msgid "Merged exposures"
+msgstr "Exposiciones unidas"
+
+msgid "Choose two or more photos of the same scene, with more and less light."
+msgstr "Elige dos o más fotos de la misma escena, con más y menos luz."
+
+msgid "It works with up to %d photos."
+msgstr "Funciona con hasta %d fotos."
+
+msgid "All the photos must have the same size."
+msgstr "Todas las fotos deben tener el mismo tamaño."
+
+msgid "Some photos could not be aligned. If the result looks double, take the photos with the camera still."
+msgstr "Algunas fotos no se pudieron alinear. Si el resultado se ve doble, toma las fotos con la cámara quieta."
+
+msgid "Choose photos..."
+msgstr "Elegir fotos..."
+
+msgid "Photos of the same scene, with more and less light"
+msgstr "Fotos de la misma escena, con más y menos luz"
+
+msgid "Pictures"
+msgstr "Imágenes"
+
+msgid "All files"
+msgstr "Todos los archivos"
+
+msgid "With Ctrl or Shift, several are chosen. The one that is open also counts."
+msgstr "Con Ctrl o Mayús se eligen varias. La que está abierta también cuenta."
+
+msgid "Looking at the photos..."
+msgstr "Mirando las fotos..."
+
+msgid "_Open"
+msgstr "_Abrir"
+
+msgid "Photos"
+msgstr "Fotos"

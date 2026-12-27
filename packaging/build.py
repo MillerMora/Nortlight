@@ -6,6 +6,7 @@
 nortlight.zip and nortlight.tar.gz have the plug-in folder, ready to copy. The Windows installer is made after them,
 from nortlight.iss.
 """
+import io
 import os
 import re
 import sys
@@ -31,6 +32,14 @@ def files():
     yield os.path.join(ROOT, "LICENSE"), "nortlight/LICENSE"
 
 
+def content(path):
+    """The file as it goes in the package. The packages are made on Windows, where Git changes the ends of the lines,
+    and with those Linux and macOS cannot run a script by itself."""
+    with open(path, "rb") as f:
+        data = f.read()
+    return data.replace(b"\r\n", b"\n") if path.endswith((".py", ".po", ".pot", "LICENSE")) else data
+
+
 def mode(name):
     return 0o755 if name == "nortlight/nortlight.py" else 0o644      # also when it is made on Windows
 
@@ -41,14 +50,13 @@ def build(folder):
         for path, name in files():
             entry = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
             entry.compress_type, entry.create_system, entry.external_attr = zipfile.ZIP_DEFLATED, 3, (0o100000 | mode(name)) << 16
-            with open(path, "rb") as f:
-                package.writestr(entry, f.read())
+            package.writestr(entry, content(path))
     with tarfile.open(os.path.join(folder, "nortlight.tar.gz"), "w:gz") as package:
         for path, name in files():
             entry = package.gettarinfo(path, name)
-            entry.mode, entry.uid, entry.gid, entry.uname, entry.gname = mode(name), 0, 0, "", ""
-            with open(path, "rb") as f:
-                package.addfile(entry, f)
+            data = content(path)
+            entry.size, entry.mode, entry.uid, entry.gid, entry.uname, entry.gname = len(data), mode(name), 0, 0, "", ""
+            package.addfile(entry, io.BytesIO(data))
 
 
 if __name__ == "__main__":

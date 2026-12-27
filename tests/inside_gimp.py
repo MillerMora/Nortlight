@@ -247,6 +247,7 @@ def main():
     check("focus area, both sides", both_sides)
     check("subject without networks", without_networks)
     check("sky behind a railing", railing)
+    check("merge exposures", exposures)
     check("sky without its network", lambda: heaven(True))
     for name in networks.FILES:
         check("download " + name, lambda: bring(name))
@@ -410,6 +411,70 @@ def skin():
         raise RuntimeError("uneven %s, texture %s, eyebrow %s" % (uneven, texture, changed))
     image.delete()
     return "uneven %.1f to %.1f, texture %.0f %%" % (*uneven, 100 * texture[1] / texture[0])
+
+
+def bracket():
+    """An image with three layers: a scene with a dark side and a light one, with less, normal and more light.
+
+    The last one is moved, and it has something that is not in the others."""
+    import random
+    chance, width, height = random.Random(4), 480, 320
+    blocks = [[chance.uniform(0.35, 1.0) for _x in range(62)] for _y in range(42)]
+    image = Gimp.Image.new(width, height, Gimp.ImageBaseType.RGB)
+    for name, light, dx, dy in (("less", 0.12, 0, 0), ("normal", 1.0, 0, 0), ("more", 8.0, 6, -4)):
+        data = bytearray()
+        for y in range(height):
+            for x in range(width):
+                u, v = x + dx, y + dy
+                value = blocks[(v + 8) // 8][(u + 8) // 8] * (0.04 if u < 240 else 3.0) * light
+                shade = round(255 * min(1.0, value) ** (1 / 2.2))
+                data += bytes((255, 40, 40) if name == "more" and 60 <= u < 110 and 200 <= v < 260 else (shade, shade, shade))
+        layer = Gimp.Layer.new(image, name, width, height, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+        image.insert_layer(layer, None, 0)
+        buffer = layer.get_buffer()
+        buffer.set(Gegl.Rectangle.new(0, 0, width, height), "R'G'B' u8", bytes(data))
+        buffer.flush()
+        layer.update(0, 0, width, height)
+    image.set_selected_layers([image.get_layers()[0]])       # as File > Open as layers leaves it
+    return image, blocks
+
+
+def exposures():
+    """What is seen in only one of the photos is seen in the result, and what is only in one of them is not."""
+    from nortlight_core import exposures as tool
+    image, blocks = bracket()
+    config = pdb.lookup_procedure("nortlight-merge-exposures").create_config()
+    study = tool.Exposures.of(image, config)
+    moved = [tuple(round(v, 2) for v in fit[2:]) for fit in study.fits]
+    if study.failed or max(abs(a - b) for a, b in zip(moved[2] + moved[0], (6, -4, 0, 0))) > 0.7:
+        raise RuntimeError("moved: %s, %s" % (moved, study.failed))
+    tool.Exposures.forget()
+    images = len(Gimp.get_images())
+    run("merge-exposures", image)
+    layer = image.get_layers()[0]
+    seen = [[round(255 * v) for v in layer.get_pixel(x, y).get_rgba()[:3]] for x, y in ((85, 230), (44, 100), (444, 100))]
+
+    def apart(first, last):
+        """How much what is seen follows the real scene, from -1 to 1."""
+        pairs = [(blocks[(y + 8) // 8][(x + 8) // 8], layer.get_pixel(x, y).get_rgba()[1]) for y in range(12, 180, 8) for x in range(first, last, 8)]
+        means = [sum(one) / len(pairs) for one in zip(*pairs)]
+        both, one, other = (sum((p[i] - means[i]) * (p[j] - means[j]) for p in pairs) for i, j in ((0, 1), (0, 0), (1, 1)))
+        return both / (one * other) ** 0.5, other / len(pairs)
+    dark, light = apart(20, 220), apart(260, 460)
+    if min(dark[0], light[0]) < 0.8 or min(dark[1], light[1]) < 0.001 or max(seen[0]) - min(seen[0]) > 25:
+        raise RuntimeError("dark %s, light %s, %s" % (dark, light, seen))
+    again = tool.sources(image, config)[0]
+    if len(again) != 3 or len(image.get_layers()) != 4 or len(Gimp.get_images()) != images:
+        raise RuntimeError("%d photos, %d layers, %d images" % (len(again), len(image.get_layers()), len(Gimp.get_images()) - images))
+    image.delete()
+    image = bracket()[0]                     # the tool that only puts them in place also understands different light
+    image.set_selected_layers(image.get_layers())
+    run("align", image)
+    places = [layer.get_offsets()[1:] for layer in image.get_layers()]
+    image.delete()
+    if max(abs(a - b) for a, b in zip(places[0], (6, -4))) > 1:
+        raise RuntimeError("align: %s" % places)
+    return "%s, %.2f, %.2f" % (moved, dark[0], light[0])
 
 
 def railing():
@@ -694,6 +759,22 @@ def windows(tools):
                  "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move", "smooth-skin", "select-sky",
                  "replace-sky"):
         check("window " + name, lambda: preview(name))
+
+    def exposed():
+        image = bracket()[0]
+        config = pdb.lookup_procedure("nortlight-merge-exposures").create_config()
+        shown = ui.PREVIEWS["merge-exposures"](image, tools.TOOLS["merge-exposures"][2], config)
+        shown.live.stop()
+        shown.live.draw_final()
+        said = shown.problem, len(shown.strip.get_children()), shown.result is not shown.before
+        shown.close()
+        ui.Exposures.forget()
+        image.delete()
+        if said != (None, 3, True):
+            raise RuntimeError(said)
+        return "3 photos"
+    check("window merge-exposures", exposed)
+    check("window merge-exposures alone", lambda: preview("merge-exposures"))
 
     def after_another():
         """The preview starts from what is seen, with the adjustments made before."""

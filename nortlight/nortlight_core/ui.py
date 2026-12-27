@@ -15,6 +15,7 @@ from .artboards import link_sizes
 from .batch import process_folder
 from .cutout import BEYOND, Objects, Subject, blurred_behind, explain, files_folder, photo_of, reach_of, select_zone
 from .engine import all_looks, apply_look, color, every_layer, layer_id, save_selection, shrink, user_looks, user_looks_path, visible_copy
+from .exposures import Exposures, sources
 from .focus import ALL, resample
 from .i18n import _
 from .masks import as_painted, read_mask
@@ -692,6 +693,115 @@ class ToolPreview:
 class LayeredPreview(ToolPreview):
     """For tools that work on the selected layer: the copy keeps its layers."""
     FLAT = False
+
+
+class ExposurePreview(ToolPreview):
+    """The photos that are joined, from the darkest to the lightest one, and the result."""
+    STRIP = 54
+
+    def __init__(self, image, run, config):
+        super().__init__(image, run, config)
+        self.photo, self.shown, self.chosen = image, None, config.get_property("photos") or ""
+        self.handler = config.connect("notify::photos", self.on_photos)
+        self.live = Live(lambda: self.show(Live.DRAFT), lambda: self.show(self.side))
+        self.side = max(self.before.get_width(), self.before.get_height())
+        self.result = self.before
+        row = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
+        choose = Gtk.Button(label=_("Choose photos..."))
+        choose.connect("clicked", self.on_choose)
+        self.strip = Gtk.Box(spacing=4)
+        self.compare = Gtk.ToggleButton(label=_("Show before"))
+        self.compare.connect("toggled", lambda _b: self.put())
+        for one in (choose, self.strip, self.compare):
+            one.set_valign(Gtk.Align.CENTER)
+            row.pack_start(one, False, False, 0)
+        self.widget.pack_start(row, False, False, 4)
+
+    def copy(self, image, side):
+        """The options are at the side: there is more room for the picture."""
+        width, height = screen_size()
+        return super().copy(image, max(side, min(620, width - 560, height - 330)) if image is not getattr(self, "image", None) and self.ASIDE else side)
+
+    def on_photos(self, config, _option):
+        """Reset and the saved settings are for the sliders: the photos that were chosen stay."""
+        if (config.get_property("photos") or "") != self.chosen:
+            config.set_property("photos", self.chosen)
+
+    def close(self):
+        self.config.disconnect(self.handler)
+        super().close()
+
+    def on_choose(self, button):
+        chooser = Gtk.FileChooserDialog(title=_("Photos of the same scene, with more and less light"), transient_for=button.get_toplevel(), modal=True,
+                                        action=Gtk.FileChooserAction.OPEN, select_multiple=True)
+        chooser.add_buttons(_("_Cancel"), CANCEL, _("_Open"), OK)
+        chooser.set_default_response(OK)
+        pictures = Gtk.FileFilter()
+        pictures.set_name(_("Pictures"))
+        pictures.add_pixbuf_formats()
+        for ending in ("tif", "tiff", "webp", "heic", "heif", "avif", "jxl", "xcf", "psd"):
+            pictures.add_pattern("*." + ending)
+            pictures.add_pattern("*." + ending.upper())
+        everything = Gtk.FileFilter()
+        everything.set_name(_("All files"))
+        everything.add_pattern("*")
+        chooser.add_filter(pictures)
+        chooser.add_filter(everything)
+        chooser.set_extra_widget(Gtk.Label(label=_("With Ctrl or Shift, several are chosen. The one that is open also counts."), visible=True))
+        source = self.photo.get_file() or self.photo.get_imported_file()
+        if source and source.get_path():
+            chooser.set_current_folder(os.path.dirname(source.get_path()))
+        files = chooser.get_uris() if chooser.run() == OK else None
+        chooser.destroy()
+        if files:
+            self.chosen = "\n".join(files)
+            self.config.set_property("photos", self.chosen)
+
+    def show(self, side):
+        if Exposures.ready is None or Exposures.ready.key != Exposures.key_of(self.photo, *sources(self.photo, self.config)):
+            # Finding how to put them together takes a few seconds: say it before they pass.
+            if len([one for some in sources(self.photo, self.config) for one in some]) > 1:
+                self.note.set_text(_("Looking at the photos..."))
+                self.on_change()
+                while Gtk.events_pending():
+                    Gtk.main_iteration()
+        try:
+            study = Exposures.of(self.photo, self.config)
+            self.show_photos(study)
+            bench = Gimp.Image.new(*study.size, Gimp.ImageBaseType.RGB)
+            try:
+                bench.undo_disable()
+                layer = study.join(self.config, bench, side)
+                bench.insert_layer(layer, None, 0)
+                self.result = enlarge(thumbnail(layer), self.before)
+            finally:
+                bench.delete()
+            self.problem = None
+            self.note.set_text(_("Some photos could not be aligned. If the result looks double, take the photos with the camera still.") if study.failed else "")
+        except Exception as e:
+            self.result = self.before
+            self.problem = str(e) if isinstance(e, ValueError) else repr(e)
+            self.note.set_text(self.problem)
+            self.show_photos(None)
+        self.put()
+        self.on_change()
+
+    def put(self):
+        self.picture.set_from_pixbuf(self.before if self.compare.get_active() else self.result)
+
+    def show_photos(self, study):
+        key = study and study.key
+        if key == self.shown and study:
+            return
+        self.shown = key
+        for one in self.strip.get_children():
+            one.destroy()
+        if study:
+            width, height = study.size
+            for one in study.photos:
+                k = self.STRIP / height
+                self.strip.pack_start(Gtk.Image.new_from_pixbuf(one.get_thumbnail(max(1, round(width * k)), self.STRIP, Gimp.PixbufTransparency.KEEP_ALPHA)), False, False, 0)
+            self.strip.show_all()
 
 
 class RangePreview(ToolPreview):
@@ -2323,7 +2433,7 @@ class GlyphPicker:
 
 
 PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
-            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
+            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "merge-exposures": ExposurePreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
             "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PatchPreview, "content-move": MovePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
@@ -2338,8 +2448,8 @@ WITHOUT = "Without them, the subject is found from colors and sharpness. It is l
 NETWORK_USES = {"subject": "Find the subject", "sky": "Find the sky", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
 # Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
-BESIDE = {"replace-sky"}
-CHECKED = {"replace-sky", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
+BESIDE = {"replace-sky", "merge-exposures"}
+CHECKED = {"replace-sky", "merge-exposures", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
@@ -2578,6 +2688,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
             kept.close()
     if not accepted:
         Picture.forget()
+        Exposures.forget()
     dialog.destroy()
     return accepted
 

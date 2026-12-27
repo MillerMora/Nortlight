@@ -2748,3 +2748,60 @@ msgstr "Этот инструмент лучше всего работает с 
 
 msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 msgstr "Без неё небо определяется по цветам. Это менее точно, и кисть понадобится чаще."
+
+msgid "Merge exposures..."
+msgstr "Объединить экспозиции..."
+
+msgid "Joins photos with more and less light, to see both the highlights and the shadows"
+msgstr "Объединяет более светлые и более тёмные фото, чтобы были видны и света, и тени"
+
+msgid "Natural look"
+msgstr "Естественный вид"
+
+msgid "Detail in the highlights"
+msgstr "Детали в светах"
+
+msgid "Detail in the shadows"
+msgstr "Детали в тенях"
+
+msgid "Remove what moved"
+msgstr "Убрать то, что двигалось"
+
+msgid "Merged exposures"
+msgstr "Объединённые экспозиции"
+
+msgid "Choose two or more photos of the same scene, with more and less light."
+msgstr "Выберите два или более фото одной сцены, светлее и темнее."
+
+msgid "It works with up to %d photos."
+msgstr "Работает не более чем с %d фото."
+
+msgid "All the photos must have the same size."
+msgstr "Все фото должны быть одного размера."
+
+msgid "Some photos could not be aligned. If the result looks double, take the photos with the camera still."
+msgstr "Некоторые фото не удалось выровнять. Если результат двоится, снимайте с неподвижной камеры."
+
+msgid "Choose photos..."
+msgstr "Выбрать фото..."
+
+msgid "Photos of the same scene, with more and less light"
+msgstr "Фото одной сцены, светлее и темнее"
+
+msgid "Pictures"
+msgstr "Изображения"
+
+msgid "All files"
+msgstr "Все файлы"
+
+msgid "With Ctrl or Shift, several are chosen. The one that is open also counts."
+msgstr "С Ctrl или Shift можно выбрать несколько. Открытое фото тоже учитывается."
+
+msgid "Looking at the photos..."
+msgstr "Анализ фото..."
+
+msgid "_Open"
+msgstr "_Открыть"
+
+msgid "Photos"
+msgstr "Фото"

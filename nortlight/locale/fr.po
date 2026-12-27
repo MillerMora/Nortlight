@@ -2748,3 +2748,60 @@ msgstr "Cet outil fonctionne mieux avec un petit réseau de neurones. Il n'est t
 
 msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 msgstr "Sans lui, le ciel est trouvé d'après ses couleurs. C'est moins exact, et vous utiliserez davantage le pinceau."
+
+msgid "Merge exposures..."
+msgstr "Fusionner les expositions..."
+
+msgid "Joins photos with more and less light, to see both the highlights and the shadows"
+msgstr "Réunit des photos avec plus ou moins de lumière, pour voir à la fois les hautes lumières et les ombres"
+
+msgid "Natural look"
+msgstr "Aspect naturel"
+
+msgid "Detail in the highlights"
+msgstr "Détail dans les hautes lumières"
+
+msgid "Detail in the shadows"
+msgstr "Détail dans les ombres"
+
+msgid "Remove what moved"
+msgstr "Retirer ce qui a bougé"
+
+msgid "Merged exposures"
+msgstr "Expositions fusionnées"
+
+msgid "Choose two or more photos of the same scene, with more and less light."
+msgstr "Choisissez au moins deux photos de la même scène, avec plus ou moins de lumière."
+
+msgid "It works with up to %d photos."
+msgstr "Fonctionne avec %d photos au maximum."
+
+msgid "All the photos must have the same size."
+msgstr "Toutes les photos doivent avoir la même taille."
+
+msgid "Some photos could not be aligned. If the result looks double, take the photos with the camera still."
+msgstr "Certaines photos n'ont pas pu être alignées. Si le résultat paraît double, prenez les photos avec l'appareil immobile."
+
+msgid "Choose photos..."
+msgstr "Choisir les photos..."
+
+msgid "Photos of the same scene, with more and less light"
+msgstr "Photos de la même scène, avec plus ou moins de lumière"
+
+msgid "Pictures"
+msgstr "Images"
+
+msgid "All files"
+msgstr "Tous les fichiers"
+
+msgid "With Ctrl or Shift, several are chosen. The one that is open also counts."
+msgstr "Avec Ctrl ou Maj, on en choisit plusieurs. Celle qui est ouverte compte aussi."
+
+msgid "Looking at the photos..."
+msgstr "Examen des photos..."
+
+msgid "_Open"
+msgstr "_Ouvrir"
+
+msgid "Photos"
+msgstr "Photos"

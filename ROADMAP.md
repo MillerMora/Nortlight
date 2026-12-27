@@ -116,7 +116,7 @@ Closer to professional editing:
 - [x] Softer skin that keeps its texture
 - [x] Zoom in the windows where one paints
 - [x] Select the sky, or replace it with one of your photos
-- [ ] Join photos with different exposure (HDR)
+- [x] Join photos with different exposure (HDR)
 - [ ] Export layers to files
 - [ ] Content-aware scale
 
