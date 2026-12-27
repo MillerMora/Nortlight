@@ -9,7 +9,7 @@ import unicodedata
 
 from gi.repository import Gdk, GdkPixbuf, Gegl, Gimp, GimpUi, GLib, GObject, Gtk, Pango
 
-from . import autosave, depths, engine, networks, pauses, rebuild
+from . import above, autosave, depths, engine, networks, pauses, rebuild
 from .adjustments import INKS, chosen_inks
 from .artboards import link_sizes
 from .batch import process_folder
@@ -270,6 +270,7 @@ def on_top(window):
         GimpUi.window_set_transient(window)
     except Exception:
         pass
+    above.follow(window)
     return window
 
 
@@ -2776,6 +2777,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
         if not ready:
             return False
     dialog = GimpUi.ProcedureDialog.new(proc, config, title)
+    above.follow(dialog)
     standard = []
     for kind, name, *_rest in arguments:
         if kind == "scale":
