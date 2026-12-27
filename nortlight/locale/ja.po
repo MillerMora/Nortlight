@@ -2907,3 +2907,57 @@ msgstr "21:9"
 
 msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
 msgstr "明るい部分は形が保たれます。足りない部分を塗り、変形してもよい部分は右ボタンで塗ってください。"
+
+msgid "Straighten..."
+msgstr "傾きを補正..."
+
+msgid "Straighten"
+msgstr "傾きを補正"
+
+msgid "Levels horizons, and corrects buildings that lean"
+msgstr "水平線を整え、傾いた建物をまっすぐにします"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Level"
+msgstr "水平にする"
+
+msgid "Upright buildings"
+msgstr "建物を垂直に"
+
+msgid "Buildings from the front"
+msgstr "建物を正面から"
+
+msgid "Lines by hand"
+msgstr "手動で線を引く"
+
+msgid "Lines"
+msgstr "線"
+
+msgid "Turn"
+msgstr "回転"
+
+msgid "Vertical"
+msgstr "垂直方向"
+
+msgid "Horizontal"
+msgstr "水平方向"
+
+msgid "Fill the frame"
+msgstr "枠いっぱいに広げる"
+
+msgid "Show the grid"
+msgstr "グリッドを表示"
+
+msgid "It is already straight."
+msgstr "すでにまっすぐです。"
+
+msgid "Draw a line over something that should be upright or level."
+msgstr "垂直または水平であるべきものに沿って線を引いてください。"
+
+msgid "Draw a line over something that should be upright or level. Two or more also correct what leans. Drag an end to move it, and right click to remove it."
+msgstr "垂直または水平であるべきものに沿って線を引いてください。2本以上引くと、遠近による傾きも補正されます。端をドラッグすると移動でき、右クリックで線を消せます。"
+
+msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
+msgstr "自動で補正するためのはっきりした線がありません。別の方法を選ぶか、手動で線を引いてください。"

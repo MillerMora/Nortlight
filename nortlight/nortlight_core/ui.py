@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Windows: the looks lab, the dialogs of the tools with their previews, and a few of their own."""
 import json
+import math
 import os
 import threading
 import time
@@ -22,6 +23,7 @@ from .masks import as_painted, read_mask
 from . import layer_files, psdlayers, psdtext
 from .puppet import follow_pins
 from .looks import CATEGORIES, COLORS, DEFAULTS, LOOKS, MIX, PARAMS, ZONES, color_of, random_look, save_user_looks
+from . import leaning
 from .rescale import Plan, goal
 from .stretching import Quick
 from .retouch import SOURCES, Healing, separate
@@ -2521,6 +2523,244 @@ class PerspectivePreview:
         self.live.stop()
 
 
+class StraightPreview:
+    """The corrected photo with a grid, and at its side the photo with the lines that were used. To draw lines, the other way round."""
+    REACH, SHORT = 12, 14                    # pixels: to take the end of a line, and what is too short to be one
+
+    def __init__(self, image, _run, config):
+        self.config, self.held, self.drawing, self.last, self.result = config, None, None, None, None
+        self.problem, self.on_change = None, lambda: None
+        for name in ("turn", "vertical", "horizontal"):          # they are of each photo
+            config.set_property(name, 0.0)
+        config.set_property("strength", 100.0)
+        config.set_property("lines", "")
+        if config.get_property("mode") == "hand":
+            config.set_property("mode", "auto")
+        self.study = leaning.study_of(image)
+        leaning.ready[:] = [self.study]
+        width, height = screen_size()
+        room = (max(300, min(760, width - 620)), max(260, min(620, height - 300)))
+        self.image = small_copy(image, max(room), flat=False)
+        layer = Gimp.Layer.new_from_visible(self.image, self.image, "Photo")
+        self.image.insert_layer(layer, None, 0)
+        for one in self.image.get_layers()[1:]:
+            self.image.remove_layer(one)
+        k = min(1.0, *(space / side for space, side in zip(room, (self.image.get_width(), self.image.get_height()))))
+        self.image.scale(max(1, round(self.image.get_width() * k)), max(1, round(self.image.get_height() * k)))
+        if not layer.has_alpha():
+            layer.add_alpha()
+        self.layer, self.picture = layer, thumbnail(self.image)
+        self.w, self.h = self.picture.get_width(), self.picture.get_height()
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
+        self.canvas.set_size_request(self.w, self.h)
+        mask = Gdk.EventMask
+        self.canvas.add_events(mask.BUTTON_PRESS_MASK | mask.BUTTON_RELEASE_MASK | mask.BUTTON1_MOTION_MASK | mask.POINTER_MOTION_MASK)
+        for signal, act in (("draw", self.on_draw), ("button-press-event", self.on_press), ("motion-notify-event", self.on_move),
+                            ("button-release-event", self.on_release)):
+            self.canvas.connect(signal, act)
+        self.widget.pack_start(self.canvas, False, False, 0)
+        row = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER)
+        self.grid, self.before = Gtk.CheckButton(label=_("Show the grid"), active=True), Gtk.ToggleButton(label=_("Show before"))
+        self.back, self.clear = Gtk.Button(label=_("Undo last")), Gtk.Button(label=_("Start over"))
+        for one in (self.grid, self.before):
+            one.connect("toggled", lambda _b: self.redraw())
+        self.back.connect("clicked", lambda _b: self.keep(self.lines[:-1]))
+        self.clear.connect("clicked", lambda _b: self.keep([]))
+        for one in (self.grid, self.before, self.back, self.clear):
+            one.set_no_show_all(one in (self.back, self.clear))
+            row.pack_start(one, False, False, 0)
+        self.widget.pack_start(row, False, False, 0)
+        self.hint = Gtk.Label(wrap=True, max_width_chars=70, justify=Gtk.Justification.CENTER)
+        self.hint.set_size_request(-1, 40)   # its place is always there, so that the window does not jump
+        self.widget.pack_start(self.hint, False, False, 0)
+        self.aside = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        k = min(1.0, 330 / self.w, 220 / self.h)
+        self.small = max(1, round(self.w * k)), max(1, round(self.h * k))
+        self.other = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
+        self.other.set_size_request(*self.small)
+        self.other.connect("draw", self.on_other)
+        self.note = Gtk.Label(wrap=True, max_width_chars=44, justify=Gtk.Justification.CENTER)
+        self.aside.pack_start(self.other, False, False, 0)
+        self.aside.pack_start(self.note, False, False, 0)
+        if not ToolPreview.ASIDE:
+            self.widget.pack_start(self.aside, False, False, 0)
+        self.lines, self.plan = [], None
+        self.live = Live(self.update, self.update, self.forget)
+
+    def forget(self):
+        self.last = None
+
+    def by_hand(self):
+        return self.config.get_property("mode") == "hand"
+
+    def redraw(self):
+        self.canvas.queue_draw()
+        self.other.queue_draw()
+
+    def update(self):
+        now = [str(self.config.get_property(p.name)) for p in self.config.list_properties()]
+        if now == self.last:
+            return
+        self.last = now
+        self.plan = plan = leaning.Plan(self.study, self.config)
+        self.result = self.corrected(plan)
+        self.problem = plan.problem
+        self.note.set_text(plan.problem or leaning.said(plan))
+        self.hint.set_text(_("Draw a line over something that should be upright or level. Two or more also correct what leans. Drag an end to move it, and right click to remove it.")
+                           if self.by_hand() else "")
+        for one in (self.back, self.clear):
+            one.set_visible(self.by_hand())
+            one.set_sensitive(bool(self.lines))
+        self.before.set_visible(not self.by_hand())
+        self.redraw()
+        self.on_change()
+
+    def corrected(self, plan):
+        if plan.problem:
+            return self.picture
+        layer = self.layer.copy()
+        self.image.insert_layer(layer, None, 0)
+        self.layer.set_visible(False)
+        fill = self.config.get_property("fill")
+        try:
+            layer = leaning.transform(layer, plan.matrix(self.w, self.h, fill), fill)
+            return thumbnail(self.image)
+        finally:
+            self.layer.set_visible(True)
+            self.image.remove_layer(layer)
+
+    # What is seen
+
+    def draw_lines(self, cr, lines, k, thick, chosen=False):
+        for shade, more in ((0.0, 2.0), (1.0, 0.0)):
+            for x0, y0, x1, y1 in lines:
+                level = abs(x1 - x0) > abs(y1 - y0)
+                cr.set_source_rgb(*((0, 0, 0) if not shade else (0.35, 0.85, 1.0) if level else (1.0, 0.75, 0.2)))
+                cr.set_line_width(thick + more)
+                cr.move_to(x0 * k, y0 * k)
+                cr.line_to(x1 * k, y1 * k)
+                cr.stroke()
+                if chosen:
+                    for x, y in ((x0, y0), (x1, y1)):
+                        cr.arc(x * k, y * k, 4 + more / 2, 0, 6.2832)
+                        cr.fill()
+
+    def paint(self, cr, picture, k=1.0):
+        if picture is None:
+            return
+        for y in range(0, round(self.h * k), 12):                # where there is nothing
+            for x in range(0, round(self.w * k), 12):
+                cr.set_source_rgb(*[0.45 if (x + y) // 12 % 2 else 0.6] * 3)
+                cr.rectangle(x, y, min(12, self.w * k - x), min(12, self.h * k - y))
+                cr.fill()
+        cr.save()
+        cr.scale(k, k)
+        Gdk.cairo_set_source_pixbuf(cr, picture, 0, 0)
+        cr.paint()
+        cr.restore()
+
+    def paint_grid(self, cr, width, height):
+        side = max(width, height) / 12
+        for shade, line in ((0.0, 2.0), (1.0, 0.8)):
+            cr.set_source_rgba(shade, shade, shade, 0.35 + 0.2 * shade)
+            cr.set_line_width(line)
+            for n in range(-6, 7):
+                for middle, size, upright in ((width / 2, height, True), (height / 2, width, False)):
+                    at = middle + n * side
+                    if 0 < at < 2 * middle:
+                        cr.move_to(*((at, 0) if upright else (0, at)))
+                        cr.line_to(*((at, size) if upright else (size, at)))
+            cr.stroke()
+
+    def on_draw(self, _widget, cr):
+        if self.by_hand():
+            self.paint(cr, self.picture)
+            lines = [[v * (self.w, self.h)[n % 2] for n, v in enumerate(one)] for one in self.lines]
+            self.draw_lines(cr, lines + ([self.drawing] if self.drawing else []), 1.0, 2.0, True)
+            return
+        before = self.before.get_active()
+        self.paint(cr, self.picture if before else self.result)
+        if self.grid.get_active():
+            self.paint_grid(cr, self.w, self.h)
+
+    def on_other(self, _widget, cr):
+        k = self.small[0] / self.w
+        if self.by_hand():
+            self.paint(cr, self.result, k)
+            if self.grid.get_active():
+                self.paint_grid(cr, *self.small)
+        else:
+            self.paint(cr, self.picture, k)
+            if self.plan:
+                self.draw_lines(cr, self.plan.used, self.small[0] / self.study.width, 1.2)
+
+    # Drawing the lines
+
+    def keep(self, lines):
+        self.lines = lines
+        self.config.set_property("lines", json.dumps([[round(v, 5) for v in one] for one in lines]) if lines else "")
+        self.redraw()
+
+    def end_at(self, x, y):
+        """The end of a line that is under the pointer: (line, 0 or 2), or None."""
+        ends = [(math.hypot(one[n] * self.w - x, one[n + 1] * self.h - y), (i, n)) for i, one in enumerate(self.lines) for n in (0, 2)]
+        return min(ends)[1] if ends and min(ends)[0] <= self.REACH else None
+
+    def line_at(self, x, y):
+        for i, one in enumerate(self.lines):
+            x0, y0, x1, y1 = one[0] * self.w, one[1] * self.h, one[2] * self.w, one[3] * self.h
+            size = math.hypot(x1 - x0, y1 - y0) or 1.0
+            along = ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / size
+            if -self.REACH < along < size + self.REACH and abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / size < self.REACH / 1.5:
+                return i
+        return None
+
+    def on_press(self, _widget, event):
+        if not self.by_hand():
+            return False
+        x, y = event.x, event.y
+        if event.button == 3:
+            found = self.line_at(x, y)
+            if found is not None:
+                self.keep(self.lines[:found] + self.lines[found + 1:])
+        elif event.button == 1 and event.type == Gdk.EventType.BUTTON_PRESS:
+            held = self.end_at(x, y)
+            if held:                         # the other end stays
+                i, n = held
+                one = self.lines[i]
+                self.drawing = [one[2 - n] * self.w, one[3 - n] * self.h, x, y]
+                self.keep(self.lines[:i] + self.lines[i + 1:])
+            else:
+                self.drawing = [x, y, x, y]
+        return True
+
+    def on_move(self, _widget, event):
+        if self.drawing:
+            self.drawing[2:] = [min(self.w, max(0.0, event.x)), min(self.h, max(0.0, event.y))]
+            self.canvas.queue_draw()
+        elif self.by_hand():
+            name = "grab" if self.end_at(event.x, event.y) else "crosshair"
+            self.canvas.get_window().set_cursor(Gdk.Cursor.new_from_name(self.canvas.get_display(), name))
+        elif self.canvas.get_window():
+            self.canvas.get_window().set_cursor(None)
+        return True
+
+    def on_release(self, _widget, event):
+        if self.drawing and event.button == 1:
+            line, self.drawing = self.drawing, None
+            if math.dist(line[:2], line[2:]) >= self.SHORT:
+                k = self.study.width / self.w
+                line = [v / k for v in self.study.close_to([v * k for v in line])]
+                self.keep(self.lines + [[v / (self.w, self.h)[n % 2] for n, v in enumerate(line)]])
+            self.redraw()
+        return True
+
+    def close(self):
+        self.live.stop()
+        self.image.delete()
+
+
 GLYPHS = (("Accents", ((0xC0, 0x17F),)), ("Punctuation", ((0xA1, 0xBF), (0x2010, 0x205E))), ("Numbers", ((0x2070, 0x209C), (0x2150, 0x218B), (0x2460, 0x24FF))),
           ("Currency", ((0x20A0, 0x20C0), (0xA2, 0xA5))), ("Arrows", ((0x2190, 0x21FF), (0x2794, 0x27BE))), ("Mathematics", ((0x2200, 0x22FF),)),
           ("Symbols", ((0x2600, 0x26FF), (0x2701, 0x2767), (0x2100, 0x214F))), ("Shapes", ((0x25A0, 0x25FF),)),
@@ -2587,7 +2827,7 @@ class GlyphPicker:
 
 
 PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-style": LayeredPreview, "erase-color": LayeredPreview,
-            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "merge-exposures": ExposurePreview, "content-scale": ShapePreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
+            "apply-image": LayeredPreview, "path-blur": LayeredPreview, "mask-options": MaskPreview, "opentype": FontPreview, "puppet-warp": PinPreview, "image-stack": LayeredPreview, "merge-exposures": ExposurePreview, "content-scale": ShapePreview, "straighten": StraightPreview, "focus-stack": LayeredPreview, "shape-ops": LayeredPreview,
             "warp-text": LayeredPreview, "text-on-path": LayeredPreview, "placeholder": LayeredPreview,
             "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PatchPreview, "content-move": MovePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
@@ -2602,8 +2842,8 @@ WITHOUT = "Without them, the subject is found from colors and sharpness. It is l
 NETWORK_USES = {"subject": "Find the subject", "sky": "Find the sky", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
 # Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
-BESIDE = {"replace-sky", "merge-exposures", "content-scale"}
-CHECKED = {"replace-sky", "merge-exposures", "content-scale", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
+BESIDE = {"replace-sky", "merge-exposures", "content-scale", "straighten"}
+CHECKED = {"replace-sky", "merge-exposures", "content-scale", "straighten", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "export-layers", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 

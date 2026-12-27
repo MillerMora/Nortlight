@@ -2907,3 +2907,57 @@ msgstr "21:9"
 
 msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
 msgstr "明亮的部分会保持形状。请涂抹遗漏的部分，或用右键涂抹可以变形的部分。"
+
+msgid "Straighten..."
+msgstr "拉直..."
+
+msgid "Straighten"
+msgstr "拉直"
+
+msgid "Levels horizons, and corrects buildings that lean"
+msgstr "校平地平线，并校正倾斜的建筑"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Level"
+msgstr "校平"
+
+msgid "Upright buildings"
+msgstr "建筑垂直"
+
+msgid "Buildings from the front"
+msgstr "建筑正面"
+
+msgid "Lines by hand"
+msgstr "手动画线"
+
+msgid "Lines"
+msgstr "线条"
+
+msgid "Turn"
+msgstr "旋转"
+
+msgid "Vertical"
+msgstr "垂直"
+
+msgid "Horizontal"
+msgstr "水平"
+
+msgid "Fill the frame"
+msgstr "填满画面"
+
+msgid "Show the grid"
+msgstr "显示网格"
+
+msgid "It is already straight."
+msgstr "照片已经是正的。"
+
+msgid "Draw a line over something that should be upright or level."
+msgstr "请沿着应当垂直或水平的物体画一条线。"
+
+msgid "Draw a line over something that should be upright or level. Two or more also correct what leans. Drag an end to move it, and right click to remove it."
+msgstr "请沿着应当垂直或水平的物体画一条线。画两条或更多还能校正倾斜的部分。拖动端点可以移动，右键单击可以删除线条。"
+
+msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
+msgstr "没有清晰的线条可以自动拉直这张照片。请选择其他方式，或手动画线。"
