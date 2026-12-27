@@ -10,9 +10,10 @@ from array import array
 
 from gi.repository import Gegl, Gimp
 
-from .engine import add_filter, make_free_curve, map_layer, shrink, stack, stretch, visible_copy, without_selection, write_pixels
+from .engine import add_filter, empty_copy, make_free_curve, map_layer, shrink, stack, stretch, visible_copy, without_selection, write_pixels
 from .i18n import _
 from .looks import smooth_band
+from .people import skin_of
 from .selections import Strokes, Study, layer_of, put_mask, read_strokes, skin_layer
 
 FORM, NEUTRAL = "R'G'B' float", 128 / 255.0      # what Grain merge adds nothing with
@@ -48,7 +49,14 @@ class Skin:
             gray = skin_layer(self.bench, self.again(self.calm), 0.5)
             self.tones = self.values(gray)
             self.bench.remove_layer(gray)
-        except Exception:
+            seen = empty_copy(self.bench)
+            try:                             # with the networks it is not a matter of color: wood and sand have the same one
+                photo = Gimp.Layer.new_from_drawable(self.photo, seen)
+                seen.insert_layer(photo, None, 0)
+                self.tones = skin_of(seen) or self.tones
+            finally:
+                seen.delete()
+        except BaseException:
             self.close()
             raise
 

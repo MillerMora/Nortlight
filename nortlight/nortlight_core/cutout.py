@@ -77,6 +77,7 @@ class Subject:
     """What is found out about a photo once, however many strokes are painted afterwards."""
     ready = None                             # the one of the open dialog, so that applying gives what was shown
     MEMO = "strokes"                         # the property that keeps the marks
+    NOTHING = "No subject was found. Draw a box around what should stay."
     exact = False                            # a stroke covers only what it paints, instead of the whole thing under it
     instead = True                           # the first box says who is wanted, instead of the one that was found
 
@@ -210,6 +211,7 @@ class Subject:
 class Objects(Subject):
     """The same, but nothing is chosen until something is marked."""
     MEMO, ready = "marks", None
+    NOTHING = "Draw a box around an object, or click on it."
 
     def first(self, _image):
         return [0.0] * (self.grid[0] * self.grid[1])
@@ -253,7 +255,7 @@ def select(image, config, whole, kind=Subject):
         columns, rows = bench.get_width(), bench.get_height()
         alpha = study.alpha(config, photo_bytes(bench.get_layers()[0]), columns, rows)
         if not any(alpha):
-            raise ValueError(_("Draw a box around an object, or click on it.") if kind is Objects else _("No subject was found. Draw a box around what should stay."))
+            raise ValueError(_(kind.NOTHING))
         gray = layer_of(bench, [alpha] * 3, columns, rows)
         soft = config.get_property("feather") / 100.0 * max(columns, rows) / 50.0
         if soft > 0.3:

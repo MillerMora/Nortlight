@@ -21,9 +21,10 @@ from .focus import resample
 from .i18n import _
 from .masks import as_painted, read_mask
 from . import layer_files, psdlayers, psdtext
+from .people import People
 from .puppet import follow_pins
 from .looks import CATEGORIES, COLORS, DEFAULTS, LOOKS, MIX, PARAMS, ZONES, color_of, random_look, save_user_looks
-from . import leaning
+from . import leaning, liquify
 from .rescale import Plan, goal
 from .stretching import Quick
 from .retouch import SOURCES, Healing, separate
@@ -1644,6 +1645,37 @@ class SkyPreview(FocusPreview):
         return self.study.options(self.config)
 
 
+class PartsPreview(SkyPreview):
+    """The parts of the people that were chosen. While one more is worked out, its rough shape is already seen."""
+    HELP = "Choose the parts at the side. If something is missing or left over, paint over it: a short stroke is enough."
+    FINEST = 2000
+
+    def __init__(self, image, run, config):
+        self.problem, self.on_change = None, lambda: None
+        super().__init__(image, run, config)
+        self.note = Gtk.Label(wrap=True, max_width_chars=70)
+        self.widget.pack_start(self.note, False, False, 0)
+
+    def study_of(self, base):
+        People.ready = People(base)
+        return People.ready
+
+    def draft(self):
+        if self.shown() != self.last:
+            self.show(self.study.rough(self.config, self.w, self.h, self.part()))
+            self.say()
+
+    def final(self):
+        super().final()
+        self.say()
+
+    def say(self):
+        self.problem = _("Choose at least one part.") if not self.study.wanted(self.config) else None
+        found = any(max(part) > 0.5 for name, part in self.study.parts.items() if name != "other")
+        self.note.set_text(self.problem or ("" if found else _("No person was found in this photo.")))
+        self.on_change()
+
+
 class NewSkyPreview(SkyPreview):
     """The photo with the new sky already in its place."""
     ROUGH, MORE = False, 30
@@ -1755,7 +1787,8 @@ def bring_files(name, parent=None, without=False):
         dialog.add_button(_("Continue without it") if name == "sky" else _("Continue without them"), Gtk.ResponseType.ACCEPT)
     start = dialog.add_button(_("Download"), Gtk.ResponseType.OK)
     dialog.set_default_response(Gtk.ResponseType.OK)
-    less = _(WITHOUT_SKY) if name == "sky" else _(WITHOUT)
+    less = _("Without it, the sky is found from its colors. It is less exact, and you will use the brush more.") if name == "sky" else (
+        _("Without them, the skin is found only from its color, and wood or sand can be taken for it.") if "parts" in name else _(WITHOUT))
     text, bar, state = Gtk.Label(xalign=0, wrap=True, max_width_chars=56), Gtk.ProgressBar(no_show_all=True), {"stop": False}
     try:
         text.set_text("\n\n".join([(_("This tool works best with a small neural network. It is downloaded only once (%d MB).") if name == "sky" else
@@ -2761,6 +2794,166 @@ class StraightPreview:
         self.image.delete()
 
 
+class LiquifyPreview:
+    """One face from close, as it will be. With several in the photo, a small picture to choose which one."""
+    ASIDE = 520                              # fifteen sliders that go both ways: long enough to aim
+    SEEN = 1.9                               # how much of the photo is seen, in lengths of the width of the face
+
+    def __init__(self, image, _run, config):
+        self.config, self.last, self.now, self.others = config, None, 0, {}
+        self.problem, self.on_change = None, lambda: None
+        for name in liquify.CONTROLS:        # they are of each photo
+            config.set_property(name, 0.0)
+        config.set_property("faces", "")
+        self.study = liquify.Faces.ready = liquify.Faces(image)
+        self.full = visible_copy(image, flat=False)[0]
+        width, height = screen_size()
+        self.side = max(260, min(640, width - self.ASIDE - 80, height - 290))
+        self.view, self.picture, self.result = None, None, None
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
+        self.canvas.set_size_request(self.side, self.side)
+        self.canvas.connect("draw", self.on_draw)
+        self.widget.pack_start(self.canvas, False, False, 0)
+        row = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER)
+        self.before, clear = Gtk.ToggleButton(label=_("Show before")), Gtk.Button(label=_("Start over"))
+        self.before.connect("toggled", lambda _b: self.canvas.queue_draw())
+        clear.connect("clicked", self.on_clear)
+        for one in (self.before, clear):
+            row.pack_start(one, False, False, 0)
+        if len(self.study.forms) > 1:
+            small = small_copy(self.full, 400)
+            self.small = thumbnail(small)
+            small.delete()
+            k = min(1.0, 260 / self.small.get_width(), 120 / self.small.get_height())
+            self.small = self.small.scale_simple(max(1, round(self.small.get_width() * k)), max(1, round(self.small.get_height() * k)), GdkPixbuf.InterpType.BILINEAR)
+            self.chooser = Gtk.DrawingArea()
+            self.chooser.set_size_request(self.small.get_width(), self.small.get_height())
+            self.chooser.set_tooltip_text(_("Click on another face to change it too"))
+            self.chooser.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+            self.chooser.connect("draw", self.on_chooser)
+            self.chooser.connect("button-press-event", self.on_choose)
+            self.aside = Gtk.Box(halign=Gtk.Align.CENTER)
+            self.aside.pack_start(self.chooser, False, False, 0)
+        self.widget.pack_start(row, False, False, 0)
+        self.note = Gtk.Label(wrap=True, max_width_chars=60)
+        self.widget.pack_start(self.note, False, False, 0)
+        self.live = Live(lambda: self.update(True), self.update, self.forget)
+        if self.study.forms:
+            self.look_at(0)
+        else:
+            small = small_copy(self.full, self.side)
+            self.picture = self.result = thumbnail(small)
+            small.delete()
+
+    def forget(self):
+        self.last = None
+
+    def memo(self):
+        """What the tool needs to know besides the sliders: which face they are of, and what the others have."""
+        others = {n: one for n, one in self.others.items() if any(one.values())}
+        return json.dumps({"face": self.now, "others": others}) if self.now or others else ""
+
+    def look_at(self, number):
+        """A piece of the photo with one face, at the size of the window."""
+        self.now, form = number, self.study.forms[number]
+        if self.view:
+            self.view.delete()
+        long, wide = self.study.long, self.SEEN * form.face.width
+        limits = liquify.around(form, self.full.get_width(), self.full.get_height())
+        x, y = form.face.x * long, form.face.y * long
+        left, top = max(limits[0], round(x - wide * long / 2)), max(limits[1], round(y - wide * long / 2))
+        right, bottom = min(limits[2], round(x + wide * long / 2)), min(limits[3], round(y + wide * long / 2))
+        self.view = self.full.duplicate()
+        self.view.undo_disable()
+        self.view.crop(right - left, bottom - top, left, top)
+        self.scale = self.side / max(right - left, bottom - top)
+        self.view.scale(max(1, round((right - left) * self.scale)), max(1, round((bottom - top) * self.scale)))
+        self.start, self.last = (round(left * self.scale), round(top * self.scale)), None
+        self.picture = self.result = thumbnail(self.view)
+        self.canvas.queue_draw()
+
+    def update(self, quick=False):
+        if not self.study.forms:
+            self.problem = _("No face was found in this photo.")
+        else:
+            if self.config.get_property("faces") != self.memo():
+                # Start values, or saved settings: they are for the sliders. The faces of another photo say nothing here.
+                if not self.config.get_property("faces"):
+                    self.others = {}
+                self.config.set_property("faces", self.memo())
+            values = liquify.read_values(self.config)
+            now = values[self.now]
+            if self.last not in ((now, False), (now, quick)):
+                layer = self.view.get_layers()[0]
+                if now:
+                    copy = layer.copy()
+                    self.view.insert_layer(copy, None, 0)
+                    layer.set_visible(False)
+                    try:
+                        liquify.bend(self.view, copy, self.study.forms[self.now], now, self.study.long * self.scale, *self.start, quick)
+                        self.result = thumbnail(self.view)
+                    finally:
+                        layer.set_visible(True)
+                        self.view.remove_layer(copy)
+                else:
+                    self.result = self.picture
+                self.last = now, quick
+                self.canvas.queue_draw()
+            self.problem = None if any(values.values()) else _("Move some of the sliders.")
+        self.note.set_text(self.problem or "")
+        self.on_change()
+
+    def on_draw(self, _widget, cr):
+        picture = self.picture if self.before.get_active() else self.result
+        if picture:
+            Gdk.cairo_set_source_pixbuf(cr, picture, (self.side - picture.get_width()) // 2, (self.side - picture.get_height()) // 2)
+            cr.paint()
+
+    def on_clear(self, _button):
+        for name in liquify.CONTROLS:
+            self.config.set_property(name, 0.0)
+
+    # Which face
+
+    def boxes(self):
+        k = max(self.small.get_width(), self.small.get_height())
+        for form in self.study.forms:
+            face = form.face
+            yield (face.x - 0.55 * face.width) * k, (face.y - 0.6 * face.height) * k, 1.1 * face.width * k, 1.2 * face.height * k
+
+    def on_chooser(self, _widget, cr):
+        Gdk.cairo_set_source_pixbuf(cr, self.small, 0, 0)
+        cr.paint()
+        for n, box in enumerate(self.boxes()):
+            for line, tone in ((3.5, (0, 0, 0)), (2, (0.35, 0.85, 1.0) if n == self.now else (1, 1, 1))):
+                cr.set_source_rgb(*tone)
+                cr.set_line_width(line if n == self.now else line / 2)
+                cr.rectangle(*box)
+                cr.stroke()
+
+    def on_choose(self, _widget, event):
+        near = [(math.hypot(event.x - x - w / 2, event.y - y - h / 2) / w, n) for n, (x, y, w, h) in enumerate(self.boxes())]
+        away, chosen = min(near)
+        if away < 1.2 and chosen != self.now:
+            self.live.stop()
+            self.others[self.now] = {name: self.config.get_property(name) / 100.0 for name in liquify.CONTROLS}
+            mine = self.others.pop(chosen, {})
+            self.look_at(chosen)
+            self.config.set_property("faces", self.memo())
+            for name in liquify.CONTROLS:
+                self.config.set_property(name, 100.0 * mine.get(name, 0.0))
+            self.chooser.queue_draw()
+            self.live.request()
+        return True
+
+    def close(self):
+        self.live.stop()
+        if self.view:
+            self.view.delete()
+        self.full.delete()
+
+
 GLYPHS = (("Accents", ((0xC0, 0x17F),)), ("Punctuation", ((0xA1, 0xBF), (0x2010, 0x205E))), ("Numbers", ((0x2070, 0x209C), (0x2150, 0x218B), (0x2460, 0x24FF))),
           ("Currency", ((0x20A0, 0x20C0), (0xA2, 0xA5))), ("Arrows", ((0x2190, 0x21FF), (0x2794, 0x27BE))), ("Mathematics", ((0x2200, 0x22FF),)),
           ("Symbols", ((0x2600, 0x26FF), (0x2701, 0x2767), (0x2100, 0x214F))), ("Shapes", ((0x25A0, 0x25FF),)),
@@ -2832,18 +3025,17 @@ PREVIEWS = {"frequencies": FrequencyPreview, "blend-if": LayeredPreview, "layer-
             "fit-text": AreaPreview, "shape": PlacePreview, "edit-shape": LayeredPreview, "vector-mask": LayeredPreview, "frame": PlacePreview, "patch": PatchPreview, "content-move": MovePreview,
             "color-range": SelectionPreview, "focus-area": FocusPreview, "quick-select": FocusPreview, "refine-edge": EdgePreview, "calculations": SelectionPreview,
             "remove-background": CutoutPreview, "select-subject": SubjectPreview,
-            "select-object": ObjectPreview, "select-sky": SkyPreview, "replace-sky": NewSkyPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "smooth-skin": SkinPreview, "enlarge": LargerPreview,
+            "select-object": ObjectPreview, "select-parts": PartsPreview, "liquify-face": LiquifyPreview, "select-sky": SkyPreview, "replace-sky": NewSkyPreview, "subject-blur": SubjectBlurPreview, "depth-blur": DepthPreview, "reduce-noise": NoisePreview, "smooth-skin": SkinPreview, "enlarge": LargerPreview,
             "smart-sharpen": DetailPreview, "selective": RangePreview, "perspective-crop": PerspectivePreview, "glyphs": GlyphPicker}
 # The network that each tool needs, and what each one is for.
-NEEDS = {"content-scale": "subject", "select-sky": "sky", "replace-sky": "sky", "remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
+NEEDS = {"select-parts": ("parts", "face"), "smooth-skin": ("parts", "face"), "liquify-face": "face", "content-scale": "subject", "select-sky": "sky", "replace-sky": "sky", "remove-background": "subject", "select-subject": "subject", "subject-blur": "subject", "select-object": "object", "depth-blur": "depth",
          "reduce-noise": "noise", "enlarge": "enlarge"}
-WITHOUT_SKY = "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 WITHOUT = "Without them, the subject is found from colors and sharpness. It is less exact, and you will use the brush more."
-NETWORK_USES = {"subject": "Find the subject", "sky": "Find the sky", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
+NETWORK_USES = {"subject": "Find the subject", "parts": "Tell the parts of a person", "face": "Find faces", "sky": "Find the sky", "object": "Find an object", "depth": "Measure the distance", "noise": "Reduce noise", "enlarge": "Enlarge photos"}
 # These write files, or change something that a picture of the photo does not show.
 # Tools whose preview finds the same problems the tool would: a missing file, a move out of the image, too few shapes.
-BESIDE = {"replace-sky", "merge-exposures", "content-scale", "straighten"}
-CHECKED = {"replace-sky", "merge-exposures", "content-scale", "straighten", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
+BESIDE = {"select-parts", "liquify-face", "replace-sky", "merge-exposures", "content-scale", "straighten"}
+CHECKED = {"select-parts", "liquify-face", "replace-sky", "merge-exposures", "content-scale", "straighten", "match-color", "lookup", "double-exposure", "content-move", "shape-ops", "vector-mask"}
 NO_PREVIEW = {"actions", "action-folder", "variables", "snapshots", "comps", "text-style", "find-text", "guides", "contact-sheet",
               "export-sizes", "export-layers", "sponge", "thin-selection", "print-file", "psd-text", "psd-adjustments", "artboard", "artboard-size", "artboard-arrange", "artboard-export"}
 
@@ -3013,7 +3205,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
         photo_of(image, key != "remove-background", check=True)
         name = NEEDS[key]
         # To find the subject there is another way, and the network of the objects completes it.
-        ready = networks.is_ready(files_folder(), name) or (bring_files((name, "object"), without=True) if name == "subject" else bring_files(name, without=name == "sky"))
+        ready = networks.is_ready(files_folder(), name) or (bring_files((name, "object"), without=True) if name == "subject" else bring_files(name, without=key in ("select-sky", "replace-sky", "smooth-skin")))
         if not ready:
             return False
     dialog = GimpUi.ProcedureDialog.new(proc, config, title)
@@ -3027,7 +3219,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
         if kind not in ("hidden", "pick", "memo"):
             standard.append(name)
     # With many options, they go next to the picture: below it, there would be no room for the picture.
-    beside = key in BESIDE and screen_size()[0] >= 1100
+    beside = key in BESIDE and (screen_size()[0] >= 1100 or len(standard) > 12)
     if beside:
         options = dialog.fill_box("nortlight-options", standard)
         dialog.fill(["nortlight-options"])
@@ -3058,11 +3250,14 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
         return accepted
     ToolPreview.ROWS, ToolPreview.ASIDE = (0, 430) if beside else (len(arguments), 0)
     preview = PREVIEWS.get(key, ToolPreview)(image, run, config)
-    preview.widget.set_size_request(560, -1)          # room for sliders that can be aimed at
+    aside = getattr(preview, "ASIDE", 430)
+    preview.widget.set_size_request(min(560, screen_size()[0] - aside - 60) if beside else 560, -1)          # room for sliders that can be aimed at
     if beside:
         options.get_parent().remove(options)
-        options.set_size_request(ToolPreview.ASIDE - 30, -1)
+        options.set_size_request(aside - 30, -1)
         options.set_valign(Gtk.Align.CENTER)
+        if len(standard) > 12:
+            make_compact(options)
         row = Gtk.Box(spacing=18, border_width=6)
         row.pack_start(preview.widget, True, True, 0)
         if hasattr(preview, "aside"):        # a second picture, over the options

@@ -2961,3 +2961,126 @@ msgstr "请沿着应当垂直或水平的物体画一条线。画两条或更多
 
 msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
 msgstr "没有清晰的线条可以自动拉直这张照片。请选择其他方式，或手动画线。"
+
+msgid "Select parts of a person..."
+msgstr "选择人物的部位..."
+
+msgid "Finds the hair, the skin, the clothes, the eyes, the lips or the teeth by itself"
+msgstr "自动找到头发、皮肤、衣服、眼睛、嘴唇或牙齿"
+
+msgid "Skin of the face"
+msgstr "面部皮肤"
+
+msgid "Skin of the body"
+msgstr "身体皮肤"
+
+msgid "Hair"
+msgstr "头发"
+
+msgid "Clothes"
+msgstr "衣服"
+
+msgid "Hats, glasses and other things"
+msgstr "帽子、眼镜等物品"
+
+msgid "Eyes"
+msgstr "眼睛"
+
+msgid "Iris"
+msgstr "虹膜"
+
+msgid "Eyebrows"
+msgstr "眉毛"
+
+msgid "Lips"
+msgstr "嘴唇"
+
+msgid "Teeth"
+msgstr "牙齿"
+
+msgid "Choose the parts at the side. If something is missing or left over, paint over it: a short stroke is enough."
+msgstr "请在旁边选择部位。如果有遗漏或多余，就在上面涂抹：短短一笔就够了。"
+
+msgid "Choose at least one part."
+msgstr "请至少选择一个部位。"
+
+msgid "No person was found in this photo."
+msgstr "这张照片中没有找到人物。"
+
+msgid "Tell the parts of a person"
+msgstr "区分人物的部位"
+
+msgid "Find faces"
+msgstr "查找人脸"
+
+msgid "Without them, the skin is found only from its color, and wood or sand can be taken for it."
+msgstr "没有它们时，只能根据颜色查找皮肤，木头或沙子可能会被误认为皮肤。"
+
+msgid "Liquify face..."
+msgstr "人脸液化..."
+
+msgid "Liquify face"
+msgstr "人脸液化"
+
+msgid "Changes the eyes, the nose, the mouth and the shape of a face with sliders"
+msgstr "用滑块改变眼睛、鼻子、嘴巴和脸型"
+
+msgid "Size of the eyes"
+msgstr "眼睛大小"
+
+msgid "Height of the eyes"
+msgstr "眼睛高度"
+
+msgid "Width of the eyes"
+msgstr "眼睛宽度"
+
+msgid "Tilt of the eyes"
+msgstr "眼睛倾斜"
+
+msgid "Distance between the eyes"
+msgstr "双眼间距"
+
+msgid "Width of the nose"
+msgstr "鼻子宽度"
+
+msgid "Raise the nose"
+msgstr "抬高鼻子"
+
+msgid "Smile"
+msgstr "微笑"
+
+msgid "Width of the mouth"
+msgstr "嘴巴宽度"
+
+msgid "Upper lip"
+msgstr "上嘴唇"
+
+msgid "Lower lip"
+msgstr "下嘴唇"
+
+msgid "Width of the face"
+msgstr "脸部宽度"
+
+msgid "Jaw"
+msgstr "下颌"
+
+msgid "Length of the chin"
+msgstr "下巴长度"
+
+msgid "Forehead"
+msgstr "前额"
+
+msgid "Other faces"
+msgstr "其他人脸"
+
+msgid "Click on another face to change it too"
+msgstr "点击另一张脸，也可以修改它"
+
+msgid "Move some of the sliders."
+msgstr "请移动滑块。"
+
+msgid "No face was found in this photo."
+msgstr "这张照片中没有找到人脸。"
+
+msgid "None of these parts was found. Paint over them."
+msgstr "没有找到这些部位。请在上面涂抹。"

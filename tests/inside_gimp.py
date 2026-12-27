@@ -4,6 +4,7 @@
 import json
 import math
 import os
+import random
 import struct
 import sys
 import tempfile
@@ -257,6 +258,9 @@ def main():
     check("sky", lambda: heaven(False))
     check("content-scale", reshaped)
     check("straighten", leaning)
+    check("select-parts", person)
+    check("liquify-face", liquid)
+    check("liquify-face, two faces", two_faces)
     check("select-object", lambda: finds("select-object", marks=json.dumps([{"box": [0.35, 0.28, 0.65, 0.72]}])))
     box = json.dumps([{"box": [0.3, 0.2, 0.7, 0.8], "keep": True}])
     for name in ("remove-background", "subject-blur"):
@@ -439,6 +443,173 @@ def reshaped():
         told.append("%d x %d" % (wide, high))
         image.delete()
     return ", ".join(told)
+
+
+def portrait(real=False):
+    """A drawn face, 600 x 400. It belongs to nobody, and the networks take it for one. real: with some light and grain, as a photo has."""
+    width, height = 600, 400
+    data = bytearray(bytes((70, 110, 150)) * (width * height))
+
+    def oval(x, y, a, b, shade, soft=0.1):
+        for row in range(max(0, int(y - 1.3 * b)), min(height, int(y + 1.3 * b) + 2)):
+            for column in range(max(0, int(x - 1.3 * a)), min(width, int(x + 1.3 * a) + 2)):
+                far = math.hypot((column + 0.5 - x) / a, (row + 0.5 - y) / b)
+                share = min(1.0, max(0.0, (1 + soft - far) / (2 * soft)))
+                if share:
+                    i = 3 * (row * width + column)
+                    data[i:i + 3] = bytes(round(old + (new - old) * share) for old, new in zip(data[i:i + 3], shade))
+    oval(300, 180, 95, 115, (60, 40, 30), 0.03)
+    oval(300, 400, 170, 90, (150, 40, 40), 0.03)
+    oval(300, 300, 34, 50, (200, 150, 125), 0.06)
+    oval(300, 200, 75, 100, (222, 172, 146), 0.03)
+    oval(300, 200, 5, 20, (240, 196, 172), 0.6)
+    oval(300, 216, 13, 8, (235, 185, 160), 0.4)
+    for side in (-1, 1):
+        oval(300 + side * 45, 235, 16, 22, (205, 150, 125), 0.6)
+        oval(300 + side * 31, 178, 17, 11, (190, 138, 115), 0.4)
+        oval(300 + side * 31, 180, 13, 6.5, (245, 245, 245), 0.15)
+        oval(300 + side * 31, 180, 6, 6, (70, 45, 30), 0.15)
+        oval(300 + side * 31, 180, 2.5, 2.5, (10, 10, 10), 0.2)
+        oval(300 + side * 31, 159, 19, 3.5, (70, 45, 35), 0.3)
+        oval(300 + side * 8, 219, 5, 3, (120, 70, 60), 0.4)
+    oval(300, 248, 26, 8, (180, 70, 75), 0.2)
+    oval(300, 248, 22, 1.5, (100, 30, 35), 0.5)
+    if real:
+        chance = random.Random(1)
+        for i in range(width * height):
+            x, y, grain = i % width, i // width, chance.gauss(0, 3)
+            if data[3 * i + 2] > data[3 * i] + 60:
+                data[3 * i:3 * i + 3] = bytes((200, 200, 196))
+                light = 1 - 0.0004 * x
+            else:
+                light = 1.15 - 0.5 * min(1.2, math.hypot((x - 285) / 95, (y - 180) / 120)) ** 2 if math.hypot((x - 300) / 95, (y - 190) / 125) < 1 else 1.0
+            data[3 * i:3 * i + 3] = bytes(min(255, max(0, round(v * light + grain))) for v in data[3 * i:3 * i + 3])
+    image = Gimp.Image.new(width, height, Gimp.ImageBaseType.RGB)
+    layer = Gimp.Layer.new(image, "portrait", width, height, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    buffer = layer.get_buffer()
+    buffer.set(Gegl.Rectangle.new(0, 0, width, height), "R'G'B' u8", bytes(data))
+    buffer.flush()
+    layer.update(0, 0, width, height)
+    return image
+
+
+def person():
+    """Each part of a person, and only that one. The network is not deceived by the skin or the hair of a drawing."""
+    clothes, places = {"clothes": (200, 385)}, {"eyes": (260, 180), "iris": (331, 176), "brows": (269, 159), "lips": (300, 244)}
+    for name in [*clothes, *places]:
+        image = portrait(True)
+        run("select-parts", image, **{"face-skin": False, name: True})
+        rest = {"lips": places["lips"], "wall": (40, 60)} if name in clothes else {**places, "forehead": (300, 130), "wall": (40, 60)}
+        where = {**rest, name: (clothes.get(name) or places[name])}
+        seen = dict(zip(where, at(image.get_selection().get_buffer(), *where.values())))
+        image.delete()
+        if seen[name] < 180 or max(v for other, v in seen.items() if other != name and (name, other) != ("eyes", "iris")) > 70:
+            raise RuntimeError("%s: %s" % (name, seen))
+    return "%d parts" % (len(places) + 1)
+
+
+def liquid():
+    """The controls do what they say, nothing folds, and what is far from the face does not move."""
+    from nortlight_core import liquify, shaping
+    image = portrait()
+    everything = Gegl.Rectangle.new(0, 0, 600, 400)
+
+    def seen(one):
+        copy = one.duplicate()
+        data = bytes(copy.flatten().get_buffer().get(everything, 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE))
+        copy.delete()
+        return data
+
+    def size(data, test):
+        found = [(i % 600, i // 600) for i in range(600 * 120, 600 * 270) if test(*data[3 * i:3 * i + 3])]
+        return len(found), max(p[0] for p in found) - min(p[0] for p in found) + 1
+    before, told = seen(image), []
+
+    def white(r, g, b):
+        return b > 215
+
+    def lips(r, g, b):
+        return r > 160 and 55 < g < 100
+
+    def skin(r, g, b):
+        return r > 200 and 150 < g < 215
+    for options, test, k, wanted in (({"eye-size": 100.0}, white, 0, 1.12), ({"mouth-width": -100.0}, lips, 1, 0.9), ({"face-width": -100.0}, skin, 1, 0.96)):
+        one = image.duplicate()
+        run("liquify-face", one, **options)
+        layer = one.get_layers()[0]
+        after = seen(one)
+        change = size(after, test)[k] / size(before, test)[k]
+        if len(one.get_layers()) != 2 or layer.get_width() >= 600 or (change < wanted if wanted > 1 else change > wanted):
+            raise RuntimeError("%s: %.2f, %d wide" % (options, change, layer.get_width()))
+        if max(abs(after[i] - before[i]) for i in range(len(before)) if not 100 < i // 3 % 600 < 500) > 1:
+            raise RuntimeError("%s: the background moved" % options)
+        told.append("%.2f" % change)
+        one.delete()
+    form, cells = liquify.Faces(image).forms[0], shaping.CELLS + 1
+    for name in shaping.CONTROLS:
+        for value in (-1.0, 1.0):
+            across, down = form.field({name: value})
+            edge = [v for n in range(cells) for line in (across, down) for v in (line[n], line[-n - 1], line[n * cells], line[n * cells + cells - 1])]
+            least = min(1 + (across[i + 1] - across[i]) / form.cell for i in range(cells * cells - 1) if (i + 1) % cells), \
+                min(1 + (down[i + cells] - down[i]) / form.cell for i in range(cells * (cells - 1)))
+            if max(map(abs, edge)) > 1e-4 or min(least) < 0.3 or not any(across) and not any(down):
+                raise RuntimeError("%s %d: edge %.5f, least %s" % (name, value, max(map(abs, edge)), least))
+    image.delete()
+    plain = photo()
+    config = pdb.lookup_procedure("nortlight-liquify-face").create_config()
+    config.set_property("smile", 50.0)
+    try:
+        liquify.liquify_face(plain, config)
+        raise RuntimeError("it found a face in a ball")
+    except ValueError:
+        pass
+    plain.delete()
+    return ", ".join(told)
+
+
+def two_faces():
+    """The window keeps what each face has, and forgets it with the start values."""
+    from nortlight_core import liquify, ui
+    half, image = portrait(), portrait()
+    image.resize(1200, 400, 600, 0)
+    other = Gimp.Layer.new_from_drawable(half.get_layers()[0], image)
+    half.delete()
+    image.insert_layer(other, None, 0)
+    config = pdb.lookup_procedure("nortlight-liquify-face").create_config()
+    shown = ui.LiquifyPreview(image, None, config)
+
+    class Event:
+        x, y = 0, 0
+
+    def choose(number):
+        x, y, wide, high = list(shown.boxes())[number]
+        Event.x, Event.y = x + wide / 2, y + high / 2
+        shown.on_choose(None, Event)
+        shown.live.stop()
+        shown.update()
+    config.set_property("smile", 80.0)
+    shown.update()
+    changed = shown.result is not shown.picture
+    choose(1)
+    clean = config.get_property("smile") == 0 and shown.result is shown.picture and shown.problem is None
+    config.set_property("jaw", -60.0)
+    shown.update()
+    kept = liquify.read_values(config)
+    choose(0)
+    back = config.get_property("smile"), config.get_property("jaw")
+    liquify.liquify_face(image, config)
+    wide = image.get_layers()[0].get_width()
+    choose(1)
+    config.set_property("faces", "")         # what the button for the start values does
+    config.set_property("jaw", 0.0)
+    shown.update()
+    after = liquify.read_values(config)
+    shown.close()
+    image.delete()
+    if not (changed and clean and kept == {0: {"smile": 0.8}, 1: {"jaw": -0.6}} and back == (80.0, 0.0) and wide > 700
+            and not any(after.values()) and shown.problem):
+        raise RuntimeError("%s %s %s %s %d %s" % (changed, clean, kept, back, wide, after))
 
 
 def leaning():
@@ -871,7 +1042,7 @@ def windows(tools):
         return said
     for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject", "select-object",
                  "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move", "smooth-skin", "select-sky",
-                 "replace-sky", "content-scale", "straighten"):
+                 "replace-sky", "content-scale", "straighten", "select-parts", "liquify-face"):
         check("window " + name, lambda: preview(name))
 
     def exposed():

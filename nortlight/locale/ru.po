@@ -2961,3 +2961,126 @@ msgstr "Проведите линию по тому, что должно быт�
 
 msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
 msgstr "Нет чётких линий, чтобы выпрямить это фото автоматически. Выберите другой способ или проведите линии вручную."
+
+msgid "Select parts of a person..."
+msgstr "Выделить части человека..."
+
+msgid "Finds the hair, the skin, the clothes, the eyes, the lips or the teeth by itself"
+msgstr "Сам находит волосы, кожу, одежду, глаза, губы или зубы"
+
+msgid "Skin of the face"
+msgstr "Кожа лица"
+
+msgid "Skin of the body"
+msgstr "Кожа тела"
+
+msgid "Hair"
+msgstr "Волосы"
+
+msgid "Clothes"
+msgstr "Одежда"
+
+msgid "Hats, glasses and other things"
+msgstr "Головные уборы, очки и другое"
+
+msgid "Eyes"
+msgstr "Глаза"
+
+msgid "Iris"
+msgstr "Радужка"
+
+msgid "Eyebrows"
+msgstr "Брови"
+
+msgid "Lips"
+msgstr "Губы"
+
+msgid "Teeth"
+msgstr "Зубы"
+
+msgid "Choose the parts at the side. If something is missing or left over, paint over it: a short stroke is enough."
+msgstr "Выберите части сбоку. Если чего-то не хватает или что-то лишнее, закрасьте это: хватит короткого штриха."
+
+msgid "Choose at least one part."
+msgstr "Выберите хотя бы одну часть."
+
+msgid "No person was found in this photo."
+msgstr "На этом фото не найдено ни одного человека."
+
+msgid "Tell the parts of a person"
+msgstr "Различать части человека"
+
+msgid "Find faces"
+msgstr "Находить лица"
+
+msgid "Without them, the skin is found only from its color, and wood or sand can be taken for it."
+msgstr "Без них кожа находится только по цвету, и за неё можно принять дерево или песок."
+
+msgid "Liquify face..."
+msgstr "Пластика лица..."
+
+msgid "Liquify face"
+msgstr "Пластика лица"
+
+msgid "Changes the eyes, the nose, the mouth and the shape of a face with sliders"
+msgstr "Меняет глаза, нос, рот и форму лица ползунками"
+
+msgid "Size of the eyes"
+msgstr "Размер глаз"
+
+msgid "Height of the eyes"
+msgstr "Высота глаз"
+
+msgid "Width of the eyes"
+msgstr "Ширина глаз"
+
+msgid "Tilt of the eyes"
+msgstr "Наклон глаз"
+
+msgid "Distance between the eyes"
+msgstr "Расстояние между глазами"
+
+msgid "Width of the nose"
+msgstr "Ширина носа"
+
+msgid "Raise the nose"
+msgstr "Поднять нос"
+
+msgid "Smile"
+msgstr "Улыбка"
+
+msgid "Width of the mouth"
+msgstr "Ширина рта"
+
+msgid "Upper lip"
+msgstr "Верхняя губа"
+
+msgid "Lower lip"
+msgstr "Нижняя губа"
+
+msgid "Width of the face"
+msgstr "Ширина лица"
+
+msgid "Jaw"
+msgstr "Челюсть"
+
+msgid "Length of the chin"
+msgstr "Длина подбородка"
+
+msgid "Forehead"
+msgstr "Лоб"
+
+msgid "Other faces"
+msgstr "Другие лица"
+
+msgid "Click on another face to change it too"
+msgstr "Щёлкните другое лицо, чтобы изменить и его"
+
+msgid "Move some of the sliders."
+msgstr "Передвиньте какой-нибудь ползунок."
+
+msgid "No face was found in this photo."
+msgstr "На этом фото не найдено ни одного лица."
+
+msgid "None of these parts was found. Paint over them."
+msgstr "Ни одна из этих частей не найдена. Закрасьте их."
