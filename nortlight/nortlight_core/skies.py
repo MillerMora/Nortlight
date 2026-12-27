@@ -17,6 +17,7 @@ from .cutout import Subject, explain, files_folder
 from .engine import add_filter, map_layer, save_selection, shrink, stack, visible_copy, without_selection, write_pixels
 from .focus import ALL, box, components
 from .i18n import _
+from .pauses import breathe
 from .selections import layer_of, photo_bytes, put_mask
 from .subject import spread
 
@@ -66,6 +67,8 @@ def also_blue(colors, found, above, light, dark, width, height):
     """
     bluish, solid = [], []
     for i, (r, g, b, share) in enumerate(zip(*colors, found)):
+        if not i & 4095:
+            breathe()
         j = 3 * i
         one, other = r + g + b + 1e-3, above[j] + above[j + 1] + above[j + 2] + 1e-3
         same = share < 0.15 and b > r + 0.05 and max(abs(r / one - above[j] / other), abs(g / one - above[j + 1] / other),
@@ -100,6 +103,7 @@ def behind(photo, columns, rows, found, above, colors, width, height):
         line, base = y * columns * 3, min(height - 1, y * height // rows) * width
         if max(found[base:base + width]) > 0.98 and min(found[base:base + width]) > 0.5:
             continue
+        breathe()
         for x, n in enumerate(near):
             cell = base + n
             if found[cell] > 0.5:
@@ -235,6 +239,8 @@ class SkyStudy(Subject):
         close = box([1.0 if n > 0 else 0.0 for n in box([float(v < 0.5) for v in found], width, height, max(2, round(side * 0.02)))], width, height, 2)
         weights, light, more = array("f", bytes(12 * count)), array("f", bytes(12 * count)), []
         for i, share in enumerate(found):
+            if not i & 4095:
+                breathe()
             j = 3 * i
             f = below[j], below[j + 1], below[j + 2]
             d = above[j] - f[0], above[j + 1] - f[1], above[j + 2] - f[2]

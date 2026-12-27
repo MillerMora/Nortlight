@@ -9,14 +9,14 @@ import unicodedata
 
 from gi.repository import Gdk, GdkPixbuf, Gegl, Gimp, GimpUi, GLib, GObject, Gtk, Pango
 
-from . import autosave, depths, engine, networks, rebuild
+from . import autosave, depths, engine, networks, pauses, rebuild
 from .adjustments import INKS, chosen_inks
 from .artboards import link_sizes
 from .batch import process_folder
 from .cutout import BEYOND, Objects, Subject, blurred_behind, explain, files_folder, photo_of, reach_of, select_zone
 from .engine import all_looks, apply_look, color, every_layer, layer_id, save_selection, shrink, user_looks, user_looks_path, visible_copy
 from .exposures import Exposures, sources
-from .focus import ALL, resample
+from .focus import resample
 from .i18n import _
 from .masks import as_painted, read_mask
 from . import layer_files, psdlayers, psdtext
@@ -153,24 +153,65 @@ def enlarge(pixbuf, like):
     return pixbuf.scale_simple(like.get_width(), like.get_height(), GdkPixbuf.InterpType.BILINEAR)
 
 
+class Work:
+    """What takes long in a window: it stops for a moment again and again, so that the window goes on answering.
+
+    Something new to draw, or closing the window, ends what was being worked out."""
+    busy = unwanted = closing = False
+    until = 0.0
+
+    @classmethod
+    def run(cls, draw, patience=0.0):
+        """Returns whether it got to the end. patience: seconds in which something new to draw waits instead of ending this."""
+        now = time.monotonic()
+        cls.busy, cls.unwanted, cls.closing, cls.until, pauses.last, pauses.turn = True, False, False, now + patience, now, cls.moment
+        try:
+            draw()
+            return True
+        except pauses.Stopped:
+            return False
+        finally:
+            cls.busy, pauses.turn = False, None
+
+    @classmethod
+    def over(cls):
+        return cls.closing or cls.unwanted and not pauses.kept and time.monotonic() >= cls.until
+
+    @classmethod
+    def moment(cls):
+        until = time.monotonic() + 0.03
+        while not cls.over() and Gtk.events_pending() and time.monotonic() < until:
+            Gtk.main_iteration_do(False)
+        if cls.over():
+            raise pauses.Stopped
+
+    @classmethod
+    def stop(cls, closing=False):
+        """Returns whether there was something to stop: until it ends, nothing else can start."""
+        cls.unwanted, cls.closing = cls.busy, cls.busy and (closing or cls.closing)
+        return cls.busy
+
+
 class Live:
     """Redraws while a slider moves: a quick draft on every step, the sharp version once it rests.
 
-    If even the draft is slow, there is none: the window would freeze over and over, always one step behind.
+    If even the draft is slow, there is none: it would always be one step behind.
     """
     DRAFT = 300                               # long side of the draft, in pixels
-    SLOW = 0.35                               # seconds
+    SLOW = 0.6                                # seconds
 
-    def __init__(self, draw_draft, draw_final):
-        self.draw_draft, self.draw_final = draw_draft, draw_final
+    def __init__(self, draw_draft, draw_final, forget=lambda: None):
+        """forget: after something was left half done, what was noted as already drawn is not."""
+        self.draw_draft, self.draw_final, self.forget = draw_draft, draw_final, forget
         self.idle = self.timer = 0
         self.took, self.warm = 0.0, False
 
     @property
     def busy(self):
-        return bool(self.idle or self.timer)
+        return bool(self.idle or self.timer or Work.busy)
 
     def request(self, *_args):
+        Work.stop()
         # Idle, not a timer: the slider and the window are always served first.
         slow = self.took > self.SLOW
         if not self.idle and not slow:
@@ -179,21 +220,33 @@ class Live:
             GLib.source_remove(self.timer)
         self.timer = GLib.timeout_add(350 if slow else 180, self.on_rest)
 
+    def draw(self, what, patience=0.0):
+        if Work.run(what, patience) and not Work.unwanted or Work.closing:
+            return
+        self.forget()
+        if not self.idle and not self.timer:       # what ended it was not something new to draw, so this is still pending
+            self.rest()
+
     def on_idle(self):
+        if Work.stop():
+            self.idle = GLib.timeout_add(30, self.on_idle)
+            return False
         self.idle = 0
         start = time.monotonic()
-        self.draw_draft()
+        self.draw(self.draw_draft, self.SLOW)   # while a slider moves without rest, the drafts must get to the end to be seen
         # The first draft is slow only because nothing was loaded yet: it must not turn the others off.
         self.took, self.warm = time.monotonic() - start if self.warm else 0.0, True
         return False
 
     def on_rest(self):
+        if Work.stop():
+            return True
         self.timer = 0
         if self.idle:
             GLib.source_remove(self.idle)
             self.idle = 0
         start = time.monotonic()
-        self.draw_final()
+        self.draw(self.draw_final)
         self.took = min(self.took, time.monotonic() - start)
         return False
 
@@ -204,6 +257,7 @@ class Live:
         self.timer = GLib.timeout_add(180, self.on_rest)
 
     def stop(self):
+        Work.stop()
         for source in (self.idle, self.timer):
             if source:
                 GLib.source_remove(source)
@@ -1156,7 +1210,7 @@ class FocusPreview:
         self.left, self.top, self.times, self.pointer, self.held = 0.0, 0.0, 1.0, None, None
         self.drawn, self.moving = (0.0, 0.0, 1.0), 0         # the view that the pictures are of, and the timer to renew them
         self.shade = self.last = None
-        self.live = Live(lambda: self.settle() or self.draft(), lambda: self.settle() or self.final())
+        self.live = Live(lambda: self.settle() or self.draft(), lambda: self.settle() or self.final(), self.forget)
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.canvas = Gtk.DrawingArea(halign=Gtk.Align.CENTER)
@@ -1270,9 +1324,16 @@ class FocusPreview:
         self.say_zoom()
         self.canvas.queue_draw()
 
+    def forget(self):
+        self.last = None
+
     def on_still(self):
+        if Work.stop():
+            return True
         self.moving = 0
-        self.settle()
+        if not Work.run(self.settle):
+            self.forget()
+            self.live.rest()
         return False
 
     def settle(self):
@@ -1792,7 +1853,7 @@ class ShapePreview(SubjectPreview):
     HELP = "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
 
     def __init__(self, image, run, config):
-        self.problem, self.on_change, self.plan, self.made, self.busy = None, lambda: None, None, None, False
+        self.problem, self.on_change, self.plan, self.seen, self.busy = None, lambda: None, None, None, False
         config.set_property("format", "free")        # each photo starts as it is
         config.set_property("width", 100.0)
         config.set_property("height", 100.0)
@@ -1808,6 +1869,9 @@ class ShapePreview(SubjectPreview):
         if not ToolPreview.ASIDE:
             self.widget.pack_start(self.aside, False, False, 0)
         self.handlers = [config.connect("notify::" + name, self.on_size) for name in ("format", "width", "height")]
+
+    def forget(self):
+        self.last = self.seen = None
 
     def close(self):
         for one in self.handlers:
@@ -1841,9 +1905,9 @@ class ShapePreview(SubjectPreview):
     def new_shape(self):
         across, down = goal(*self.real, self.config)
         now = self.study.options(self.config), across, down, self.config.get_property("protect")
-        if self.plan is None or now == self.made:
+        if self.plan is None or now == self.seen:
             return
-        self.made = now
+        self.seen = now
         size = self.w * across, self.h * down
         k = min(1.0, *(room / side for room, side in zip(self.room, size)))
         wide, high = (max(2, round(side * k)) for side in size)
@@ -1920,6 +1984,9 @@ class RetouchPreview(FocusPreview):
             except ValueError as e:
                 error = str(e)
                 copy.delete()
+            except pauses.Stopped:
+                copy.delete()
+                raise
         self.note.set_text(error)
         self.canvas.queue_draw()
 
@@ -1950,7 +2017,7 @@ class PatchPreview(RetouchPreview):
 
     def __init__(self, image, run, config):
         self.healing = Healing.ready = Healing(image)
-        self.waiting, self.more = [], 0
+        self.waiting, self.more, self.closed = [], 0, False
         super().__init__(image, run, config)
 
     def by_itself(self):
@@ -1962,8 +2029,9 @@ class PatchPreview(RetouchPreview):
             super().final()
             return
         areas = separate(self.strokes, *self.healing.size)
-        try:                                 # one at a time: in between, the window goes on listening
-            left = self.healing.follow(areas, self.config.get_property("blend") / 100.0, 1)
+        try:                                 # one at a time, and painting something else does not end the one that was started
+            with pauses.needed():
+                left = self.healing.follow(areas, self.config.get_property("blend") / 100.0, 1)
             self.waiting = [stroke for area in areas[len(areas) - left:] for stroke in area.strokes]
             self.note.set_text("")
             if left and not self.more:
@@ -1975,11 +2043,20 @@ class PatchPreview(RetouchPreview):
 
     def go_on(self):
         self.more = 0
-        self.settle()
-        self.final()
+        if Work.stop():
+            self.more = GLib.timeout_add(30, self.go_on)
+        else:
+            self.live.draw(lambda: self.settle() or self.final())
         return False
 
+    def forget(self):
+        if not self.by_itself():
+            super().forget()
+        elif not self.more and not self.closed:                          # what is left waits its turn
+            self.more = GLib.idle_add(self.go_on)
+
     def close(self):
+        self.closed = True
         if self.more:
             GLib.source_remove(self.more)
         super().close()
@@ -2764,6 +2841,7 @@ def tool_dialog(proc, config, image, key, title, run, arguments):
     if key in CHECKED:                       # what would fail is said before accepting, and Accept waits for it
         preview.on_change = lambda: dialog.set_response_sensitive(Gtk.ResponseType.OK, preview.problem is None)
     handler = config.connect("notify", preview.live.request)
+    dialog.connect("response", lambda *_args: Work.stop(closing=True))
     preview.live.request()
     accepted = dialog.run()
     config.disconnect(handler)

@@ -16,6 +16,7 @@ from .engine import (MARK_FLAGS, add_by_channel, add_filter, make_free_curve, ma
 from .focus import box
 from .i18n import _
 from .matching import apply_similarity, joined
+from .pauses import needed
 from .retouch import fit_of, full_gray, gray_levels
 from .skies import RAW, light_image, number_layer
 
@@ -331,8 +332,9 @@ class Exposures:
             sizes = {(one.get_width(), one.get_height()) for one in photos}
             if len(sizes) > 1:
                 raise ValueError(_("All the photos must have the same size."))
-            self.study(photos)
-        except Exception:
+            with needed():
+                self.study(photos)
+        except BaseException:
             for one in photos:
                 one.delete()
             raise
@@ -451,6 +453,15 @@ class Exposures:
         image.undo_disable()
         if first.get_color_profile():
             image.set_color_profile(first.get_color_profile())
+        try:
+            self.put(photos, image, k, amount)
+        except BaseException:                # also when it is no longer wanted
+            image.delete()
+            raise
+        return image
+
+    def put(self, photos, image, k, amount):
+        width, height = image.get_width(), image.get_height()
 
         def place(i):
             layer = Gimp.Layer.new_from_drawable(photos[i].get_layers()[0], image)
@@ -496,7 +507,6 @@ class Exposures:
         for layer in image.get_layers():
             if layer.has_alpha():
                 layer.flatten()
-        return image
 
     def join(self, config, image, side=None):
         """The result, as a new layer of the image."""

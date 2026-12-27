@@ -4,6 +4,8 @@
 import math
 from operator import sub
 
+from .pauses import breathe
+
 
 def solve(matrix, values):
     """Solve a small system of linear equations."""
@@ -48,7 +50,11 @@ def percentiles(values, low, high):
     counts = [0] * 256
     for v in values:
         counts[v] += 1
-    total, result = len(values), []
+    return levels_between(counts, low, high)
+
+
+def levels_between(counts, low, high):
+    total, result = sum(counts), []
     for order, share in ((range(256), low), (range(255, -1, -1), high)):
         seen = 0
         for level in order:
@@ -88,6 +94,7 @@ SOME = 5                                     # does not divide the width of a pa
 
 def find_patch(a, b, x, y, half, guess, reach):
     """Where the area around (x, y) of picture a is in picture b, as (x, y), or None."""
+    breathe()
     wanted = a.patch(x, y, half)
     if wanted is None:
         return None
@@ -230,6 +237,7 @@ def smooth_fill(values, hole, columns, rows):
     size = max(3.0, len(inside) ** 0.5)
     push = 2.0 / (1.0 + math.sin(math.pi / size))                # with this, the changes cross the hole much sooner
     for _turn in range(max(20, round(2.2 * size))):
+        breathe()
         for i, a, b, c, d in links:
             values[i] += push * ((values[a] + values[b] + values[c] + values[d]) / 4 - values[i])
     return values
@@ -280,6 +288,7 @@ def best_source(pixels, width, height, hole, start=None, reach=None, avoid=froze
     share, blocked = 0.8 * len(ring) / len(expected), hole | avoid
     best, best_score, good = None, math.inf, []
     for dy in range(y_range[0], y_range[1] + 1):
+        breathe()
         for dx in range(x_range[0], x_range[1] + 1):
             # Farther is slightly worse: light and focus change across a photo.
             score = 0.12 * math.hypot(dx, dy) / max(width, height) * len(ring) * 60

@@ -13,6 +13,7 @@ from .engine import (add_filter, color, empty_copy, make_free_curve, save_select
 from .focus import ALL, Matte, focus_map, is_noisy, resample, sharpness as sharp_parts
 from .i18n import _
 from .looks import smooth_band
+from .pauses import needed
 from .regions import Regions
 from .sky import Sky
 
@@ -192,11 +193,12 @@ class Study:
         self.rough, self.matte = (None, None), (None, None)      # the last ones, each with its options
 
     def patches(self):
-        if self.regions is None and self.quick:
-            self.regions = Regions(self.small_colors, *self.small)
-        elif self.regions is None:
-            sharp, blurred = sharp_parts(self.fine, self.coarse, *self.grid)
-            self.regions = Regions(self.small_colors, *self.small, resample(sharp, *self.grid, *self.small), blurred)
+        with needed():
+            if self.regions is None and self.quick:
+                self.regions = Regions(self.small_colors, *self.small)
+            elif self.regions is None:
+                sharp, blurred = sharp_parts(self.fine, self.coarse, *self.grid)
+                self.regions = Regions(self.small_colors, *self.small, resample(sharp, *self.grid, *self.small), blurred)
         return self.regions
 
     def choose(self, config):

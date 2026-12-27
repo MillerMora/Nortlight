@@ -3,7 +3,7 @@
 """Layer tools: fill layers, clipping masks and Blend If."""
 import math
 
-from gi.repository import Gimp
+from gi.repository import Gegl, Gimp
 
 from . import engine
 from .engine import (MARK_FLAGS, add_filter, add_mask, make_free_curve, mask_value, new_layer, picked_color, select_layers, stack,
@@ -49,6 +49,9 @@ def fill_pattern(image, config):
     w, h = image.get_width(), image.get_height()
     # Patterns have a size in pixels, so a small preview must shrink them as much as the photo.
     k = config.get_property("scale") / 100.0 * engine.preview_scale
+    if k < 0.75:
+        repeat_small(image, config, k)
+        return
     with without_selection(image):
         layer = Gimp.Layer.new(image, _("Pattern fill"), max(1, math.ceil(w / k)), max(1, math.ceil(h / k)),
                                Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.NORMAL)
@@ -62,6 +65,38 @@ def fill_pattern(image, config):
         if (layer.get_width(), layer.get_height()) != (w, h):
             layer.scale(w, h, False)
         Gimp.context_pop()
+    finish_fill(image, layer, config)
+
+
+def repeat_small(image, config, k):
+    """Filling a layer many times larger than the photo and shrinking it would be slow: only a few repetitions are shrunk."""
+    pattern = config.get_property("pattern") or Gimp.context_get_pattern()
+    _ok, wide, high, _depth = pattern.get_info()
+
+    def block(length):                       # as many repetitions as needed to end up, almost exactly, in whole pixels
+        few = range(max(1, math.ceil(48 / (length * k))), max(1, math.ceil(48 / (length * k))) + 24)
+        times = min(few, key=lambda n: abs(max(1, round(n * length * k)) / (n * length * k) - 1.0))
+        return times * length, max(1, round(times * length * k))
+    (across, columns), (down, rows) = block(wide), block(high)
+    bench = Gimp.Image.new(across, down, Gimp.ImageBaseType.RGB)
+    try:
+        piece = Gimp.Layer.new(bench, "Pattern", across, down, Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.NORMAL)
+        bench.insert_layer(piece, None, 0)
+        Gimp.context_push()
+        Gimp.context_set_pattern(pattern)
+        Gimp.context_set_interpolation(Gimp.InterpolationType.LINEAR)
+        piece.fill(Gimp.FillType.PATTERN)
+        piece.scale(columns, rows, False)
+        Gimp.context_pop()
+        w, h = image.get_width(), image.get_height()
+        layer = Gimp.Layer.new(image, _("Pattern fill"), w, h, Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.NORMAL)
+        image.insert_layer(layer, None, 0)
+        buffer = layer.get_buffer()
+        buffer.set_pattern(Gegl.Rectangle.new(0, 0, w, h), piece.get_buffer(), 0, 0)
+        buffer.flush()
+        layer.update(0, 0, w, h)
+    finally:
+        bench.delete()
     finish_fill(image, layer, config)
 
 

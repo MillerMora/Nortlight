@@ -8,7 +8,7 @@ import os
 from gi.repository import Gimp, Gio
 
 from .engine import (BW_MIX, add_by_channel, add_clarity, add_curves, add_filter, add_mask, adjustment_group, color, make_curve,
-                     make_free_curve, mask_value, restrict_to_selection, save_selection, scale_of, shrink, stack, stamp_visible, to_srgb, visible_copy)
+                     make_free_curve, mask_value, restrict_to_selection, save_selection, scale_of, shrink, stack, stamp_visible, to_srgb, visible_copy, stretch)
 from .i18n import _
 from .looks import filter_gains, is_identity, light_curve, match_curve
 from .lut import make_profile, parse_cube
@@ -52,18 +52,13 @@ def dehaze(image, config):
     Gimp.Selection.none(image)                   # the map needs the whole photo
     layer = stamp_visible(image, _("Dehaze"))
     k = min(1.0, 700.0 / max(w, h))              # the map is smooth: small is enough, and fast
-    Gimp.context_push()
-    Gimp.context_set_interpolation(Gimp.InterpolationType.LINEAR)
-    if k < 1.0:
-        layer.scale(max(1, round(w * k)), max(1, round(h * k)), False)
+    stretch(layer, max(1, round(w * k)), max(1, round(h * k)))
     add_filter(layer, "gegl:invert-gamma", "Invert", bake=True)
     add_filter(layer, "gimp:desaturate", "Darkest channel", bake=True, mode=Gimp.DesaturateMode.VALUE)
     side = max(layer.get_width(), layer.get_height())
     add_filter(layer, "gegl:median-blur", "Area", bake=True, radius=max(1, round(side / 90)), percentile=92.0)
     add_filter(layer, "gegl:gaussian-blur", "Smooth", bake=True, std_dev_x=side / 60.0, std_dev_y=side / 60.0)
-    if k < 1.0:
-        layer.scale(w, h, False)
-    Gimp.context_pop()
+    stretch(layer, w, h)
     if selection:
         image.select_item(Gimp.ChannelOps.REPLACE, selection)
         image.remove_channel(selection)

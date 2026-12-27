@@ -19,6 +19,8 @@ import urllib.request
 import zlib
 from array import array
 
+from .pauses import meanwhile
+
 OWN = "https://raw.githubusercontent.com/MillerMora/Nortlight/47d3b76bd80c5809cfda6be6dbc27145d86eed74/"
 OWN2 = "https://raw.githubusercontent.com/MillerMora/Nortlight/d9b1f13a5c6b6c22a18275697c6ee209dee9805a/"
 OWN3 = "https://raw.githubusercontent.com/MillerMora/Nortlight/f5b350e8eb7c1e4b1f24a184ea7776e0a7d03926/"
@@ -281,8 +283,8 @@ class Network:
                                             ctypes.cast(sizes, ctypes.c_void_p), len(shape), ctypes.c_int(LONG if long else FLOAT)))
             inputs = (ctypes.c_void_p * len(tensors))(*(t.value for t in tensors))
             names = [(ctypes.c_char_p * len(group))(*(n.encode() for n in group)) for group in (given, wanted)]
-            library.call(RUN, self.session, ctypes.c_void_p(), ctypes.cast(names[0], ctypes.c_void_p), ctypes.cast(inputs, ctypes.c_void_p),
-                         len(tensors), ctypes.cast(names[1], ctypes.c_void_p), len(wanted), ctypes.cast(outputs, ctypes.c_void_p))
+            meanwhile(lambda: library.call(RUN, self.session, ctypes.c_void_p(), ctypes.cast(names[0], ctypes.c_void_p), ctypes.cast(inputs, ctypes.c_void_p),
+                                           len(tensors), ctypes.cast(names[1], ctypes.c_void_p), len(wanted), ctypes.cast(outputs, ctypes.c_void_p)))
             return [ctypes.string_at(library.make(DATA, ctypes.c_void_p(outputs[i])).value, 4 * count) for i, count in enumerate(wanted.values())]
         finally:
             for value in [t.value for t in tensors] + list(outputs):
