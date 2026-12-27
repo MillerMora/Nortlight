@@ -2805,3 +2805,102 @@ msgstr "_Abrir"
 
 msgid "Photos"
 msgstr "Fotos"
+
+msgid "Content-aware scale..."
+msgstr "Redimensionar conforme o conteúdo..."
+
+msgid "Changes the shape of the photo and keeps the one of the subject"
+msgstr "Muda a forma da foto e mantém a do assunto"
+
+msgid "Content-aware scale"
+msgstr "Redimensionamento conforme o conteúdo"
+
+msgid "Free"
+msgstr "Livre"
+
+msgid "Width (%)"
+msgstr "Largura (%)"
+
+msgid "Height (%)"
+msgstr "Altura (%)"
+
+msgid "Protect the subject"
+msgstr "Proteger o assunto"
+
+msgid "Choose a format, or another width or height."
+msgstr "Escolha um formato, ou outra largura ou altura."
+
+msgid "That is too small."
+msgstr "Isso é pequeno demais."
+
+msgid "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
+msgstr "O que está iluminado mantém sua forma. Se faltar algo, arraste uma caixa em volta. Depois clique para adicionar uma parte, ou clique com o botão direito para tirá-la."
+
+msgid "The subject takes almost the whole photo, so it changes too. Cropping can be better."
+msgstr "O assunto ocupa quase toda a foto, então ele também muda. Cortar pode ser melhor."
+
+msgid "Export layers..."
+msgstr "Exportar camadas..."
+
+msgid "Saves each layer in its own file, with its name"
+msgstr "Salva cada camada em seu próprio arquivo, com o seu nome"
+
+msgid "Files that will be saved: %d"
+msgstr "Arquivos que serão salvos: %d"
+
+msgid "A group is saved as a single picture. The names are those of the layers, and no file is overwritten."
+msgstr "Um grupo é salvo como uma única imagem. Os nomes são os das camadas, e nenhum arquivo é sobrescrito."
+
+msgid "Choose at least one size."
+msgstr "Escolha pelo menos um tamanho."
+
+msgid "There are no layers to save."
+msgstr "Não há camadas para salvar."
+
+msgid "Layers saved: %d"
+msgstr "Camadas salvas: %d"
+
+msgid "These have nothing to see by themselves: %s"
+msgstr "Estas não têm nada para mostrar sozinhas: %s"
+
+msgid "The selected ones"
+msgstr "As selecionadas"
+
+msgid "The visible ones"
+msgstr "As visíveis"
+
+msgid "Crop to what each layer has"
+msgstr "Cortar ao que cada camada tem"
+
+msgid "All of them"
+msgstr "Todas"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "4:5"
+msgstr "4:5"
+
+msgid "2:3"
+msgstr "2:3"
+
+msgid "3:4"
+msgstr "3:4"
+
+msgid "9:16"
+msgstr "9:16"
+
+msgid "5:4"
+msgstr "5:4"
+
+msgid "3:2"
+msgstr "3:2"
+
+msgid "4:3"
+msgstr "4:3"
+
+msgid "16:9"
+msgstr "16:9"
+
+msgid "21:9"
+msgstr "21:9"

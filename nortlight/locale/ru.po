@@ -2805,3 +2805,102 @@ msgstr "_Открыть"
 
 msgid "Photos"
 msgstr "Фото"
+
+msgid "Content-aware scale..."
+msgstr "Масштаб с учётом содержимого..."
+
+msgid "Changes the shape of the photo and keeps the one of the subject"
+msgstr "Меняет форму фото и сохраняет форму объекта"
+
+msgid "Content-aware scale"
+msgstr "Масштаб с учётом содержимого"
+
+msgid "Free"
+msgstr "Свободно"
+
+msgid "Width (%)"
+msgstr "Ширина (%)"
+
+msgid "Height (%)"
+msgstr "Высота (%)"
+
+msgid "Protect the subject"
+msgstr "Защитить объект"
+
+msgid "Choose a format, or another width or height."
+msgstr "Выберите формат либо другую ширину или высоту."
+
+msgid "That is too small."
+msgstr "Это слишком мало."
+
+msgid "What is lit keeps its shape. If something is missing, drag a box around it. Then click to add a part, or right click to take one away."
+msgstr "Освещённое сохраняет свою форму. Если чего-то не хватает, обведите это рамкой. Затем щёлкните, чтобы добавить часть, или щёлкните правой кнопкой, чтобы убрать."
+
+msgid "The subject takes almost the whole photo, so it changes too. Cropping can be better."
+msgstr "Объект занимает почти всё фото, поэтому он тоже меняется. Возможно, лучше обрезать."
+
+msgid "Export layers..."
+msgstr "Экспорт слоёв..."
+
+msgid "Saves each layer in its own file, with its name"
+msgstr "Сохраняет каждый слой в отдельный файл с его именем"
+
+msgid "Files that will be saved: %d"
+msgstr "Будет сохранено файлов: %d"
+
+msgid "A group is saved as a single picture. The names are those of the layers, and no file is overwritten."
+msgstr "Группа сохраняется как одно изображение. Имена берутся у слоёв, и файлы не перезаписываются."
+
+msgid "Choose at least one size."
+msgstr "Выберите хотя бы один размер."
+
+msgid "There are no layers to save."
+msgstr "Нет слоёв для сохранения."
+
+msgid "Layers saved: %d"
+msgstr "Сохранено слоёв: %d"
+
+msgid "These have nothing to see by themselves: %s"
+msgstr "Эти слои сами по себе ничего не показывают: %s"
+
+msgid "The selected ones"
+msgstr "Выделенные"
+
+msgid "The visible ones"
+msgstr "Видимые"
+
+msgid "Crop to what each layer has"
+msgstr "Обрезать по содержимому каждого слоя"
+
+msgid "All of them"
+msgstr "Все"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "4:5"
+msgstr "4:5"
+
+msgid "2:3"
+msgstr "2:3"
+
+msgid "3:4"
+msgstr "3:4"
+
+msgid "9:16"
+msgstr "9:16"
+
+msgid "5:4"
+msgstr "5:4"
+
+msgid "3:2"
+msgstr "3:2"
+
+msgid "4:3"
+msgstr "4:3"
+
+msgid "16:9"
+msgstr "16:9"
+
+msgid "21:9"
+msgstr "21:9"

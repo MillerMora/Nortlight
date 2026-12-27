@@ -248,12 +248,14 @@ def main():
     check("subject without networks", without_networks)
     check("sky behind a railing", railing)
     check("merge exposures", exposures)
+    check("export-layers", layer_files)
     check("sky without its network", lambda: heaven(True))
     for name in networks.FILES:
         check("download " + name, lambda: bring(name))
     for name in ("remove-background", "select-subject", "subject-blur"):
         check(name, lambda: finds(name))
     check("sky", lambda: heaven(False))
+    check("content-scale", reshaped)
     check("select-object", lambda: finds("select-object", marks=json.dumps([{"box": [0.35, 0.28, 0.65, 0.72]}])))
     box = json.dumps([{"box": [0.3, 0.2, 0.7, 0.8], "keep": True}])
     for name in ("remove-background", "subject-blur"):
@@ -411,6 +413,73 @@ def skin():
         raise RuntimeError("uneven %s, texture %s, eyebrow %s" % (uneven, texture, changed))
     image.delete()
     return "uneven %.1f to %.1f, texture %.0f %%" % (*uneven, 100 * texture[1] / texture[0])
+
+
+def reshaped():
+    """With another shape for the photo, the ball in the middle stays round, and everything stays where it was."""
+    told = []
+    for form, size in (("1x1", (400, 400)), ("21x9", (600, 257)), ("free", (900, 400))):
+        image = photo()
+        images = len(Gimp.get_images())
+        run("content-scale", image, format=form, width=150.0, height=100.0, protect=100.0,
+            strokes=json.dumps([{"keep": True, "size": 0.05, "points": [[0.42, 0.5], [0.58, 0.5]]}]))
+        layer = image.get_layers()[0]
+        if (image.get_width(), image.get_height()) != size or (layer.get_width(), layer.get_height()) != size or len(image.get_layers()) != 2 \
+                or image.get_layers()[1].get_visible() or len(Gimp.get_images()) != images:
+            raise RuntimeError("%s: %d x %d, %s" % (form, image.get_width(), image.get_height(), [one.get_name() for one in image.get_layers()]))
+        copy = image.duplicate()
+        flat = copy.flatten()
+        data = bytes(flat.get_buffer().get(Gegl.Rectangle.new(0, 0, *size), 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE))
+        copy.delete()
+        red = [(i % size[0], i // size[0]) for i in range(size[0] * size[1]) if data[3 * i] > 150 and data[3 * i + 1] < 90 and data[3 * i + 2] < 90]
+        wide, high = (max(p[k] for p in red) - min(p[k] for p in red) + 1 for k in (0, 1))
+        if not 0.85 < wide / high < 1.18:
+            raise RuntimeError("%s: the ball is %d x %d" % (form, wide, high))
+        told.append("%d x %d" % (wide, high))
+        image.delete()
+    return ", ".join(told)
+
+
+def layer_files():
+    """Each layer in its file, as it is seen, with names that every system admits, and without covering any other file."""
+    from nortlight_core import layer_files as tool
+    place = os.path.join(folder, "layers")
+    os.makedirs(place, exist_ok=True)
+    image = Gimp.Image.new(200, 100, Gimp.ImageBaseType.RGB)
+
+    def fill(name, shade, x, y, width, height, parent=None):
+        layer = Gimp.Layer.new(image, name, width, height, Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.NORMAL)
+        image.insert_layer(layer, parent, 0)
+        layer.set_offsets(x, y)
+        Gimp.context_set_foreground(Gegl.Color.new(shade))
+        layer.edit_fill(Gimp.FillType.FOREGROUND)
+        return layer
+    fill("Background", "#ffffff", 0, 0, 200, 100)
+    fill("a/b: logo.png", "#ff0000", 20, 10, 40, 30)
+    fill("con", "#00ff00", 180, 80, 50, 40)              # partly out of the canvas
+    group = Gimp.GroupLayer.new(image, "Button")
+    image.insert_layer(group, None, 0)
+    fill("below", "#0000ff", 50, 50, 60, 20, group)
+    fill("hidden", "#000000", 0, 0, 200, 100, group).set_visible(False)
+    fill("not seen", "#000000", 0, 0, 10, 10).set_visible(False)
+    images = len(Gimp.get_images())
+    image.clean_all()
+    for _turn in range(2):
+        run("export-layers", image, folder=Gio.File.new_for_path(place), which="visible")
+    if image.is_dirty():
+        raise RuntimeError("the image counts as changed")
+    sizes = {}
+    for name in os.listdir(place):
+        one = Gimp.file_load(QUIET, Gio.File.new_for_path(os.path.join(place, name)))
+        sizes[name] = one.get_width(), one.get_height()
+        one.delete()
+    wanted = {"Background": (200, 100), "a_b_ logo": (40, 30), "_con": (50, 40), "Button": (60, 20)}
+    if sizes != {name + end: size for name, size in wanted.items() for end in (".png", " (2).png")}:
+        raise RuntimeError(sizes)
+    if len(Gimp.get_images()) != images or tool.file_name("Logo.PNG copy") != "Logo copy" or [one.get_visible() for one in image.get_layers()][0]:
+        raise RuntimeError("%d images" % (len(Gimp.get_images()) - images))
+    image.delete()
+    return "%d files" % len(sizes)
 
 
 def bracket():
@@ -757,7 +826,7 @@ def windows(tools):
         return said
     for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject", "select-object",
                  "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move", "smooth-skin", "select-sky",
-                 "replace-sky"):
+                 "replace-sky", "content-scale"):
         check("window " + name, lambda: preview(name))
 
     def exposed():

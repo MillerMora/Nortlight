@@ -76,6 +76,7 @@ class Subject:
     """What is found out about a photo once, however many strokes are painted afterwards."""
     ready = None                             # the one of the open dialog, so that applying gives what was shown
     MEMO = "strokes"                         # the property that keeps the marks
+    instead = True                           # the first box says who is wanted, instead of the one that was found
 
     def __init__(self, image):
         """image: flat, and at most about 1000 pixels long."""
@@ -159,8 +160,7 @@ class Subject:
                     last -= 1
                 values = self.guessed(marks) if self.simple and not last else self.brushed(self.after(marks[:last]), marks[last:])
             else:
-                # The first box says who is wanted, instead of the one that was found.
-                now = None if not last and "box" in marks[0] and marks[0]["keep"] else self.after(marks[:last])
+                now = None if self.instead and not last and "box" in marks[0] and marks[0]["keep"] else self.after(marks[:last])
                 values = self.marked(now, marks[last])
             self.steps[key] = values
         return self.steps[key]

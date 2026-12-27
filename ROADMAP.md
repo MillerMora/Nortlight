@@ -117,8 +117,8 @@ Closer to professional editing:
 - [x] Zoom in the windows where one paints
 - [x] Select the sky, or replace it with one of your photos
 - [x] Join photos with different exposure (HDR)
-- [ ] Export layers to files
-- [ ] Content-aware scale
+- [x] Export layers to files
+- [x] Content-aware scale
 
 ## Out of scope
 
