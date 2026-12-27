@@ -112,6 +112,28 @@ class People(Subject):
         return bytes(self.draw(config, bytearray(super().alpha(config, pixels, columns, rows, part)), columns, rows, part))
 
 
+def skin_of(image):
+    """The skin of the people in a small photo, without eyes, brows or lips: one byte per pixel. None without the networks, or without people."""
+    if not networks.is_ready(files_folder(), ("parts", "face")):
+        return None
+    try:
+        picture, size = picture_of(image), (image.get_width(), image.get_height())
+        found = faces.find(files_folder(), picture)
+        grid = [max(4, round(v * min(1.0, 420.0 / max(size)))) for v in size]
+        parts = dict(zip(faces.KINDS, faces.parts(files_folder(), picture, found, *grid)))
+    except networks.Problem:                 # it is only a help: the color of the skin is still there
+        return None
+    skin = [a + b for a, b in zip(parts["face"], parts["body"])]
+    if sum(skin) < 0.002 * len(skin):
+        return None
+    mask = bytearray(int(255 * min(1.0, max(0.0, 1.6 * v - 0.3))) for v in resample(skin, *grid, *size))
+    for face in found:
+        for name in ("eyes", "brows", "lips", "teeth"):
+            for one in faces.shapes(picture, face, name):
+                one.lay(mask, *size, ALL, (picture.width, picture.height), -1)
+    return bytes(mask)
+
+
 def select_parts(image, config):
     if not People.wanted(config):
         raise ValueError(_("Choose at least one part."))
