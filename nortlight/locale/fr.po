@@ -2679,3 +2679,72 @@ msgstr "Assombrir ce qui n'est pas de la peau"
 
 msgid "No skin was found. Paint over it."
 msgstr "Aucune peau n'a été trouvée. Peignez dessus."
+
+msgid "Select sky..."
+msgstr "Sélectionner le ciel..."
+
+msgid "Finds the sky by itself, also between leaves"
+msgstr "Trouve le ciel tout seul, même entre les feuilles"
+
+msgid "Replace sky..."
+msgstr "Remplacer le ciel..."
+
+msgid "Puts the sky of another photo of yours, with its light on the ground"
+msgstr "Met le ciel d'une autre de vos photos, avec sa lumière sur le sol"
+
+msgid "Photo with the new sky"
+msgstr "Photo avec le nouveau ciel"
+
+msgid "Size (%)"
+msgstr "Taille (%)"
+
+msgid "Horizontal position (%)"
+msgstr "Position horizontale (%)"
+
+msgid "Vertical position (%)"
+msgstr "Position verticale (%)"
+
+msgid "Mirror it"
+msgstr "Retourner"
+
+msgid "Brightness"
+msgstr "Luminosité"
+
+msgid "Light on the ground"
+msgstr "Lumière sur le sol"
+
+msgid "Move the border"
+msgstr "Déplacer le bord"
+
+msgid "Soft border"
+msgstr "Bord doux"
+
+msgid "Choose the photo with the new sky."
+msgstr "Choisissez la photo avec le nouveau ciel."
+
+msgid "No sky was found. Paint over it."
+msgstr "Aucun ciel n'a été trouvé. Peignez dessus."
+
+msgid "Replaced sky"
+msgstr "Ciel remplacé"
+
+msgid "New sky"
+msgstr "Nouveau ciel"
+
+msgid "Light of the sky on the ground"
+msgstr "Lumière du ciel sur le sol"
+
+msgid "Borders without the old sky"
+msgstr "Bords sans l'ancien ciel"
+
+msgid "Find the sky"
+msgstr "Trouver le ciel"
+
+msgid "Continue without it"
+msgstr "Continuer sans lui"
+
+msgid "This tool works best with a small neural network. It is downloaded only once (%d MB)."
+msgstr "Cet outil fonctionne mieux avec un petit réseau de neurones. Il n'est téléchargé qu'une fois (%d Mo)."
+
+msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
+msgstr "Sans lui, le ciel est trouvé d'après ses couleurs. C'est moins exact, et vous utiliserez davantage le pinceau."

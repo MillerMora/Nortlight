@@ -2679,3 +2679,72 @@ msgstr "调暗非皮肤部分"
 
 msgid "No skin was found. Paint over it."
 msgstr "未找到皮肤。请在皮肤上涂抹。"
+
+msgid "Select sky..."
+msgstr "选择天空..."
+
+msgid "Finds the sky by itself, also between leaves"
+msgstr "自动找到天空，包括树叶之间的部分"
+
+msgid "Replace sky..."
+msgstr "替换天空..."
+
+msgid "Puts the sky of another photo of yours, with its light on the ground"
+msgstr "换上您另一张照片的天空，并让其光线影响地面"
+
+msgid "Photo with the new sky"
+msgstr "含新天空的照片"
+
+msgid "Size (%)"
+msgstr "大小 (%)"
+
+msgid "Horizontal position (%)"
+msgstr "水平位置 (%)"
+
+msgid "Vertical position (%)"
+msgstr "垂直位置 (%)"
+
+msgid "Mirror it"
+msgstr "镜像"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Light on the ground"
+msgstr "地面光线"
+
+msgid "Move the border"
+msgstr "移动边缘"
+
+msgid "Soft border"
+msgstr "柔化边缘"
+
+msgid "Choose the photo with the new sky."
+msgstr "请选择含新天空的照片。"
+
+msgid "No sky was found. Paint over it."
+msgstr "未找到天空。请在天空上涂抹。"
+
+msgid "Replaced sky"
+msgstr "已替换的天空"
+
+msgid "New sky"
+msgstr "新天空"
+
+msgid "Light of the sky on the ground"
+msgstr "天空映在地面的光线"
+
+msgid "Borders without the old sky"
+msgstr "去除旧天空的边缘"
+
+msgid "Find the sky"
+msgstr "查找天空"
+
+msgid "Continue without it"
+msgstr "不使用并继续"
+
+msgid "This tool works best with a small neural network. It is downloaded only once (%d MB)."
+msgstr "此工具配合一个小型神经网络效果最佳。只需下载一次（%d MB）。"
+
+msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
+msgstr "不使用时，将根据颜色查找天空。准确度较低，需要更多地使用画笔。"

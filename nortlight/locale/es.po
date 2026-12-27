@@ -2679,3 +2679,72 @@ msgstr "Oscurecer lo que no es piel"
 
 msgid "No skin was found. Paint over it."
 msgstr "No se encontró piel. Pinta sobre ella."
+
+msgid "Select sky..."
+msgstr "Seleccionar cielo..."
+
+msgid "Finds the sky by itself, also between leaves"
+msgstr "Encuentra el cielo por sí sola, también entre las hojas"
+
+msgid "Replace sky..."
+msgstr "Reemplazar cielo..."
+
+msgid "Puts the sky of another photo of yours, with its light on the ground"
+msgstr "Pone el cielo de otra foto tuya, con su luz en el suelo"
+
+msgid "Photo with the new sky"
+msgstr "Foto con el cielo nuevo"
+
+msgid "Size (%)"
+msgstr "Tamaño (%)"
+
+msgid "Horizontal position (%)"
+msgstr "Posición horizontal (%)"
+
+msgid "Vertical position (%)"
+msgstr "Posición vertical (%)"
+
+msgid "Mirror it"
+msgstr "Reflejarlo"
+
+msgid "Brightness"
+msgstr "Brillo"
+
+msgid "Light on the ground"
+msgstr "Luz en el suelo"
+
+msgid "Move the border"
+msgstr "Mover el borde"
+
+msgid "Soft border"
+msgstr "Borde suave"
+
+msgid "Choose the photo with the new sky."
+msgstr "Elige la foto con el cielo nuevo."
+
+msgid "No sky was found. Paint over it."
+msgstr "No se encontró cielo. Pinta sobre él."
+
+msgid "Replaced sky"
+msgstr "Cielo reemplazado"
+
+msgid "New sky"
+msgstr "Cielo nuevo"
+
+msgid "Light of the sky on the ground"
+msgstr "Luz del cielo en el suelo"
+
+msgid "Borders without the old sky"
+msgstr "Bordes sin el cielo viejo"
+
+msgid "Find the sky"
+msgstr "Encontrar el cielo"
+
+msgid "Continue without it"
+msgstr "Continuar sin ella"
+
+msgid "This tool works best with a small neural network. It is downloaded only once (%d MB)."
+msgstr "Esta herramienta funciona mejor con una pequeña red neuronal. Se descarga una sola vez (%d MB)."
+
+msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
+msgstr "Sin ella, el cielo se busca por sus colores. Es menos exacto, y usarás más el pincel."

@@ -115,7 +115,7 @@ Closer to professional editing:
 - [x] Remove a blemish with one click
 - [x] Softer skin that keeps its texture
 - [x] Zoom in the windows where one paints
-- [ ] Select the sky, or replace it with one of your photos
+- [x] Select the sky, or replace it with one of your photos
 - [ ] Join photos with different exposure (HDR)
 - [ ] Export layers to files
 - [ ] Content-aware scale

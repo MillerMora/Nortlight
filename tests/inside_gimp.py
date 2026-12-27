@@ -246,10 +246,13 @@ def main():
     check("clarity without black", soft_edges)
     check("focus area, both sides", both_sides)
     check("subject without networks", without_networks)
+    check("sky behind a railing", railing)
+    check("sky without its network", lambda: heaven(True))
     for name in networks.FILES:
         check("download " + name, lambda: bring(name))
     for name in ("remove-background", "select-subject", "subject-blur"):
         check(name, lambda: finds(name))
+    check("sky", lambda: heaven(False))
     check("select-object", lambda: finds("select-object", marks=json.dumps([{"box": [0.35, 0.28, 0.65, 0.72]}])))
     box = json.dumps([{"box": [0.3, 0.2, 0.7, 0.8], "keep": True}])
     for name in ("remove-background", "subject-blur"):
@@ -407,6 +410,89 @@ def skin():
         raise RuntimeError("uneven %s, texture %s, eyebrow %s" % (uneven, texture, changed))
     image.delete()
     return "uneven %.1f to %.1f, texture %.0f %%" % (*uneven, 100 * texture[1] / texture[0])
+
+
+def railing():
+    """The sky is seen between the bars of a railing. A white shirt and a pair of jeans under the sky are not."""
+    from array import array
+    from nortlight_core import skies
+    columns, rows, width, height, heaven = 800, 600, 400, 300, (150, 186, 222)
+    pixels = bytearray()
+    for y in range(rows):
+        for x in range(columns):
+            color = (90, 120, 70)
+            if y < 300:
+                color = heaven
+            elif y < 420 and 60 <= x < 260:
+                color = (20, 60, 70) if x % 10 < 3 else heaven                       # the railing
+            elif 310 <= y < 420 and 330 <= x < 480:
+                color = (244, 246, 250) if y > 330 else (25, 28, 45)                 # the shirt
+            elif y < 420 and 550 <= x < 750:
+                color = (120, 154, 192) if (x * 7 + y * 13) % 11 else (150, 184, 220)   # the jeans
+            pixels.extend(color)
+    small = [[0.0] * (width * height) for _c in range(3)]
+    for y in range(rows):
+        for x in range(columns):
+            for c in range(3):
+                small[c][y // 2 * width + x // 2] += pixels[3 * (y * columns + x) + c] / 255 / 4
+    found = [float(i // width < 150) for i in range(width * height)]
+    places, blue, _front, _back = skies.behind(bytes(pixels), columns, rows, found, array("f", [v / 255 for v in heaven] * (width * height)),
+                                               small, width, height)
+
+    def share(cells, x, y, wide, high):
+        return sum(bool(cells[j * width + i]) for j in range(y, y + high) for i in range(x, x + wide)) / (wide * high)
+    told = [round(v, 2) for v in (share(places, 35, 155, 90, 45), share(places, 160, 150, 90, 65), share(places, 270, 150, 110, 65),
+                                  share(blue, 280, 155, 90, 50), share(blue, 35, 155, 90, 45))]
+    if told[0] < 0.9 or max(told[1:3]) > 0.02 or told[3] < 0.9 or told[4] > 0.05:
+        raise RuntimeError("railing, shirt, jeans: %s" % told)
+    return str(told)
+
+
+def heaven(simple):
+    """The sky is selected and replaced, not what is in front of it, and a pixel that is half sky takes half of the new one."""
+    from nortlight_core import networks, skies
+    from nortlight_core.cutout import files_folder
+    if simple and networks.is_ready(files_folder(), "sky"):
+        return "the network is already here"
+    image = photo()
+    layer = image.get_layers()[0]
+    # Blades of grass, one pixel of each four, half green and half sky. And a wire far from everything.
+    for shade, area in [("#658786", (x, 254, 1, 6)) for x in range(20, 180, 4)] + [("#202428", (440, 40, 160, 1))]:
+        image.select_rectangle(Gimp.ChannelOps.REPLACE, *area)
+        Gimp.context_set_foreground(Gegl.Color.new(shade))
+        layer.edit_fill(Gimp.FillType.FOREGROUND)
+    Gimp.Selection.none(image)
+    places = [(60, 60), (560, 150), (300, 200), (60, 330), (22, 256), (100, 256), (560, 40)]
+    run("select-sky", image)
+    chosen = image.get_selection().get_buffer()
+    share = [bytes(chosen.get(Gegl.Rectangle.new(x, y, 1, 1), 1.0, "Y u8", Gegl.AbyssPolicy.NONE))[0] for x, y in places]
+    if min(share[:2]) < 230 or share[4] < 190 or max(share[2:4] + share[6:]) > 40 or not 60 < share[5] < 200:
+        raise RuntimeError("selected: %s" % share)
+    other = Gimp.Image.new(300, 200, Gimp.ImageBaseType.RGB)
+    new = Gimp.Layer.new(other, "sky", 300, 200, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    other.insert_layer(new, None, 0)
+    Gimp.context_set_foreground(Gegl.Color.new("#ff9040"))
+    new.edit_fill(Gimp.FillType.FOREGROUND)
+    path = Gio.File.new_for_path(os.path.join(folder, "other%d.png" % simple))
+    Gimp.file_save(QUIET, other, path, None)
+    other.delete()
+    image.select_rectangle(Gimp.ChannelOps.REPLACE, 5, 5, 20, 20)
+    count = len(Gimp.get_images())
+    run("replace-sky", image, photo=path)
+    group = image.get_layers()[0]
+    copy = image.duplicate()
+    data = copy.flatten().get_buffer()
+    seen = [list(bytes(data.get(Gegl.Rectangle.new(x, y, 1, 1), 1.0, "R'G'B' u8", Gegl.AbyssPolicy.NONE))) for x, y in places]
+    copy.delete()
+    if any(abs(a - b) > 6 for i in (0, 1) for a, b in zip(seen[i], (255, 144, 64))) or seen[2][0] < 120 or seen[2][1] > 70 or seen[3][1] < 90:
+        raise RuntimeError("replaced: %s" % seen)
+    if seen[5][2] > 100 or not 120 < seen[5][0] < 235:
+        raise RuntimeError("the old sky is still in the grass: %s" % seen[5])
+    if len(group.get_children()) != 3 or not all(one.get_mask() for one in group.get_children()) or len(Gimp.get_images()) != count \
+            or Gimp.Selection.bounds(image)[2:] != (5, 5, 25, 25):
+        raise RuntimeError("%s, %d images" % ([one.get_name() for one in group.get_children()], len(Gimp.get_images()) - count))
+    image.delete()
+    return "%s, %s" % (share, seen[5])
 
 
 def zones():
@@ -605,7 +691,8 @@ def windows(tools):
         image.delete()
         return said
     for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject", "select-object",
-                 "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move", "smooth-skin"):
+                 "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move", "smooth-skin", "select-sky",
+                 "replace-sky"):
         check("window " + name, lambda: preview(name))
 
     def after_another():
@@ -673,7 +760,8 @@ def windows(tools):
         """From closer, the selection and the marks are where they were."""
         from nortlight_core.focus import resample
         told = []
-        for name in ("quick-select", "focus-area", "select-subject", "remove-background", "smooth-skin", "patch", "content-move", "subject-blur"):
+        for name in ("quick-select", "focus-area", "select-subject", "remove-background", "select-sky", "smooth-skin", "patch", "content-move", "subject-blur",
+                     "replace-sky"):
             image = photo()
             config = pdb.lookup_procedure("nortlight-" + name).create_config()
             shown = ui.PREVIEWS[name](image, tools.TOOLS[name][2], config)
@@ -682,7 +770,7 @@ def windows(tools):
             if name in ("quick-select", "smooth-skin"):
                 shown.change(ball)
             shown.live.stop()
-            whole = shown.exact() if name in ("quick-select", "focus-area", "select-subject", "remove-background") else None
+            whole = shown.exact() if name in ("quick-select", "focus-area", "select-subject", "remove-background", "select-sky") else None
             shown.zoom(1.5, 0.3 * shown.w, 0.3 * shown.h)
             if shown.picture is not shown.first[0] or shown.live.busy or not shown.moving:
                 raise RuntimeError("%s: it does not wait until it is still" % name)

@@ -22,6 +22,7 @@ from array import array
 OWN = "https://raw.githubusercontent.com/MillerMora/Nortlight/47d3b76bd80c5809cfda6be6dbc27145d86eed74/"
 OWN2 = "https://raw.githubusercontent.com/MillerMora/Nortlight/d9b1f13a5c6b6c22a18275697c6ee209dee9805a/"
 OWN3 = "https://raw.githubusercontent.com/MillerMora/Nortlight/f5b350e8eb7c1e4b1f24a184ea7776e0a7d03926/"
+OWN4 = "https://raw.githubusercontent.com/MillerMora/Nortlight/f475c3be0870a9a5a955d2811a499a2bee6e694d/"
 # What each tool needs: name, address, where it starts, its size there and its SHA-256.
 FILES = {
     "subject": [("u2netp.onnx", OWN3 + "u2netp.onnx", 0, 4574861,
@@ -30,6 +31,7 @@ FILES = {
                  "75da6c8d2f8096ec743d071951be73b4a8bc7b3e51d9a6625d63644f90ffeedb")],
     "object": [("object-look.onnx", OWN + "object-look.onnx", 0, 6522651, "71ef003757fef081f4e2ecb0ed0ed32c4dc7b50cc6c5ef74f109de975ee7a74e"),
                ("object-find.onnx", OWN + "object-find.onnx", 0, 4503630, "621e155cf9b258d76c13e5fc33123181089d8f0eb0f541006e4677038d7a3e14")],
+    "sky": [("sky.onnx", OWN4 + "sky.onnx", 0, 2295765, "02618635973cd6c439203630f105e17533dbc37b7a161bda2c07bee4a9619bb0")],
     "noise": [("noise.onnx", OWN + "noise.onnx", 0, 1709457, "825c80a64615e468d3c570c27db7bbb51c43935583b0f72c93ab13f2763e9de8")],
     # 4 times, and 2 times (for 2 it is twice as fast as 4 times made smaller, and as faithful).
     "enlarge": [("enlarge.onnx", OWN + "enlarge.onnx", 0, 2443592, "53ffdecfc623c38aff8df6079e3fa340b8e6fea31e430fe0532e827a717c85e8"),
