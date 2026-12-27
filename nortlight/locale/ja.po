@@ -2961,3 +2961,126 @@ msgstr "垂直または水平であるべきものに沿って線を引いてく
 
 msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
 msgstr "自動で補正するためのはっきりした線がありません。別の方法を選ぶか、手動で線を引いてください。"
+
+msgid "Select parts of a person..."
+msgstr "人物のパーツを選択..."
+
+msgid "Finds the hair, the skin, the clothes, the eyes, the lips or the teeth by itself"
+msgstr "髪、肌、服、目、唇、歯を自動で見つけます"
+
+msgid "Skin of the face"
+msgstr "顔の肌"
+
+msgid "Skin of the body"
+msgstr "体の肌"
+
+msgid "Hair"
+msgstr "髪"
+
+msgid "Clothes"
+msgstr "服"
+
+msgid "Hats, glasses and other things"
+msgstr "帽子、メガネなど"
+
+msgid "Eyes"
+msgstr "目"
+
+msgid "Iris"
+msgstr "虹彩"
+
+msgid "Eyebrows"
+msgstr "眉"
+
+msgid "Lips"
+msgstr "唇"
+
+msgid "Teeth"
+msgstr "歯"
+
+msgid "Choose the parts at the side. If something is missing or left over, paint over it: a short stroke is enough."
+msgstr "横でパーツを選んでください。足りない部分や余分な部分は、上から塗ってください。短い線で十分です。"
+
+msgid "Choose at least one part."
+msgstr "少なくとも1つのパーツを選んでください。"
+
+msgid "No person was found in this photo."
+msgstr "この写真には人物が見つかりませんでした。"
+
+msgid "Tell the parts of a person"
+msgstr "人物のパーツを見分ける"
+
+msgid "Find faces"
+msgstr "顔を見つける"
+
+msgid "Without them, the skin is found only from its color, and wood or sand can be taken for it."
+msgstr "これらがない場合、肌は色だけで見つけるため、木や砂が肌と間違われることがあります。"
+
+msgid "Liquify face..."
+msgstr "顔のゆがみ..."
+
+msgid "Liquify face"
+msgstr "顔のゆがみ"
+
+msgid "Changes the eyes, the nose, the mouth and the shape of a face with sliders"
+msgstr "目、鼻、口、顔の形をスライダーで変えます"
+
+msgid "Size of the eyes"
+msgstr "目の大きさ"
+
+msgid "Height of the eyes"
+msgstr "目の高さ"
+
+msgid "Width of the eyes"
+msgstr "目の幅"
+
+msgid "Tilt of the eyes"
+msgstr "目の傾き"
+
+msgid "Distance between the eyes"
+msgstr "目の間隔"
+
+msgid "Width of the nose"
+msgstr "鼻の幅"
+
+msgid "Raise the nose"
+msgstr "鼻を上げる"
+
+msgid "Smile"
+msgstr "笑顔"
+
+msgid "Width of the mouth"
+msgstr "口の幅"
+
+msgid "Upper lip"
+msgstr "上唇"
+
+msgid "Lower lip"
+msgstr "下唇"
+
+msgid "Width of the face"
+msgstr "顔の幅"
+
+msgid "Jaw"
+msgstr "あご"
+
+msgid "Length of the chin"
+msgstr "あご先の長さ"
+
+msgid "Forehead"
+msgstr "額"
+
+msgid "Other faces"
+msgstr "ほかの顔"
+
+msgid "Click on another face to change it too"
+msgstr "ほかの顔も変えるには、その顔をクリックしてください"
+
+msgid "Move some of the sliders."
+msgstr "スライダーを動かしてください。"
+
+msgid "No face was found in this photo."
+msgstr "この写真には顔が見つかりませんでした。"
+
+msgid "None of these parts was found. Paint over them."
+msgstr "これらのパーツは見つかりませんでした。その上を塗ってください。"

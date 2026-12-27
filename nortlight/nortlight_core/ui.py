@@ -2841,6 +2841,10 @@ class LiquifyPreview:
         self.live = Live(lambda: self.update(True), self.update, self.forget)
         if self.study.forms:
             self.look_at(0)
+        else:
+            small = small_copy(self.full, self.side)
+            self.picture = self.result = thumbnail(small)
+            small.delete()
 
     def forget(self):
         self.last = None

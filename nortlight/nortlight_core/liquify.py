@@ -134,9 +134,22 @@ LIQUIFY_TOOLS = {
     "liquify-face": ("Retouch", "Liquify face...", liquify_face, "Changes the eyes, the nose, the mouth and the shape of a face with sliders"),
 }
 LIQUIFY_ARGUMENTS = {
-    "liquify-face": [("scale", name, label, -100, 100, 0) for name, label in (
-        ("eye-size", "Size of the eyes"), ("eye-height", "Height of the eyes"), ("eye-width", "Width of the eyes"), ("eye-tilt", "Tilt of the eyes"),
-        ("eye-distance", "Distance between the eyes"), ("nose-width", "Width of the nose"), ("nose-height", "Raise the nose"), ("smile", "Smile"),
-        ("mouth-width", "Width of the mouth"), ("upper-lip", "Upper lip"), ("lower-lip", "Lower lip"), ("face-width", "Width of the face"), ("jaw", "Jaw"),
-        ("chin", "Length of the chin"), ("forehead", "Forehead"))] + [("memo", "faces", "Other faces")],
+    "liquify-face": [
+        ("scale", "eye-size", "Size of the eyes", -100, 100, 0),
+        ("scale", "eye-height", "Height of the eyes", -100, 100, 0),
+        ("scale", "eye-width", "Width of the eyes", -100, 100, 0),
+        ("scale", "eye-tilt", "Tilt of the eyes", -100, 100, 0),
+        ("scale", "eye-distance", "Distance between the eyes", -100, 100, 0),
+        ("scale", "nose-width", "Width of the nose", -100, 100, 0),
+        ("scale", "nose-height", "Raise the nose", -100, 100, 0),
+        ("scale", "smile", "Smile", -100, 100, 0),
+        ("scale", "mouth-width", "Width of the mouth", -100, 100, 0),
+        ("scale", "upper-lip", "Upper lip", -100, 100, 0),
+        ("scale", "lower-lip", "Lower lip", -100, 100, 0),
+        ("scale", "face-width", "Width of the face", -100, 100, 0),
+        ("scale", "jaw", "Jaw", -100, 100, 0),
+        ("scale", "chin", "Length of the chin", -100, 100, 0),
+        ("scale", "forehead", "Forehead", -100, 100, 0),
+        ("memo", "faces", "Other faces"),
+    ],
 }

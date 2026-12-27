@@ -97,7 +97,7 @@ def source_texts():
                                  for v in d.values if isinstance(v, ast.Constant))
                 if table == "SIZES":
                     texts.update(e.elts[0].value for e in node.value.values)
-                if table in ("NOTHING_SAVED", "HELP", "MIXER_HELP", "WITHOUT_SKY") and node.value.value:
+                if table in ("NOTHING_SAVED", "HELP", "MIXER_HELP", "WITHOUT", "NOTHING") and node.value.value:
                     texts.add(node.value.value)
                 if table == "GLYPHS":
                     texts.update(entry.elts[0].value for entry in node.value.elts)
@@ -759,7 +759,7 @@ class Networks(unittest.TestCase):
     def test_every_file_is_known(self):
         engines = [(name, networks.WHEELS + wheel, *rest) for name, wheel, *rest in networks.ENGINES.values()]
         for name, url, start, size, digest in engines + [part for files in networks.FILES.values() for part in files]:
-            self.assertTrue(url.startswith("https://") and start >= 0 and 1e6 < size < 5e7 and re.fullmatch("[0-9a-f]{64}", digest), name)
+            self.assertTrue(url.startswith("https://") and start >= 0 and 2e5 < size < 5e7 and re.fullmatch("[0-9a-f]{64}", digest), name)
             self.assertTrue(not url.startswith(networks.WHEELS) or "onnxruntime-%s-" % networks.VERSION in url, name)
 
     def test_networks_come_from_our_branch(self):
@@ -771,7 +771,7 @@ class Networks(unittest.TestCase):
         with open(os.path.join(PLUGIN, "..", "README.md"), encoding="utf-8") as f:
             limits = next(line for line in f if "use small neural networks" in line)
         titles = {"sky": "*Select sky* and *Replace sky*", "subject": "*Blur behind the subject*", "object": "*Select object*", "depth": "*Depth blur*",
-                  "noise": "*Reduce noise*", "enlarge": "*Enlarge photo*"}
+                  "noise": "*Reduce noise*", "enlarge": "*Enlarge photo*", "parts": "*Select parts of a person* and *Smooth skin*", "face": "*Liquify face*"}
         for name, files in networks.FILES.items():
             if name == "subject":            # it is downloaded together with the one that completes it
                 files = files + networks.FILES["object"]

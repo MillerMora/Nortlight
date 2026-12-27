@@ -124,7 +124,7 @@ def skin_of(image):
     except networks.Problem:                 # it is only a help: the color of the skin is still there
         return None
     skin = [a + b for a, b in zip(parts["face"], parts["body"])]
-    if sum(skin) < 0.002 * len(skin):
+    if sum(v > 0.5 for v in skin) < 0.002 * len(skin):       # also when a cheek takes the whole photo: there is no person to recognize
         return None
     mask = bytearray(int(255 * min(1.0, max(0.0, 1.6 * v - 0.3))) for v in resample(skin, *grid, *size))
     for face in found:

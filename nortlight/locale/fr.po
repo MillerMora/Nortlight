@@ -2961,3 +2961,126 @@ msgstr "Tracez une ligne sur quelque chose qui devrait être vertical ou horizon
 
 msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
 msgstr "Il n'y a pas de lignes nettes pour redresser cette photo automatiquement. Choisissez une autre façon, ou tracez les lignes à la main."
+
+msgid "Select parts of a person..."
+msgstr "Sélectionner des parties d'une personne..."
+
+msgid "Finds the hair, the skin, the clothes, the eyes, the lips or the teeth by itself"
+msgstr "Trouve tout seul les cheveux, la peau, les vêtements, les yeux, les lèvres ou les dents"
+
+msgid "Skin of the face"
+msgstr "Peau du visage"
+
+msgid "Skin of the body"
+msgstr "Peau du corps"
+
+msgid "Hair"
+msgstr "Cheveux"
+
+msgid "Clothes"
+msgstr "Vêtements"
+
+msgid "Hats, glasses and other things"
+msgstr "Chapeaux, lunettes et autres objets"
+
+msgid "Eyes"
+msgstr "Yeux"
+
+msgid "Iris"
+msgstr "Iris"
+
+msgid "Eyebrows"
+msgstr "Sourcils"
+
+msgid "Lips"
+msgstr "Lèvres"
+
+msgid "Teeth"
+msgstr "Dents"
+
+msgid "Choose the parts at the side. If something is missing or left over, paint over it: a short stroke is enough."
+msgstr "Choisissez les parties sur le côté. S'il manque quelque chose ou s'il y en a trop, peignez dessus : un trait court suffit."
+
+msgid "Choose at least one part."
+msgstr "Choisissez au moins une partie."
+
+msgid "No person was found in this photo."
+msgstr "Aucune personne n'a été trouvée sur cette photo."
+
+msgid "Tell the parts of a person"
+msgstr "Distinguer les parties d'une personne"
+
+msgid "Find faces"
+msgstr "Trouver les visages"
+
+msgid "Without them, the skin is found only from its color, and wood or sand can be taken for it."
+msgstr "Sans eux, la peau est trouvée seulement par sa couleur, et le bois ou le sable peuvent être confondus avec elle."
+
+msgid "Liquify face..."
+msgstr "Fluidité du visage..."
+
+msgid "Liquify face"
+msgstr "Fluidité du visage"
+
+msgid "Changes the eyes, the nose, the mouth and the shape of a face with sliders"
+msgstr "Change les yeux, le nez, la bouche et la forme d'un visage avec des curseurs"
+
+msgid "Size of the eyes"
+msgstr "Taille des yeux"
+
+msgid "Height of the eyes"
+msgstr "Hauteur des yeux"
+
+msgid "Width of the eyes"
+msgstr "Largeur des yeux"
+
+msgid "Tilt of the eyes"
+msgstr "Inclinaison des yeux"
+
+msgid "Distance between the eyes"
+msgstr "Distance entre les yeux"
+
+msgid "Width of the nose"
+msgstr "Largeur du nez"
+
+msgid "Raise the nose"
+msgstr "Remonter le nez"
+
+msgid "Smile"
+msgstr "Sourire"
+
+msgid "Width of the mouth"
+msgstr "Largeur de la bouche"
+
+msgid "Upper lip"
+msgstr "Lèvre supérieure"
+
+msgid "Lower lip"
+msgstr "Lèvre inférieure"
+
+msgid "Width of the face"
+msgstr "Largeur du visage"
+
+msgid "Jaw"
+msgstr "Mâchoire"
+
+msgid "Length of the chin"
+msgstr "Longueur du menton"
+
+msgid "Forehead"
+msgstr "Front"
+
+msgid "Other faces"
+msgstr "Autres visages"
+
+msgid "Click on another face to change it too"
+msgstr "Cliquez sur un autre visage pour le changer aussi"
+
+msgid "Move some of the sliders."
+msgstr "Déplacez un des curseurs."
+
+msgid "No face was found in this photo."
+msgstr "Aucun visage n'a été trouvé sur cette photo."
+
+msgid "None of these parts was found. Paint over them."
+msgstr "Aucune de ces parties n'a été trouvée. Peignez dessus."

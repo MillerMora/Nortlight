@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0 - 2026-12-27
+
+For portraits: select the parts of a person, and change a face with sliders. With them, the list of tools is complete.
+
+- New: *Select parts of a person*, in the Selection menu. Skin of the face or of the body, hair, clothes, hats and glasses, eyes, iris, eyebrows, lips and teeth. Choose several at once, and correct the result with the brush
+- New: *Liquify face*, in the Retouch menu. 15 sliders for the eyes, the nose, the mouth, the jaw, the chin and the forehead. The background does not bend, and the result is a new layer over your photo
+- With several people, click on each face: every one keeps its own changes
+- *Smooth skin* now knows what skin is, and no longer takes wood or sand for it. It offers a download for that, and also works without it
+- The new tools use small neural networks by Google (11 MB in total) that run on your computer. Nortlight asks before downloading them
+- From here on, Nortlight gets fixes and support for new versions of GIMP. New tools come if the people who use it ask for them
+
 ## 2.9.0 - 2026-12-27
 
 Straighten a photo by itself: horizons that are not level, and buildings that lean.

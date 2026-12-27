@@ -2961,3 +2961,126 @@ msgstr "Traza una línea sobre algo que debería estar vertical u horizontal. Co
 
 msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
 msgstr "No hay líneas claras para enderezar esta foto automáticamente. Elige otra forma, o traza las líneas a mano."
+
+msgid "Select parts of a person..."
+msgstr "Seleccionar partes de una persona..."
+
+msgid "Finds the hair, the skin, the clothes, the eyes, the lips or the teeth by itself"
+msgstr "Encuentra por sí sola el pelo, la piel, la ropa, los ojos, los labios o los dientes"
+
+msgid "Skin of the face"
+msgstr "Piel de la cara"
+
+msgid "Skin of the body"
+msgstr "Piel del cuerpo"
+
+msgid "Hair"
+msgstr "Pelo"
+
+msgid "Clothes"
+msgstr "Ropa"
+
+msgid "Hats, glasses and other things"
+msgstr "Gorros, gafas y otras cosas"
+
+msgid "Eyes"
+msgstr "Ojos"
+
+msgid "Iris"
+msgstr "Iris"
+
+msgid "Eyebrows"
+msgstr "Cejas"
+
+msgid "Lips"
+msgstr "Labios"
+
+msgid "Teeth"
+msgstr "Dientes"
+
+msgid "Choose the parts at the side. If something is missing or left over, paint over it: a short stroke is enough."
+msgstr "Elige las partes al lado. Si falta o sobra algo, pinta encima: basta un trazo corto."
+
+msgid "Choose at least one part."
+msgstr "Elige al menos una parte."
+
+msgid "No person was found in this photo."
+msgstr "No se encontró ninguna persona en esta foto."
+
+msgid "Tell the parts of a person"
+msgstr "Distinguir las partes de una persona"
+
+msgid "Find faces"
+msgstr "Encontrar caras"
+
+msgid "Without them, the skin is found only from its color, and wood or sand can be taken for it."
+msgstr "Sin ellas, la piel se encuentra solo por su color, y la madera o la arena se pueden confundir con ella."
+
+msgid "Liquify face..."
+msgstr "Licuar cara..."
+
+msgid "Liquify face"
+msgstr "Licuar cara"
+
+msgid "Changes the eyes, the nose, the mouth and the shape of a face with sliders"
+msgstr "Cambia los ojos, la nariz, la boca y la forma de una cara con deslizadores"
+
+msgid "Size of the eyes"
+msgstr "Tamaño de los ojos"
+
+msgid "Height of the eyes"
+msgstr "Altura de los ojos"
+
+msgid "Width of the eyes"
+msgstr "Anchura de los ojos"
+
+msgid "Tilt of the eyes"
+msgstr "Inclinación de los ojos"
+
+msgid "Distance between the eyes"
+msgstr "Distancia entre los ojos"
+
+msgid "Width of the nose"
+msgstr "Anchura de la nariz"
+
+msgid "Raise the nose"
+msgstr "Subir la nariz"
+
+msgid "Smile"
+msgstr "Sonrisa"
+
+msgid "Width of the mouth"
+msgstr "Anchura de la boca"
+
+msgid "Upper lip"
+msgstr "Labio superior"
+
+msgid "Lower lip"
+msgstr "Labio inferior"
+
+msgid "Width of the face"
+msgstr "Anchura de la cara"
+
+msgid "Jaw"
+msgstr "Mandíbula"
+
+msgid "Length of the chin"
+msgstr "Largo del mentón"
+
+msgid "Forehead"
+msgstr "Frente"
+
+msgid "Other faces"
+msgstr "Otras caras"
+
+msgid "Click on another face to change it too"
+msgstr "Haz clic en otra cara para cambiarla también"
+
+msgid "Move some of the sliders."
+msgstr "Mueve alguno de los deslizadores."
+
+msgid "No face was found in this photo."
+msgstr "No se encontró ninguna cara en esta foto."
+
+msgid "None of these parts was found. Paint over them."
+msgstr "No se encontró ninguna de estas partes. Pinta sobre ellas."

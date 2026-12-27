@@ -2961,3 +2961,126 @@ msgstr ""
 
 msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
 msgstr ""
+
+msgid "Select parts of a person..."
+msgstr ""
+
+msgid "Finds the hair, the skin, the clothes, the eyes, the lips or the teeth by itself"
+msgstr ""
+
+msgid "Skin of the face"
+msgstr ""
+
+msgid "Skin of the body"
+msgstr ""
+
+msgid "Hair"
+msgstr ""
+
+msgid "Clothes"
+msgstr ""
+
+msgid "Hats, glasses and other things"
+msgstr ""
+
+msgid "Eyes"
+msgstr ""
+
+msgid "Iris"
+msgstr ""
+
+msgid "Eyebrows"
+msgstr ""
+
+msgid "Lips"
+msgstr ""
+
+msgid "Teeth"
+msgstr ""
+
+msgid "Choose the parts at the side. If something is missing or left over, paint over it: a short stroke is enough."
+msgstr ""
+
+msgid "Choose at least one part."
+msgstr ""
+
+msgid "No person was found in this photo."
+msgstr ""
+
+msgid "Tell the parts of a person"
+msgstr ""
+
+msgid "Find faces"
+msgstr ""
+
+msgid "Without them, the skin is found only from its color, and wood or sand can be taken for it."
+msgstr ""
+
+msgid "Liquify face..."
+msgstr ""
+
+msgid "Liquify face"
+msgstr ""
+
+msgid "Changes the eyes, the nose, the mouth and the shape of a face with sliders"
+msgstr ""
+
+msgid "Size of the eyes"
+msgstr ""
+
+msgid "Height of the eyes"
+msgstr ""
+
+msgid "Width of the eyes"
+msgstr ""
+
+msgid "Tilt of the eyes"
+msgstr ""
+
+msgid "Distance between the eyes"
+msgstr ""
+
+msgid "Width of the nose"
+msgstr ""
+
+msgid "Raise the nose"
+msgstr ""
+
+msgid "Smile"
+msgstr ""
+
+msgid "Width of the mouth"
+msgstr ""
+
+msgid "Upper lip"
+msgstr ""
+
+msgid "Lower lip"
+msgstr ""
+
+msgid "Width of the face"
+msgstr ""
+
+msgid "Jaw"
+msgstr ""
+
+msgid "Length of the chin"
+msgstr ""
+
+msgid "Forehead"
+msgstr ""
+
+msgid "Other faces"
+msgstr ""
+
+msgid "Click on another face to change it too"
+msgstr ""
+
+msgid "Move some of the sliders."
+msgstr ""
+
+msgid "No face was found in this photo."
+msgstr ""
+
+msgid "None of these parts was found. Paint over them."
+msgstr ""
