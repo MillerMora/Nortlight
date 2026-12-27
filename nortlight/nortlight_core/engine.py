@@ -114,7 +114,7 @@ def mix_colors(group, p):
     turn(0)
 
 
-def add_by_channel(layer, operation, name, channels):
+def add_by_channel(layer, operation, name, channels, bake=False):
     """One Curves or Levels filter with other options for each channel. channels: {channel: {option: value}}.
 
     A filter per channel gives the same picture, but GIMP goes through the whole photo for every filter, each time that
@@ -127,7 +127,10 @@ def add_by_channel(layer, operation, name, channels):
         for key, value in options.items():
             config.set_property(key.replace("_", "-"), value)
         f.update()
-    layer.append_filter(f)
+    if bake:
+        layer.merge_filter(f)
+    else:
+        layer.append_filter(f)
     return f
 
 

@@ -11,6 +11,7 @@ from .cutout import CUTOUT_ARGUMENTS, CUTOUT_TOOLS
 from .depths import DEPTH_ARGUMENTS, DEPTH_TOOLS
 from .engine import (BW_MIX, add_curves, add_filter, add_mask, adjustment_group, color, make_curve,
                      new_layer, save_selection, scale_of, stamp_visible, to_srgb, without_selection)
+from .exposures import EXPOSURE_ARGUMENTS, EXPOSURE_TOOLS, forget_photos
 from .i18n import _
 from .layers import LAYER_ARGUMENTS, LAYER_TOOLS
 from .library import LIBRARY_ARGUMENTS, LIBRARY_TOOLS, load_action_choice
@@ -247,15 +248,15 @@ TOOLS = {
     "cinema-bars":     ("Effects", "Cinema bars...", cinema_bars, "Black bars with a cinema ratio"),
     "double-exposure": ("Effects", "Double exposure...", double_exposure, "Blend another photo on top"),
 }
-for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, PSD_TOOLS, PSD_LAYER_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, CUTOUT_TOOLS, DEPTH_TOOLS, REBUILD_TOOLS, RETOUCH_TOOLS, SKIN_TOOLS, SKY_TOOLS, MASK_TOOLS, STACK_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS, ARTBOARD_TOOLS, TIMELINE_TOOLS,
+for more in (ADJUSTMENTS, LAYER_TOOLS, STYLE_TOOLS, VECTOR_TOOLS, PSD_TOOLS, PSD_LAYER_TOOLS, SHAPE_TOOLS, SELECTION_TOOLS, CUTOUT_TOOLS, DEPTH_TOOLS, REBUILD_TOOLS, RETOUCH_TOOLS, SKIN_TOOLS, SKY_TOOLS, MASK_TOOLS, STACK_TOOLS, EXPOSURE_TOOLS, WORKFLOW_TOOLS, PRINT_TOOLS, ARTBOARD_TOOLS, TIMELINE_TOOLS,
              LIBRARY_TOOLS):
     TOOLS.update(more)
-for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, PSD_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, CUTOUT_ARGUMENTS, DEPTH_ARGUMENTS, REBUILD_ARGUMENTS, RETOUCH_ARGUMENTS, SKIN_ARGUMENTS, SKY_ARGUMENTS, MASK_ARGUMENTS, STACK_ARGUMENTS,
+for more in (LAYER_ARGUMENTS, STYLE_ARGUMENTS, VECTOR_ARGUMENTS, PSD_ARGUMENTS, SHAPE_ARGUMENTS, SELECTION_ARGUMENTS, CUTOUT_ARGUMENTS, DEPTH_ARGUMENTS, REBUILD_ARGUMENTS, RETOUCH_ARGUMENTS, SKIN_ARGUMENTS, SKY_ARGUMENTS, MASK_ARGUMENTS, STACK_ARGUMENTS, EXPOSURE_ARGUMENTS,
              WORKFLOW_ARGUMENTS, PRINT_ARGUMENTS, ARTBOARD_ARGUMENTS, LIBRARY_ARGUMENTS):
     ARGUMENTS.update(more)
 # These do not change the image in a way worth repeating, or are part of recording itself.
 NOT_RECORDED = {"actions", "action-folder", "variables", "snapshots", "comps", "compare", "contact-sheet", "export-sizes", "print-file", "psd-text",
-                "psd-adjustments", "artboard-export", "timeline", "enlarge"}
+                "psd-adjustments", "artboard-export", "timeline", "enlarge", "merge-exposures"}
 
 ARGUMENTS.update({
     "duotone": [("color", "shadows", "Shadow color", DUOTONE[0]), ("color", "highlights", "Highlight color", DUOTONE[1])],
@@ -266,4 +267,4 @@ ARGUMENTS.update({
 })
 # Tools whose dialog opens with the options of what is selected.
 PREPARE = {"edit-shape": load_shape, "mask-options": load_mask_options, "opentype": load_features, "artboard-size": load_board, "reduce-noise": load_noise,
-           "cinema-bars": load_bars, "focus-area": load_focus, "actions": load_action_choice}
+           "cinema-bars": load_bars, "focus-area": load_focus, "actions": load_action_choice, "merge-exposures": forget_photos}

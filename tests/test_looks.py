@@ -2,16 +2,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run with: python3 -m unittest discover tests  (GIMP is not needed)."""
 import ast
+import importlib.util
 import json
 import math
 import os
 import re
 import struct
 import sys
+import tarfile
 import tempfile
 import unittest
 
-PLUGIN = os.path.join(os.path.dirname(__file__), "..", "nortlight")
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+PLUGIN = os.path.join(ROOT, "nortlight")
 sys.path.insert(0, PLUGIN)
 from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky  # noqa: E402
 from nortlight_core import frames, networks, psd, psdcolor, puppet, subject  # noqa: E402
@@ -774,6 +777,20 @@ class Networks(unittest.TestCase):
                 files = files + networks.FILES["object"]
             size = sum(part[3] for part in files) / 1e6
             self.assertIn("%s (%s MB" % (titles[name], "%.1f" % size if size < 10 else round(size)), limits)
+
+    def test_packages_have_the_same_lines_on_all_systems(self):
+        build = importlib.util.spec_from_file_location("build", os.path.join(ROOT, "packaging", "build.py"))
+        module = importlib.util.module_from_spec(build)
+        build.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "one.py")
+            with open(path, "wb") as f:
+                f.write(b"#!/usr/bin/env python3\r\nx = 1\r\n")
+            self.assertEqual(module.content(path), b"#!/usr/bin/env python3\nx = 1\n")
+            module.build(folder)
+            with tarfile.open(os.path.join(folder, "nortlight.tar.gz")) as package:
+                for entry in package:
+                    self.assertNotIn(b"\r\n", package.extractfile(entry).read(), entry.name)
 
     def test_download_waits_for_a_busy_server(self):
         answers, asked, waits = ["HTTP Error 503: busy", "curl: (22) The requested URL returned error: 502"], [], networks.WAITS

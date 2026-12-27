@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0 - 2026-12-26
+
+Join photos of the same scene with more and less light, to see both the highlights and the shadows.
+
+- New: *Merge exposures*, in the Combine photos menu. Open one photo and choose the others, or open them all as layers
+- It puts them in place by itself, so they can be taken by hand, and it removes what moved from one photo to another
+- *Natural look* decides how much of the light of the scene stays, and there is more or less detail in the highlights and in the shadows. The result is a new layer: your photos do not change
+- *Auto-align layers* also works with photos that have more or less light than each other
+
 ## 2.5.0 - 2026-12-26
 
 Select the sky in one step, or put the sky of another of your photos in its place.

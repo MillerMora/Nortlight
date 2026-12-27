@@ -2748,3 +2748,60 @@ msgstr "このツールは小さなニューラルネットワークを使うと
 
 msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 msgstr "使わない場合、空は色から探します。精度は下がり、ブラシを使う場面が増えます。"
+
+msgid "Merge exposures..."
+msgstr "露出を合成..."
+
+msgid "Joins photos with more and less light, to see both the highlights and the shadows"
+msgstr "明るさの違う写真を合成し、明るい部分も暗い部分も見えるようにします"
+
+msgid "Natural look"
+msgstr "自然な見た目"
+
+msgid "Detail in the highlights"
+msgstr "明るい部分の細部"
+
+msgid "Detail in the shadows"
+msgstr "暗い部分の細部"
+
+msgid "Remove what moved"
+msgstr "動いたものを取り除く"
+
+msgid "Merged exposures"
+msgstr "合成した露出"
+
+msgid "Choose two or more photos of the same scene, with more and less light."
+msgstr "同じ場面を明るさを変えて撮った写真を 2 枚以上選んでください。"
+
+msgid "It works with up to %d photos."
+msgstr "最大 %d 枚の写真で使えます。"
+
+msgid "All the photos must have the same size."
+msgstr "すべての写真が同じサイズである必要があります。"
+
+msgid "Some photos could not be aligned. If the result looks double, take the photos with the camera still."
+msgstr "位置を合わせられない写真がありました。結果が二重に見える場合は、カメラを固定して撮影してください。"
+
+msgid "Choose photos..."
+msgstr "写真を選択..."
+
+msgid "Photos of the same scene, with more and less light"
+msgstr "同じ場面を明るさを変えて撮った写真"
+
+msgid "Pictures"
+msgstr "画像"
+
+msgid "All files"
+msgstr "すべてのファイル"
+
+msgid "With Ctrl or Shift, several are chosen. The one that is open also counts."
+msgstr "Ctrl または Shift で複数選べます。開いている写真も含まれます。"
+
+msgid "Looking at the photos..."
+msgstr "写真を調べています..."
+
+msgid "_Open"
+msgstr "開く(_O)"
+
+msgid "Photos"
+msgstr "写真"

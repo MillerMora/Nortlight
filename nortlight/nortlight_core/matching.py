@@ -148,6 +148,38 @@ def apply_similarity(fit, x, y):
     return a * x - b * y + tx, b * x + a * y + ty
 
 
+def joined(second, first):
+    """One step that does the first one and then the second one."""
+    a, b, _tx, _ty = second
+    c, d, tx, ty = first
+    return a * c - b * d, a * d + b * c, *apply_similarity(second, tx, ty)
+
+
+def even_tones(levels, *more):
+    """The same pictures with their tones spread evenly, as lists. So photos with more or less light look alike.
+
+    The tones are counted in the largest of the levels, and more are other pictures of the same photo."""
+    data, seen, table = levels[-1].data, 0, bytearray()
+    for tone in range(256):
+        count = data.count(tone)
+        table.append(round((seen + count / 2) / len(data) * 255))
+        seen += count
+    return [Gray(one.width, one.height, bytes(one.data).translate(bytes(table))) for one in [*levels, *more]]
+
+
+def mismatch(fit, a, b):
+    """How different two pictures are when the first one is moved like that. Without what falls out of the other one."""
+    total = count = 0
+    for y in range(1, a.height, 3):
+        for x in range(1, a.width, 3):
+            u, v = apply_similarity(fit, x, y)
+            u, v = round(u), round(v)
+            if 0 <= u < b.width and 0 <= v < b.height:
+                total += abs(a.data[y * a.width + x] - b.data[v * b.width + u])
+                count += 1
+    return total / count if count > a.width * a.height / 18 else 255.0
+
+
 def align(level_a, level_b):
     """Similarity from picture a to picture b. Each argument is a list of Gray, small to large."""
     small_a, small_b = level_a[0], level_b[0]

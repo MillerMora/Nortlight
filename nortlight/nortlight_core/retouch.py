@@ -13,7 +13,7 @@ from .engine import (add_by_channel, add_filter, add_mask, adjustment_group, col
                      save_selection, scale_of, stack, stamp_visible, stretch, visible_copy, without_selection, write_pixels)
 from .i18n import _
 from .looks import smooth_band
-from .matching import (Gray, align, apply_similarity, best_source, convex, homography, percentiles, refine_fit, smooth_fill)
+from .matching import (Gray, align, apply_similarity, best_source, convex, even_tones, homography, mismatch, percentiles, refine_fit, smooth_fill)
 from .focus import resample
 from .regions import enclosed, painted
 from .selections import Strokes, Study, layer_of, output_gray, put_mask, read_strokes, sharpness
@@ -512,6 +512,34 @@ def full_gray(layer):
     return Gray(layer.get_width(), layer.get_height(), data)
 
 
+def fit_of(levels, full, other_levels, other_full):
+    """How to move, turn and scale a photo to match another one, in pixels of the full size, or None.
+
+    They can have more or less light than each other. full: the photos at their size, for the last step."""
+    *levels, full = even_tones(levels, full)
+    *other_levels, other_full = even_tones(other_levels, other_full)
+    fit = align(levels, other_levels)
+    if fit is None and len(levels) > 1:      # e.g. almost everything is black when it is small: it can still be close to its place
+        fit = refine_fit((1.0, 0.0, 0.0, 0.0), levels[1], other_levels[1], 13, 9)
+        if fit and len(levels) > 2:
+            k = levels[2].width / levels[1].width
+            fit = refine_fit((fit[0], fit[1], fit[2] * k, fit[3] * k), levels[2], other_levels[2], 13, max(4, math.ceil(k * 1.5)))
+    if fit is None:
+        return None
+    fit = refine_fit(fit, levels[-1], other_levels[-1], 13, 4, 12) or fit
+    # Where there is almost nothing to compare, it can find a place that is worse than not moving it.
+    k = levels[-1].width / levels[len(levels) > 1].width
+    if mismatch((fit[0], fit[1], fit[2] / k, fit[3] / k), levels[len(levels) > 1], other_levels[len(levels) > 1]) \
+            > mismatch((1.0, 0.0, 0.0, 0.0), levels[len(levels) > 1], other_levels[len(levels) > 1]) + 0.5:
+        return None
+    k = full.width / levels[-1].width
+    fit = fit[0], fit[1], fit[2] * k, fit[3] * k
+    if k > 1:                                # last step at full size, only around some points
+        fit = refine_fit(fit, full, other_full, 15, max(3, math.ceil(k)), 10) or fit
+    # Photos taken in a row turn or grow very little; anything else is a wrong match.
+    return fit if 0.7 < math.hypot(fit[0], fit[1]) < 1.4 else None
+
+
 def auto_align(image, config):
     """Move, rotate and scale the selected layers to match the lowest one."""
     layers = chosen_layers(image)
@@ -528,14 +556,8 @@ def auto_align(image, config):
         goal, goal_full = gray_levels(reference), full_gray(reference)
         for layer in layers[:-1]:
             frame = full_size(layer)
-            fit = align(gray_levels(frame), goal)
-            if fit:
-                k = frame.get_width() / min(frame.get_width(), goal[-1].width)
-                fit = fit[0], fit[1], fit[2] * k, fit[3] * k
-                if k > 1:                    # last step at full size, only around some points
-                    fit = refine_fit(fit, full_gray(frame), goal_full, 15, max(3, math.ceil(k)), 7) or fit
-            # Photos taken in a row turn or grow very little; anything else is a wrong match.
-            if not fit or not 0.7 < math.hypot(fit[0], fit[1]) < 1.4:
+            fit = fit_of(gray_levels(frame), full_gray(frame), goal, goal_full)
+            if not fit:
                 failed.append(layer.get_name())
                 continue
             move_layer(layer, fit, image)

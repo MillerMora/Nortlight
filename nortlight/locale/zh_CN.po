@@ -2748,3 +2748,60 @@ msgstr "此工具配合一个小型神经网络效果最佳。只需下载一次
 
 msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 msgstr "不使用时，将根据颜色查找天空。准确度较低，需要更多地使用画笔。"
+
+msgid "Merge exposures..."
+msgstr "合并曝光..."
+
+msgid "Joins photos with more and less light, to see both the highlights and the shadows"
+msgstr "合并较亮和较暗的照片，同时看清高光和阴影"
+
+msgid "Natural look"
+msgstr "自然外观"
+
+msgid "Detail in the highlights"
+msgstr "高光细节"
+
+msgid "Detail in the shadows"
+msgstr "阴影细节"
+
+msgid "Remove what moved"
+msgstr "移除移动的物体"
+
+msgid "Merged exposures"
+msgstr "已合并的曝光"
+
+msgid "Choose two or more photos of the same scene, with more and less light."
+msgstr "请选择同一场景的两张或更多照片，明暗不同。"
+
+msgid "It works with up to %d photos."
+msgstr "最多支持 %d 张照片。"
+
+msgid "All the photos must have the same size."
+msgstr "所有照片的大小必须相同。"
+
+msgid "Some photos could not be aligned. If the result looks double, take the photos with the camera still."
+msgstr "部分照片无法对齐。如果结果出现重影，请在拍摄时保持相机不动。"
+
+msgid "Choose photos..."
+msgstr "选择照片..."
+
+msgid "Photos of the same scene, with more and less light"
+msgstr "同一场景明暗不同的照片"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "All files"
+msgstr "所有文件"
+
+msgid "With Ctrl or Shift, several are chosen. The one that is open also counts."
+msgstr "按住 Ctrl 或 Shift 可选择多张。已打开的照片也会计入。"
+
+msgid "Looking at the photos..."
+msgstr "正在分析照片..."
+
+msgid "_Open"
+msgstr "打开(_O)"
+
+msgid "Photos"
+msgstr "照片"

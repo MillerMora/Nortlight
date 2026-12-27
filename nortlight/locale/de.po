@@ -2748,3 +2748,60 @@ msgstr "Dieses Werkzeug arbeitet am besten mit einem kleinen neuronalen Netz. Es
 
 msgid "Without it, the sky is found from its colors. It is less exact, and you will use the brush more."
 msgstr "Ohne es wird der Himmel anhand seiner Farben gefunden. Das ist weniger genau, und Sie werden den Pinsel öfter brauchen."
+
+msgid "Merge exposures..."
+msgstr "Belichtungen zusammenfügen..."
+
+msgid "Joins photos with more and less light, to see both the highlights and the shadows"
+msgstr "Fügt Fotos mit mehr und weniger Licht zusammen, um Lichter und Schatten zu sehen"
+
+msgid "Natural look"
+msgstr "Natürliches Aussehen"
+
+msgid "Detail in the highlights"
+msgstr "Details in den Lichtern"
+
+msgid "Detail in the shadows"
+msgstr "Details in den Schatten"
+
+msgid "Remove what moved"
+msgstr "Bewegtes entfernen"
+
+msgid "Merged exposures"
+msgstr "Zusammengefügte Belichtungen"
+
+msgid "Choose two or more photos of the same scene, with more and less light."
+msgstr "Wählen Sie zwei oder mehr Fotos derselben Szene, mit mehr und weniger Licht."
+
+msgid "It works with up to %d photos."
+msgstr "Es funktioniert mit bis zu %d Fotos."
+
+msgid "All the photos must have the same size."
+msgstr "Alle Fotos müssen gleich groß sein."
+
+msgid "Some photos could not be aligned. If the result looks double, take the photos with the camera still."
+msgstr "Einige Fotos konnten nicht ausgerichtet werden. Wenn das Ergebnis doppelt aussieht, halten Sie die Kamera beim Fotografieren still."
+
+msgid "Choose photos..."
+msgstr "Fotos wählen..."
+
+msgid "Photos of the same scene, with more and less light"
+msgstr "Fotos derselben Szene, mit mehr und weniger Licht"
+
+msgid "Pictures"
+msgstr "Bilder"
+
+msgid "All files"
+msgstr "Alle Dateien"
+
+msgid "With Ctrl or Shift, several are chosen. The one that is open also counts."
+msgstr "Mit Strg oder Umschalt lassen sich mehrere wählen. Das geöffnete Foto zählt auch."
+
+msgid "Looking at the photos..."
+msgstr "Fotos werden untersucht..."
+
+msgid "_Open"
+msgstr "_Öffnen"
+
+msgid "Photos"
+msgstr "Fotos"
