@@ -120,6 +120,17 @@ Closer to professional editing:
 - [x] Export layers to files
 - [x] Content-aware scale
 
+## Phase 9: the last ones, up to 3.0
+
+With version 3.0 the list of tools is closed. These are the last ones:
+
+- [x] Every window follows the mouse, also with large photos (2.8)
+- [ ] Straighten by itself: horizons, and buildings that lean (2.9)
+- [ ] Select the parts of a person: skin, hair, clothes, eyes (3.0)
+- [ ] Liquify the face with sliders (3.0)
+
+After that, mistakes and new versions of GIMP are always attended to. A new tool comes only if people who use Nortlight ask for it, not because Photoshop has it.
+
 ## Out of scope
 
 - Generative AI: assistants, prompts and made-up images.

@@ -154,8 +154,11 @@ class Nortlight(Gimp.PlugIn):
         return ui.tool_dialog(proc, config, image, key, _(TOOLS[key][1]).rstrip("."), TOOLS[key][2], ARGUMENTS[key])
 
     def run_image(self, proc, mode, image, drawables, config, key):
-        # This process ends with the tool, and some of them handle millions of numbers: look for garbage less often.
+        # This process ends with the tool, and some of them handle millions of numbers: looking for garbage among them would
+        # stop the window for up to two seconds.
         gc.set_threshold(200000, 50, 100)
+        if key in ARGUMENTS:
+            gc.disable()
         try:
             if image.get_base_type() != Gimp.ImageBaseType.RGB:
                 raise ValueError(_("Nortlight needs an RGB image. Use Image > Mode > RGB."))

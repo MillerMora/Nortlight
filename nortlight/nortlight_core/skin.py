@@ -57,7 +57,7 @@ class Skin:
         strokes = strokes or ""              # GIMP gives an empty text in both ways: "" and None
         if self.marks == strokes:
             return
-        self.marks, self.made, self.across, wanted = strokes, (None, None), 0.0, self.selected
+        self.marks, self.made, self.across, wanted = None, (None, None), 0.0, self.selected       # until the end, nothing is known
         if any(s["keep"] for s in read_strokes(Strokes(strokes))):
             chosen, width, height, _exact = self.colors.choose(Strokes(strokes))
             layer = layer_of(self.bench, [bytes(255 if c else 0 for c in chosen)] * 3, width, height)
@@ -66,12 +66,14 @@ class Skin:
             add_filter(layer, "gegl:gaussian-blur", "Soften", bake=True, std_dev_x=soft, std_dev_y=soft)
             wanted = self.values(layer)
             self.bench.remove_layer(layer)
+        self.tidy()
         found = self.tones
         if wanted:                           # only the skin in it, if there is any
             both = bytes(a * b // 255 for a, b in zip(found, wanted))
             found = both if sum(both) > 0.05 * sum(wanted) else wanted
         for _turn in range(2):               # an eyebrow has the color of a darker skin, but not of the one around it
             if not self.keep(found):
+                self.marks = strokes
                 return
             apart = stack(self.bench, self.again(self.calm), self.average(0.12 * self.across), Gimp.LayerMode.DIFFERENCE)
             add_filter(apart, "gegl:component-extract", "Largest", bake=True, component="hsv-v", linear=False)
@@ -79,6 +81,7 @@ class Skin:
             found = bytes(a * b // 255 for a, b in zip(found, self.values(apart)))
             self.bench.remove_layer(apart)
         self.keep(found)
+        self.marks = strokes
 
     def values(self, gray):
         return bytes(gray.get_buffer().get(self.area, 1.0, "Y' u8", Gegl.AbyssPolicy.NONE))
@@ -87,6 +90,12 @@ class Skin:
         copy = layer.copy()
         self.bench.insert_layer(copy, None, 0)
         return copy
+
+    def tidy(self):
+        """Without what was left in the middle, if the last time it was stopped."""
+        for layer in self.bench.get_layers():
+            if layer.get_id() not in {one.get_id() for one in (self.photo, self.calm, self.cut) if one}:
+                self.bench.remove_layer(layer)
 
     def keep(self, found):
         """The photo with only the skin, and the rest transparent. Returns whether there is any."""
@@ -113,6 +122,7 @@ class Skin:
     def correction(self, size):
         """What has to be added to the photo, in small. size: how large the uneven areas are, from 1 to 100."""
         if self.made[0] != size:
+            self.tidy()
             wide = max(1.5, self.across * size / 1000.0)
             layer = stack(self.bench, self.average(wide), self.average(wide / 8), Gimp.LayerMode.GRAIN_EXTRACT)
             ground = Gimp.Layer.new(self.bench, "Neutral", *self.size, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)

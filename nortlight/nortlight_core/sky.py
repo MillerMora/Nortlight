@@ -7,6 +7,7 @@ Color tells them apart: a sky changes little by little across the photo, and clo
 """
 from .focus import box, components
 from .matching import solve
+from .pauses import breathe
 
 TERMS = 5
 
@@ -20,6 +21,7 @@ def fit(colors, chosen, width, height):
     matrix = [[0.0] * TERMS for _i in range(TERMS)]
     values = [[0.0] * TERMS for _c in range(3)]
     for i in chosen:
+        breathe()
         t = terms(i % width / width, i // width / height)
         for row in range(TERMS):
             for column in range(TERMS):
@@ -60,8 +62,11 @@ class Sky:
         for _again in range(3):              # each time the surface reaches farther
             self.surface = fit(colors, seeds, width, height)
             self.lowest = max(seeds) // width / height + 0.12
-            shades = [shade for y in range(height) for shade in self.row_colors(y / height)]
-            like = [likeness(r, g, b, *shade) for r, g, b, shade in zip(red, green, blue, shades)]
+            like = []
+            for y in range(height):
+                breathe()
+                row = slice(y * width, y * width + width)
+                like += [likeness(r, g, b, *shade) for r, g, b, shade in zip(red[row], green[row], blue[row], self.row_colors(y / height))]
             marked = set(seeds)
             zone, seeds = [False] * (width * height), []
             for group in components([v > 0.35 for v in like], width, height):
@@ -91,6 +96,7 @@ class Sky:
         result, width, height = bytearray(alpha), self.width, self.height
         near = [min(width - 1, x * width // columns) for x in range(columns)]
         for y in range(rows):
+            breathe()
             base, line = min(height - 1, y * height // rows) * width, y * columns
             shades = None
             for x, n in enumerate(near):
@@ -142,6 +148,7 @@ class Sky:
         drop = [d or t < 0.001 and s > 0.12 for d, t, s in zip(drop, touched, self.share)]
         result = bytearray(alpha)
         for y in range(rows):
+            breathe()
             base, line = min(height - 1, y * height // rows) * width, y * columns
             for x, n in enumerate(near):
                 if drop[base + n]:

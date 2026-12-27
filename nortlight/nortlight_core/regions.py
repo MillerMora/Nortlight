@@ -11,6 +11,8 @@ import heapq
 import math
 from collections import deque
 
+from .pauses import breathe
+
 PATCHES = 700
 
 
@@ -63,6 +65,8 @@ class Regions:
             _distance, i, k = pop(heap)
             if labels[i] >= 0:
                 continue
+            if not i & 511:
+                breathe()
             labels[i] = k
             x, y, s = i % width, i // width, sums[k]
             s[0] += lightness[i]
@@ -91,6 +95,8 @@ class Regions:
         lightness, green_red, blue_yellow = self.lab
         borders = {}
         for i in range(width * height):
+            if not i & 4095:
+                breathe()
             a = labels[i]
             for j in ((i + 1) if i % width < width - 1 else -1, i + width if i < width * (height - 1) else -1):
                 if j >= 0 and labels[j] != a:
@@ -118,6 +124,7 @@ class Regions:
         """How alike each pair of patches is, once: the search for the border asks for it many times."""
         self.alike, self.weigh = [], []
         for (x, y), (ml, ma, mb) in zip(self.places, self.means):
+            breathe()
             alike, weigh = [], []
             for (u, v), (nl, na, nb), size in zip(self.places, self.means, self.sizes):
                 # Colors nearby count more: the same brown may be the subject here and the wall over there.
@@ -153,6 +160,7 @@ class Regions:
         self.spread = max(4.0, steps[len(steps) // 2]) if steps else 4.0
         behind, near = [], []
         for k in range(self.count):
+            breathe()
             weights = [math.exp(-c * c / 200.0) if c < 40 else 0.0 for c in self.travel(k, slack)]
             area = sum(w * s for w, s in zip(weights, self.sizes))
             edge = sum(w * r for w, r in zip(weights, self.rim))
@@ -160,6 +168,7 @@ class Regions:
             near.append(weights)
         contrast = []
         for k in range(self.count):
+            breathe()
             total = 0.0
             for j in range(self.count):
                 away = (self.places[k][0] - self.places[j][0]) ** 2 + (self.places[k][1] - self.places[j][1]) ** 2
@@ -325,6 +334,7 @@ class Regions:
         group_sets = {id(inside): set(inside), id(outside): set(outside)}
         result = []
         for k in range(self.count):
+            breathe()
             if k in keep:
                 result.append((1e6, 0.0))
             elif k in leave:
@@ -420,6 +430,7 @@ def painted(strokes, columns, rows):
     """What the strokes cover, with soft borders: one byte per cell."""
     result, side = bytearray(columns * rows), max(columns, rows)
     for stroke in strokes:
+        breathe()
         radius, value = max(1.0, stroke["size"] * side), 255 if stroke["keep"] else 0
         points = [(x * columns, y * rows) for x, y in stroke["points"]]
         for (ax, ay), (bx, by) in zip(points, points[1:] or points):

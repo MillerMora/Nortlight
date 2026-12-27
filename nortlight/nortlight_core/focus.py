@@ -9,6 +9,8 @@ and a blurred edge has much less fine detail than coarse detail, while a sharp o
 from itertools import accumulate
 from operator import sub
 
+from .pauses import breathe
+
 
 def sum_rows(data, width, height, r):
     """Sum of the 2 r + 1 cells around each one along its row, with the edges repeated."""
@@ -29,6 +31,7 @@ def turn(data, width, height):
 
 
 def box(data, width, height, r):
+    breathe()
     r = max(1, min(int(r), width - 1, height - 1))
     across = turn(sum_rows(data, width, height, r), width, height)
     share = 1.0 / (2 * r + 1) ** 2
@@ -52,6 +55,8 @@ def components(cells, width, height):
             continue
         seen[start], group = 1, [start]
         for i in group:
+            if not i & 255:
+                breathe()
             x = i % width
             for j, inside in ((i - 1, x > 0), (i + 1, x < width - 1), (i - width, i >= width), (i + width, i < width * (height - 1))):
                 if inside and cells[j] and not seen[j]:
@@ -134,6 +139,7 @@ ALL = 0.0, 0.0, 1.0, 1.0
 
 def resample(values, width, height, columns, rows, part=ALL):
     """The same grid, or a part of it (left, top, right, bottom, from 0 to 1), with another number of cells."""
+    breathe()
     left, top, across, down = part[0] * width, part[1] * height, (part[2] - part[0]) * width, (part[3] - part[1]) * height
     xs = [min(width - 1, int(left + (x + 0.5) * across / columns)) for x in range(columns)]
     ys = [min(height - 1, int(top + (y + 0.5) * down / rows)) * width for y in range(rows)]
@@ -149,6 +155,7 @@ def local_means(colors, weights, width, height, radii):
         if result is None:
             result = [[0.0] * (width * height) for _c in colors]
             sure = [0.0] * (width * height)
+        breathe()
         for i, t in enumerate(total):
             if sure[i] < 1.0 and t > 1e-4:
                 share = min(1.0 - sure[i], min(1.0, t / 0.04))
@@ -156,6 +163,7 @@ def local_means(colors, weights, width, height, radii):
                     channel[i] += share * mean[i] / t
                 sure[i] += share
     for channel in result:
+        breathe()
         for i, s in enumerate(sure):
             if s:
                 channel[i] /= s
@@ -185,6 +193,7 @@ class Matte:
         means, sure_back = local_means(both, behind, width, height, radii)
         self.back, squares = means[:3], means[3:]
         spread_back = [sum(max(0.0, sq[i] - b[i] * b[i]) for sq, b in zip(squares, self.back)) for i in range(width * height)]
+        breathe()
         # What does not look like the background is the subject, also in thin things such as a pole.
         subject = [1.0 if inside or not out and sum((c[i] - b[i]) ** 2 for c, b in zip(colors, self.back)) > 0.012 + 5 * spread_back[i] else 0.0
                    for i, (inside, out) in enumerate(zip(self.inside, self.outside))]
@@ -194,6 +203,8 @@ class Matte:
         # Color decides only as far as both sides are farther from each other than within themselves.
         self.known = []
         for i, (a, b) in enumerate(zip(sure_back, sure_front)):
+            if not i & 4095:
+                breathe()
             apart = sum((f[i] - k[i]) ** 2 for f, k in zip(self.front, self.back))
             self.known.append(min(a, b) * min(1.0, max(0.0, apart / (0.012 + 1.2 * spread_back[i] + 0.5 * spread_front[i]) - 0.3) / 1.2))
         self.loose = [0.03 + 4 * v for v in spread_back]
@@ -216,6 +227,7 @@ class Matte:
             spots.append((left, p - left))
         planes = self.back + self.front + [self.known, self.plan, self.loose]
         for y in range(rows):
+            breathe()
             base = min(height - 1, int(start + y * down / rows + 1e-9)) * width
             states = [255 if self.inside[base + n] else 0 if self.outside[base + n] else None for n in near]
             line = y * columns

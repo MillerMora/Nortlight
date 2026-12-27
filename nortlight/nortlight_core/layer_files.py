@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Surnight
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Export layers: each one in its own file, as it is seen."""
-import os
 import re
 
 from gi.repository import Gimp

@@ -19,6 +19,8 @@ import urllib.request
 import zlib
 from array import array
 
+from .pauses import meanwhile
+
 OWN = "https://raw.githubusercontent.com/MillerMora/Nortlight/47d3b76bd80c5809cfda6be6dbc27145d86eed74/"
 OWN2 = "https://raw.githubusercontent.com/MillerMora/Nortlight/d9b1f13a5c6b6c22a18275697c6ee209dee9805a/"
 OWN3 = "https://raw.githubusercontent.com/MillerMora/Nortlight/f5b350e8eb7c1e4b1f24a184ea7776e0a7d03926/"
@@ -192,7 +194,7 @@ def download(folder, name, progress=lambda share: None):
 
 
 # The places of the functions in the table of ONNX Runtime. They never change: new ones go at the end.
-MESSAGE, NEW_ENV, NEW_SESSION, RUN, NEW_OPTIONS, OPTIMIZE, THREADS, NEW_TENSOR, DATA, NEW_MEMORY = 2, 3, 8, 9, 10, 23, 24, 49, 51, 69
+MESSAGE, NEW_ENV, NEW_SESSION, RUN, NEW_OPTIONS, NO_ARENA, OPTIMIZE, THREADS, NEW_TENSOR, DATA, NEW_MEMORY = 2, 3, 8, 9, 10, 19, 23, 24, 49, 51, 69
 FREE_ENV, FREE_STATUS, FREE_MEMORY, FREE_SESSION, FREE_VALUE, FREE_OPTIONS = 92, 93, 94, 95, 96, 100
 FLOAT, LONG, ALL = 1, 7, 99
 libraries = {}
@@ -264,6 +266,7 @@ class Network:
         options = library.make(NEW_OPTIONS)
         library.call(THREADS, options, ctypes.c_int(min(8, os.cpu_count() or 1)))
         library.call(OPTIMIZE, options, ctypes.c_int(ALL))
+        library.call(NO_ARENA, options)      # gives back the memory after each use: up to three times less, and as fast
         self.session = library.make(NEW_SESSION, self.env, ctypes.c_char_p(self.data), len(self.data), options)
         library.free(FREE_OPTIONS, options)
         self.memory = library.make(NEW_MEMORY, ctypes.c_int(0), ctypes.c_int(0))
@@ -281,8 +284,8 @@ class Network:
                                             ctypes.cast(sizes, ctypes.c_void_p), len(shape), ctypes.c_int(LONG if long else FLOAT)))
             inputs = (ctypes.c_void_p * len(tensors))(*(t.value for t in tensors))
             names = [(ctypes.c_char_p * len(group))(*(n.encode() for n in group)) for group in (given, wanted)]
-            library.call(RUN, self.session, ctypes.c_void_p(), ctypes.cast(names[0], ctypes.c_void_p), ctypes.cast(inputs, ctypes.c_void_p),
-                         len(tensors), ctypes.cast(names[1], ctypes.c_void_p), len(wanted), ctypes.cast(outputs, ctypes.c_void_p))
+            meanwhile(lambda: library.call(RUN, self.session, ctypes.c_void_p(), ctypes.cast(names[0], ctypes.c_void_p), ctypes.cast(inputs, ctypes.c_void_p),
+                                           len(tensors), ctypes.cast(names[1], ctypes.c_void_p), len(wanted), ctypes.cast(outputs, ctypes.c_void_p)))
             return [ctypes.string_at(library.make(DATA, ctypes.c_void_p(outputs[i])).value, 4 * count) for i, count in enumerate(wanted.values())]
         finally:
             for value in [t.value for t in tensors] + list(outputs):

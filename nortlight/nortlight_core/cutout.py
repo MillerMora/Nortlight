@@ -7,10 +7,11 @@ import os
 from gi.repository import Gegl, Gimp
 
 from . import networks, subject
-from .edges import Edge
+from .edges import Edge, guide_of
 from .engine import add_filter, apply_look, color, empty_copy, mask_value, picked_color, save_selection, shrink, stretch, visible_copy, without_selection
 from .focus import ALL, resample
 from .i18n import _
+from .pauses import needed
 from .regions import Regions, painted
 from .selections import Study, color_values, cut_out, grid_of, layer_of, photo_bytes, put_mask
 
@@ -85,7 +86,7 @@ class Subject:
         self.photo = bytes(photo_bytes(photo)), image.get_width(), image.get_height()
         self.grid, self.small = grid_of(image, 420.0), grid_of(image, 300.0)
         self.colors, self.small_colors = color_values(photo, *self.grid), color_values(photo, *self.small)
-        self.regions, self.seen, self.simple = None, None, False
+        self.regions, self.seen, self.guide, self.simple = None, None, None, False
         self.steps, self.values, self.edge = {}, (None, None), (None, None)      # the last ones, each with its marks
         self.found = self.first(image)
 
@@ -173,7 +174,8 @@ class Subject:
         return values
 
     def brushed(self, values, strokes):
-        regions = self.regions = self.regions or Regions(self.small_colors, *self.small)
+        with needed():
+            regions = self.regions = self.regions or Regions(self.small_colors, *self.small)
         keep, leave = regions.marked(strokes)
         for mine, other, wanted in ((keep, leave, True), (leave, keep, False)):
             if mine:
@@ -200,7 +202,8 @@ class Subject:
         if max(values) < 0.5:
             return bytes(columns * rows)
         if self.edge[0] != self.values[0]:
-            self.edge = self.values[0], Edge(self.colors, values, *self.grid, max(1, round(REACH * max(self.grid))))
+            self.guide = self.guide or guide_of(self.colors, *self.grid)
+            self.edge = self.values[0], Edge(self.colors, values, *self.grid, max(1, round(REACH * max(self.grid))), self.guide)
         return self.edge[1].alpha(pixels, columns, rows, part)
 
 

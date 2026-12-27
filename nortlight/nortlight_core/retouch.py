@@ -6,15 +6,16 @@ import json
 import math
 from array import array
 
-from gi.repository import Gegl, Gimp
+from gi.repository import GdkPixbuf, Gegl, Gimp
 
-from . import engine
+from . import engine, pauses
 from .engine import (add_by_channel, add_filter, add_mask, adjustment_group, color, empty_copy, make_free_curve, mask_value, picked_color,
                      save_selection, scale_of, stack, stamp_visible, stretch, visible_copy, without_selection, write_pixels)
 from .i18n import _
 from .looks import smooth_band
-from .matching import (Gray, align, apply_similarity, best_source, convex, even_tones, homography, mismatch, percentiles, refine_fit, smooth_fill)
+from .matching import (Gray, align, apply_similarity, best_source, convex, even_tones, homography, levels_between, mismatch, refine_fit, smooth_fill)
 from .focus import resample
+from .pauses import breathe
 from .regions import enclosed, painted
 from .selections import Strokes, Study, layer_of, output_gray, put_mask, read_strokes, sharpness
 from .stacks import chosen_layers
@@ -27,12 +28,30 @@ def pixels_of(item, side):
     k = min(1.0, side / max(item.get_width(), item.get_height()))
     pixbuf = item.get_thumbnail(max(1, round(item.get_width() * k)), max(1, round(item.get_height() * k)),
                                 Gimp.PixbufTransparency.KEEP_ALPHA)
+    return numbers_of(pixbuf)
+
+
+def pixels_at(item, sides):
+    """The same for several sizes, one by one from small to large. GIMP makes only the largest: each one takes it a while."""
+    k = min(1.0, sides[-1] / max(item.get_width(), item.get_height()))
+    breathe()
+    large = item.get_thumbnail(max(1, round(item.get_width() * k)), max(1, round(item.get_height() * k)),
+                               Gimp.PixbufTransparency.KEEP_ALPHA)
+    breathe()
+    for side in sides:
+        k = min(1.0, side / max(item.get_width(), item.get_height()))
+        size = max(1, round(item.get_width() * k)), max(1, round(item.get_height() * k))
+        yield numbers_of(large if size == (large.get_width(), large.get_height()) else large.scale_simple(*size, GdkPixbuf.InterpType.BILINEAR))
+
+
+def numbers_of(pixbuf):
     data, step, row = pixbuf.get_pixels(), pixbuf.get_n_channels(), pixbuf.get_rowstride()
     width, height = pixbuf.get_width(), pixbuf.get_height()
     result = []
     for y in range(height):
         line = data[y * row:y * row + width * step]
         result += zip(line[0::step], line[1::step], line[2::step])
+    breathe()
     return width, height, result
 
 
@@ -59,9 +78,9 @@ def search_source(copy, flat):
         Gimp.context_pop()
     marker.edit_fill(Gimp.FillType.WHITE)
     shift, reach, previous = None, None, 1
-    for side in (110, 440, 1000):
-        width, height, pixels = pixels_of(flat, side)
-        hole = {i for i, p in enumerate(pixels_of(marker, side)[2]) if p[0] > 8}
+    sides = 110, 440, 1000
+    for (width, height, pixels), (_w, _h, marks) in zip(pixels_at(flat, sides), pixels_at(marker, sides)):
+        hole = {i for i, p in enumerate(marks) if p[0] > 8}
         if shift:
             k = width / previous
             shift = round(shift[0] * k), round(shift[1] * k)
@@ -498,10 +517,9 @@ LEVELS = (90, 360, 1000)
 
 def gray_levels(layer):
     result = []
-    for side in LEVELS:
+    for width, height, pixels in pixels_at(layer, LEVELS):
         if result and result[-1].width >= layer.get_width():
             break
-        width, height, pixels = pixels_of(layer, side)
         result.append(Gray(width, height, bytes([(2 * r + 5 * g + b) // 8 for r, g, b in pixels])))
     return result
 
@@ -694,10 +712,29 @@ def path_blur(image, config):
 
 # Color and light
 
+COUNTS = {}                                  # of the small copies of a window, which stay the same while it is open
+
+
+def counts_of(image):
+    """How many pixels have each level, for red, green and blue: in the whole photo, and only in the midtones."""
+    key = image.get_id(), image.get_width(), image.get_height()
+    if key in COUNTS:
+        return COUNTS[key]
+    pixels = pixels_of(image, 500)[2]
+    middle = [p for p in pixels if 120 < sum(p) < 645]
+    result = []
+    for chosen in (pixels, middle):
+        breathe()
+        result.append([[one.count(level) for level in range(256)] for one in (bytes([p[c] for p in chosen]) for c in range(3))])
+    if pauses.turn:
+        COUNTS[key] = result
+    return result
+
+
 def auto_levels(image, config):
     how, clip = config.get_property("mode"), config.get_property("clip") / 1000.0
-    pixels = pixels_of(image, 500)[2]
-    limits = [percentiles([p[c] for p in pixels], clip, clip) for c in range(3)]
+    everything, midtones = counts_of(image)
+    limits = [levels_between(counts, clip, clip) for counts in everything]
     ch = Gimp.HistogramChannel
     group = adjustment_group(image, _({"tone": "Auto tone", "contrast": "Auto contrast", "color": "Auto color"}[how]))
     if how == "contrast":
@@ -708,8 +745,9 @@ def auto_levels(image, config):
     if how == "color":                       # and make the average of the midtones neutral
         means = []
         for c, (low, high) in enumerate(ranges):
-            values = [min(1.0, max(0.0, (p[c] - low) / (high - low))) for p in pixels if 40 < sum(p) / 3 < 215]
-            means.append(sum(values) / len(values) if values else 0.5)
+            total = sum(midtones[c])
+            means.append(sum(n * min(1.0, max(0.0, (level - low) / (high - low))) for level, n in enumerate(midtones[c])) / total
+                         if total else 0.5)
         goal = sum(means) / 3
         gammas = [min(2.0, max(0.5, math.log(m) / math.log(goal))) if 0.02 < m < 0.98 and 0.02 < goal < 0.98 else 1.0
                   for m in means]

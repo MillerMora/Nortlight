@@ -16,6 +16,7 @@ from gi.repository import Gegl, Gimp, Gio, GLib
 
 from .i18n import _
 from .looks import COLORS, LOOKS, MIX, is_identity, load_user_looks, normalize, tone_curves
+from .pauses import breathe
 
 # gegl:vibrance boosts near-gray tones very strongly; more than this dirties neutrals.
 VIBRANCE_MAX = 9.0
@@ -48,6 +49,7 @@ def to_srgb(value, default):
 
 def add_filter(layer, operation, name, opacity=1.0, bake=False, own_opacity=None, blend=None, **props):
     """Add a non-destructive filter on top of the layer's stack (bake=True applies it to the pixels)."""
+    breathe()
     f = Gimp.DrawableFilter.new(layer, operation, name)
     config = f.get_config()
     if own_opacity is not None:              # of the operation, apart from the one of the filter
@@ -203,6 +205,7 @@ def restrict_to_selection(image, mask):
 
 def stack(image, lower, upper, mode, space=Gimp.LayerColorSpace.RGB_PERCEPTUAL):
     """Merge two top-level layers with a blend mode. Returns the result."""
+    breathe()
     image.reorder_item(lower, None, 0)
     image.reorder_item(upper, None, 0)
     upper.set_mode(mode)
@@ -313,6 +316,7 @@ def map_layer(image, data, size, k, left=0, top=0, form="R'G'B' float"):
 
 def stretch(layer, width, height):
     """Scale a map or a mask that is smooth anyway: linear is several times faster than cubic."""
+    breathe()
     if (layer.get_width(), layer.get_height()) != (width, height):
         Gimp.context_push()
         Gimp.context_set_interpolation(Gimp.InterpolationType.LINEAR)
@@ -411,13 +415,15 @@ def grain_layer(image, amount, size, seed=None):
     Gimp.context_push()
     Gimp.context_set_foreground(color("#808080"))
     layer.fill(Gimp.FillType.FOREGROUND)
+    Gimp.context_pop()
     add_filter(layer, "gegl:noise-hsv", "Noise", bake=True, holdness=1, hue_distance=0.0,
                saturation_distance=0.0, value_distance=min(1.0, amount / 100.0 * 0.42),
                seed=random.randrange(1 << 30) if seed is None else seed)
     if k != 1.0:
+        Gimp.context_push()
         Gimp.context_set_interpolation(Gimp.InterpolationType.CUBIC)
         layer.scale(w, h, False)
-    Gimp.context_pop()
+        Gimp.context_pop()
     if saved:
         image.select_item(Gimp.ChannelOps.REPLACE, saved)
         image.remove_channel(saved)

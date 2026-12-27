@@ -11,6 +11,7 @@ from itertools import compress
 from operator import mul
 
 from .focus import ALL, box, local_means, resample
+from .pauses import breathe, needed
 
 
 def clamp(v):
@@ -25,7 +26,9 @@ class Guide:
         self.means = [box(c, width, height, r) for c in colors]
         squares = [box(list(map(mul, a, b)), width, height, r) for i, a in enumerate(colors) for b in colors[i:]]
         self.inverse = []
-        for mr, mg, mb, rr, rg, rb, gg, gb, bb in zip(*self.means, *squares):
+        for n, (mr, mg, mb, rr, rg, rb, gg, gb, bb) in enumerate(zip(*self.means, *squares)):
+            if not n & 8191:
+                breathe()
             rr, rg, rb = rr - mr * mr + faint, rg - mr * mg, rb - mr * mb
             gg, gb, bb = gg - mg * mg + faint, gb - mg * mb, bb - mb * mb + faint
             a, b, c = gg * bb - gb * gb, rb * gb - rg * bb, rg * gb - rb * gg
@@ -38,7 +41,9 @@ class Guide:
         mean = box(values, *size)
         mixed = [box(list(map(mul, c, values)), *size) for c in self.colors]
         rows, none = [], (0.0, 0.0, 0.0)
-        for m, mr, mg, mb, vr, vg, vb, (a, b, c, d, e, f) in zip(mean, *self.means, *mixed, self.inverse):
+        for n, (m, mr, mg, mb, vr, vg, vb, (a, b, c, d, e, f)) in enumerate(zip(mean, *self.means, *mixed, self.inverse)):
+            if not n & 8191:
+                breathe()
             if m < 1e-4 or m > 0.9999:       # everything around is the same: nothing to follow
                 rows.append((*none, m))
                 continue
@@ -48,11 +53,17 @@ class Guide:
         return [box(list(p), *size) for p in zip(*rows)]
 
 
+def guide_of(colors, width, height):
+    with needed():
+        return Guide(colors, width, height, max(2, round(max(width, height) / 140)))
+
+
 class Edge:
     """What is found out about a border once. Then alpha() gives the selection for a photo of any size."""
 
-    def __init__(self, colors, values, width, height, reach):
-        """values: the rough selection (0-1), one per cell. reach: cells to each side where the border may be."""
+    def __init__(self, colors, values, width, height, reach, guide=None):
+        """values: the rough selection (0-1), one per cell. reach: cells to each side where the border may be.
+        guide: the one of another border of the same photo, which is half of the work."""
         self.width, self.height = width, height
         count, reach = width * height, max(1, reach)
         near = max(1, round(reach / 2))
@@ -71,6 +82,8 @@ class Edge:
         back, front = ([resample(plane, *small, width, height) for plane in part] for part in sides)
         guess = []
         for i in range(count):
+            if not i & 4095:
+                breathe()
             s = side[i]
             if s > 0.999 or s < 0.001:
                 guess.append(float(s > 0.5))
@@ -89,8 +102,7 @@ class Edge:
             trust = clamp((apart / (0.012 + 1.2 * spread_back + 0.5 * spread_front) - 0.3) / 1.2)
             trust *= clamp((1 - abs(s - 0.5) * 2) * 2.2)
             guess.append(trust * value + (1 - trust) * clamp((s - 0.5) * 3 + 0.5))
-        r = max(2, round(max(width, height) / 140))
-        guide = Guide(colors, width, height, r)
+        guide = guide or guide_of(colors, width, height)
         planes = guide.follow(guess)
         again = [v if s > 0.999 or s < 0.001 else clamp(a * x + b * y + c * z + d)
                  for v, s, a, b, c, d, x, y, z in zip(guess, side, *planes, *colors)]
@@ -108,6 +120,7 @@ class Edge:
             shares.append(p - left)
         planes = [self.side] + self.planes
         for y in range(rows):
+            breathe()
             p = min(max(0.0, start + (y + 0.5) * down / rows - 0.5), height - 1.0)
             top = min(int(p), max(0, height - 2))
             v, a = p - top, top * width
