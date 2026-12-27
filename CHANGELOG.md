@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.8.0 - 2026-12-27
+
+The windows follow the mouse while they work, also with large photos.
+
+- Painting, moving a slider or zooming no longer waits for the previous result: you can go on at once, and closing a window in the middle of its work is immediate. Before, some windows stopped for one to five seconds after each stroke
+- *Patch*: each thing you started to cover gets finished, even if you go on painting others
+- *Move and fill* and *Merge exposures* are about twice as fast, and *Auto tone, contrast and color* four times
+- *Pattern fill* with a small scale is ready at once. Before, it needed many times the memory of the photo
+- *Select subject*, *Remove background*, *Blur behind the subject* and *Content-aware scale* take up to three times less memory
+- Windows, with GIMP 3.2.0 to 3.2.4: the window of a tool stays in front of GIMP when you click on the photo. From 3.2.6 GIMP does it by itself
+
 ## 2.7.0 - 2026-12-26
 
 Give a photo another shape without squashing the people in it, and save each layer in its own file.

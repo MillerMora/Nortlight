@@ -12,7 +12,7 @@ import time
 import gi
 for library, version in (("Gdk", "3.0"), ("Gtk", "3.0"), ("GimpUi", "3.0"), ("GdkPixbuf", "2.0"), ("Gegl", "0.4")):
     gi.require_version(library, version)
-from gi.repository import Gegl, Gimp, Gio  # noqa: E402
+from gi.repository import Gegl, Gimp, Gio, GLib  # noqa: E402
 
 REPORT = os.environ["NORTLIGHT_REPORT"]
 QUIET = Gimp.RunMode.NONINTERACTIVE
@@ -863,6 +863,87 @@ def windows(tools):
             if max(abs(a - b) for one in values[:2] for a, b in zip(one, values[2])) > 4:
                 raise RuntimeError("%s: %s" % (first, values))
     check("preview after another", after_another)
+
+    def interrupted(name):
+        """A tool that is stopped again and again, as when somebody paints without waiting, ends up the same, and leaves nothing open."""
+        from nortlight_core import pauses
+        image, strokes = photo(), [{"keep": True, "size": 0.05, "points": [[0.3, 0.3], [0.4, 0.5]]}, {"keep": True, "size": 0.04, "points": [[0.7, 0.6]]}]
+        before = {one.get_id() for one in Gimp.get_images()}
+        config = pdb.lookup_procedure("nortlight-" + name).create_config()
+        if name == "content-move":
+            config.set_property("horizontal", 30.0)
+        often, count = pauses.EVERY, [0, 0]
+        pauses.EVERY = 0.0
+
+        def turn():
+            count[0] += 1
+            if count[1] and count[0] >= count[1] and not pauses.kept:
+                raise pauses.Stopped
+
+        def draw(shown, most=0):
+            count[:], pauses.turn = [0, most], turn
+            try:
+                shown.live.draw_final()
+            except pauses.Stopped:
+                shown.live.forget()
+            finally:
+                pauses.turn = None
+                shown.live.stop()
+            more = getattr(shown, "more", 0)
+            if more:                         # the patch goes thing by thing
+                GLib.source_remove(more)
+                shown.more = 0
+                if not most:
+                    draw(shown)
+            return count[0]
+
+        try:
+            pictures, total = [], 0
+            for stops in ((), (0.1, 0.4, 0.8)):
+                shown = ui.PREVIEWS[name](image, tools.TOOLS[name][2], config)
+                shown.live.stop()
+                shown.change([dict(one) for one in strokes])
+                shown.live.stop()
+                for part in stops:
+                    draw(shown, max(1, int(total * part)))
+                total = max(total, draw(shown))
+                pictures.append(shown.shade.get_pixels() if shown.shade else shown.note.get_text())
+                shown.close()
+                for kept in (ui.Healing.ready, ui.Skin.ready):
+                    if kept:
+                        kept.close()
+                ui.Healing.ready = ui.Skin.ready = None
+        finally:
+            pauses.EVERY, pauses.turn = often, None
+        left = {one.get_id() for one in Gimp.get_images()} - before
+        image.delete()
+        if pictures[0] != pictures[1] or left:
+            raise RuntimeError("different: %s, left open: %d" % (pictures[0] != pictures[1], len(left)))
+        return "%d pauses" % total
+    for name in ("quick-select", "focus-area", "select-subject", "patch", "content-move"):
+        check("interrupted " + name, lambda: interrupted(name))
+
+    def in_a_hurry():
+        """Painting while the patch works: it has to get to the end."""
+        image, painted, start = photo(), [], time.monotonic()
+        shown = ui.PREVIEWS["patch"](image, tools.TOOLS["patch"][2], pdb.lookup_procedure("nortlight-patch").create_config())
+
+        def paint():
+            painted.append({"keep": True, "size": 0.03, "points": [[0.2 + 0.15 * len(painted), 0.4]]})
+            shown.change(list(painted))
+            return len(painted) < 4
+        GLib.timeout_add(120, paint)
+        while time.monotonic() - start < 60 and (len(painted) < 4 or shown.live.busy or shown.more):
+            Gtk.main_iteration_do(False)
+        done, took = len(shown.healing.steps), time.monotonic() - start
+        shown.close()
+        ui.Healing.ready.close()
+        ui.Healing.ready = None
+        image.delete()
+        if done != 4:
+            raise RuntimeError("%d of 4 in %.1f s" % (done, took))
+        return "%.1f s" % took
+    check("patch in a hurry", in_a_hurry)
 
     def lab():
         """Colors by hand and with a click, and a zone, as with the mouse."""
