@@ -16,7 +16,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 PLUGIN = os.path.join(ROOT, "nortlight")
 sys.path.insert(0, PLUGIN)
-from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky, stretching  # noqa: E402
+from nortlight_core import edges, focus, geometry, looks, lut, markup, matching, regions, sky, straight, stretching  # noqa: E402
 from nortlight_core import frames, networks, psd, psdcolor, puppet, subject  # noqa: E402
 from nortlight_core import i18n  # noqa: E402
 
@@ -978,6 +978,70 @@ class Stretching(unittest.TestCase):
         places = stretching.places(columns, 700)
         self.assertEqual((places[0], round(places[-1], 9), len(places)), (0.0, 1.0, 701))
         self.assertTrue(all(a < b for a, b in zip(places, places[1:])))
+
+
+class Straight(unittest.TestCase):
+    SIZE = 400, 300
+
+    def scene(self, roll, pitch, upright=True):
+        """A wall with windows, or only a horizon, as a camera held like that sees it."""
+        width, height = self.SIZE
+        f = straight.LENS * width
+        back = straight.inverse(straight.held(math.radians(roll), math.radians(pitch), 0.0))
+        out = straight.times([f, 0, width / 2, 0, f, height / 2, 0, 0, 1], straight.times(back, [1 / f, 0, -width / 2 / f, 0, 1 / f, -height / 2 / f, 0, 0, 1]))
+        real = straight.inverse(out)
+
+        def light(x, y):
+            if not upright:
+                return 60 if y > 150 else 200
+            return 60 if (x // 1 % 60) < 25 and -200 < y < 500 else 200
+        data = bytearray()
+        for y in range(height):
+            for x in range(width):               # four samples: without steps
+                total = 0
+                for dx, dy in ((0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)):
+                    total += light(*straight.goes_to(real, x + dx, y + dy))
+                data.append(total // 4)
+        return bytes(data)
+
+    def test_finds_how_the_camera_was_held(self):
+        for roll, pitch in ((0, 0), (3, 0), (-4, -8), (2, 7)):
+            study = straight.Study(self.scene(roll, pitch), *self.SIZE)
+            self.assertTrue(study.sure, (roll, pitch))
+            found = study.angles("vertical")
+            self.assertLess(abs(found[0] - roll), 0.3, (roll, pitch, found[:3]))
+            self.assertLess(abs(found[1] - pitch), 1.0, (roll, pitch, found[:3]))
+            self.assertEqual(study.angles("level")[1:3], (0.0, 0.0))
+
+    def test_a_horizon_and_nothing(self):
+        for roll in (2, -3):
+            study = straight.Study(self.scene(roll, 0, False), *self.SIZE)
+            self.assertTrue(study.level_sure)
+            self.assertLess(abs(study.angles("auto")[0] - roll), 0.2)
+        self.assertIsNone(straight.Study(bytes([90]) * 120000, *self.SIZE).angles("auto"))
+
+    def test_lines_by_hand(self):
+        width, height = 900, 600
+        for angles in ((3.0, -8.0, 0.0), (-2.0, 6.0, 15.0), (0.0, 0.0, 0.0)):
+            back = straight.inverse(straight.correction(width, height, *angles, fill=False))
+            drawn = [straight.goes_to(back, *a) + straight.goes_to(back, *b) for a, b in (
+                ((150, 100), (150, 500)), ((750, 500), (750, 100)), ((150, 120), (750, 120)), ((750, 480), (150, 480)))]
+            for one, other in zip(straight.from_lines(drawn, width, height), angles):
+                self.assertAlmostEqual(one, other, 1)
+        one = straight.from_lines([(100, 300, 800, 340)], width, height)          # a single line only turns the photo
+        self.assertAlmostEqual(one[0], -math.degrees(math.atan2(40, 700)), 2)
+        self.assertLess(max(map(abs, one[1:])), 0.01)
+
+    def test_there_are_no_empty_corners(self):
+        for angles in ((10, 0, 0), (-3, 20, 0), (2, -15, 40), (0, 0, 0), (0, 45, 60)):
+            for width, height in ((900, 600), (500, 800)):
+                angles = straight.limited(width, height, *angles, straight.LENS)
+                back = straight.inverse(straight.correction(width, height, *angles))
+                for corner in ((0, 0), (width, 0), (width, height), (0, height), (width / 2, height / 2)):
+                    x, y = straight.goes_to(back, *corner)
+                    self.assertTrue(-0.5 <= x <= width + 0.5 and -0.5 <= y <= height + 0.5, (angles, corner, x, y))
+        same = straight.correction(900, 600, 0, 0, 0)
+        self.assertLess(max(abs(a / same[8] - b) for a, b in zip(same, (1, 0, 0, 0, 1, 0, 0, 0, 1))), 1.6)
 
 
 class Translations(unittest.TestCase):

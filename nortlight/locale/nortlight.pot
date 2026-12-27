@@ -2907,3 +2907,57 @@ msgstr ""
 
 msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
 msgstr ""
+
+msgid "Straighten..."
+msgstr ""
+
+msgid "Straighten"
+msgstr ""
+
+msgid "Levels horizons, and corrects buildings that lean"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Level"
+msgstr ""
+
+msgid "Upright buildings"
+msgstr ""
+
+msgid "Buildings from the front"
+msgstr ""
+
+msgid "Lines by hand"
+msgstr ""
+
+msgid "Lines"
+msgstr ""
+
+msgid "Turn"
+msgstr ""
+
+msgid "Vertical"
+msgstr ""
+
+msgid "Horizontal"
+msgstr ""
+
+msgid "Fill the frame"
+msgstr ""
+
+msgid "Show the grid"
+msgstr ""
+
+msgid "It is already straight."
+msgstr ""
+
+msgid "Draw a line over something that should be upright or level."
+msgstr ""
+
+msgid "Draw a line over something that should be upright or level. Two or more also correct what leans. Drag an end to move it, and right click to remove it."
+msgstr ""
+
+msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
+msgstr ""

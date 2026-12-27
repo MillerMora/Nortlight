@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.9.0 - 2026-12-27
+
+Straighten a photo by itself: horizons that are not level, and buildings that lean.
+
+- New: *Straighten*, in the Workflow menu. It opens with the photo already corrected, over a grid, and shows the lines it used
+- *Automatic* corrects only what is clear. In a portrait, a forest or a mountain without clear lines it says so, and leaves the photo as it is
+- You can also choose only to *level* it, to leave the *buildings upright*, or to see a wall *from the front*
+- *Lines by hand*: draw a line over something that should be upright or level, and it takes the edge below it. With two or more, it also corrects what leans
+- *Strength* leaves a bit of the original, because a building that is completely straight can look unnatural. There are also controls to turn and lean the photo by hand
+- *Fill the frame* leaves no empty corners. The result is a new layer, with yours hidden below it
+- It is geometry: there is nothing to download
+
 ## 2.8.0 - 2026-12-27
 
 The windows follow the mouse while they work, also with large photos.

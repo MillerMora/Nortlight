@@ -2907,3 +2907,57 @@ msgstr "21:9"
 
 msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
 msgstr "Was hell ist, behält seine Form. Malen Sie über das, was fehlt, oder mit der rechten Taste über das, was sich ändern darf."
+
+msgid "Straighten..."
+msgstr "Begradigen..."
+
+msgid "Straighten"
+msgstr "Begradigen"
+
+msgid "Levels horizons, and corrects buildings that lean"
+msgstr "Richtet Horizonte aus und korrigiert stürzende Gebäude"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Level"
+msgstr "Waagerecht ausrichten"
+
+msgid "Upright buildings"
+msgstr "Senkrechte Gebäude"
+
+msgid "Buildings from the front"
+msgstr "Gebäude von vorn"
+
+msgid "Lines by hand"
+msgstr "Linien von Hand"
+
+msgid "Lines"
+msgstr "Linien"
+
+msgid "Turn"
+msgstr "Drehung"
+
+msgid "Vertical"
+msgstr "Vertikal"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Fill the frame"
+msgstr "Rahmen füllen"
+
+msgid "Show the grid"
+msgstr "Raster anzeigen"
+
+msgid "It is already straight."
+msgstr "Das Foto ist schon gerade."
+
+msgid "Draw a line over something that should be upright or level."
+msgstr "Zeichnen Sie eine Linie über etwas, das senkrecht oder waagerecht sein soll."
+
+msgid "Draw a line over something that should be upright or level. Two or more also correct what leans. Drag an end to move it, and right click to remove it."
+msgstr "Zeichnen Sie eine Linie über etwas, das senkrecht oder waagerecht sein soll. Zwei oder mehr korrigieren auch, was kippt. Ziehen Sie an einem Ende, um es zu verschieben, und klicken Sie rechts, um die Linie zu entfernen."
+
+msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
+msgstr "Es gibt keine klaren Linien, um dieses Foto automatisch zu begradigen. Wählen Sie eine andere Art, oder zeichnen Sie die Linien von Hand."

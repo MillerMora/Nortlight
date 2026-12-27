@@ -2907,3 +2907,57 @@ msgstr "21:9"
 
 msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
 msgstr "Освещённое сохраняет свою форму. Закрасьте то, чего не хватает, а правой кнопкой — то, что может меняться."
+
+msgid "Straighten..."
+msgstr "Выпрямить..."
+
+msgid "Straighten"
+msgstr "Выпрямить"
+
+msgid "Levels horizons, and corrects buildings that lean"
+msgstr "Выравнивает горизонт и исправляет наклонённые здания"
+
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "Level"
+msgstr "По горизонту"
+
+msgid "Upright buildings"
+msgstr "Вертикальные здания"
+
+msgid "Buildings from the front"
+msgstr "Здания спереди"
+
+msgid "Lines by hand"
+msgstr "Линии вручную"
+
+msgid "Lines"
+msgstr "Линии"
+
+msgid "Turn"
+msgstr "Поворот"
+
+msgid "Vertical"
+msgstr "По вертикали"
+
+msgid "Horizontal"
+msgstr "По горизонтали"
+
+msgid "Fill the frame"
+msgstr "Заполнить кадр"
+
+msgid "Show the grid"
+msgstr "Показать сетку"
+
+msgid "It is already straight."
+msgstr "Фото уже ровное."
+
+msgid "Draw a line over something that should be upright or level."
+msgstr "Проведите линию по тому, что должно быть вертикальным или горизонтальным."
+
+msgid "Draw a line over something that should be upright or level. Two or more also correct what leans. Drag an end to move it, and right click to remove it."
+msgstr "Проведите линию по тому, что должно быть вертикальным или горизонтальным. Две и более исправляют и наклон. Перетащите конец, чтобы сдвинуть его; щёлкните правой кнопкой, чтобы убрать линию."
+
+msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
+msgstr "Нет чётких линий, чтобы выпрямить это фото автоматически. Выберите другой способ или проведите линии вручную."

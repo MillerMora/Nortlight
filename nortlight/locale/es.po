@@ -2907,3 +2907,57 @@ msgstr "21:9"
 
 msgid "What is lit keeps its shape. Paint over what is missing, or with the right button over what can change."
 msgstr "Lo iluminado conserva su forma. Pinta sobre lo que falte, o con el botón derecho sobre lo que pueda cambiar."
+
+msgid "Straighten..."
+msgstr "Enderezar..."
+
+msgid "Straighten"
+msgstr "Enderezar"
+
+msgid "Levels horizons, and corrects buildings that lean"
+msgstr "Nivela horizontes y corrige edificios inclinados"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Level"
+msgstr "Nivelar"
+
+msgid "Upright buildings"
+msgstr "Edificios rectos"
+
+msgid "Buildings from the front"
+msgstr "Edificios de frente"
+
+msgid "Lines by hand"
+msgstr "Líneas a mano"
+
+msgid "Lines"
+msgstr "Líneas"
+
+msgid "Turn"
+msgstr "Giro"
+
+msgid "Vertical"
+msgstr "Vertical"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Fill the frame"
+msgstr "Llenar el marco"
+
+msgid "Show the grid"
+msgstr "Mostrar la cuadrícula"
+
+msgid "It is already straight."
+msgstr "Ya está recta."
+
+msgid "Draw a line over something that should be upright or level."
+msgstr "Traza una línea sobre algo que debería estar vertical u horizontal."
+
+msgid "Draw a line over something that should be upright or level. Two or more also correct what leans. Drag an end to move it, and right click to remove it."
+msgstr "Traza una línea sobre algo que debería estar vertical u horizontal. Con dos o más también se corrige lo que se inclina. Arrastra un extremo para moverlo, y haz clic derecho para quitarla."
+
+msgid "There are no clear lines to straighten this photo by itself. Choose another way, or draw the lines by hand."
+msgstr "No hay líneas claras para enderezar esta foto automáticamente. Elige otra forma, o traza las líneas a mano."

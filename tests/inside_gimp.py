@@ -256,6 +256,7 @@ def main():
         check(name, lambda: finds(name))
     check("sky", lambda: heaven(False))
     check("content-scale", reshaped)
+    check("straighten", leaning)
     check("select-object", lambda: finds("select-object", marks=json.dumps([{"box": [0.35, 0.28, 0.65, 0.72]}])))
     box = json.dumps([{"box": [0.3, 0.2, 0.7, 0.8], "keep": True}])
     for name in ("remove-background", "subject-blur"):
@@ -438,6 +439,50 @@ def reshaped():
         told.append("%d x %d" % (wide, high))
         image.delete()
     return ", ".join(told)
+
+
+def leaning():
+    """A wall with windows, seen by a camera that is turned, comes out straight and without empty corners."""
+    from nortlight_core import leaning as tool, straight
+    width, height = 900, 600
+    image = Gimp.Image.new(width, height, Gimp.ImageBaseType.RGB)
+    layer = Gimp.Layer.new(image, "Wall", width, height, Gimp.ImageType.RGB_IMAGE, 100, Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    row = b"".join(bytes([70, 80, 90] if x % 90 < 40 else [210, 200, 190]) for x in range(width))
+    buffer = layer.get_buffer()
+    buffer.set(Gegl.Rectangle.new(0, 0, width, height), "R'G'B' u8", row * height)
+    buffer.flush()
+    layer.update(0, 0, width, height)
+    held = (3.0, -6.0)
+    tool.transform(layer, straight.inverse(straight.correction(width, height, *held, 0.0)), True)
+    image.flatten()
+    image.crop(700, 460, 100, 70)
+    run("straighten", image)
+    top = image.get_layers()[0]
+    if len(image.get_layers()) != 2 or image.get_layers()[1].get_visible() or (image.get_width(), image.get_height()) != (700, 460):
+        raise RuntimeError("layers: %s" % [one.get_name() for one in image.get_layers()])
+    copy, seen = image.duplicate(), None
+    copy.flatten()
+    left = tool.study_of(copy)
+    seen = left.angles("vertical")
+    alpha = top.get_buffer().get(Gegl.Rectangle.new(0, 0, 700, 460), 1.0, "R'G'B'A u8", Gegl.AbyssPolicy.NONE)[3::4]
+    copy.delete()
+    image.delete()
+    if not seen or abs(seen[0]) > 0.3 or abs(seen[1]) > 1.5 or min(alpha) < 255:
+        raise RuntimeError("left: %s, least alpha %d" % (seen and seen[:3], min(alpha)))
+    plain = photo()                          # without lines, it says so and changes nothing
+    config = pdb.lookup_procedure("nortlight-straighten").create_config()
+    try:
+        tool.straighten(plain, config)
+        raise RuntimeError("it straightened a cloud")
+    except ValueError:
+        pass
+    config.set_property("mode", "hand")
+    config.set_property("lines", json.dumps([[0.1, 0.5, 0.9, 0.55]]))
+    tool.straighten(plain, config)
+    count = len(plain.get_layers())
+    plain.delete()
+    return "left %.2f and %.2f degrees, %d layers" % (*seen[:2], count)
 
 
 def layer_files():
@@ -826,7 +871,7 @@ def windows(tools):
         return said
     for name in ("light", "warp-text", "opentype", "shape", "layer-style", "puppet-warp", "blend-if", "remove-background", "select-subject", "select-object",
                  "subject-blur", "depth-blur", "reduce-noise", "enlarge", "patch", "content-move", "smooth-skin", "select-sky",
-                 "replace-sky", "content-scale"):
+                 "replace-sky", "content-scale", "straighten"):
         check("window " + name, lambda: preview(name))
 
     def exposed():
